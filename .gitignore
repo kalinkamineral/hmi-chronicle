@@ -1,0 +1,8 @@
+*
+!/.gitignore
+!/.hmi-web
+!/README.md
+!/docs/
+!/docs/**
+!/tests/
+!/tests/*.mjs

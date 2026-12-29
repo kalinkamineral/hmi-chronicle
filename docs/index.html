@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>十字军之王 · 幻萌入侵</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23251d14'/%3E%3Crect x='2' y='2' width='28' height='28' rx='4.5' fill='none' stroke='%23d6aa4a' stroke-width='1.5'/%3E%3Cpath d='M16 7v16M11 12h10M10 19c0 3.3 2.7 5.5 6 5.5s6-2.2 6-5.5' fill='none' stroke='%23e8c468' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/menu.css">
+  <link rel="stylesheet" href="./css/hexi-tree.css">
+  <link rel="stylesheet" href="./css/audience.css">
+  <link rel="stylesheet" href="./css/reading.css">
+  <link rel="stylesheet" href="./css/web.css">
+</head>
+<body>
+  <div class="app-root" id="app-root" data-theme="light">
+<section class="screen menu-screen" id="screen-menu" aria-label="游戏主菜单">
+  <div class="menu-backdrop" id="menu-backdrop"><canvas width="560" height="350" aria-hidden="true"></canvas></div>
+  <div class="menu-vignette"></div>
+  <div class="menu-chrome">
+    <header><p class="edition">公元 867 年　／　网页试玩版</p><h1 class="menu-title">十字军之王 · 幻萌入侵</h1></header>
+    <nav class="menu-actions">
+      <button class="menu-btn is-primary" id="btn-menu-read" disabled>试读长卷</button>
+      <button class="menu-btn" id="btn-menu-saves" disabled>选择样例</button>
+      <button class="menu-btn" id="btn-menu-new" disabled>开局沙盘</button>
+      <button class="menu-btn" id="btn-menu-worldbook">世界书</button>
+    </nav>
+    <footer class="menu-bottom"><div class="menu-footer-row">
+      <button class="menu-mini-btn" id="btn-menu-settings">试玩说明</button>
+      <button class="menu-mini-btn" id="btn-menu-theme" title="切换主题">主题</button>
+      <a class="menu-mini-btn" href="https://github.com/kalinkamineral/hmi-chronicle/issues" target="_blank" rel="noopener noreferrer">反馈问题 ↗</a>
+    </div><span>静态样例 · 无需密钥 · 不写入存档</span></footer>
+  </div>
+</section>
+    <!-- ==================== 视图一：开局选择全屏沙盘 ==================== -->
+    <section class="screen hidden" id="screen-opening" aria-label="开局选择">
+      <div class="opening-stage">
+        <div class="map-viewport" id="opening-map-viewport" aria-label="867旧大陆舆图"></div>
+
+        <header class="opening-topbar">
+          <div class="brand-crest">
+            <div class="brand-seal num" aria-hidden="true">867</div>
+            <div class="brand-title">
+              <strong>十字军之王 · 幻萌入侵</strong>
+              <span>AD 867 · 舰娘领主 · 受召提督 · 无地冒险者</span>
+            </div>
+          </div>
+          <nav class="bookmark-strip" id="opening-bookmarks" aria-label="剧本时代书签"></nav>
+          <div class="opening-topbar-right">
+            <span class="mode-badge" id="opening-mode-badge" data-mode="preview">
+              <span class="mode-dot"></span>
+              <span class="mode-text">正在探测后端…</span>
+            </span>
+            <button type="button" class="action-pill-btn" id="btn-settings-opening" title="网页版说明">试玩说明</button>
+            <button type="button" class="hmi-tool-btn" id="btn-theme-opening" title="切换状态栏主题（羊皮史志 / 暗夜玄金 / 羊脂奶茶 / 海盐青瓷）" aria-label="切换主题"></button>
+            <button type="button" class="action-pill-btn" id="btn-open-saves-from-opening">读档续玩</button>
+            <button type="button" class="action-pill-btn" id="btn-back-menu-opening">主菜单</button>
+          </div>
+        </header>
+
+        <aside class="opening-epigraph" id="opening-epigraph" aria-live="polite"></aside>
+
+        <aside class="opening-charter" id="opening-charter" aria-label="开局身份敕令"></aside>
+      </div>
+    </section>
+
+    <!-- ==================== 视图二：CK3 式全屏大地图与悬浮窗主界面 ==================== -->
+    <section class="screen hidden" id="screen-main" aria-label="战役主界面">
+      <div class="main-stage" id="main-workspace">
+        <!-- 全屏底层：原卡 867 旧大陆大地图 -->
+        <div class="main-map-backdrop" id="atlas-stage-wrap">
+          <div class="map-viewport" id="main-map-viewport" aria-label="867旧大陆行旅图"></div>
+        </div>
+
+        <!-- 顶部悬浮资源与快捷 HUD -->
+        <header class="hmi-top-bar ck-top-hud" id="imperial-ribbon"></header>
+
+        <!-- 右侧 CK3 竖向司署快捷栏 -->
+        <aside class="ck-right-dock" id="ck-right-dock" aria-label="司署快捷栏"></aside>
+
+        <!-- 悬浮窗容器层（不拦截空白处鼠标事件，底层地图始终可拖拽点选） -->
+        <div class="ck-overlay-layer" id="ck-overlay-layer">
+          <!-- 浮窗一：编年长卷与叙事交互 -->
+          <section class="ck-window ck-win-chronicle" id="win-chronicle" aria-label="编年长卷与叙事交互">
+            <div class="chronicle-folio">
+              <header class="folio-head ck-drag-handle" id="folio-head" title="拖动可移动窗口位置"></header>
+              <div class="folio-stream" id="folio-stream" aria-live="polite"></div>
+              <div class="scene-cast-bar" id="scene-cast-bar"></div>
+              <div class="quill-desk" id="quill-desk"></div>
+            </div>
+          </section>
+
+          <!-- 浮窗二：五司战略面板（人物/领地/军籍/庄园大窗/任务） -->
+          <section class="ck-window ck-win-ledger is-closed" id="win-ledger" aria-label="幻萌司署窗口" aria-hidden="true">
+            <aside class="ledger-subdrawer" id="ledger-subdrawer" aria-label="兵团详情" aria-hidden="true"></aside>
+            <div class="ledger-dock">
+              <div class="ledger-nav-shell ck-drag-handle" id="ledger-drag-handle" title="拖动可移动窗口位置">
+                <nav class="nav-bar" id="ledger-tabs" role="tablist"></nav>
+                <div class="ck-win-controls">
+                  <button type="button" class="ck-win-btn" id="btn-toggle-ledger-full" title="切换宽幅/标准窗口">⤢</button>
+                  <button type="button" class="ck-win-btn is-close" id="btn-close-ledger" title="关闭窗口（Esc）" aria-label="关闭司署窗口">✕</button>
+                </div>
+              </div>
+              <div class="ledger-content" id="ledger-content" role="tabpanel"></div>
+            </div>
+          </section>
+
+          <!-- 浮窗三：NEOFORCE 星海书信（舰娘实时通信与角色简报） -->
+          <section class="ck-window ck-win-mail is-closed" id="win-mail" aria-label="NEOFORCE 星海书信" aria-hidden="true">
+            <div class="mail-shell">
+              <header class="mail-head ck-drag-handle" id="mail-drag-handle" title="拖动可移动窗口位置">
+                <div class="mail-head-title">
+                  <strong>星海书信</strong>
+                  <span class="mail-head-badge">NEOFORCE</span>
+                  <span class="mail-head-meta" id="mail-head-meta">信道待接入</span>
+                </div>
+                <div class="ck-win-controls">
+                  <button type="button" class="ck-win-btn" id="btn-toggle-mail-wide" title="切换宽幅/标准窗口">⤢</button>
+                  <button type="button" class="ck-win-btn is-close" id="btn-close-mail" title="关闭书信窗口（Esc）" aria-label="关闭书信窗口">✕</button>
+                </div>
+              </header>
+              <div class="mail-workspace" id="mail-workspace"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- 通用模态层与轻提示 -->
+    <div class="modal-backdrop hidden" id="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-sheet" id="modal-sheet"></div>
+    </div>
+    <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="./js/main.mjs"></script>
+</body>
+</html>

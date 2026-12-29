@@ -1,0 +1,2386 @@
+import { isShipRow } from './map-people.mjs';
+// 原卡状态栏 UI 基底司署卷册：
+// 1) 人物与圣建（10 格六维刻度卡 + 三池圣建 + 结识人物）
+// 2) 领地与税账（城市风评条 + 控制/民心双进度条 + 治理/升阶）
+// 3) 军籍与战阵（原卡全幅大图兵种卡 + 纯图标攻防克制条 + 战中回合面板）
+// 4) 行营与庄园（CK3 像素全景画布 + 10 菱形槽位 + 右侧深漆建筑详情与开工抽屉）
+// 5) 任务与委托（已知人物任务 + 佣兵布告栏）
+
+import { mountHexi } from './hexi-tree.mjs';
+import { capitalPlots } from './capital-estate.mjs';
+import { drawEstate } from './inland-estate.mjs';
+import { courtText } from './court-text.mjs';
+import { scenery } from './residence.mjs';
+import { BattleStageController } from './battle-stage.mjs';
+import {
+  escapeHtml,
+  formatGameDate,
+  getProtagonistInfo,
+  resolveHeroPortraitKey,
+  resolveCharacterPortraitUri,
+  findRegimentDef,
+  findFacilityDef,
+  getRegimentArtUri,
+  getFacilityArtUri,
+  outerSlotCapacity,
+  shortFacilityLabel,
+  formatSixStatEffect,
+  parseUnitProfile,
+  renderUnitProfileBadges,
+  sumTotalSquads,
+  signedGold,
+  ICONS,
+  SIX_STAT_ICONS,
+} from './format.mjs';
+
+const TABS = [
+  { id: 'overview', label: '人物与圣建', icon: ICONS.navHero },
+  { id: 'domains', label: '领地与税账', icon: ICONS.navDomain },
+  { id: 'army', label: '军籍与战阵', icon: ICONS.navArmy },
+  { id: 'manor', label: '行营与庄园', icon: ICONS.navCamp },
+  { id: 'quests', label: '任务与委托', icon: ICONS.navQuests },
+];
+
+const MEMO_PLACEHOLDER_RE = /^(无|暂无|none|null|n\/a|-|—|--)$/i;
+const MEMO_KNOWN_KEYS = new Set([
+  'row_id', 'id',
+  '任务名称', '标题', '名称', '事项',
+  '详细描述', '内容', '描述', '详情', '备忘',
+  '关联角色', '相关人物', '关联人物', '角色',
+  '任务时限', '时限', '期限',
+  '进度及后果', '进度', '后果', '状态',
+]);
+
+function cleanFieldText(val) {
+  if (val == null) return '';
+  if (typeof val === 'string') {
+    const s = val.trim();
+    return s && !MEMO_PLACEHOLDER_RE.test(s) ? s : '';
+  }
+  if (typeof val === 'number' || typeof val === 'boolean') {
+    return String(val);
+  }
+  if (Array.isArray(val)) {
+    return val.map(cleanFieldText).filter(Boolean).join('、');
+  }
+  if (typeof val === 'object') {
+    return Object.entries(val)
+      .map(([k, v]) => {
+        const text = cleanFieldText(v);
+        return text ? `${k}：${text}` : '';
+      })
+      .filter(Boolean)
+      .join('；');
+  }
+  return '';
+}
+
+function splitPeopleList(val) {
+  const raw = Array.isArray(val)
+    ? val.flatMap((v) => String(v ?? '').split(/[;；,，、/|]+/))
+    : String(val ?? '').split(/[;；,，、/|]+/);
+  const seen = new Set();
+  const list = [];
+  for (const part of raw) {
+    const name = cleanFieldText(part);
+    if (name && !seen.has(name)) {
+      seen.add(name);
+      list.push(name);
+    }
+  }
+  return list;
+}
+
+export function normalizeMemoEntry(m) {
+  if (typeof m === 'string') {
+    const text = cleanFieldText(m);
+    return {
+      rowId: null,
+      title: '',
+      body: text,
+      summaryNote: '',
+      characters: [],
+      deadline: '',
+      progress: '',
+      extras: [],
+    };
+  }
+  if (!m || typeof m !== 'object') {
+    return {
+      rowId: null,
+      title: '',
+      body: '',
+      summaryNote: '',
+      characters: [],
+      deadline: '',
+      progress: '',
+      extras: [],
+    };
+  }
+
+  const rawRowId = m.row_id ?? m.id ?? null;
+  const rowId = rawRowId != null && Number.isFinite(Number(rawRowId)) ? Number(rawRowId) : null;
+  const rawTitle = cleanFieldText(m.任务名称 ?? m.标题 ?? m.名称 ?? m.事项);
+  const rawBody = cleanFieldText(m.详细描述 ?? m.内容 ?? m.描述 ?? m.详情 ?? m.备忘);
+  const characters = splitPeopleList(m.关联角色 ?? m.相关人物 ?? m.关联人物 ?? m.角色);
+  const deadline = cleanFieldText(m.任务时限 ?? m.时限 ?? m.期限);
+  const progress = cleanFieldText(m.进度及后果 ?? m.进度 ?? m.后果 ?? m.状态);
+
+  const extras = [];
+  for (const [key, val] of Object.entries(m)) {
+    if (MEMO_KNOWN_KEYS.has(key)) continue;
+    const text = cleanFieldText(val);
+    if (text) extras.push({ key, value: text });
+  }
+
+  let title = '';
+  let body = '';
+  let summaryNote = '';
+
+  if (rawTitle && rawBody && rawTitle !== rawBody) {
+    if (rawTitle.length <= 26) {
+      title = rawTitle;
+      body = rawBody;
+    } else {
+      body = rawBody;
+      summaryNote = rawTitle;
+    }
+  } else if (rawTitle) {
+    if (rawTitle.length <= 26) {
+      title = rawTitle;
+    } else {
+      body = rawTitle;
+    }
+  } else if (rawBody) {
+    body = rawBody;
+  }
+
+  return {
+    rowId,
+    title,
+    body,
+    summaryNote,
+    characters,
+    deadline,
+    progress,
+    extras,
+  };
+}
+
+export function renderMemoItemHtml(m, idx = 0) {
+  const item = normalizeMemoEntry(m);
+  const num = item.rowId ?? idx + 1;
+  const numLabel = `#${String(num).padStart(2, '0')}`;
+  const hasContent =
+    item.title ||
+    item.body ||
+    item.summaryNote ||
+    item.deadline ||
+    item.progress ||
+    item.characters.length ||
+    item.extras.length;
+
+  return `
+    <article class="memo-card">
+      <div class="memo-card-head">
+        <div class="memo-card-lead">
+          <span class="memo-tag">备忘 ${escapeHtml(numLabel)}</span>
+          ${item.title ? `<strong class="memo-title">${escapeHtml(item.title)}</strong>` : ''}
+        </div>
+        ${item.deadline ? `<span class="hmi-badge warn memo-deadline">时限 · ${escapeHtml(item.deadline)}</span>` : ''}
+      </div>
+      ${item.body ? `<div class="memo-body">${escapeHtml(item.body)}</div>` : ''}
+      ${
+        item.summaryNote
+          ? `<div class="memo-context"><span class="memo-context-label">前情</span><span class="memo-context-text">${escapeHtml(item.summaryNote)}</span></div>`
+          : ''
+      }
+      ${
+        item.progress
+          ? `<div class="memo-progress"><span class="memo-progress-label">进度与后果</span><span class="memo-progress-text">${escapeHtml(item.progress)}</span></div>`
+          : ''
+      }
+      ${
+        item.extras.length
+          ? `<div class="memo-extras">${item.extras
+              .map(
+                (e) =>
+                  `<div class="memo-extra-row"><span class="memo-extra-key">${escapeHtml(e.key)}</span><span class="memo-extra-val">${escapeHtml(e.value)}</span></div>`
+              )
+              .join('')}</div>`
+          : ''
+      }
+      ${!hasContent ? '<div class="memo-empty">（空白备忘）</div>' : ''}
+      ${
+        item.characters.length
+          ? `<div class="memo-chars">${item.characters
+              .map((name) => `<span class="memo-char-chip">${escapeHtml(name)}</span>`)
+              .join('')}</div>`
+          : ''
+      }
+    </article>`;
+}
+
+function relationStanceClass(stance) {
+  const s = cleanFieldText(stance);
+  if (!s) return '';
+  if (/(亲近|友善|盟友|信赖|合作|效忠|同盟|和睦|有效|准募|已缔结)/.test(s)) return 'good';
+  if (/(敌对|仇视|交恶|戒备|紧张|冲突|冷淡|失效|已解除)/.test(s)) return 'dang';
+  if (/(中立|观望|审慎|试探|雇佣|暂离)/.test(s)) return 'norm';
+  return 'info';
+}
+
+function renderRelationItemHtml(n) {
+  const name = cleanFieldText(n?.名称) || '未命名关系';
+  const stance = cleanFieldText(n?.立场);
+  const presence = cleanFieldText(n?.存在状态);
+  const desc = cleanFieldText(n?.关系说明);
+  const chars = splitPeopleList(n?.关联角色);
+  const stanceCls = relationStanceClass(stance);
+  const showPresence = presence && presence !== '存续';
+  return `
+    <div class="relation-item">
+      <div class="relation-item-head">
+        <strong class="relation-name">${escapeHtml(name)}</strong>
+        <div class="badge-row">
+          ${stance ? `<span class="hmi-badge ${stanceCls}">${escapeHtml(stance)}</span>` : ''}
+          ${showPresence ? `<span class="hmi-badge norm">${escapeHtml(presence)}</span>` : ''}
+        </div>
+      </div>
+      ${desc ? `<div class="card-muted-text fangsong relation-desc">${escapeHtml(desc)}</div>` : ''}
+      ${
+        chars.length
+          ? `<div class="memo-chars is-compact">${chars
+              .map((c) => `<span class="memo-char-chip">${escapeHtml(c)}</span>`)
+              .join('')}</div>`
+          : ''
+      }
+    </div>`;
+}
+
+const STANCES = [
+  { id: 'assault', label: '猛攻冲阵' },
+  { id: 'hold', label: '固守待机' },
+  { id: 'flank', label: '侧翼包抄' },
+  { id: 'normal', label: '稳步接战' },
+  { id: 'retreat', label: '鸣金撤退' },
+];
+
+// 对应 560x350 像素底图的真实地基坐标
+const CAMP_SLOT_COORDS = [
+  [22, 52],
+  [78, 52],
+  [30.5, 79],
+  [69.5, 79],
+  [14, 67],
+  [86, 67],
+  [16, 36],
+  [84, 36],
+  [37, 65],
+  [63, 65],
+];
+
+const PORT_SLOT_COORDS = [
+  [13, 39], [87, 39], [13, 67], [32, 67], [68, 67],
+  [26, 31], [74, 31], [22, 52], [78, 52], [87, 67],
+];
+
+function lockedSlotHint(slotNo) {
+  if (slotNo <= 5) return '主建筑「大帐」升至 Lv.2 开放（或改建汉尼拔级陆地战舰）';
+  if (slotNo <= 6) return '主建筑「大帐」升至 Lv.3 开放（或改建汉尼拔级陆地战舰）';
+  if (slotNo <= 8) return '主建筑升为「汉尼拔级陆地战舰」Lv.1 开放（共 8 槽）';
+  return '主建筑升为「汉尼拔级陆地战舰」Lv.2 开放（满额 10 槽）';
+}
+
+function facilityBadgeCls(status) {
+  const s = String(status || '').trim();
+  if (s === '可用') return 'good';
+  if (s === '在建' || s === '检修') return 'norm';
+  if (s === '停工') return 'warn';
+  if (s === '受损') return 'dang';
+  return '';
+}
+
+const STANDARD_BUILD_DAYS = [0, 7, 10, 14, 20, 25, 30];
+
+function extractIsoDate(raw) {
+  const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(raw || '').trim());
+  return m ? m[1] : '0867-01-01';
+}
+
+function diffGameDays(fromIso, toIso) {
+  const a = Date.parse(fromIso);
+  const b = Date.parse(toIso);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return 0;
+  return Math.round((b - a) / 86400000);
+}
+
+function parseBuildTicket(row, curIsoDate) {
+  const m = /^目标Lv\.(\d)｜验收日(\d{4}-\d{2}-\d{2})｜(新建|升级)｜/.exec(String(row?.工程记录 || ''));
+  if (!m) return null;
+  const targetLv = Number(m[1]);
+  const dueDate = m[2];
+  const kind = m[3];
+  const daysLeft = diffGameDays(curIsoDate, dueDate);
+  return { targetLv, dueDate, kind, daysLeft };
+}
+
+function estimateBuildDuration(def, targetLv, builtRows, catalog) {
+  const baseDays = STANDARD_BUILD_DAYS[targetLv] || 7;
+  let speedRank = 0;
+  const helperId = def?.camp
+    ? targetLv > 1 && def.id !== 'baggage'
+      ? 'baggage'
+      : ''
+    : def?.id !== 'hm_workshop'
+      ? 'hm_workshop'
+      : '';
+  if (helperId && Array.isArray(builtRows)) {
+    for (const r of builtRows) {
+      if (r.设施状态 !== '可用') continue;
+      const d = findFacilityDef(catalog, r.设施名);
+      if (d?.id === helperId) {
+        speedRank = Math.max(speedRank, Math.ceil((Number(r.等级) || 1) / 2));
+      }
+    }
+  }
+  const pct = [0, 10, 15, 20][speedRank] || 0;
+  const days = Math.max(1, Math.ceil((baseDays * (100 - pct)) / 100));
+  return { baseDays, days, pct };
+}
+
+export class LedgerView {
+  constructor({
+    catalog,
+    art,
+    onAction,
+    onOpenDrawModal,
+    onOpenBattleModal,
+    onFocusSite,
+    isMappedPerson,
+    onInspectPerson,
+    onFillPrompt,
+    onTabChange,
+    onDismissBattle,
+    onPreviewRound,
+    onResetPreviewBattle,
+    openModal,
+    closeModal,
+  }) {
+    this.catalog = catalog;
+    this.art = art;
+    this.onAction = onAction;
+    this.onOpenDrawModal = onOpenDrawModal;
+    this.onOpenBattleModal = onOpenBattleModal;
+    this.onFocusSite = onFocusSite;
+    this.isMappedPerson = isMappedPerson;
+    this.onInspectPerson = onInspectPerson;
+    this.onFillPrompt = onFillPrompt;
+    this.onTabChange = onTabChange;
+    this.onDismissBattle = onDismissBattle;
+    this.onPreviewRound = onPreviewRound;
+    this.onResetPreviewBattle = onResetPreviewBattle;
+    this.openModal = openModal;
+    this.closeModal = closeModal;
+
+    this.winEl = document.getElementById('win-ledger');
+    this.tabsEl = document.getElementById('ledger-tabs');
+    this.contentEl = document.getElementById('ledger-content');
+    this.subdrawerEl = document.getElementById('ledger-subdrawer');
+    this.activeTab = 'overview';
+
+    // 军籍页招募目录展开态与左侧二级详情抽屉选中项
+    this.recruitOpen = false;
+    this.recruitFilter = 'common'; // 'common' | 'regional'
+    this.selectedArmyItem = null; // { kind: "active", rowId } | { kind: "catalog", name }
+
+    // 庄园/行营全景与右侧抽屉状态
+    this.manorSelected = 'slot:1'; // 'main' | 'slot:N'
+    this.manorDrawerOpen = true;
+    this.manorCatalogId = '';
+    this.courtPreview = null;
+
+    this._lastState = null;
+    this.hexiView = {};
+    this.battleStage = new BattleStageController();
+  }
+
+  setTab(id) {
+    if (TABS.some((t) => t.id === id)) {
+      if (this.activeTab !== id) this.selectedArmyItem = null;
+      this.activeTab = id;
+      if (id !== "army") {
+        this._hideSubdrawer();
+        this.battleStage.unmount();
+      }
+    }
+  }
+
+  pauseBattleStage() {
+    this.battleStage.unmount();
+  }
+
+  resetBattleStage() {
+    this.battleStage.unmount();
+    this.battleStage.reset();
+  }
+
+  hasSubdrawerOpen() {
+    return Boolean(this.subdrawerEl?.classList.contains("is-open"));
+  }
+
+  clearSubdrawer() {
+    this.selectedArmyItem = null;
+    this._hideSubdrawer();
+    if (this.activeTab === "army" && this._lastState) {
+      this.render(this._lastState);
+    }
+  }
+
+  _hideSubdrawer() {
+    if (!this.subdrawerEl) return;
+    this.subdrawerEl.classList.remove("is-open", "is-overlay");
+    this.subdrawerEl.setAttribute("aria-hidden", "true");
+    this.subdrawerEl.innerHTML = "";
+  }
+
+  syncSubdrawerPosition() {
+    if (!this.subdrawerEl || !this.winEl) return;
+    if (!this.subdrawerEl.classList.contains("is-open")) return;
+    const navShell = document.getElementById("ledger-drag-handle");
+    if (navShell) {
+      const navH = Math.ceil(navShell.getBoundingClientRect().height);
+      if (navH > 20) this.winEl.style.setProperty("--ledger-nav-h", `${navH}px`);
+    }
+    const rect = this.winEl.getBoundingClientRect();
+    const needOverlay = window.innerWidth <= 760 || rect.left < 396;
+    this.subdrawerEl.classList.toggle("is-overlay", needOverlay);
+  }
+
+  render(state) {
+    if (this._lastState?.save?.id !== state.save?.id ||
+        this._lastState?.options?.residence.courtStage !== state.options?.residence.courtStage) {
+      this.courtPreview = null;
+    }
+    this.manorContext = null;
+    this._lastState = state;
+    const { mode, save, options, busy, battlePlayback = null, canResetPreviewBattle = false, saveKey = '' } = state;
+    if (!save) return;
+    const inBattle = Boolean(save.battle);
+    if (inBattle && this.activeTab !== 'army') {
+      this.activeTab = 'army';
+    }
+
+    this.tabsEl.innerHTML = TABS.map((t) => {
+      let countHtml = '';
+      if (t.id === 'domains') {
+        const dl = options?.domainLimit;
+        const domCnt = save.tables?.domains?.length || 0;
+        const vasCnt = options?.vassalSummary?.count || save.vassals?.length || 0;
+        if (dl && (domCnt > 0 || vasCnt > 0)) {
+          countHtml = `<span class="nav-btn-count num ${dl.overLimit > 0 ? 'is-danger' : ''}" title="直辖 ${dl.current}/${dl.limit}${vasCnt ? ` · 封臣 ${vasCnt} 处` : ''}">${dl.current}/${dl.limit}</span>`;
+        } else if (domCnt > 0) {
+          countHtml = `<span class="nav-btn-count num">${domCnt}</span>`;
+        }
+      } else if (t.id === 'army') {
+        const squads = sumTotalSquads(save);
+        countHtml = inBattle
+          ? '<span class="nav-btn-count" style="background:var(--accent-seal);color:#fff">战中</span>'
+          : `<span class="nav-btn-count num">${squads}队</span>`;
+      } else if (t.id === 'manor') {
+        const built = save.tables?.facilities?.length || 0;
+        const camp = save.tables?.camp?.[0];
+        const cap = camp ? outerSlotCapacity(camp.主建筑, camp.主建筑等级) : 4;
+        countHtml = `<span class="nav-btn-count num">${built}/${cap}</span>`;
+      } else if (t.id === 'quests') {
+        const count = (save.tables?.quests?.length || 0) + (save.tables?.contracts?.length || 0);
+        if (count > 0) countHtml = `<span class="nav-btn-count num">${count}</span>`;
+      }
+      const active = this.activeTab === t.id;
+      return `<button type="button" role="tab" class="nav-btn" aria-pressed="${active}" data-tab="${t.id}">${t.icon}<span>${escapeHtml(t.label)}</span>${countHtml}</button>`;
+    }).join('');
+
+    this.tabsEl.onclick = (e) => {
+      const btn = e.target.closest('[data-tab]');
+      if (!btn) return;
+      if (this.activeTab !== btn.dataset.tab) this.selectedArmyItem = null;
+      this.activeTab = btn.dataset.tab;
+      this.render(this._lastState);
+      this.onTabChange?.(this.activeTab);
+    };
+
+    if (this.activeTab === 'overview') {
+      this.contentEl.innerHTML = this._renderOverview({ mode, save, options, busy, inBattle });
+    } else if (this.activeTab === 'domains') {
+      this.contentEl.innerHTML = this._renderDomains({ mode, save, options, busy, inBattle });
+    } else if (this.activeTab === 'army') {
+      this.contentEl.innerHTML = this._renderArmy({
+        mode,
+        save,
+        options,
+        busy,
+        inBattle,
+        battlePlayback,
+        canResetPreviewBattle,
+      });
+      const displayBattle = save.battle || (battlePlayback?.battle || null);
+      const stageMount = this.contentEl.querySelector('[data-battle-stage-mount]');
+      if (displayBattle && stageMount) {
+        this.battleStage.mount(stageMount);
+        this.battleStage.syncBattle(displayBattle, battlePlayback?.event || null);
+      } else {
+        this.battleStage.unmount();
+      }
+    } else if (this.activeTab === 'manor') {
+      this.contentEl.innerHTML = this._renderManor({ mode, save, options, busy, inBattle });
+      const scene = this.contentEl.querySelector('canvas[data-landscape]');
+      if (scene) drawEstate(scene, scene.dataset.landscape, options.residence.isPortSettlement);
+    } else {
+      this.contentEl.innerHTML = this._renderQuests({ mode, save, options, busy, inBattle });
+      mountHexi(this.contentEl.querySelector('.hexi-tree'), save.tables.strongholds, this.hexiView, {
+        vassals: options.strategy.fronts.changchun ? save.vassals : [],
+        openModal: this.openModal,
+        closeModal: this.closeModal,
+        art: this.art,
+        saveKey: saveKey || save.id || 'offline',
+      });
+    }
+
+    if (this.activeTab === 'army') {
+      this._renderArmySubdrawer({ mode, save, options, busy, inBattle });
+    } else {
+      this._hideSubdrawer();
+      this.battleStage.unmount();
+    }
+
+    this._bindContentEvents({ mode, save, options, busy });
+  }
+
+  /* =====================================================================
+     1. 人物与圣建（10 格六维刻度卡 + 三池召集 + 人物档案与行囊）
+     ===================================================================== */
+  _renderOverview({ mode, save, options, busy, inBattle }) {
+    const hero = getProtagonistInfo(save, this.catalog);
+    const portraitKey = resolveHeroPortraitKey(save, this.catalog, this.art);
+    const portraitUri = portraitKey ? this.art.portraits[portraitKey] : '';
+    const sixNames = this.catalog.stats || ['外交', '军事', '管理', '谋略', '学识', '勇武'];
+    const effects = options?.effects || {};
+    const holyCost = effects.holyBuildCost ?? 100;
+    const chars = save.tables?.characters || [];
+    const items = save.tables?.items || [];
+    const canAct = mode === 'live' && !busy && !inBattle;
+    const hpCls = hero.stamina >= 60 ? 'good' : hero.stamina >= 30 ? 'warn' : 'danger';
+    const stCls = hero.stress <= 35 ? 'port' : hero.stress <= 70 ? 'warn' : 'danger';
+
+    return `
+      <div class="panel-section">
+        <div class="data-card accent-left">
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            ${portraitUri ? `<img class="lord-portrait-frame" style="width:72px;height:92px" src="${portraitUri}" alt="${escapeHtml(hero.name)}">` : ''}
+            <div style="flex:1;min-width:0">
+              <div class="card-head" style="margin-bottom:4px">
+                <div>
+                  <div class="card-title" style="font-size:16px">${escapeHtml(hero.name)}</div>
+                  <div class="card-sub">${escapeHtml(hero.identity)} · ${escapeHtml(hero.gender)}${hero.age ? ` · ${escapeHtml(hero.age)}岁` : ''}</div>
+                </div>
+                <span class="hmi-badge gold">${escapeHtml(hero.location)}</span>
+              </div>
+              <div class="card-muted-text fangsong">${escapeHtml(hero.appearance)}</div>
+              ${hero.situation ? `<div class="card-body-text" style="margin-top:4px">近况：${escapeHtml(hero.situation)}</div>` : ''}
+              ${
+                hero.specialties.length
+                  ? `<div class="badge-row" style="margin-top:6px">
+                      ${hero.specialties
+                        .map((sp) => `<span class="hmi-badge info">${escapeHtml(sp.name)} <b class="num">${sp.value}</b></span>`)
+                        .join('')}
+                    </div>`
+                  : ''
+              }
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:9px">
+            <div class="meter-wrap">
+              <div class="meter-head"><span>体力</span><b class="num">${hero.stamina} / 100</b></div>
+              <div class="progress-bar"><div class="progress-fill ${hpCls}" style="width:${Math.max(0, Math.min(100, hero.stamina))}%"></div></div>
+            </div>
+            <div class="meter-wrap">
+              <div class="meter-head"><span>压力</span><b class="num">${hero.stress} / 100</b></div>
+              <div class="progress-bar"><div class="progress-fill ${stCls}" style="width:${Math.max(0, Math.min(100, hero.stress))}%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-section-title">
+          <span>基础六维 · ${escapeHtml(hero.name)}</span>
+          <span class="section-meta">常人基准 10 · 满值 30</span>
+        </div>
+        <div class="attr-grid">
+          ${sixNames
+            .map((k) => {
+              const val = Number(hero.sixStats[k] ?? 0);
+              const lit = Math.round(Math.max(0, Math.min(30, val)) / 3);
+              const pips = Array.from({ length: 10 }, (_, idx) => `<span class="attr-pip ${idx < lit ? 'is-on' : ''}"></span>`).join('');
+              const eff = formatSixStatEffect(k, val, effects);
+              return `
+                <div class="attr-card">
+                  <div class="attr-top">
+                    <span class="attr-name">${SIX_STAT_ICONS[k] || ''}${escapeHtml(k)}</span>
+                    <span class="attr-num num">${val}</span>
+                  </div>
+                  <div class="attr-pips">${pips}</div>
+                  ${eff ? `<div class="attr-effect">${escapeHtml(eff)}</div>` : ''}
+                </div>`;
+            })
+            .join('')}
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-section-title">
+          <span>召集 · 派遣 · 寻访</span>
+          <span class="section-meta num">港口圣建 ${holyCost} 金 · 初始好感 ${effects.holyBuildInitFavor ?? 20} / 信任 ${effects.holyBuildInitTrust ?? 25}</span>
+        </div>
+        <div class="grid-3">
+          <div class="data-card accent-left">
+            <div class="card-head"><div class="card-title">${ICONS.anchor} 港口圣建</div><span class="hmi-badge gold num">${holyCost}金</span></div>
+            <div class="card-muted-text" style="margin-bottom:8px">以资材举行圣建，迎接舰娘。学识享减免。</div>
+            <button type="button" class="strat-btn is-gold" style="width:100%" data-open-draw="ship" >开启圣建池</button>
+          </div>
+          <div class="data-card port-left">
+            <div class="card-head"><div class="card-title">格里芬支援</div><span class="hmi-badge info num">100金</span></div>
+            <div class="card-muted-text" style="margin-bottom:8px">委托格里芬派遣战术人形担任随队顾问。</div>
+            <button type="button" class="strat-btn is-primary" style="width:100%" data-open-draw="griffin" >选择派遣</button>
+          </div>
+          <div class="data-card accent-left">
+            <div class="card-head"><div class="card-title">罗德岛寻访</div><span class="hmi-badge gold num">100金</span></div>
+            <div class="card-muted-text" style="margin-bottom:8px">经商路书信联络流落旧大陆的泰拉干员。</div>
+            <button type="button" class="strat-btn is-primary" style="width:100%" data-open-draw="arknights" >干员寻访</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="data-card">
+          <div class="card-head"><div class="card-title">结识人物</div><span class="hmi-badge num">${chars.length} 位</span></div>
+          ${
+            chars.length
+              ? chars
+                  .map((c) => {
+                    const st = (save.tables?.stats || []).find((s) => s.角色姓名 === c.姓名) || {};
+                    const uri = resolveCharacterPortraitUri(c.姓名, this.catalog, this.art);
+                    const isHere = c.在场状态 === '在场';
+                    return `
+                      <div style="display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--border-light)">
+                        ${uri ? `<img src="${uri}" alt="${escapeHtml(c.姓名)}" style="width:38px;height:48px;object-fit:cover;object-position:top;border:1px solid var(--accent-gold);border-radius:3px;flex-shrink:0">` : ''}
+                        <div style="min-width:0;flex:1">
+                          <div style="display:flex;align-items:center;justify-content:space-between;gap:5px">
+                            <strong>${escapeHtml(c.姓名)}</strong>
+                            ${isShipRow(c) || this.isMappedPerson(c) ? `<button class="action-pill-btn" data-inspect-person="${escapeHtml(c.姓名)}">交涉</button>` : ''}
+                            <span class="hmi-badge ${isHere ? 'good' : ''}">${escapeHtml(c.在场状态 || '离场')}</span>
+                          </div>
+                          <div class="card-sub">${escapeHtml(c.一句话介绍 || c.角色类型 || '')}</div>
+                          <div class="badge-row" style="margin-top:4px">
+                            ${st.好感度 !== '' && st.好感度 !== undefined ? `<span class="hmi-badge gold num">好感 ${escapeHtml(st.好感度)}</span>` : ''}
+                            ${st.信任度 !== '' && st.信任度 !== undefined ? `<span class="hmi-badge info num">信任 ${escapeHtml(st.信任度)}</span>` : ''}
+                          </div>
+                        </div>
+                      </div>`;
+                  })
+                  .join('')
+              : '<div class="empty-state">尚未结识同行者，可通过圣建或正文行止结缘。</div>'
+          }
+        </div>
+
+        <div class="data-card">
+          <div class="card-head"><div class="card-title">随身行囊</div><span class="hmi-badge num">${items.length} 件</span></div>
+          ${
+            items.length
+              ? items
+                  .map(
+                    (it) => `
+                    <div style="padding:6px 0;border-top:1px dashed var(--border-light)">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                        <strong>${escapeHtml(it.物品名称)}</strong>
+                        <span class="hmi-badge gold num">×${escapeHtml(it.数量 ?? 1)} · ${escapeHtml(it.状态 || '')}</span>
+                      </div>
+                      ${it.描述 ? `<div class="card-muted-text fangsong" style="margin-top:2px">${escapeHtml(it.描述)}</div>` : ''}
+                    </div>`
+                  )
+                  .join('')
+              : '<div class="empty-state">行囊目前空空如也。</div>'
+          }
+        </div>
+      </div>
+    `;
+  }
+
+  /* =====================================================================
+     2. 领地与税账（原卡状态栏城市风评 + 民心控制双条）
+     ===================================================================== */
+  _renderDomains({ mode, save, options, busy, inBattle }) {
+    const domains = save.tables?.domains || [];
+    const optDomains = options?.domains || [];
+    const hero = getProtagonistInfo(save, this.catalog);
+    const f = options?.finance, last = save.lastSettlement;
+    if (!f) return '<div class="empty-state">请先重启独立后端以启用月度财政。</div>';
+    const dl = options?.domainLimit || null;
+    const vassals = options?.vassals || [];
+    const vs = options?.vassalSummary || null;
+    const canAct = mode === 'live' && !busy && !inBattle;
+    const canFeudal = !busy && !inBattle && !save.campaign;
+    const canFeudalLive = canAct && !save.campaign;
+
+    const item = (label, value, danger = false) =>
+      `<div class="kv-row"><span class="kv-k">${label}</span><b class="kv-v num${danger ? ' is-danger' : ''}">${signedGold(value)}</b></div>`;
+    const statement = `<div class="data-card accent-left" data-finance style="margin-bottom:10px">
+      <div class="card-head">
+        <div class="card-title">月度收支</div>
+        <div class="badge-row">
+          ${dl ? `<span class="hmi-badge ${dl.overLimit > 0 ? 'dang' : 'norm'} num" title="基础 ${dl.base} + 管理加成 ${dl.stewardshipBonus}${dl.manorBonus ? ` + 庄园/宫廷 ${dl.manorBonus}` : ''}">直辖 ${dl.current}/${dl.limit}</span>` : ''}
+          <span class="hmi-badge ${f.net < 0 ? 'dang' : 'good'}">结余 ${signedGold(f.net)}/月</span>
+        </div>
+      </div>
+      <div class="card-sub">${hero.gold < 0 ? `欠款 ${-hero.gold} 金 · 后续收入先抵扣欠款` : `库银 ${hero.gold} 金`} · 每月 1 日自动结算${vs && vs.count > 0 ? ` · 封臣 ${vs.count} 处（可动员 ${vs.totalLevySquads} 队）` : ''}</div>
+      ${f.overLimitLoss > 0
+        ? item('直辖月税（原额）', (f.directTax ?? f.tax) + f.overLimitLoss) + item(`超直辖上限折损（-${dl?.penaltyPct || 0}%）`, -f.overLimitLoss, true)
+        : item('直辖月税', f.directTax ?? f.tax)}
+      ${f.vassalTax ? item('封臣纳贡', f.vassalTax) : ''}
+      ${item('常备军维护', -f.maintenance)}
+      ${f.expedition ? item('出征加饷', -f.expedition) : ''}
+      ${f.march ? item(`行军补给 · ${f.supplies} 份`, -f.march) : ''}
+      ${f.siege ? item('围城开支', -f.siege) : ''}
+      <p class="card-muted-text">按当前领地、封臣和军籍估算。月初先恢复港区控制，再计税；封臣军平时军饷由封臣自理，军费按当月军令结算。</p>
+      ${last ? `<details><summary>上次月结 · ${escapeHtml(last.date)}　${signedGold(last.net)}</summary>
+      ${last.overLimitLoss > 0
+        ? item('直辖月税（原额）', (last.directTax ?? last.tax) + last.overLimitLoss) + item('超直辖上限折损', -last.overLimitLoss, true)
+        : item('直辖月税', last.directTax ?? last.tax)}
+      ${last.vassalTax ? item('封臣纳贡', last.vassalTax) : ''}
+      ${item('常备军维护', -last.maintenance)}${item('出征加饷', -last.expedition)}${item('行军补给', -last.march)}${item('围城开支', -last.siege)}${item('月结时余额', last.balance)}</details>` : ''}
+    </div>`;
+
+    const overLimitBanner = dl && dl.overLimit > 0
+      ? `<div class="domain-limit-alert" data-over-limit-alert>
+          <strong>直辖领地超限（${dl.current}/${dl.limit}）</strong>：超出 ${dl.overLimit} 处，所有直辖领地月税折减 <b class="num">-${dl.penaltyPct}%</b>（每月少收 <b class="num">${f.overLimitLoss || 0} 金</b>）。可将多余地产分封给麾下人物或交由当地自治以恢复满额税收。
+        </div>`
+      : '';
+
+    const routes = options?.trade || [];
+    const network = routes.length ? `<details class="trade-register">
+      <summary>商路簿 · ${routes.filter(n => n.links.length).length} 城通商</summary>
+      <p>同制城镇按距离接入商路。每座通商城镇月税加 1 金，不按线路叠加。易主后重新核定。</p>
+      ${routes.map(n => `<div class="trade-line"><b>${escapeHtml(n.name)} · ${n.system}</b><span>${escapeHtml(n.links.join('、') || '待接通')}</span></div>`).join('')}
+    </details>` : '';
+
+    const vassalsSection = this._renderVassalsSection({ mode, save, vassals, vs, dl, canFeudal, canFeudalLive });
+
+    if (!domains.length) {
+      return `${statement}${overLimitBanner}
+        <div class="data-card accent-left">
+          <div class="card-title">无地行旅 · 暂无直辖封邑</div>
+          <p class="card-muted-text fangsong" style="margin:6px 0 0">
+            当前身份尚无直辖领地税账。${save.role === 'adventurer' ? '可从军籍募兵，再在战略回合中集结、行军、入侵城镇或城市。' : '受封城池后，可在此查看每月税收并理顺民心与控制力。'}
+          </p>
+        </div>
+        ${vassalsSection}
+        ${network}
+      `;
+    }
+
+    return `${statement}${overLimitBanner}
+      <div class="panel-section-title">
+          <div>
+            <div class="card-title">直辖领地 · ${domains.length} 处</div>
+            <div class="stat-chip-row" style="margin-top:4px">
+              <span class="stat-chip">${SIX_STAT_ICONS.管理} 管理 <b class="num">${hero.sixStats.管理 ?? 10}</b></span>
+              ${dl ? `<span class="stat-chip num ${dl.overLimit > 0 ? 'is-danger' : 'is-port'}" title="基础 ${dl.base} + 管理加成 ${dl.stewardshipBonus}${dl.manorBonus ? ` + 庄园/宫廷 ${dl.manorBonus}` : ''}">直辖上限 ${dl.current}/${dl.limit}${dl.overLimit > 0 ? `（-${dl.penaltyPct}%）` : ''}</span>` : ''}
+              ${options?.effects?.taxModPct ? `<span class="stat-chip is-discount num">月税 ${options.effects.taxModPct>0?'+':''}${options.effects.taxModPct}%</span>` : ''}
+              ${options?.effects?.domainDiscountPct ? `<span class="stat-chip is-discount num">扩建 -${options.effects.domainDiscountPct}%</span>` : ''}
+            </div>
+          </div>
+      </div>
+      <div class="grid-2">
+        ${domains
+          .map((d) => {
+            const opt = optDomains.find((x) => x.rowId === d.row_id);
+            const scaleInfo = this.catalog.scales?.[String(d.领地规模)] || { name: `规模${d.领地规模}` };
+            const control = Number(d.控制力 ?? 0);
+            const opinion = Number(d.民众好感 ?? 0);
+            const sentiment = opt?.tax?.sentiment;
+            const node = opt?.settlement;
+            const upgradeCost = opt?.upgradeCost;
+            const opPct = Math.round(((opinion + 100) / 200) * 100);
+            const opCls = opinion >= 20 ? 'good' : opinion >= 0 ? 'port' : opinion >= -25 ? 'warn' : 'danger';
+            const ctrlCls = control >= 75 ? 'good' : control >= 45 ? 'warn' : 'danger';
+            const hasPenalty = (opt?.tax?.overLimitLoss || 0) > 0;
+            const canOpenGrant = canFeudal && Boolean(opt?.canGrant);
+            const grantTip = opt?.grantIssue || (save.campaign ? '出征期间不可分封地产' : '将此直辖地产分封予麾下人物或交由当地自治');
+
+            return `
+              <div class="data-card port-left" data-domain-row="${d.row_id}">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">${escapeHtml(d.领地名)} · ${escapeHtml(scaleInfo.name)}</div>
+                    <div class="card-sub">规模 Lv.${escapeHtml(d.领地规模)} · 繁荣 ${escapeHtml(d.繁荣度)}${sentiment?.prosperityLabel ? `（${escapeHtml(sentiment.prosperityLabel)}）` : ''}</div>
+                  </div>
+                  <div class="badge-row">
+                    <span class="hmi-badge ${hasPenalty ? 'dang' : 'gold'}" ${hasPenalty ? `title="原月税 +${opt.tax.rawTotal} 金，超直辖上限折减 -${opt.tax.overLimitPenaltyPct}%"` : ''}>月税 +${opt.tax.total} 金${hasPenalty ? `（原 ${opt.tax.rawTotal}）` : ''}</span>
+                    <button type="button" class="action-pill-btn" style="min-height:24px;padding:2px 7px;font-size:11px" data-focus-site="${escapeHtml(d.据点编号)}">定位</button>
+                  </div>
+                </div>
+
+                ${sentiment?.text ? `<div class="city-sentiment is-${escapeHtml(sentiment.tone || 'norm')}" style="margin-bottom:8px">“${escapeHtml(sentiment.text)}”</div>` : ''}
+
+                <div class="grid-2" style="margin-bottom:8px">
+                  <div class="meter-wrap">
+                    <div class="meter-head"><span>民心${sentiment?.opinionLabel ? `（${escapeHtml(sentiment.opinionLabel)}）` : ''}</span><b class="num">${opinion >= 0 ? '+' : ''}${opinion}</b></div>
+                    <div class="progress-bar"><div class="progress-fill ${opCls}" style="width:${opPct}%"></div></div>
+                  </div>
+                  <div class="meter-wrap">
+                    <div class="meter-head"><span>控制${sentiment?.controlLabel ? `（${escapeHtml(sentiment.controlLabel)}）` : ''}</span><b class="num">${control}/100</b></div>
+                    <div class="progress-bar"><div class="progress-fill ${ctrlCls}" style="width:${Math.max(0, Math.min(100, control))}%"></div></div>
+                  </div>
+                </div>
+
+                ${node ? (() => {
+                  const isPortEstate = node.estate === '港区' || node.system === '港区制';
+                  const estateLabel = isPortEstate ? '港区地产' : (node.estate && node.estate !== '无' && node.estate !== '未核' ? node.estate : '传统地产');
+                  return `<div class="trade-summary">
+                    <div class="trade-estate-row">
+                      <span class="hmi-badge ${isPortEstate ? 'port' : ''}">${escapeHtml(estateLabel)}</span>${isPortEstate && options.strategy ? `<span class="card-sub">每月初控制 +${options.strategy.portGain}，上限 100</span>` : ''}
+                      <b>${escapeHtml(node.system || node.government)}</b> · ${node.links.length ? '通商 +1 金/月' : node.urban ? '未通商' : '非城镇'}
+                    </div>
+                    ${node.links.length ? `<div>直达：${escapeHtml(node.links.join('、'))}</div>` : ''}
+                    ${opt?.canReform ? `<div class="badge-row">${['港区制', '共和制'].filter(t => t !== node.system).map(t => `<button type="button" class="strat-btn ${t === '港区制' ? 'is-gold' : ''}" data-act="reform" data-row-id="${d.row_id}" data-system="${t}" ${canAct ? '' : 'disabled'}>${t === '港区制' ? '改建地产为港区制' : '改行共和制' }</button>`).join('')}</div>` : (opt?.reformIssue ? `<div class="trade-issue">${escapeHtml(opt.reformIssue)}</div>` : '')}
+                  </div>`;
+                })() : ''}
+                <div class="kv-row"><span class="kv-k">上次结账</span><span class="kv-v num">${escapeHtml(d.已结日期)}</span></div>
+                <div class="badge-row" style="margin-top:8px">
+                  <button type="button" class="strat-btn" data-act="govern" data-row-id="${d.row_id}" data-mode="pacify" ${canAct ? '' : 'disabled'}>整饬治安</button>
+                  <button type="button" class="strat-btn" data-act="govern" data-row-id="${d.row_id}" data-mode="appease" ${canAct ? '' : 'disabled'}>巡城安民</button>
+                  ${upgradeCost ? `<button type="button" class="strat-btn is-primary" data-act="upgrade" data-row-id="${d.row_id}" ${canAct ? '' : 'disabled'}>扩建（${upgradeCost}金）</button>` : ''}
+                  <button type="button" class="strat-btn is-gold" data-open-grant="domain" data-row-id="${d.row_id}" title="${escapeHtml(grantTip)}" ${canOpenGrant ? '' : 'disabled'}>分封地产</button>
+                </div>
+                ${opt && !opt.canGrant && opt.grantIssue ? `<div class="domain-grant-hint">${escapeHtml(opt.grantIssue)}</div>` : ''}
+              </div>`;
+          })
+          .join('')}
+      </div>
+      ${vassalsSection}
+      ${network}
+    `;
+  }
+
+  _renderVassalsSection({ save, vassals, vs, dl, canFeudal, canFeudalLive }) {
+    if (!vassals || !vassals.length) return '';
+    const summary = vs || {
+      count: vassals.length,
+      autonomousCount: vassals.filter((v) => v.kind === 'autonomous').length,
+      characterCount: vassals.filter((v) => v.kind === 'character').length,
+      grossTax: vassals.reduce((s, v) => s + (v.grossTax || 0), 0),
+      tributeTax: vassals.reduce((s, v) => s + (v.tributeTax || 0), 0),
+      totalLevySquads: vassals.reduce((s, v) => s + (v.levySquads || 0), 0),
+      totalLevyMen: vassals.reduce((s, v) => s + (v.levyMen || 0), 0),
+      raisedSquads: vassals.filter((v) => v.levyRaised).reduce((s, v) => s + (v.levySquads || 0), 0),
+    };
+    const willOverLimit = dl ? dl.current + 1 > dl.limit : false;
+    return `
+      <div class="panel-section-title" style="margin-top:14px" data-vassals-section>
+        <div>
+          <div class="card-title">封臣与自治领 · ${summary.count} 处</div>
+          <div class="stat-chip-row" style="margin-top:4px">
+            ${summary.characterCount ? `<span class="stat-chip">具名封臣 <b class="num">${summary.characterCount}</b></span>` : ''}
+            ${summary.autonomousCount ? `<span class="stat-chip">当地自治 <b class="num">${summary.autonomousCount}</b></span>` : ''}
+            <span class="stat-chip is-discount num">封臣纳贡 +${summary.tributeTax} 金/月（月产 ${summary.grossTax} 金）</span>
+            <span class="stat-chip is-port num">可动员 ${summary.totalLevySquads} 队 / ${summary.totalLevyMen} 人${summary.raisedSquads ? ` · 已征召 ${summary.raisedSquads} 队` : ''}</span>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        ${vassals.map((v) => {
+          const isChar = v.kind === 'character';
+          const avatarUri = isChar ? resolveCharacterPortraitUri(v.holder, this.catalog, this.art) : '';
+          const officerClean = String(v.localOfficer || '').replace(/〔[^〕]+〕/g, '').trim();
+          const specialTag = v.hasSpecial && v.specialBuilding && v.specialBuilding !== '未核' && v.specialBuilding !== '无'
+            ? ` · ${v.specialBuilding}` : '';
+          const revokeTip = !v.canRevoke
+            ? '当前身份不可收回封地'
+            : save.campaign
+              ? '出征期间不可收回封地'
+              : willOverLimit
+                ? `收回后直辖将变为 ${dl.current + 1}/${dl.limit}（超出直辖上限）`
+                : '收回封地并纳入直辖税账';
+          return `
+            <div class="data-card accent-left vassal-card" data-vassal-code="${escapeHtml(v.code)}">
+              <div class="card-head" style="margin-bottom:0">
+                <div>
+                  <div class="card-title">${escapeHtml(v.name)} · ${escapeHtml(v.siteKind)}</div>
+                  <div class="card-sub">规模 Lv.${v.scale} · 繁荣 ${v.prosperity} · 发展度 <b class="num">${v.devScore}</b>（${escapeHtml(v.devLabel)}）${v.hasPort ? ' · 港区制' : ''}${escapeHtml(specialTag)}</div>
+                </div>
+                <div class="badge-row">
+                  <span class="hmi-badge gold num">纳贡 +${v.tributeTax} 金/月</span>
+                  <button type="button" class="action-pill-btn" style="min-height:24px;padding:2px 7px;font-size:11px" data-focus-site="${escapeHtml(v.code)}">定位</button>
+                </div>
+              </div>
+
+              <div class="vassal-holder-bar">
+                ${isChar && avatarUri
+                  ? `<img class="vassal-avatar" src="${avatarUri}" alt="${escapeHtml(v.holder)}" draggable="false">`
+                  : `<span class="vassal-seal">${isChar ? escapeHtml(v.holder.slice(0, 1)) : '自治'}</span>`}
+                <div class="vassal-holder-copy">
+                  <div class="vassal-holder-name">
+                    <span>${escapeHtml(v.holder)}</span>
+                    <span class="hmi-badge ${isChar ? 'port' : 'norm'}">${isChar ? '具名封臣' : '当地自治'}</span>
+                    <span class="hmi-badge">${escapeHtml(v.government)}</span>
+                  </div>
+                  <div class="vassal-holder-sub">
+                    综合 <b class="num">${v.overallScore}</b>（治政 ${v.govScore} · 军事 ${v.milScore}）· ${isChar ? `好感 ${v.favor} / 信任 ${v.trust}` : `纳贡率 ${v.taxRatePct}%${officerClean ? ` · 地方官署（原${escapeHtml(officerClean)}）` : ''}`}
+                  </div>
+                </div>
+              </div>
+
+              <div class="vassal-metrics">
+                <div class="vassal-metric-box">
+                  <div class="vassal-metric-k">封臣税核算</div>
+                  <div class="vassal-metric-v num">月产 ${v.grossTax} 金 × ${v.taxRatePct}% → +${v.tributeTax} 金</div>
+                  <div class="vassal-metric-sub">治政修正 ${v.govModPct >= 0 ? '+' : ''}${v.govModPct}%${v.tradeIncome ? ` · 通商 +${v.tradeIncome} 金` : ''}</div>
+                </div>
+                <div class="vassal-metric-box">
+                  <div class="vassal-metric-k">动员兵力</div>
+                  <div class="vassal-metric-v num">${v.levySquads} 队（${v.levyMen} 人）· ${escapeHtml(v.levyUnit)}</div>
+                  <div class="vassal-metric-sub">${v.levyRaised ? `已征召入籍（${escapeHtml(v.levyRegimentStatus || '驻守')}）` : (v.levySquads > 0 ? '未征召 · 平时 0 维护' : '发展度不足，暂不可动员')}</div>
+                </div>
+              </div>
+
+              <div class="badge-row">
+                ${v.levyRaised
+                  ? `<button type="button" class="strat-btn" data-act="vassal_levy" data-code="${escapeHtml(v.code)}" data-mode="dismiss" ${canFeudalLive ? '' : 'disabled'}>解散封臣军</button>`
+                  : `<button type="button" class="strat-btn is-primary" data-act="vassal_levy" data-code="${escapeHtml(v.code)}" data-mode="raise" ${canFeudalLive && v.canRaiseLevy && v.levySquads > 0 ? '' : 'disabled'}>征召封臣军（${v.levySquads}队）</button>`}
+                <button type="button" class="strat-btn is-gold" data-open-grant="vassal" data-code="${escapeHtml(v.code)}" ${canFeudal && v.canReassign ? '' : 'disabled'}>改封</button>
+                <button type="button" class="strat-btn" data-act="revoke" data-code="${escapeHtml(v.code)}" title="${escapeHtml(revokeTip)}" ${canFeudalLive && v.canRevoke ? '' : 'disabled'}>收回直辖</button>
+              </div>
+            </div>`;
+        }).join('')}
+      </div>`;
+  }
+
+  _openGrantModal({ kind, rowId = null, code = '' }) {
+    if (typeof this.openModal !== 'function' || !this._lastState) return;
+    const { mode, save, options } = this._lastState;
+    const candidates = options?.grantCandidates || [];
+    const dl = options?.domainLimit || null;
+    let title = '';
+    let subtitle = '';
+    let estimates = {};
+    let currentKey = '';
+    const isDomainGrant = kind === 'domain';
+
+    if (isDomainGrant) {
+      const dom = (save?.tables?.domains || []).find((d) => Number(d.row_id) === Number(rowId));
+      const opt = (options?.domains || []).find((x) => Number(x.rowId) === Number(rowId));
+      if (!dom || !opt) return;
+      title = `分封直辖地产 · ${dom.领地名}`;
+      const afterCur = dl ? Math.max(0, dl.current - 1) : 0;
+      const limitNote = dl
+        ? (dl.overLimit > 0
+          ? `分封后直辖由 ${dl.current}/${dl.limit} 降至 ${afterCur}/${dl.limit}${afterCur <= dl.limit ? '（消除超限税损）' : ''}`
+          : `当前直辖 ${dl.current}/${dl.limit}，分封后为 ${afterCur}/${dl.limit}`)
+        : '';
+      subtitle = `规模 Lv.${dom.领地规模} · 繁荣 ${dom.繁荣度} · 当前直辖月税 +${opt.tax?.total ?? 0} 金${limitNote ? ` · ${limitNote}` : ''}`;
+      estimates = opt.grantEstimates || {};
+    } else {
+      const vas = (options?.vassals || []).find((v) => v.code === code);
+      if (!vas) return;
+      title = `改封封臣领地 · ${vas.name}`;
+      subtitle = `现由【${vas.holder}】治理 · 发展度 ${vas.devScore}（${vas.devLabel}）· 当前纳贡 +${vas.tributeTax} 金/月、可动员 ${vas.levySquads} 队`;
+      estimates = vas.estimates || {};
+      currentKey = vas.kind === 'autonomous' ? '__autonomous__' : vas.holder;
+    }
+
+    const isLive = mode === 'live';
+    const html = `
+      <div class="grant-modal" data-grant-modal>
+        <div class="grant-modal-hd">
+          <div>
+            <div class="grant-modal-title">${escapeHtml(title)}</div>
+            <div class="grant-modal-sub">${escapeHtml(subtitle)}</div>
+          </div>
+          <button type="button" class="ck-win-btn is-close" data-grant-close aria-label="关闭分封弹窗">✕</button>
+        </div>
+        <div class="card-muted-text" style="margin:0">
+          受封者的<strong>治政分</strong>（管理/学识/外交）与<strong>军事分</strong>（军事/勇武/谋略）结合聚落发展度决定该领地的月产税、封臣纳贡与可动员兵力；舰娘受封城市或城镇时自动推行<strong>港区制</strong>。
+        </div>
+        <div class="grant-cand-list">
+          ${candidates.map((c) => {
+            const est = estimates[c.id];
+            const isChar = c.kind === 'character';
+            const isCurrent = Boolean(currentKey && c.id === currentKey);
+            const avatarUri = isChar ? resolveCharacterPortraitUri(c.name, this.catalog, this.art) : '';
+            const btnLabel = isCurrent
+              ? '当前治主'
+              : !isLive
+                ? '预览模式仅可查看'
+                : isChar
+                  ? (isDomainGrant ? `分封予 ${c.name}` : `改封予 ${c.name}`)
+                  : '交由当地自治';
+            return `
+              <div class="grant-cand ${isCurrent ? 'is-current' : ''}" data-grant-cand="${escapeHtml(c.id)}">
+                <div class="grant-cand-top">
+                  <div class="grant-cand-id">
+                    ${isChar && avatarUri
+                      ? `<img class="vassal-avatar" src="${avatarUri}" alt="${escapeHtml(c.name)}" draggable="false">`
+                      : `<span class="vassal-seal">${isChar ? escapeHtml(c.name.slice(0, 1)) : '自治'}</span>`}
+                    <div class="vassal-holder-copy">
+                      <div class="vassal-holder-name">
+                        <span>${escapeHtml(c.name)}</span>
+                        <span class="hmi-badge ${isChar ? 'port' : 'norm'}">${escapeHtml(c.roleType || (isChar ? '人物' : '地方自治'))}</span>
+                        ${c.isShip ? '<span class="hmi-badge gold">舰娘 · 自动港区制</span>' : ''}
+                        ${c.holdingCount ? `<span class="hmi-badge num">现领 ${c.holdingCount} 处</span>` : ''}
+                      </div>
+                      <div class="vassal-holder-sub">
+                        综合 <b class="num">${c.overallScore}</b>（治政 ${c.govScore} · 军事 ${c.milScore}）· 管理 ${c.stats?.管理 ?? '-'} / 军事 ${c.stats?.军事 ?? '-'} / 外交 ${c.stats?.外交 ?? '-'}
+                        ${isChar ? ` · 好感 ${c.favor} / 信任 ${c.trust}` : ' · 固定纳贡 20%'}
+                      </div>
+                    </div>
+                  </div>
+                  <button type="button" class="strat-btn ${isCurrent ? '' : 'is-gold'}" data-grant-confirm="${escapeHtml(c.id)}" data-grant-kind="${escapeHtml(c.kind)}" ${isCurrent || !isLive ? 'disabled' : ''}>${escapeHtml(btnLabel)}</button>
+                </div>
+                ${est ? `
+                  <div class="grant-cand-est">
+                    <div class="vassal-metric-box">
+                      <div class="vassal-metric-k">预计税收与纳贡</div>
+                      <div class="vassal-metric-v num">月产 ${est.grossTax} 金 × ${est.taxRatePct}% → +${est.tributeTax} 金/月</div>
+                    </div>
+                    <div class="vassal-metric-box">
+                      <div class="vassal-metric-k">预计可动员兵力</div>
+                      <div class="vassal-metric-v num">${est.levySquads} 队（${est.levyMen} 人）· ${escapeHtml(est.levyUnit)}</div>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>`;
+          }).join('')}
+        </div>
+        <div class="grant-modal-foot">
+          <span class="card-muted-text" style="margin:0">${isDomainGrant ? '具名受封好感 +10、信任 +6。' : '改封后新封臣好感 +8、信任 +5；原具名封臣好感 -8、信任 -4。'}</span>
+          <button type="button" class="strat-btn" data-grant-close>取消</button>
+        </div>
+      </div>`;
+
+    this.openModal(html, (sheet) => {
+      sheet.scrollTop = 0;
+      sheet.querySelectorAll('[data-grant-close]').forEach((btn) => {
+        btn.onclick = () => this.closeModal?.();
+      });
+      sheet.querySelectorAll('[data-grant-confirm]').forEach((btn) => {
+        btn.onclick = () => {
+          if (btn.disabled) return;
+          const candId = btn.dataset.grantConfirm;
+          const candKind = btn.dataset.grantKind;
+          const payload = isDomainGrant
+            ? { rowId: Number(rowId) }
+            : { code };
+          if (candKind === 'autonomous' || candId === '__autonomous__') {
+            payload.targetType = 'autonomous';
+          } else {
+            payload.targetType = 'character';
+            payload.holder = candId;
+          }
+          this.closeModal?.();
+          this.onAction?.('grant', payload);
+        };
+      });
+    });
+  }
+
+  /* =====================================================================
+     3. 军籍与战阵（三列紧凑兵团小块 + 左侧推出二级详情介绍抽屉 + 战中回合面板）
+     ===================================================================== */
+  _renderTileMiniStats(defOrStr) {
+    const p = parseUnitProfile(defOrStr);
+    const parts = [];
+    if (p.atk > 0) parts.push(`<span class="army-tile-stat is-atk num" title="攻击力 ${p.atk}">${ICONS.sword}${p.atk}</span>`);
+    if (p.def > 0) parts.push(`<span class="army-tile-stat is-def num" title="韧性 ${p.def}">${ICONS.shield}${p.def}</span>`);
+    if (p.siege > 0) parts.push(`<span class="army-tile-stat is-siege num" title="攻城效率 ${p.siege}">${ICONS.siege}${p.siege}</span>`);
+    return parts.length ? `<div class="army-tile-stats">${parts.join('')}</div>` : '';
+  }
+
+  _renderArmy({ mode, save, options, busy, inBattle, battlePlayback = null, canResetPreviewBattle = false }) {
+    const regiments = save.tables?.regiments || [];
+    const optRegs = options?.regiments || [];
+    const totalSquads = sumTotalSquads(save);
+    const canAct = mode === 'live' && !busy && !inBattle && !save.campaign;
+    const displayBattle = save.battle || (battlePlayback?.battle || null);
+    const isFinishedView = !save.battle && Boolean(battlePlayback?.finished && battlePlayback?.battle);
+    const isPreviewBattle = Boolean(save.battle) && mode !== 'live';
+    const canRound = !busy && Boolean(save.battle) && (mode === 'live' || isPreviewBattle);
+
+    const battleHtml = displayBattle
+      ? this._renderBattleSection(displayBattle, {
+          canRound,
+          isFinishedView,
+          isPreviewBattle,
+          battlePlayback,
+          canResetPreviewBattle,
+          busy,
+        })
+      : '';
+
+    const allCatalog = this.catalog.regiments || [];
+    const commonList = allCatalog.filter((u) => u.tier === 'common');
+    const regionalList = allCatalog.filter((u) => u.tier === 'regional');
+    const eligMap = new Map(optRegs.map((o) => [o.name, o]));
+    const getElig = (u) => eligMap.get(u.name) ?? { name: u.name, cost: u.cost, ok: u.tier === 'common', reason: u.tier === 'common' ? '各地可募' : '' };
+    const availRegional = regionalList.filter((u) => getElig(u).ok).length;
+    const activeRecruitList = this.recruitFilter === 'regional' ? regionalList : commonList;
+
+    // 校验已选兵团是否仍有效
+    if (this.selectedArmyItem?.kind === 'active') {
+      const stillExists = regiments.some((r) => Number(r.row_id) === Number(this.selectedArmyItem.rowId));
+      if (!stillExists) this.selectedArmyItem = null;
+    } else if (this.selectedArmyItem?.kind === 'catalog') {
+      const stillExists = allCatalog.some((u) => u.name === this.selectedArmyItem.name);
+      if (!stillExists) this.selectedArmyItem = null;
+    }
+
+    const recruitDrawerHtml = this.recruitOpen
+      ? `
+      <div class="panel-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <div class="badge-row">
+            <button type="button" class="action-pill-btn ${this.recruitFilter === 'common' ? 'is-active' : ''}" data-recruit-filter="common">通用常备兵 (${commonList.length})</button>
+            <button type="button" class="action-pill-btn ${this.recruitFilter === 'regional' ? 'is-active' : ''}" data-recruit-filter="regional">地域特色精锐 (${availRegional}/${regionalList.length} 可募)</button>
+          </div>
+          <span class="section-meta">${this.recruitFilter === 'common' ? '点击兵种在左侧查看详情与募兵' : '点击查看详情，地域兵种按驻地招募（现役可随时扩编）'}</span>
+        </div>
+        <div class="army-tile-grid">
+          ${activeRecruitList
+            .map((rc) => {
+              const artUri = getRegimentArtUri(this.catalog, this.art, rc.name);
+              const elig = getElig(rc);
+              const isSel = this.selectedArmyItem?.kind === 'catalog' && this.selectedArmyItem.name === rc.name;
+              return `
+                <button type="button" class="army-tile ${elig.ok ? '' : 'is-locked'} ${isSel ? 'is-selected' : ''}" data-army-select="catalog" data-unit-name="${escapeHtml(rc.name)}" aria-pressed="${isSel}" title="点击在左侧查看「${escapeHtml(rc.name)}」详情">
+                  <div class="army-tile-media">
+                    ${artUri ? `<img class="army-tile-art" src="${artUri}" alt="${escapeHtml(rc.name)}" draggable="false">` : ''}
+                    <div class="army-tile-overlay">
+                      <span class="army-tile-tag is-class">${escapeHtml(rc.unitClass)}</span>
+                      ${
+                        elig.ok
+                          ? `<span class="army-tile-tag is-squad num">${elig.cost}金</span>`
+                          : `<span class="army-tile-tag is-locked-pill">${ICONS.lock}</span>`
+                      }
+                    </div>
+                  </div>
+                  <div class="army-tile-body">
+                    <div class="army-tile-name">${escapeHtml(rc.name)}</div>
+                    <div class="army-tile-sub">${escapeHtml(rc.region)}</div>
+                    ${this._renderTileMiniStats(rc)}
+                  </div>
+                </button>`;
+            })
+            .join('')}
+        </div>
+      </div>`
+      : '';
+
+    const activeRegsHtml = regiments.length
+      ? `<div class="army-tile-grid">${regiments
+          .map((r) => {
+            const vassalMeta = this._parseVassalRegiment(r);
+            const baseName = vassalMeta?.unitName || r.兵团名;
+            const def = findRegimentDef(this.catalog, baseName);
+            const artUri = getRegimentArtUri(this.catalog, this.art, baseName);
+            const st = String(r.状态 || '驻守');
+            const stCls = st === '驻守' ? 'is-good' : st === '参战' ? 'is-dang' : st === '在途' ? 'is-gold' : 'is-norm';
+            const isSel = this.selectedArmyItem?.kind === 'active' && Number(this.selectedArmyItem.rowId) === Number(r.row_id);
+            const subMeta = [vassalMeta ? '封臣征召 · 0维护' : r.兵种类别, r.驻防位置 || '随营'].filter(Boolean).join(' · ');
+            return `
+              <button type="button" class="army-tile ${isSel ? 'is-selected' : ''}" data-army-select="active" data-row-id="${r.row_id}" aria-pressed="${isSel}" title="点击在左侧查看「${escapeHtml(r.兵团名)}」详情与调令">
+                <div class="army-tile-media">
+                  ${artUri ? `<img class="army-tile-art" src="${artUri}" alt="${escapeHtml(r.兵团名)}" draggable="false">` : ''}
+                  <div class="army-tile-overlay">
+                    <span class="army-tile-tag is-squad num">${escapeHtml(r.队数)}队</span>
+                    ${vassalMeta ? '<span class="army-tile-tag is-vassal">封臣军</span>' : ''}
+                    <span class="army-tile-tag ${stCls}">${escapeHtml(st)}</span>
+                  </div>
+                </div>
+                <div class="army-tile-body">
+                  <div class="army-tile-name">${escapeHtml(r.兵团名)}</div>
+                  <div class="army-tile-sub">${escapeHtml(subMeta)}</div>
+                  ${this._renderTileMiniStats(def || r.攻防特性)}
+                </div>
+              </button>`;
+          })
+          .join('')}</div>`
+      : '<div class="empty-state">当前尚无在编常备兵团，可展开上方「募兵名录」招募。</div>';
+
+    return `
+      ${battleHtml}
+      ${save.campaign && !inBattle ? '<p class="card-sub">出征中，请在上方「战略回合」下令。收兵后可募兵、调防和演武。</p>' : ''}
+
+      <div class="data-card accent-left" style="margin-bottom:10px">
+        <div class="card-head" style="margin-bottom:0">
+          <div>
+            <div class="card-title">常备军籍 · <span class="num" style="color:var(--accent-gold)">${totalSquads} 队</span></div>
+            <div class="card-sub">共 ${regiments.length} 支兵团${options?.effects?.armyModPct ? ` · 军事加成 +${options.effects.armyModPct}%` : ''}</div>
+          </div>
+          <div class="badge-row">
+            <button type="button" class="strat-btn ${this.recruitOpen ? 'is-primary' : ''}" data-toggle-recruit>${this.recruitOpen ? '收起募兵名录 ▴' : '展开募兵名录 ▾'}</button>
+            <button type="button" class="strat-btn is-gold" data-open-battle="practice" ${canAct ? '' : 'disabled'}>校场演武</button>
+            <button type="button" class="strat-btn" data-open-battle="skirmish" ${canAct ? '' : 'disabled'}>临阵交锋</button>
+          </div>
+        </div>
+        ${options?.vassalSummary?.count > 0 ? `
+          <div class="army-vassal-banner">
+            <span>封臣可动员预备兵力：<b class="num">${options.vassalSummary.totalLevySquads} 队（${options.vassalSummary.totalLevyMen} 人）</b> · 已征召 <b class="num">${options.vassalSummary.raisedSquads} 队</b>（平时 0 维护）</span>
+            <button type="button" class="action-pill-btn" data-jump-tab="domains">前往领地征召</button>
+          </div>
+        ` : ''}
+      </div>
+
+      ${recruitDrawerHtml}
+
+      <div class="panel-section-title">
+        <span>现役兵团</span>
+        <span class="section-meta">点击小块在左侧展开详册 · 共 <span class="num">${regiments.length}</span> 支 / <span class="num">${totalSquads}</span> 队</span>
+      </div>
+      ${activeRegsHtml}
+    `;
+  }
+
+  _parseVassalRegiment(reg) {
+    if (!reg) return null;
+    const remark = String(reg.备注 || '');
+    const m = /【封臣征召:([^|】]+)(?:\|([^】]+))?】/.exec(remark);
+    if (m) return { code: m[1], unitName: m[2] || '' };
+    if (String(reg.兵团名 || '').startsWith('封臣军·')) {
+      return { code: '', unitName: String(reg.兵种类别 || '') };
+    }
+    return null;
+  }
+
+  _renderArmySubdrawer({ mode, save, options, busy, inBattle }) {
+    if (!this.subdrawerEl) return;
+    if (!this.selectedArmyItem) {
+      this._hideSubdrawer();
+      return;
+    }
+    const regiments = save.tables?.regiments || [];
+    const optRegs = options?.regiments || [];
+    const allCatalog = this.catalog.regiments || [];
+    const eligMap = new Map(optRegs.map((o) => [o.name, o]));
+    const getElig = (u) => eligMap.get(u.name) ?? { name: u.name, cost: u.cost, ok: u.tier === 'common', reason: u.tier === 'common' ? '各地可募' : '' };
+    const canAct = mode === 'live' && !busy && !inBattle && !save.campaign;
+
+    let html = '';
+    if (this.selectedArmyItem.kind === 'active') {
+      const r = regiments.find((item) => Number(item.row_id) === Number(this.selectedArmyItem.rowId));
+      if (!r) {
+        this.selectedArmyItem = null;
+        this._hideSubdrawer();
+        return;
+      }
+      const vassalMeta = this._parseVassalRegiment(r);
+      const baseName = vassalMeta?.unitName || r.兵团名;
+      const def = findRegimentDef(this.catalog, baseName);
+      const artUri = getRegimentArtUri(this.catalog, this.art, baseName);
+      const st = String(r.状态 || '驻守');
+      const stCls = st === '驻守' ? 'is-good' : st === '参战' ? 'is-dang' : st === '在途' ? 'is-gold' : 'is-norm';
+      const elig = !vassalMeta && def ? getElig(def) : { ok: false, cost: 0, reason: vassalMeta ? '封臣征召军不可扩编' : '' };
+      const note = r.备注 || def?.note || '暂无详细兵志记载。';
+      const leaderName = r.领队 ? r.领队 : '前锋';
+      const garrisonLoc = r.驻防位置 ? r.驻防位置 : '营地';
+      const orderText = `我传令${leaderName}率领${r.队数}队${r.兵团名}自${garrisonLoc}出发执行任务。`;
+      html = `
+        <div class="subdrawer-hd">
+          <div class="subdrawer-hd-copy">
+            <span class="subdrawer-eyebrow">${vassalMeta ? '封臣征召军 · 平时 0 维护' : '现役兵团 · 军籍详册'}</span>
+            <div class="subdrawer-title">${escapeHtml(r.兵团名)}</div>
+          </div>
+          <button type="button" class="ck-win-btn is-close" data-subdrawer-close title="收起兵团详册（Esc）" aria-label="收起兵团详册">✕</button>
+        </div>
+        <div class="subdrawer-body">
+          <div class="subdrawer-hero">
+            ${artUri ? `<img src="${artUri}" alt="${escapeHtml(r.兵团名)}" draggable="false">` : ''}
+            <div class="subdrawer-hero-top">
+              <span class="strat-unit-pill is-class">${escapeHtml(r.兵种类别)}</span>
+              <div class="strat-unit-badges">
+                <span class="strat-unit-pill is-squad num">${escapeHtml(r.队数)} 队</span>
+                <span class="strat-unit-pill ${stCls}">${escapeHtml(st)}</span>
+              </div>
+            </div>
+            <div class="subdrawer-hero-bottom">
+              ${renderUnitProfileBadges(def || r.攻防特性)}
+            </div>
+          </div>
+          <div class="subdrawer-kv-grid">
+            <div class="subdrawer-kv-item">
+              <span>现任领队</span>
+              <strong>${escapeHtml(r.领队 ? r.领队 : '未指定')}</strong>
+            </div>
+            <div class="subdrawer-kv-item">
+              <span>驻防位置</span>
+              <strong>${escapeHtml(r.驻防位置 ? r.驻防位置 : '随营')}</strong>
+            </div>
+            <div class="subdrawer-kv-item">
+              <span>${vassalMeta ? '编制来源' : '所属地域 / 谱系'}</span>
+              <strong>${escapeHtml(vassalMeta ? '封臣应征兵团' : (def?.region || '常备编制'))}</strong>
+            </div>
+            <div class="subdrawer-kv-item">
+              <span>扩编花费</span>
+              <strong class="num">${elig.ok ? `${elig.cost} 金 / 队` : escapeHtml(elig.reason || '暂不可扩编')}</strong>
+            </div>
+          </div>
+          ${vassalMeta
+            ? '<div class="card-sub">平时军饷 0 金（封臣自理）· 出征补贴半额出征饷与行军口粮</div>'
+            : (elig.upkeep ? `<div class="card-sub">每队月饷 ${elig.upkeep} 金 · 出征另加 ${elig.fieldPay} 金/月</div>` : '')}
+          <div class="subdrawer-lore">${escapeHtml(note)}</div>
+        </div>
+        <div class="subdrawer-foot">
+          ${vassalMeta && vassalMeta.code
+            ? `<button type="button" class="strat-btn" data-act="vassal_levy" data-code="${escapeHtml(vassalMeta.code)}" data-mode="dismiss" ${canAct ? '' : 'disabled'}>解散归建</button>`
+            : (elig.ok
+              ? `<button type="button" class="strat-btn is-gold" data-act="recruit" data-name="${escapeHtml(r.兵团名)}" ${canAct ? '' : 'disabled'}>扩编 +1 队（-${elig.cost} 金）</button>`
+              : '')}
+          <button type="button" class="strat-btn" data-act="deploy" data-row-id="${r.row_id}" ${canAct ? '' : 'disabled'}>态：${escapeHtml(st)} ↻</button>
+          <button type="button" class="action-pill-btn" data-fill-prompt="${escapeHtml(orderText)}">写调令</button>
+        </div>`;
+    } else if (this.selectedArmyItem.kind === 'catalog') {
+      const rc = allCatalog.find((u) => u.name === this.selectedArmyItem.name);
+      if (!rc) {
+        this.selectedArmyItem = null;
+        this._hideSubdrawer();
+        return;
+      }
+      const artUri = getRegimentArtUri(this.catalog, this.art, rc.name);
+      const elig = getElig(rc);
+      const owned = regiments.find((r) => r.兵团名 === rc.name);
+      html = `
+        <div class="subdrawer-hd">
+          <div class="subdrawer-hd-copy">
+            <span class="subdrawer-eyebrow">募兵名录 · 兵种详册</span>
+            <div class="subdrawer-title">${escapeHtml(rc.name)}</div>
+          </div>
+          <button type="button" class="ck-win-btn is-close" data-subdrawer-close title="收起兵种详册（Esc）" aria-label="收起兵种详册">✕</button>
+        </div>
+        <div class="subdrawer-body">
+          <div class="subdrawer-hero ${elig.ok ? '' : 'is-locked'}">
+            ${artUri ? `<img src="${artUri}" alt="${escapeHtml(rc.name)}" draggable="false">` : ''}
+            <div class="subdrawer-hero-top">
+              <span class="strat-unit-pill is-region">${escapeHtml(rc.region)}</span>
+              <div class="strat-unit-badges">
+                <span class="strat-unit-pill is-class">${escapeHtml(rc.unitClass)}</span>
+                ${!elig.ok ? `<span class="strat-unit-pill is-locked-pill">${ICONS.lock} 未解锁</span>` : ''}
+              </div>
+            </div>
+            <div class="subdrawer-hero-bottom">
+              ${renderUnitProfileBadges(rc)}
+            </div>
+          </div>
+          <div class="subdrawer-kv-grid">
+            <div class="subdrawer-kv-item">
+              <span>兵种类别</span>
+              <strong>${escapeHtml(rc.unitClass)}</strong>
+            </div>
+            <div class="subdrawer-kv-item">
+              <span>招募花费</span>
+              <strong class="num">${elig.cost} 金 / 队</strong>
+            </div>
+            <div class="subdrawer-kv-item">
+              <span>现役编成</span>
+              <strong class="num">${owned ? `已编 ${owned.队数} 队` : '尚未编成'}</strong>
+            </div>
+            <div class="subdrawer-kv-item">
+              <span>招募条件</span>
+              <strong>${escapeHtml(elig.ok ? (elig.reason || '当前可募') : (elig.reason || '当前不可募'))}</strong>
+            </div>
+          </div>
+          ${elig.upkeep ? `<div class="card-sub">每队月饷 ${elig.upkeep} 金 · 出征另加 ${elig.fieldPay} 金/月</div>` : ''}
+          <div class="subdrawer-lore">${escapeHtml(rc.note || '暂无兵种介绍。')}</div>
+        </div>
+        <div class="subdrawer-foot">
+          ${
+            elig.ok
+              ? `<button type="button" class="strat-btn is-gold" data-act="recruit" data-name="${escapeHtml(rc.name)}" ${canAct ? '' : 'disabled'}>募兵 +1 队（-${elig.cost} 金）</button>`
+              : `<button type="button" class="strat-btn" disabled>${ICONS.lock} ${escapeHtml(elig.reason || '暂不可募')}</button>`
+          }
+        </div>`;
+    }
+
+    this.subdrawerEl.innerHTML = html;
+    this.subdrawerEl.classList.add('is-open');
+    this.subdrawerEl.setAttribute('aria-hidden', 'false');
+    this.syncSubdrawerPosition();
+  }
+
+  _renderBattleSection(b, {
+    canRound = false,
+    isFinishedView = false,
+    isPreviewBattle = false,
+    battlePlayback = null,
+    canResetPreviewBattle = false,
+    busy = false,
+  } = {}) {
+    const ev = battlePlayback?.event || null;
+    const finalStatus = isFinishedView ? (ev?.status || b.status || 'win') : 'fighting';
+    const statusTitle = !isFinishedView
+      ? `战阵交锋 · 迎战 ${escapeHtml(b.enemyName)}`
+      : finalStatus === 'win'
+        ? `大破敌阵 · 击溃 ${escapeHtml(b.enemyName)}`
+        : finalStatus === 'lose'
+          ? `阵线受挫 · 退避 ${escapeHtml(b.enemyName)}`
+          : `鸣金收兵 · 脱离 ${escapeHtml(b.enemyName)}`;
+    const badgeHtml = isFinishedView
+      ? `<span class="strat-unit-pill ${finalStatus === 'win' ? 'is-exc' : finalStatus === 'lose' ? 'is-dang' : 'is-warn'}">${finalStatus === 'win' ? '战局告捷' : finalStatus === 'lose' ? '阵线受挫' : '已鸣金撤退'}</span>`
+      : isPreviewBattle
+        ? '<span class="strat-unit-pill is-info">校场演武 · 本地可试播动效</span>'
+        : '<span class="strat-unit-pill is-dang">战中仅允许回合指令</span>';
+
+    const stageMeta = ev
+      ? `第 ${ev.round} 回合 · ${escapeHtml(STANCES.find((x) => x.id === ev.stance)?.label || '接战')}${ev.damage || ev.taken ? `（伤敌 ${ev.damage} / 受创 ${ev.taken}）` : ''}`
+      : `${escapeHtml(b.terrain || '平原')}列阵 · 候令接战`;
+
+    const notes = [
+      ...(ev?.playerNotes || []).map((t) => ({ side: 'player', text: t })),
+      ...(ev?.enemyNotes || []).map((t) => ({ side: 'enemy', text: t })),
+    ];
+
+    const renderUnit = (u) => {
+      const artUri = getRegimentArtUri(this.catalog, this.art, u.name);
+      const pct = u.maxHp ? Math.max(0, Math.min(100, Math.round((u.hp / u.maxHp) * 100))) : 0;
+      const isBroken = Number(u.squads) <= 0 || Number(u.hp) <= 0;
+      return `
+        <div class="battle-unit-row ${isBroken ? 'is-broken' : ''}">
+          ${artUri ? `<img src="${artUri}" alt="${escapeHtml(u.name)}">` : ''}
+          <div style="flex:1;min-width:0">
+            <div class="battle-unit-head">
+              <strong class="battle-unit-name">${escapeHtml(u.name)}</strong>
+              <span class="num battle-unit-hp">${isBroken ? '溃散' : `${u.squads}/${u.origSquads} 队 · ${u.hp}/${u.maxHp}`}</span>
+            </div>
+            <div class="battle-unit-meta">
+              <span class="battle-unit-cat">${escapeHtml(u.category)}</span>
+              ${renderUnitProfileBadges(u)}
+            </div>
+            <div class="progress-bar"><div class="progress-fill ${pct > 45 ? 'good' : 'danger'}" style="width:${pct}%"></div></div>
+          </div>
+        </div>`;
+    };
+
+    const reportHtml = battlePlayback?.message
+      ? `<div class="battle-report-box ${isFinishedView ? `is-${finalStatus}` : ''}">
+          <div class="battle-report-text">${escapeHtml(battlePlayback.message)}</div>
+          ${notes.length ? `<div class="battle-notes-row">${notes.map((n) => `<span class="battle-note-pill is-${n.side}">${escapeHtml(n.text)}</span>`).join('')}</div>` : ''}
+        </div>`
+      : '';
+
+    const canReplay = Boolean(ev);
+    const showReset = canResetPreviewBattle && (Boolean(ev) || Number(b.round) > 0 || isFinishedView);
+
+    return `
+      <div class="battle-banner ${isFinishedView ? `is-finished is-${finalStatus}` : ''}">
+        <div class="battle-banner-head">
+          <div>
+            <strong class="battle-banner-title">${statusTitle}</strong>
+            <div class="battle-banner-sub">地点：${escapeHtml(b.location)} · 地形：${escapeHtml(b.terrain)}${b.wall ? ` · 城墙防御 ×${b.wall.toFixed(2)}` : ''} · 第 <span class="num">${b.round} / 8</span> 回合</div>
+          </div>
+          ${badgeHtml}
+        </div>
+
+        <div class="battle-stage-shell">
+          <div class="battle-stage-bar">
+            <span class="battle-stage-meta">${stageMeta}</span>
+            <div class="battle-stage-actions">
+              ${canReplay ? '<button type="button" class="battle-stage-btn" data-battle-replay>重播本回合</button>' : ''}
+              ${showReset ? '<button type="button" class="battle-stage-btn" data-battle-reset-preview>重置演武</button>' : ''}
+              ${isFinishedView ? '<button type="button" class="battle-stage-btn is-accent" data-battle-dismiss>收起战阵</button>' : ''}
+            </div>
+          </div>
+          <div class="battle-stage-mount" data-battle-stage-mount aria-label="像素战阵演出画布"></div>
+        </div>
+
+        ${reportHtml}
+
+        <div class="battle-sides">
+          <div>
+            <div class="battle-side-label is-player">我军阵线</div>
+            ${(b.playerUnits || []).map(renderUnit).join('')}
+          </div>
+          <div>
+            <div class="battle-side-label is-enemy">敌军阵线</div>
+            ${(b.enemyUnits || []).map(renderUnit).join('')}
+          </div>
+        </div>
+
+        ${
+          isFinishedView
+            ? `<div class="battle-controls-row">
+                ${canReplay ? '<button type="button" class="strat-btn" style="flex:1" data-battle-replay>重播最后一回合</button>' : ''}
+                ${showReset ? '<button type="button" class="strat-btn" style="flex:1" data-battle-reset-preview>再来一局演武</button>' : ''}
+                <button type="button" class="strat-btn is-gold" style="flex:1.2" data-battle-dismiss>收起战阵</button>
+              </div>`
+            : `<div class="battle-controls-row">
+                ${STANCES.map(
+                  (s) => `
+                  <button type="button" class="strat-btn ${s.id === 'retreat' ? '' : 'is-seal'}" style="flex:1" data-act="round" data-stance="${s.id}" ${canRound && !busy ? '' : 'disabled'}>${escapeHtml(s.label)}</button>`
+                ).join('')}
+              </div>`
+        }
+      </div>`;
+  }
+
+  /* =====================================================================
+     4. CK3 像素全景庄园 / 行营 + 右侧深漆建造与详情抽屉
+     ===================================================================== */
+  _renderManor({ mode, save, options, busy, inBattle }) {
+    const camp = (save.tables?.camp || [])[0] || {};
+    const built = save.tables?.facilities || [];
+    const domains = save.tables?.domains || [];
+    const hero = getProtagonistInfo(save, this.catalog);
+    const residence = options?.residence || {};
+    const facOptions = residence.facilities || [];
+    const facOptMap = new Map(facOptions.map((o) => [o.id, o]));
+    const canAct = mode === 'live' && !busy && !inBattle;
+    const curIsoDate = extractIsoDate(save.tables?.global?.[0]?.当前时间);
+
+    const mainLabel = residence.manor ? (residence.isPortSettlement ? '提督府主楼' : '庄园主楼') : camp.主建筑;
+    const mainLv = Math.max(1, Number(camp.主建筑等级) || 1);
+    const isHannibal = String(mainLabel).includes('汉尼拔');
+    const mainMaxLv = isHannibal ? 2 : 4;
+    const cap = residence.capacity ?? outerSlotCapacity(mainLabel, mainLv);
+
+    const place = camp.营地位置;
+    const isManor = residence.manor;
+    const { landscape, label } = scenery(place, isManor, residence.isPortSettlement);
+    const frontUri = landscape === 'coast' ? getFacilityArtUri(this.art, 'port_front') : '';
+    const plots = capitalPlots[landscape];
+    const coords = plots ? plots.map(([x,y]) => [x/5.6, y/3.5]) : isManor ? PORT_SLOT_COORDS : CAMP_SLOT_COORDS;
+    const move = residence.relocation;
+    const title = isManor ? place + '庄园' : camp.营地名;
+
+    const bySlot = new Map();
+    const builtByName = new Map();
+    for (let i = 0; i < built.length; i++) {
+      const row = built[i];
+      const sNo = Number(row.外位) || i + 1;
+      bySlot.set(sNo, row);
+      builtByName.set(String(row.设施名 || ''), { row, slotNo: sNo });
+    }
+
+    let lowestEmptySlot = 0;
+    for (let s = 1; s <= cap; s++) {
+      if (!bySlot.has(s)) {
+        lowestEmptySlot = s;
+        break;
+      }
+    }
+
+    const facilityTaxBonus = residence.facilityTax ?? 0;
+
+    // 渲染 10 个槽位节点
+    const slotNodesHtml = Array.from({ length: 10 }, (_, idx) => {
+      const slotNo = idx + 1;
+      const [xPct, yPct] = coords[idx];
+      const row = bySlot.get(slotNo);
+      const isSel = this.manorSelected === `slot:${slotNo}`;
+      const pos = `left:${xPct}%;top:${yPct}%;`;
+
+      if (row) {
+        const def = findFacilityDef(this.catalog, row.设施名);
+        const isBuilding = row.设施状态 === '在建';
+        const spr = getFacilityArtUri(this.art, isBuilding ? 'fac_construction' : def?.sprite || 'supply');
+        const lv = Math.max(1, Number(row.等级) || 1);
+        const ticket = isBuilding ? parseBuildTicket(row, curIsoDate) : null;
+        const badgeText = isBuilding
+          ? ticket
+            ? ticket.daysLeft > 0
+              ? `余${ticket.daysLeft}日`
+              : '可完工'
+            : '施工'
+          : `${lv}级`;
+        return `
+          <button type="button" class="manor-slot-node is-built ${isSel ? 'is-selected' : ''}" style="${pos}" data-manor-node="slot:${slotNo}" title="外位 ${slotNo}：${escapeHtml(row.设施名)} Lv.${lv}">
+            ${spr ? `<img class="manor-fac-sprite" src="${spr}" alt="${escapeHtml(row.设施名)}">` : ''}
+            <span class="manor-ribbon ${isBuilding ? 'is-building' : ''}">
+              <span class="manor-diamond">${isBuilding ? ICONS.manorHammer : spr ? `<img class="manor-diamond-img" src="${spr}" alt="">` : ICONS.manorAnchor}</span>
+              <span class="manor-ribbon-name">${escapeHtml(shortFacilityLabel(row.设施名))}</span>
+              <span class="manor-ribbon-lv">${badgeText}</span>
+            </span>
+          </button>`;
+      }
+      if (slotNo <= cap) {
+        return `
+          <button type="button" class="manor-slot-node is-empty ${isSel ? 'is-selected' : ''}" style="${pos}" data-manor-node="slot:${slotNo}" title="外位 ${slotNo} · 空置（点击展开建造目录）">
+            <span class="manor-diamond is-empty">${ICONS.manorPlus}</span>
+            <span class="manor-slot-num">外位 ${slotNo}</span>
+          </button>`;
+      }
+      return `
+        <button type="button" class="manor-slot-node is-locked ${isSel ? 'is-selected' : ''}" style="${pos}" data-manor-node="slot:${slotNo}" title="外位 ${slotNo} · 未解锁">
+          <span class="manor-diamond is-locked">${ICONS.manorLock}</span>
+        </button>`;
+    }).join('');
+
+    // 右侧深漆抽屉
+    this.manorContext = {
+      mode, camp, domains, hero, curIsoDate, built, bySlot, builtByName, cap,
+      mainLabel, mainLv, mainMaxLv, isManor, residence, facOptMap, canAct,
+    };
+    const drawerHtml = this.manorDrawerOpen ? this._renderManorDrawer(this.manorContext) : '';
+
+    return `
+      <div class="manor-shell">
+        <div class="manor-top-bar">
+          <div class="manor-kpi-strip">
+            <span class="manor-kpi"><b>库银</b><em class="is-gold num">${hero.gold} 金</em></span>
+            <span class="manor-kpi"><b>外位</b><em class="num">${built.length} / ${cap}</em></span>
+            ${isManor ? `<span class="manor-kpi"><b>设施月税</b><em class="is-good num">+${facilityTaxBonus}/月</em></span>` : ''}
+            <span class="manor-kpi"><b>护卫</b><em class="num">${escapeHtml(camp.护卫人数 ?? 0)} 人</em></span>
+            ${options?.effects?.facilityDiscountPct ? `<span class="manor-kpi"><b>学识减免</b><em class="is-port num">-${options.effects.facilityDiscountPct}%</em></span>` : ''}
+          </div>
+          ${save.stowedCamp?.length ? `<span class="manor-kpi" title="${escapeHtml(save.stowedCamp.map(f=>f.设施名).join("、"))}">行营封存 ${save.stowedCamp.length} 件</span>` : ""}
+          ${!this.manorDrawerOpen ? '<button type="button" class="strat-btn" data-manor-drawer="open">展开建造栏</button>' : ''}
+        </div>
+
+        <div class="manor-board ${this.manorDrawerOpen ? 'has-drawer' : 'is-wide'}">
+          <div class="manor-stage-frame">
+            <div class="manor-stage-head">
+              <div class="manor-stage-title-group">
+                <span class="manor-stage-title">${escapeHtml(title)}</span>
+                <span class="manor-stage-sub">${isManor ? '常驻' : escapeHtml(camp.行程状态 || '驻营')}</span>
+              </div>
+              <span class="hmi-badge ${isManor ? 'info' : 'gold'}">${label}</span>
+            </div>
+            <div class="manor-stage-wrap">
+              <div class="manor-stage-canvas${isManor ? ' is-estate' : ''}">
+                ${isManor
+                  ? `<canvas class="manor-bg-img" data-landscape="${landscape}" width="560" height="350" role="img" aria-label="${label}"></canvas>`
+                  : `<img class="manor-bg-img" src="${getFacilityArtUri(this.art, 'camp_base')}" alt="${label}">`}
+                <button type="button" class="manor-main-node ${this.manorSelected === 'main' ? 'is-selected' : ''}" style="top:${isManor ? 8 : 46}%" data-manor-node="main" title="查看主建筑">
+                  <span class="manor-ribbon is-main">
+                    <span class="manor-diamond">${ICONS.manorAnchor}</span>
+                    <span class="manor-ribbon-name">${escapeHtml(mainLabel)}</span>
+                    <span class="manor-ribbon-lv">${mainLv}级</span>
+                  </span>
+                </button>
+                ${slotNodesHtml}
+                ${frontUri ? `<img class="manor-front-img" src="${frontUri}" alt="">` : ''}
+              </div>
+            </div>
+            <div class="manor-stage-footer">
+              <span class="manor-stage-hint">${escapeHtml(move?.issue || '点选主楼或外位查看详情')}</span>
+              <div class="manor-stage-actions">
+                ${move && !save.campaign && !move.issue ? `<button type="button" class="strat-btn" data-act="relocate" ${canAct ? '' : 'disabled'}>${isManor ? '迁庄园至' : '移营至'}${escapeHtml(move.destination)}</button>` : ''}
+                <button type="button" class="strat-btn is-primary" data-manor-node="${lowestEmptySlot ? `slot:${lowestEmptySlot}` : 'main'}">${lowestEmptySlot ? `建造外位 ${lowestEmptySlot}` : '查看主建筑'}</button>
+              </div>
+            </div>
+          </div>
+          ${drawerHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  _renderManorLevelChain(curLv, maxLv, buildingTargetLv, spriteUri) {
+    const pips = [];
+    for (let lv = 1; lv <= maxLv; lv++) {
+      let cls = 'manor-lv-pip';
+      if (lv <= curLv) cls += ' is-done';
+      if (lv === curLv && curLv > 0) cls += ' is-current';
+      if (buildingTargetLv && lv === buildingTargetLv) cls += ' is-building';
+      else if (!buildingTargetLv && lv === curLv + 1 && curLv < maxLv) cls += ' is-next';
+      pips.push(`
+        <div class="${cls}" title="Lv.${lv}">
+          <div class="manor-lv-diamond">
+            ${spriteUri ? `<img class="manor-lv-ico" src="${spriteUri}" alt="">` : `<span class="manor-lv-num-in">${lv}</span>`}
+          </div>
+          <span class="manor-lv-idx num">${lv}</span>
+        </div>`);
+    }
+    return `<div class="manor-lv-chain">${pips.join('')}</div>`;
+  }
+
+  _renderCourt({ residence, camp, built, curIsoDate, mode, canAct }) {
+    const list = this.catalog.court;
+    const { courtStage: stage, courtIssue: issue } = residence;
+    const index = this.courtPreview ?? Math.min(stage, list.length - 1);
+    const due = /^宫廷改造·[^｜]+｜阶段[1-4]｜验收日(\d{4}-\d{2}-\d{2})｜/.exec(camp.主工程)?.[1];
+    const chips = list.map((item, i) => {
+      const icon = getFacilityArtUri(this.art, item.id);
+      const status = i < stage ? '已完成' : i > stage ? `第 ${i + 1} 阶` : issue ? '未开放' :
+        !due ? (mode === 'live' ? '可开工' : '可预览') : curIsoDate < due ? '营造中' : '待验收';
+      return `<button type="button" class="manor-court-chip ${i < stage ? 'is-done' : ''}" data-court-preview="${i}" aria-pressed="${i === index}" aria-describedby="tip-${item.id}">
+        ${icon ? `<img src="${icon}" alt="">` : ''}<span>${escapeHtml(item.name)}</span><small>${status}</small>
+      </button>
+      <div popover="manual" role="tooltip" id="tip-${item.id}" class="manor-court-tip">
+        <b>${escapeHtml(courtText[item.id].facility)}</b>${escapeHtml(courtText[item.id].description)}
+      </div>`;
+    }).join('');
+    const detail = list.map((def, i) => {
+      const text = courtText[def.id];
+      const current = i === stage;
+      let action;
+      if (i < stage) {
+        action = '<div class="manor-eta-row">已验收 · 无需再次营造</div>';
+      } else if (issue) {
+        action = `<div class="manor-status-banner">${escapeHtml(issue)}</div>`;
+      } else if (i > stage) {
+        action = `<button type="button" class="strat-btn" data-court-preview="${stage}">须按顺序营造 · 查看${escapeHtml(list[stage].name)}</button>`;
+      } else if (mode !== 'live') {
+        action = '<div class="manor-status-banner">样例仅供预览，载入存档后可营造。</div>';
+      } else if (due) {
+        const left = diffGameDays(curIsoDate, due);
+        action = `<button type="button" class="manor-primary-btn is-accept" data-manor-submit="court-accept" ${!canAct || left > 0 ? 'disabled' : ''}>
+          ${left > 0 ? `${escapeHtml(formatGameDate(due))} 验收 · 还需 ${left} 天` : `验收${escapeHtml(def.name)} · 不再扣费`}</button>`;
+      } else {
+        const { days, baseDays } = estimateBuildDuration(def, 1, built, this.catalog);
+        action = `<button type="button" class="manor-primary-btn" data-manor-submit="court" data-days="${baseDays}" ${canAct ? '' : 'disabled'}>开工营造${escapeHtml(def.name)} · 预计 ${days} 天</button>`;
+      }
+      return `<div class="manor-work-box" data-court-detail="${i}" ${i === index ? '' : 'hidden'}>
+          <div class="manor-cost-row"><b>${escapeHtml(def.name)}</b>${i >= stage && !(current && due) ? `<span class="manor-cost-val">基础造价 ${def.baseCost} 金</span>` : ''}</div>
+          <div class="manor-effect-bullets"><b>独立版效果：</b>${escapeHtml(def.effect)}</div>
+          <div class="manor-court-story"><b>原模组 · ${escapeHtml(text.title)}</b>${escapeHtml(text.event)}
+            <details><summary>${escapeHtml(text.facility)} · 设施原文</summary>${escapeHtml(text.description)}</details>
+          </div>${action}
+        </div>`;
+    }).join('');
+    return `<div class="manor-drawer-sec-title">王室宫廷营造 · 已完成 ${stage}/${list.length}</div>
+      <div class="manor-court-row">${chips}</div>
+      <div aria-live="polite">${detail}</div>`;
+  }
+
+  _renderManorDrawer({
+    mode,
+    camp,
+    domains,
+    hero,
+    curIsoDate,
+    built,
+    bySlot,
+    builtByName,
+    cap,
+    mainLabel,
+    mainLv,
+    mainMaxLv,
+    isManor,
+    residence,
+    facOptMap,
+    canAct,
+  }) {
+    const sel = this.manorSelected || 'main';
+
+    // 1. 主建筑 + 王室宫廷四项
+    if (sel === 'main') {
+      const localDomain = domains.find(d => d.领地名 === camp.营地位置);
+      const interior = camp.主位内装.replace(/【宫廷改造·[^·】]+·[1-4]·([^】]+)】/, '宫廷 · $1');
+      const receipt = camp.收支凭据.replace(/^宫廷改造·[^｜]+｜阶段[1-4]｜验收日[\d-]+｜/, '')
+        .replace(/；领工：[^｜]+｜/, ' · ').replace(/\d{4}-\d{2}-\d{2}/g, date => formatGameDate(date));
+      const expandPrompt = `我想核对当前金币与材料，筹备扩建主建筑【${mainLabel}】以开放更多外位。`;
+      return `
+        <aside class="manor-drawer" aria-label="主建筑与宫廷详情">
+          <div class="manor-drawer-hd">
+            <div>
+              <div class="manor-drawer-title">${escapeHtml(mainLabel)}</div>
+              <div class="manor-drawer-sub">${isManor ? '庄园主位' : '行营主位'} · Lv.${mainLv} / ${mainMaxLv}</div>
+            </div>
+            <button type="button" class="manor-drawer-close" data-manor-drawer="close" aria-label="收起">✕</button>
+          </div>
+          <div class="manor-emblem-bar">
+            <div class="manor-emblem-main">${ICONS.manorAnchor}</div>
+            <div class="manor-emblem-connector"></div>
+            <div class="manor-interior-pill ${camp.主位内装 && camp.主位内装 !== '无' ? 'is-filled' : ''}">
+              <span class="manor-interior-dot">✦</span>
+              <span class="manor-interior-txt">${escapeHtml(interior && interior !== '无' ? interior : '主位内装空置')}</span>
+            </div>
+          </div>
+          ${this._renderManorLevelChain(mainLv, mainMaxLv, 0, '')}
+          <div class="manor-drawer-body">
+            <div class="manor-kv-list">
+              <div class="manor-kv"><span>${isManor ? '庄园宗旨' : '营地宗旨'}</span><b>${escapeHtml(camp.营地宗旨 || '自由')}</b></div>
+              <div class="manor-kv"><span>驻地状态</span><b>${escapeHtml(camp.营地位置 || '待定')} · ${escapeHtml(camp.行程状态 || '驻营')}</b></div>
+              <div class="manor-kv"><span>外位容量</span><b class="num">已占 ${built.length} / 开放 ${cap} 槽</b></div>
+              <div class="manor-kv"><span>收支凭据</span><b>${escapeHtml(receipt || '—')}</b></div>
+              ${localDomain ? `<div class="manor-kv"><span>驻地月税</span><b>${escapeHtml(localDomain.领地名)} · +${escapeHtml(localDomain.日税折算)}金/月</b></div>` : ''}
+            </div>
+
+            ${isManor ? this._renderCourt({ residence, camp, built, curIsoDate, mode, canAct }) : ''}
+
+            <div style="margin-top:auto;display:flex;flex-direction:column;gap:5px">
+              <button type="button" class="strat-btn" data-fill-prompt="${escapeHtml(expandPrompt)}">筹划扩建主建筑</button>
+            </div>
+          </div>
+        </aside>`;
+    }
+
+    const slotNo = Number(sel.replace('slot:', '')) || 1;
+    const row = bySlot.get(slotNo);
+
+    // 2. 已建成槽位详情 + 升级/验收工单
+    if (row) {
+      const def = findFacilityDef(this.catalog, row.设施名);
+      const opt = def ? facOptMap.get(def.id) : null;
+      const curLv = Math.max(1, Number(row.等级) || 1);
+      const maxLv = def?.maxLevel || 6;
+      const status = String(row.设施状态 || '可用');
+      const isBuilding = status === '在建';
+      const spr = getFacilityArtUri(this.art, def?.sprite || 'supply');
+      const ticket = parseBuildTicket(row, curIsoDate);
+      const targetLv = isBuilding && ticket ? ticket.targetLv : curLv + 1;
+      const levelDesc = def?.levelDescs?.[curLv] || def?.desc || '';
+      const nextDur = def && curLv < maxLv ? estimateBuildDuration(def, curLv + 1, built, this.catalog) : null;
+      const nextCost = opt?.cost ?? def?.baseCost ?? 0;
+      const needsBranch = Boolean(def?.branches && curLv + 1 === (def.levels?.length || 0) + 1);
+      const canAffordNext = mode !== 'live' || hero.gold >= nextCost;
+
+      return `
+        <aside class="manor-drawer" aria-label="已建设施详情">
+          <div class="manor-drawer-hd">
+            <div>
+              <div class="manor-drawer-title">${escapeHtml(row.设施名)}</div>
+              <div class="manor-drawer-sub">外位 ${slotNo} · Lv.${curLv} / ${maxLv} · ${escapeHtml(status)}</div>
+            </div>
+            <button type="button" class="manor-drawer-close" data-manor-drawer="close" aria-label="收起">✕</button>
+          </div>
+          <div class="manor-emblem-bar">
+            <div class="manor-emblem-main">${spr ? `<img class="manor-emblem-img" src="${spr}" alt="">` : ICONS.manorAnchor}</div>
+            <div class="manor-emblem-connector"></div>
+            <div class="manor-interior-pill ${row.内装 && row.内装 !== '无' ? 'is-filled' : ''}">
+              <span class="manor-interior-dot">✦</span>
+              <span class="manor-interior-txt">${escapeHtml(row.内装 && row.内装 !== '无' ? row.内装 : '内装空位')}</span>
+            </div>
+          </div>
+          ${this._renderManorLevelChain(curLv, maxLv, isBuilding ? targetLv : 0, spr)}
+          <div class="manor-drawer-body">
+            <div class="manor-effect-box">
+              <div class="manor-effect-hd">
+                <span class="manor-effect-name">${escapeHtml(def?.levels?.[curLv - 1] || row.设施名)}</span>
+                <span class="hmi-badge ${facilityBadgeCls(status)}">${escapeHtml(status)}</span>
+              </div>
+              <div class="manor-effect-bullets">· <b>${escapeHtml(def?.effect || '随营常规设施')}</b></div>
+              ${levelDesc ? `<div class="manor-desc-text">${escapeHtml(levelDesc)}</div>` : ''}
+            </div>
+            <div class="manor-kv-list">
+              <div class="manor-kv"><span>所在位置</span><b>${escapeHtml(row.设施位置 || '随营')}</b></div>
+              <div class="manor-kv"><span>负责人</span><b>${escapeHtml(row.负责人 || '未指定')}</b></div>
+              <div class="manor-kv"><span>工程记录</span><b>${escapeHtml(row.工程记录 || '—')}</b></div>
+            </div>
+            ${
+              isBuilding
+                ? ticket && ticket.daysLeft > 0
+                  ? `<div class="manor-work-box is-progress">
+                      <div class="manor-progress-head">
+                        <span class="manor-progress-title">施工中 · 还有 <b class="num">${ticket.daysLeft}</b> 天建立完成</span>
+                        <span class="manor-progress-due num">预计 ${escapeHtml(formatGameDate(ticket.dueDate))} 完工</span>
+                      </div>
+                      <div class="manor-progress-note">推进日期至 ${escapeHtml(formatGameDate(ticket.dueDate))} 后即可点击完工启用 Lv.${targetLv}。</div>
+                    </div>`
+                  : `<div class="manor-work-box is-ready">
+                      <div class="manor-progress-head">
+                        <span class="manor-progress-title">工程已到期 · 可立即完工启用</span>
+                        ${ticket ? `<span class="manor-progress-due num">${escapeHtml(formatGameDate(ticket.dueDate))}</span>` : ''}
+                      </div>
+                      <button type="button" class="manor-primary-btn is-accept" data-manor-submit="accept" data-slot="${slotNo}" ${canAct ? '' : 'disabled'}>完工启用 Lv.${targetLv}</button>
+                    </div>`
+                : curLv < maxLv && def
+                  ? `<div class="manor-work-box">
+                      <div class="manor-cost-row">
+                        <span class="manor-cost-lbl">升级至 Lv.${curLv + 1}</span>
+                        <span class="manor-cost-val num ${canAffordNext ? '' : 'is-short'}">${nextCost} 金</span>
+                      </div>
+                      <div class="manor-eta-row">
+                        <span>预计工期</span>
+                        <b class="num">${nextDur.days} 天建成${nextDur.pct ? `（已提速 ${nextDur.pct}%）` : ''}</b>
+                      </div>
+                      ${
+                        needsBranch
+                          ? `<div class="manor-branch-row">
+                              <label for="manor-branch">改建方向</label>
+                              <select id="manor-branch">
+                                ${def.branches.map((b) => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('')}
+                              </select>
+                            </div>`
+                          : ''
+                      }
+                      <button type="button" class="manor-primary-btn" data-manor-submit="upgrade" data-slot="${slotNo}" data-days="${nextDur.baseDays}" ${canAct && !opt?.reason && canAffordNext ? '' : 'disabled'}>${!canAffordNext ? `金币不足（需 ${nextCost} 金）` : `升级至 ${curLv + 1} 级（${nextDur.days} 天完工）`}</button>
+                    </div>`
+                  : `<div class="manor-status-banner">已达最高等级 Lv.${maxLv}</div>`
+            }
+          </div>
+        </aside>`;
+    }
+
+    // 3. 空置槽位：右侧展开建筑图标目录 + 选中详情 + 开工工单（完全贴合 CK3 庄园体验）
+    if (slotNo <= cap) {
+      const sorted = (this.catalog.facilities || []).filter(f => f.camp !== isManor &&
+        facOptMap.has(f.id) && !builtByName.has(f.name));
+      let activeDef = sorted.find((f) => f.id === this.manorCatalogId) || sorted[0];
+      if (activeDef) this.manorCatalogId = activeDef.id;
+      const activeOpt = activeDef ? facOptMap.get(activeDef.id) : null;
+      const activeSpr = activeDef ? getFacilityArtUri(this.art, activeDef.sprite) : '';
+      const lockedReason = activeOpt?.reason || '';
+      const buildDur = activeDef ? estimateBuildDuration(activeDef, 1, built, this.catalog) : null;
+      const buildCost = activeOpt?.cost ?? activeDef?.baseCost ?? 0;
+      const canAffordBuild = mode !== 'live' || hero.gold >= buildCost;
+
+      return `
+        <aside class="manor-drawer" aria-label="外位建造目录">
+          <div class="manor-drawer-hd">
+            <div>
+              <div class="manor-drawer-title">外位 <span data-empty-slot>${slotNo}</span> · 选择建造</div>
+              <div class="manor-drawer-sub">点选下方建筑预览效果、工期与费用</div>
+            </div>
+            <button type="button" class="manor-drawer-close" data-manor-drawer="close" aria-label="收起">✕</button>
+          </div>
+          <div class="manor-drawer-body">
+            <div class="manor-catalog-grid">
+              ${sorted
+                .map((f) => {
+                  const opt = facOptMap.get(f.id);
+                  const spr = getFacilityArtUri(this.art, f.sprite);
+                  const isAct = activeDef && f.id === activeDef.id;
+                  const isLock = Boolean(opt?.reason);
+                  return `
+                    <button type="button" class="manor-cat-item ${isAct ? 'is-active' : ''} ${isLock ? 'is-locked' : ''}" data-manor-cat="${escapeHtml(f.id)}">
+                      ${spr ? `<img class="manor-cat-ico" src="${spr}" alt="">` : ''}
+                      <span class="manor-cat-info">
+                        <b>${escapeHtml(shortFacilityLabel(f.name))}</b>
+                        <small class="num">${opt?.cost ?? f.baseCost}金 · ${f.camp ? '行营' : '庄园'}</small>
+                      </span>
+                    </button>`;
+                })
+                .join('')}
+            </div>
+
+            ${
+              activeDef
+                ? `
+              ${this._renderManorLevelChain(0, activeDef.maxLevel || 6, 0, activeSpr)}
+              <div class="manor-effect-box">
+                <div class="manor-effect-hd">
+                  <span class="manor-effect-name">${escapeHtml(activeDef.name)}</span>
+                  <span class="hmi-badge ${lockedReason ? 'warn' : 'info'}">${activeDef.camp ? '随营设施' : '庄园设施'}</span>
+                </div>
+                <div class="manor-effect-bullets">
+                  <div>· 效果：<b>${escapeHtml(activeDef.effect)}</b></div>
+                  ${activeDef.taxPerLevel ? `<div>· 月税：<em>+${activeDef.taxPerLevel} 金/级</em>（满级 +${activeDef.taxPerLevel * activeDef.maxLevel} 金/月）</div>` : ''}
+                </div>
+                ${activeDef.desc ? `<div class="manor-desc-text">${escapeHtml(activeDef.desc)}</div>` : ''}
+              </div>
+
+              ${
+                lockedReason
+                  ? `<div class="manor-status-banner">未达筹建条件：${escapeHtml(lockedReason)}</div>`
+                  : `<div class="manor-work-box">
+                      <div class="manor-cost-row">
+                        <span class="manor-cost-lbl">开工建造 Lv.1</span>
+                        <span class="manor-cost-val num ${canAffordBuild ? '' : 'is-short'}">${buildCost} 金</span>
+                      </div>
+                      <div class="manor-eta-row">
+                        <span>预计工期</span>
+                        <b class="num">${buildDur.days} 天建成${buildDur.pct ? `（已提速 ${buildDur.pct}%）` : ''}</b>
+                      </div>
+                      <button type="button" class="manor-primary-btn" data-manor-submit="build" data-facility-id="${escapeHtml(activeDef.id)}" data-days="${buildDur.baseDays}" data-target-slot="${slotNo}" ${canAct && canAffordBuild ? '' : 'disabled'}>${mode === 'live' ? (!canAffordBuild ? `金币不足（需 ${buildCost} 金）` : `开工建造 ${escapeHtml(activeDef.name)}（${buildDur.days} 天完工）`) : '连接后端后可开工建造'}</button>
+                    </div>`
+              }`
+                : ''
+            }
+          </div>
+        </aside>`;
+    }
+
+    // 4. 未解锁槽位
+    return `
+      <aside class="manor-drawer" aria-label="未解锁外位">
+        <div class="manor-drawer-hd">
+          <div>
+            <div class="manor-drawer-title">外位 ${slotNo} · 尚未解锁</div>
+            <div class="manor-drawer-sub">当前已开放 ${cap} / 10 个外位</div>
+          </div>
+          <button type="button" class="manor-drawer-close" data-manor-drawer="close" aria-label="收起">✕</button>
+        </div>
+        <div class="manor-drawer-body">
+          <div class="manor-effect-box">
+            <div class="manor-effect-hd"><span class="manor-effect-name">解锁条件</span><span class="hmi-badge warn">未开放</span></div>
+            <div class="manor-effect-bullets">
+              <div>· ${escapeHtml(isManor ? (slotNo > 6 ? '庄园最多开放 6 个外位' : `主楼升至 Lv.${slotNo - 3} 开放`) : lockedSlotHint(slotNo))}</div>
+              <div>· 当前主建筑：<b>${escapeHtml(mainLabel)} · Lv.${mainLv}</b>（容量 ${cap} 槽）</div>
+              <div>· ${isManor ? '主楼 Lv.1–4 对应 4/5/6/6 槽。' : '大帐 Lv.1–4 对应 4/5/6/6 槽；汉尼拔级 Lv.1–2 对应 8/10 槽。'}</div>
+            </div>
+          </div>
+          <button type="button" class="manor-primary-btn" style="margin-top:auto" data-manor-node="main">返回查看主建筑</button>
+        </div>
+      </aside>`;
+  }
+
+  /* =====================================================================
+     5. 任务与委托
+     ===================================================================== */
+  _renderQuests({ mode, save, busy, inBattle }) {
+    const quests = save.tables?.quests || [];
+    const contracts = save.tables?.contracts || [];
+    const memos = save.tables?.memo || [];
+    const network = save.tables?.network || [];
+    const canAct = mode === 'live' && !busy && !inBattle;
+
+    return `
+      <section class="hexi-tree" aria-label="张长春任务树"></section>
+      <div class="grid-2" style="margin-bottom:10px">
+        <div class="data-card accent-left">
+          <div class="card-head"><div class="card-title">已知人物任务</div><span class="hmi-badge gold num">${quests.length} 条</span></div>
+          ${
+            quests.length
+              ? quests
+                  .map(
+                    (q) => `
+                    <div style="padding:6px 0;border-top:1px dashed var(--border-light)">
+                      <div style="display:flex;justify-content:space-between;gap:6px">
+                        <strong>${escapeHtml(q.任务名 || q.任务ID)}</strong>
+                        <span class="hmi-badge norm">${escapeHtml(q.状态)} · 阶段${escapeHtml(q.阶段)}</span>
+                      </div>
+                      <div class="card-muted-text fangsong" style="margin-top:2px">下一步：${escapeHtml(q.下一步 || '待续')}</div>
+                    </div>`
+                  )
+                  .join('')
+              : '<div class="empty-state">尚未触发已登记的人物任务，须随剧情见闻逐步显露。</div>'
+          }
+        </div>
+
+        <div class="data-card port-left">
+          <div class="card-head">
+            <div class="card-title">关系网络与备忘</div>
+            <div class="badge-row">
+              ${network.length ? `<span class="hmi-badge info num">关系 ${network.length}</span>` : ''}
+              ${memos.length ? `<span class="hmi-badge gold num">备忘 ${memos.length}</span>` : ''}
+              ${!network.length && !memos.length ? '<span class="hmi-badge info num">0 条</span>' : ''}
+            </div>
+          </div>
+          ${
+            network.length || memos.length
+              ? `
+                ${
+                  network.length
+                    ? `
+                      ${memos.length ? '<div class="ledger-subhead"><span>关系网络</span></div>' : ''}
+                      <div class="relation-list">${network.map((n) => renderRelationItemHtml(n)).join('')}</div>
+                    `
+                    : ''
+                }
+                ${
+                  memos.length
+                    ? `
+                      ${network.length ? '<div class="ledger-subhead"><span>私人备忘</span></div>' : ''}
+                      <div class="memo-list">${memos.map((m, i) => renderMemoItemHtml(m, i)).join('')}</div>
+                    `
+                    : ''
+                }
+              `
+              : '<div class="empty-state">暂无已立约的关系或私人待办。</div>'
+          }
+        </div>
+      </div>
+
+      <div class="data-card" style="margin-bottom:10px">
+        <div class="card-head"><div class="card-title">已承接委托</div><span class="hmi-badge num">${contracts.length} 份</span></div>
+        ${
+          contracts.length
+            ? contracts
+                .map(
+                  (c) => `
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px dashed var(--border-light)">
+                    <div>
+                      <strong>${escapeHtml(c.委托号)} · ${escapeHtml(c.委托名)}</strong>
+                      <div class="card-sub">主顾：${escapeHtml(c.主顾 || c.委托人 || '—')} · 报酬 ${escapeHtml(c.报酬)} · 进度：${escapeHtml(c.进度 || c.状态 || '')}</div>
+                    </div>
+                    ${
+                      (c.进度 || c.状态) === '待结算'
+                        ? `<button type="button" class="strat-btn is-gold" data-act="collect" data-row-id="${c.row_id}" ${canAct ? '' : 'disabled'}>结算收款</button>`
+                        : ''
+                    }
+                  </div>`
+                )
+                .join('')
+            : '<div class="empty-state">尚未承接地方契约，可在下方布告栏揭榜。</div>'
+        }
+      </div>
+
+      <div class="panel-section-title">
+        <span>雇佣兵与短期赏金差事</span>
+        <span class="section-meta">${(this.catalog.jobs || []).length} 项</span>
+      </div>
+      <div class="grid-2">
+        ${(this.catalog.jobs || [])
+          .map((j) => {
+            const diffCls = j.difficulty === '高' ? 'dang' : j.difficulty === '中' ? 'norm' : 'good';
+            return `
+              <div class="data-card port-left">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">${escapeHtml(j.name)}</div>
+                    <div class="card-sub">${escapeHtml(j.patron)} · ${escapeHtml(j.terrain)}</div>
+                  </div>
+                  <div class="badge-row">
+                    <span class="hmi-badge ${diffCls}">险度 ${escapeHtml(j.difficulty)}</span>
+                    <span class="hmi-badge gold num">+${j.reward}金</span>
+                  </div>
+                </div>
+                <div class="card-muted-text fangsong" style="margin-bottom:8px">${escapeHtml(j.terms)}</div>
+                <button type="button" class="strat-btn is-primary" data-act="accept" data-job-id="${escapeHtml(j.id)}" ${canAct ? '' : 'disabled'}>揭榜承接</button>
+              </div>`;
+          })
+          .join('')}
+      </div>
+    `;
+  }
+
+  // 外位、目录切换只影响右栏和选中态，保留像素画布与主场景节点。
+  _selectManorNode(key) {
+    this.courtPreview = null;
+    this.manorSelected = key;
+    if (!this.manorDrawerOpen) {
+      this.manorDrawerOpen = true;
+      this.render(this._lastState);
+      return;
+    }
+    for (const node of this.contentEl.querySelectorAll('.manor-stage-canvas [data-manor-node]')) {
+      node.classList.toggle('is-selected', node.dataset.manorNode === key);
+    }
+    // 同一份驻地快照下，空位之间只需同步标题和工单目标。
+    const number = this.contentEl.querySelector('[data-empty-slot]');
+    const slot = Number(key.replace('slot:', ''));
+    if (number && slot <= this.manorContext.cap && !this.manorContext.bySlot.has(slot)) {
+      number.textContent = slot;
+      const order = this.contentEl.querySelector('[data-manor-submit="build"]');
+      if (order) order.dataset.targetSlot = slot;
+      return;
+    }
+    this._refreshManorDrawer();
+  }
+
+  _refreshManorDrawer() {
+    const drawer = this.contentEl.querySelector('.manor-drawer');
+    const scroll = drawer.querySelector('.manor-catalog-grid')?.scrollTop;
+    drawer.outerHTML = this._renderManorDrawer(this.manorContext).trim();
+    const list = this.contentEl.querySelector('.manor-catalog-grid');
+    if (list && scroll) list.scrollTop = scroll;
+    this._bindCourtTips();
+  }
+
+  _bindCourtTips() {
+    for (const chip of this.contentEl.querySelectorAll('.manor-court-chip')) {
+      const tip = chip.nextElementSibling;
+      const show = () => {
+        tip.showPopover();
+        const box = chip.getBoundingClientRect();
+        const left = Math.min(innerWidth - tip.offsetWidth - 8, box.left + (box.width - tip.offsetWidth) / 2);
+        tip.style.left = `${Math.max(8, left)}px`;
+        tip.style.top = `${box.top > tip.offsetHeight + 12 ? box.top - tip.offsetHeight - 8 : box.bottom + 8}px`;
+      };
+      chip.onmouseenter = show;
+      chip.onkeydown = e => { if (e.key === 'Escape') tip.hidePopover(); };
+      chip.onfocus = () => { if (chip.matches(':focus-visible')) show(); };
+      chip.onmouseleave = chip.onblur = () => tip.hidePopover();
+    }
+  }
+
+  _bindContentEvents() {
+    this._bindCourtTips();
+    const handleClick = (e) => {
+      const closeSub = e.target.closest('[data-subdrawer-close]');
+      if (closeSub) {
+        this.clearSubdrawer();
+        return;
+      }
+      if (e.target.closest('[data-battle-replay]')) {
+        this.battleStage.replayLast();
+        return;
+      }
+      if (e.target.closest('[data-battle-dismiss]')) {
+        this.onDismissBattle?.();
+        return;
+      }
+      if (e.target.closest('[data-battle-reset-preview]')) {
+        this.onResetPreviewBattle?.();
+        return;
+      }
+      const armyTile = e.target.closest('[data-army-select]');
+      if (armyTile) {
+        const kind = armyTile.dataset.armySelect;
+        if (kind === 'active') {
+          const rowId = Number(armyTile.dataset.rowId);
+          if (this.selectedArmyItem?.kind === 'active' && Number(this.selectedArmyItem.rowId) === rowId) {
+            this.selectedArmyItem = null;
+          } else {
+            this.selectedArmyItem = { kind: 'active', rowId };
+          }
+        } else if (kind === 'catalog') {
+          const name = armyTile.dataset.unitName || "";
+          if (this.selectedArmyItem?.kind === 'catalog' && this.selectedArmyItem.name === name) {
+            this.selectedArmyItem = null;
+          } else {
+            this.selectedArmyItem = { kind: 'catalog', name };
+          }
+        }
+        this.render(this._lastState);
+        return;
+      }
+      const inspect = e.target.closest('[data-inspect-person]');
+      if (inspect) return this.onInspectPerson(inspect.dataset.inspectPerson);
+      const fillBtn = e.target.closest('[data-fill-prompt]');
+      if (fillBtn) {
+        this.onFillPrompt?.(fillBtn.dataset.fillPrompt);
+        return;
+      }
+      const focusBtn = e.target.closest('[data-focus-site]');
+      if (focusBtn) {
+        this.onFocusSite?.(focusBtn.dataset.focusSite);
+        return;
+      }
+      const drawBtn = e.target.closest('[data-open-draw]');
+      if (drawBtn && !drawBtn.disabled) {
+        this.onOpenDrawModal?.(drawBtn.dataset.openDraw);
+        return;
+      }
+      const battleBtn = e.target.closest('[data-open-battle]');
+      if (battleBtn && !battleBtn.disabled) {
+        this.onOpenBattleModal?.(battleBtn.dataset.openBattle);
+        return;
+      }
+      const toggleRecruit = e.target.closest('[data-toggle-recruit]');
+      if (toggleRecruit) {
+        this.recruitOpen = !this.recruitOpen;
+        this.render(this._lastState);
+        return;
+      }
+      const recFilter = e.target.closest('[data-recruit-filter]');
+      if (recFilter) {
+        this.recruitFilter = recFilter.dataset.recruitFilter;
+        this.render(this._lastState);
+        return;
+      }
+      const manorDrawer = e.target.closest('[data-manor-drawer]');
+      if (manorDrawer) {
+        this.manorDrawerOpen = manorDrawer.dataset.manorDrawer === 'open';
+        this.render(this._lastState);
+        return;
+      }
+      const manorNode = e.target.closest('[data-manor-node]');
+      if (manorNode) {
+        this._selectManorNode(manorNode.dataset.manorNode);
+        return;
+      }
+      const preview = e.target.closest('[data-court-preview]');
+      if (preview) {
+        this.courtPreview = Number(preview.dataset.courtPreview);
+        const chips = this.contentEl.querySelectorAll('.manor-court-chip');
+        chips.forEach((chip, i) => {
+          chip.setAttribute('aria-pressed', String(i === this.courtPreview));
+          chip.nextElementSibling.hidePopover();
+        });
+        const panels = this.contentEl.querySelectorAll('[data-court-detail]');
+        panels.forEach((panel, i) => { panel.hidden = i !== this.courtPreview; });
+        if (!preview.matches('.manor-court-chip')) chips[this.courtPreview].focus({ preventScroll: true });
+        panels[this.courtPreview].scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      const manorCat = e.target.closest('[data-manor-cat]');
+      if (manorCat) {
+        this.manorCatalogId = manorCat.dataset.manorCat;
+        this._refreshManorDrawer();
+        return;
+      }
+      const manorSubmit = e.target.closest('[data-manor-submit]');
+      if (manorSubmit && !manorSubmit.disabled) {
+        const op = manorSubmit.dataset.manorSubmit;
+        if (op === 'court-accept') {
+          this.onAction('court', { confirmed: true, accept: true });
+          return;
+        }
+        if (op === 'accept') {
+          this.onAction?.('facility', {
+            slotNo: Number(manorSubmit.dataset.slot),
+            confirmed: true,
+            accept: true,
+          });
+          return;
+        }
+        const heroInfo = this._lastState?.save ? getProtagonistInfo(this._lastState.save, this.catalog) : null;
+        const foreman = heroInfo?.name ? `${heroInfo.name}部工匠` : '营地工匠';
+        const materials = '常规木石工料';
+        const days = Math.max(1, Number(manorSubmit.dataset.days) || 7);
+        const branch = (this.contentEl.querySelector('#manor-branch')?.value || '').trim();
+        if (op === 'court') {
+          this.onAction('court', { confirmed: true, days, foreman, materials });
+        } else if (op === 'build') {
+          const targetSlot = Number(manorSubmit.dataset.targetSlot);
+          if (targetSlot > 0) this.manorSelected = `slot:${targetSlot}`;
+          this.onAction?.('facility', {
+            facilityId: manorSubmit.dataset.facilityId,
+            targetSlot,
+            confirmed: true,
+            days,
+            foreman,
+            materials,
+          });
+        } else if (op === 'upgrade') {
+          this.onAction?.('facility', {
+            slotNo: Number(manorSubmit.dataset.slot),
+            confirmed: true,
+            days,
+            foreman,
+            materials,
+            ...(branch ? { branch } : {}),
+          });
+        }
+        return;
+      }
+      const jumpTab = e.target.closest('[data-jump-tab]');
+      if (jumpTab) {
+        const target = jumpTab.dataset.jumpTab;
+        if (target && TABS.some((t) => t.id === target)) {
+          this.setTab(target);
+          this.render(this._lastState);
+          this.onTabChange?.(this.activeTab);
+        }
+        return;
+      }
+      const grantBtn = e.target.closest('[data-open-grant]');
+      if (grantBtn && !grantBtn.disabled) {
+        this._openGrantModal({
+          kind: grantBtn.dataset.openGrant,
+          rowId: grantBtn.dataset.rowId ? Number(grantBtn.dataset.rowId) : null,
+          code: grantBtn.dataset.code || '',
+        });
+        return;
+      }
+      const actBtn = e.target.closest('[data-act]');
+      if (!actBtn || actBtn.disabled) return;
+      const type = actBtn.dataset.act;
+      if (type === 'reform') this.onAction?.('reform', {rowId:Number(actBtn.dataset.rowId), system:actBtn.dataset.system});
+      else if (type === 'revoke') this.onAction?.('revoke', { code: actBtn.dataset.code });
+      else if (type === 'vassal_levy') this.onAction?.('vassal_levy', { code: actBtn.dataset.code, mode: actBtn.dataset.mode });
+      else if (type === 'relocate') this.onAction?.('relocate', {});
+      else if (type === 'govern') {
+        this.onAction?.('govern', { rowId: Number(actBtn.dataset.rowId), mode: actBtn.dataset.mode });
+      } else if (type === 'upgrade') {
+        this.onAction?.('upgrade', { rowId: Number(actBtn.dataset.rowId) });
+      } else if (type === 'deploy') {
+        this.onAction?.('deploy', { rowId: Number(actBtn.dataset.rowId) });
+      } else if (type === 'recruit') {
+        this.onAction?.('recruit', { name: actBtn.dataset.name });
+      } else if (type === 'accept') {
+        this.onAction?.('accept', { jobId: actBtn.dataset.jobId });
+      } else if (type === 'collect') {
+        this.onAction?.('collect', { rowId: Number(actBtn.dataset.rowId) });
+      } else if (type === 'round') {
+        if (this._lastState?.mode !== 'live') {
+          this.onPreviewRound?.(actBtn.dataset.stance);
+        } else {
+          this.onAction?.('round', { stance: actBtn.dataset.stance });
+        }
+      }
+    };
+    this.contentEl.onclick = handleClick;
+    if (this.subdrawerEl) this.subdrawerEl.onclick = handleClick;
+  }
+}
