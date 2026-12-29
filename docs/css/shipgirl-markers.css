@@ -1,0 +1,29 @@
+#pinLayer > .ship-badge, #pinLayer > .ship-estate {
+  position:absolute; left:-13px; top:-32px; z-index:30; padding:0; overflow:visible;
+  pointer-events:auto; cursor:pointer; color:#ffe4a3; font:600 13px/1.6 serif; text-align:center;
+}
+#pinLayer > .ship-badge.is-anchored { left:-31px; top:-38px; }
+#pinLayer > .ship-badge.is-silver { border-color:#cfe1ef; }
+.vp[data-level="world"] #pinLayer > .ship-badge {
+  display:block; width:20px; height:20px; left:-10px; top:-24px; font-size:11px;
+}
+.vp[data-level="world"] #pinLayer > .ship-badge.is-anchored { left:-22px; top:-26px; }
+.vp[data-level="world"] .ship-count { font:700 10px/14px sans-serif; padding:0 3px; top:-6px; }
+.vp[data-show-rulers="0"] #pinLayer > .ship-badge { display:none !important; }
+.ship-crop { display:block; width:100%; height:100%; overflow:hidden; border-radius:50%; }
+.ship-crop img { display:block; background:#312821; }
+.ship-crop img[src*="/mod-art/"] { transform:scale(1.47); transform-origin:50% 34%; }
+#vp.has-party-people .party-tag { left:30px; }
+.ship-count { position:absolute; right:72%; top:-7px; background:#782f24; color:#fff1cf; border:1px solid #ebc480;
+  border-radius:10px; padding:0 4px; box-shadow:0 1px 3px #2118; font:700 11px/16px sans-serif; }
+#pinLayer > .ship-badge:not(.is-anchored)::after { content:'';position:absolute;left:50%;top:100%;margin:1px 0 0 -4px;border:4px solid transparent;border-top:6px solid var(--gold-bright); }
+#pinLayer > .ship-badge:is(:focus-visible,:hover) { z-index:32; border-color:white; }
+#pinLayer > .ship-badge:is(:focus-visible,:hover)::before, .vp[data-level="local"] #pinLayer > [data-ship-label]::before {
+  content:attr(title); position:absolute; white-space:nowrap; bottom:calc(100% + 10px); left:50%; transform:translateX(-50%);
+  font:600 12px/1.6 serif; padding:1px 6px; background:#261e19ed; border:1px solid #ad8c55; border-radius:4px; pointer-events:none;
+}
+.vp[data-level="local"] #pinLayer > [data-ship-label]:not(:hover,:focus-visible)::before { content:attr(data-ship-label); left:calc(100% + 5px); top:50%; bottom:auto; transform:translateY(-50%); }
+#pinLayer > .ship-estate { top:-10px;left:-20px; padding:0 6px; background:#332820de; border:1px dashed #e2c789; border-radius:3px; white-space:nowrap; }
+.vp:not([data-level="local"]) .ship-estate,.vp[data-show-rulers="0"] .ship-estate { display:none; }
+#pinLayer > .ship-estate.has-visitors { top:6px; }
+#pinLayer > .ship-estate:hover { background:#55442c; }

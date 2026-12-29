@@ -16,10 +16,12 @@
 </head>
 <body>
   <div class="app-root" id="app-root" data-theme="light">
-<section class="screen menu-screen" id="screen-menu" aria-label="游戏主菜单">
-  <div class="menu-backdrop" id="menu-backdrop"><canvas width="560" height="350" aria-hidden="true"></canvas></div>
-  <div class="menu-vignette"></div>
-  <div class="menu-chrome">
+    <!-- ==================== 视图零：全屏原画轮播主菜单 ==================== -->
+    <section class="screen menu-screen" id="screen-menu" aria-label="游戏主菜单">
+      <div class="menu-backdrop" id="menu-backdrop" aria-hidden="true"></div>
+      <div class="menu-vignette" aria-hidden="true"></div>
+
+      <div class="menu-chrome" id="menu-chrome">
     <header><p class="edition">公元 867 年　／　网页试玩版</p><h1 class="menu-title">十字军之王 · 幻萌入侵</h1></header>
     <nav class="menu-actions">
       <button class="menu-btn is-primary" id="btn-menu-read" disabled>试读长卷</button>
@@ -27,13 +29,32 @@
       <button class="menu-btn" id="btn-menu-new" disabled>开局沙盘</button>
       <button class="menu-btn" id="btn-menu-worldbook">世界书</button>
     </nav>
-    <footer class="menu-bottom"><div class="menu-footer-row">
-      <button class="menu-mini-btn" id="btn-menu-settings">试玩说明</button>
-      <button class="menu-mini-btn" id="btn-menu-theme" title="切换主题">主题</button>
-      <a class="menu-mini-btn" href="https://github.com/kalinkamineral/hmi-chronicle/issues" target="_blank" rel="noopener noreferrer">反馈问题 ↗</a>
-    </div><span>静态样例 · 无需密钥 · 不写入存档</span></footer>
-  </div>
-</section>
+        <div class="menu-bottom">
+          <div class="menu-footer-row">
+            <button class="menu-mini-btn" id="btn-menu-settings">试玩说明</button><a class="menu-mini-btn" href="https://github.com/kalinkamineral/hmi-chronicle/issues" target="_blank" rel="noopener noreferrer">反馈问题 ↗</a>
+            <button type="button" class="menu-mini-btn" id="btn-menu-theme" title="切换四套状态栏主题">
+              <span id="menu-theme-icon"></span>
+              <span id="menu-theme-label">羊皮史志</span>
+            </button>
+            <button type="button" class="menu-mini-btn" id="btn-menu-gallery" title="隐藏菜单欣赏原画（Esc 退出）">
+              <span>纯画鉴赏</span>
+            </button>
+          </div>
+          <div class="menu-slide-hud" id="menu-slide-hud">
+            <span class="menu-slide-index num" id="menu-slide-index"></span>
+          <div class="menu-slide-controls">
+            <button type="button" class="menu-ctrl-btn" id="btn-slide-prev" title="上一幅原画" aria-label="上一幅">‹</button>
+            <button type="button" class="menu-ctrl-btn" id="btn-slide-toggle" title="暂停或继续轮播" aria-label="暂停轮播">❚❚</button>
+            <button type="button" class="menu-ctrl-btn" id="btn-slide-next" title="下一幅原画" aria-label="下一幅">›</button>
+            <div class="menu-slide-dots" id="menu-slide-dots" role="tablist" aria-label="背景原画切换"></div>
+          </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="menu-gallery-exit hidden" id="btn-menu-gallery-exit">退出纯画鉴赏（Esc）</button>
+    </section>
+
     <!-- ==================== 视图一：开局选择全屏沙盘 ==================== -->
     <section class="screen hidden" id="screen-opening" aria-label="开局选择">
       <div class="opening-stage">

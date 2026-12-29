@@ -362,6 +362,7 @@ export class LedgerView {
     onFillPrompt,
     onTabChange,
     onDismissBattle,
+    onCampaignOrders,
     onPreviewRound,
     onResetPreviewBattle,
     openModal,
@@ -378,6 +379,7 @@ export class LedgerView {
     this.onFillPrompt = onFillPrompt;
     this.onTabChange = onTabChange;
     this.onDismissBattle = onDismissBattle;
+    this.onCampaignOrders = onCampaignOrders;
     this.onPreviewRound = onPreviewRound;
     this.onResetPreviewBattle = onResetPreviewBattle;
     this.openModal = openModal;
@@ -781,7 +783,7 @@ export class LedgerView {
         <div class="data-card accent-left">
           <div class="card-title">无地行旅 · 暂无直辖封邑</div>
           <p class="card-muted-text fangsong" style="margin:6px 0 0">
-            当前身份尚无直辖领地税账。${save.role === 'adventurer' ? '可从军籍募兵，再在战略回合中集结、行军、入侵城镇或城市。' : '受封城池后，可在此查看每月税收并理顺民心与控制力。'}
+            当前身份尚无直辖领地税账。${save.role === 'adventurer' ? '可从军籍募兵，再到「军事」选择目标，出征夺取首邑。' : '受封城池后，可在此查看每月税收并理顺民心与控制力。'}
           </p>
         </div>
         ${vassalsSection}
@@ -1119,6 +1121,7 @@ export class LedgerView {
     const battleHtml = displayBattle
       ? this._renderBattleSection(displayBattle, {
           canRound,
+          canContinue: save.campaign?.phase === 'ready' && displayBattle.source === 'intercept' && isFinishedView,
           isFinishedView,
           isPreviewBattle,
           battlePlayback,
@@ -1218,7 +1221,7 @@ export class LedgerView {
 
     return `
       ${battleHtml}
-      ${save.campaign && !inBattle ? '<p class="card-sub">出征中，请在上方「战略回合」下令。收兵后可募兵、调防和演武。</p>' : ''}
+      ${save.campaign && !inBattle ? '<p class="card-sub">出征中，请在上方「军事」下令。收兵后可募兵、调防和演武。</p>' : ''}
 
       <div class="data-card accent-left" style="margin-bottom:10px">
         <div class="card-head" style="margin-bottom:0">
@@ -1417,6 +1420,7 @@ export class LedgerView {
 
   _renderBattleSection(b, {
     canRound = false,
+    canContinue = false,
     isFinishedView = false,
     isPreviewBattle = false,
     battlePlayback = null,
@@ -1494,6 +1498,7 @@ export class LedgerView {
             <div class="battle-stage-actions">
               ${canReplay ? '<button type="button" class="battle-stage-btn" data-battle-replay>重播本回合</button>' : ''}
               ${showReset ? '<button type="button" class="battle-stage-btn" data-battle-reset-preview>重置演武</button>' : ''}
+              ${canContinue ? `<button type="button" class="battle-stage-btn is-accent" data-campaign-orders ${busy?'disabled':''}>围城 / 班师</button>` : ''}
               ${isFinishedView ? '<button type="button" class="battle-stage-btn is-accent" data-battle-dismiss>收起战阵</button>' : ''}
             </div>
           </div>
@@ -2195,6 +2200,7 @@ export class LedgerView {
         this.battleStage.replayLast();
         return;
       }
+      if (e.target.closest('[data-campaign-orders]')) return this.onCampaignOrders();
       if (e.target.closest('[data-battle-dismiss]')) {
         this.onDismissBattle?.();
         return;

@@ -1,12 +1,8 @@
-import {drawEstate} from './inland-estate.mjs';
-import {THEME_META} from './format.mjs';
-
 // 仅从当前发布目录读取静态样例。没有本地 API 探测、凭据输入或远程写入。
 export async function bootstrapDataSources(){
   const r=await fetch('./data/examples.json');
   if(!r.ok) throw Error(`试玩样例读取失败（${r.status}）`);
   const examples=await r.json();
-  examples.catalog.paths=new Path2D(examples.catalog.paths);
   const art={terrain:{},portraits:{},images:{'assets/manor/camp_base.webp':'./camp.svg'}};
   return {mode:'preview',catalog:examples.catalog,art,examples,saves:[],health:{models:[]}};
 }
@@ -23,23 +19,6 @@ export function sampleHistory(key,save){
 export function showGuide(openModal,closeModal){
   openModal(`<h2>网页版试玩</h2><p>从四个样例中选择一个，或从开局沙盘进入对应身份。样例不写入存档，不连接模型。</p>
   <p>点「长卷 → 美化」导入预设。点右下角「笺」可翻篇、挂页签。导入脚本默认关闭，请先核对源码。设置只保存在当前浏览器。</p>
-  <p>点「全图」拖动驿路图，滚轮缩放，点地名查看详情。校场样例可演武。分享地址栏里的链接，朋友就能打开同一个样例。</p>
+  <p>在「更多 → 全图」查看旧大陆，拖动平移、滚轮缩放、点城池读地志，切换行旅与政区图层。校场样例可演武。分享地址栏里的链接，朋友就能打开同一个样例。</p>
   <button class="strat-btn is-primary">知道了</button>`,sheet=>sheet.querySelector('button').onclick=closeModal);
 }
-export class MenuController {
-  constructor({onNewGame,onOpenSaves,onOpenSettings,onCycleTheme,onRead}){
-    const el=id=>document.getElementById('btn-menu-'+id);
-    el('new').onclick=onNewGame;
-    el('saves').onclick=onOpenSaves;
-    el('settings').onclick=onOpenSettings;
-    el('theme').onclick=onCycleTheme;
-    el('read').onclick=onRead;
-    this.cover=document.querySelector('#menu-backdrop canvas');
-  }
-  setVisible(visible){
-    if(visible && !this.ready){this.ready=true;drawEstate(this.cover,'market',true);}
-  }
-  updateStatus(){document.getElementById('btn-menu-read').disabled=false;}
-  updateTheme(theme){document.getElementById('btn-menu-theme').textContent=THEME_META[theme].label;}
-}
-

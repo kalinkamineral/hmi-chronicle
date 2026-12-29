@@ -25,6 +25,7 @@ export const ACTION_STAMP_MAP = {
   tax: '税账结算',
   advance: '时日推移',
   strategy: '战略月报',
+  diplomacy: '外交文书',
   travel: '行旅启程',
   recruit: '整军募兵',
   deploy: '军令调度',

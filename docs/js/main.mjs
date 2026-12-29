@@ -1,8 +1,8 @@
-import { showStrategy, showTravel } from './expedition.mjs';
+import { showStrategy, showTravel, showDiplomacy } from './expedition.mjs';
 import { openRecruitment, showArrival } from './recruitment.mjs';
 // 独立游戏前端主控：单点持有当前存档 ID 与 revision；协调原画轮播主菜单、开局舆图、编年长卷与原卡状态栏五司
 
-import { bootstrapDataSources, MenuController, showGuide, sampleHistory } from './web.mjs';
+import { bootstrapDataSources, showGuide, sampleHistory } from './web.mjs';
 import {
   escapeHtml,
   formatGameDate,
@@ -16,8 +16,10 @@ import {
   THEME_ORDER,
   THEME_META,
 } from './format.mjs';
-import { WorldMapView } from './atlas.mjs';
+import { WorldMapView } from './map.mjs';
 import { showAudience } from './audience.mjs';
+import { installShipgirlMarkers } from './shipgirl-markers.mjs';
+import { MenuController } from './menu.mjs';
 import { openWorldbook } from './worldbook.mjs';
 import { selectedPresets, openPresets } from './presets.mjs';
 import { openCgLightbox, openCharacterGalleryModal } from './gallery.mjs';
@@ -220,7 +222,7 @@ function updateThemeButtons() {
   for (const id of ['btn-theme-opening', 'btn-theme-main']) {
     const btn = document.getElementById(id);
     if (!btn) continue;
-    btn.innerHTML = iconSvg;
+    btn.innerHTML = id === 'btn-theme-main' ? `主题 · ${escapeHtml(meta.label)}` : iconSvg;
     btn.title = tip;
     btn.setAttribute('aria-label', tip);
   }
@@ -500,8 +502,19 @@ function closeModal() {
 modalBackdrop.addEventListener('click', (e) => {
   if (e.target === modalBackdrop) closeModal();
 });
+function dismissMoreOutside(e) {
+  const menu = ribbonEl.querySelector('.hud-more[open]');
+  if (menu && !menu.contains(e.target)) menu.open = false;
+}
+document.addEventListener('pointerdown', dismissMoreOutside, true);
 window.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
+  const menu = ribbonEl.querySelector('.hud-more[open]');
+  if (menu) {
+    menu.open = false;
+    menu.querySelector('summary').focus();
+    return;
+  }
   if (!modalBackdrop.classList.contains('hidden')) {
     closeModal();
     return;
@@ -664,41 +677,40 @@ function renderRibbon() {
   const finance = store.options.finance;
   const squads = sumTotalSquads(store.save);
   const inBattle = Boolean(store.save.battle);
-  const presentCount = (store.save.tables?.characters || []).filter((c) => c.在场状态 === '在场').length;
-  const activeContracts = (store.save.tables?.contracts || []).filter(
-    (c) => !['已结清', '已取消', '已失败'].includes(c.阶段)
-  ).length;
-  const activeQuests = (store.save.tables?.quests || []).filter((q) => q.状态 !== '完成').length;
-
+  const unread = store.mailbox?.unreadTotal || 0;
+  const wars = store.options.strategy?.fronts?.activeWars?.length || 0;
+  const campaign = store.save.campaign;
+  const status = campaign?.phase === 'siege' ? ` · 围城 ${campaign.progress}%` : campaign?.phase === 'march' ? ' · 在途' : campaign ? ' · 待命' : '';
+  const locked = store.busy || inBattle ? 'disabled' : '';
   ribbonEl.innerHTML = `
     <div class="situationStrip">
       <div class="strip-main">
-        <button type="button" class="strip-hero-chip" id="btn-ribbon-hero" title="点击打开人物与圣建浮窗">
+        <button type="button" class="strip-hero-chip" id="btn-ribbon-hero" title="${escapeHtml(hero.name)} · ${escapeHtml(hero.identity)}">
           ${
             portraitUri
               ? `<img class="ruler-avatar" src="${portraitUri}" alt="${escapeHtml(hero.name)}">`
               : `<div class="ruler-seal-monogram" aria-hidden="true">${escapeHtml(hero.name.slice(0, 1))}</div>`
           }
-          <div style="display:flex;flex-direction:column;line-height:1.2">
-            <strong style="font-size:13.5px;color:var(--text-main)">${escapeHtml(hero.name)}</strong>
-            <span style="font-size:11px;color:var(--text-sub)">${escapeHtml(hero.identity)}</span>
+          <div class="hud-name">
+            <strong>${escapeHtml(hero.name)}</strong>
+            <span>${escapeHtml(hero.identity)}</span>
           </div>
         </button>
 
-        <div class="strip-item">
+        <div class="strip-item hud-date">
           <span class="strip-label">历日</span>
           <span class="strip-value is-gold num">${escapeHtml(dateStr)}</span>
           ${clockStr ? `<span class="strip-badge num">${escapeHtml(clockStr)}</span>` : ''}
         </div>
 
-        <button type="button" class="strip-item strip-item-btn" id="btn-ribbon-loc" title="点击将地图视角定位到当前驻地">
+        <button type="button" class="strip-item strip-item-btn" id="btn-ribbon-loc" title="定位到${escapeHtml(hero.location)}">
           <span class="strip-label">身处</span>
           <span class="strip-value">${escapeHtml(hero.location || '待定')}</span>
         </button>
 
         <button type="button" class="strip-item strip-item-btn" data-ribbon-open="domains" title="${finance ? monthlySummary(finance) : '请重启后端启用月度财政'}${store.options?.domainLimit?.overLimit ? ` · 直辖超限 ${store.options.domainLimit.current}/${store.options.domainLimit.limit}（直辖税 -${store.options.domainLimit.penaltyPct}%）` : ''} · 查看领地与封臣明细">
           <span class="strip-label">${hero.gold < 0 ? '欠款' : '库银'}</span>
-          <span class="strip-value is-gold num">${Math.abs(hero.gold)} 金</span>
+          <span class="strip-value is-gold num">${hero.gold} 金</span>
           ${finance ? `<span class="strip-badge ${finance.net < 0 ? 'is-deficit' : 'is-income'} num">${signedGold(finance.net)}/月</span>` : ''}
           ${store.options?.domainLimit?.overLimit ? `<span class="strip-badge is-deficit num">超限 ${store.options.domainLimit.current}/${store.options.domainLimit.limit}</span>` : ''}
         </button>
@@ -709,23 +721,16 @@ function renderRibbon() {
         </button>
       </div>
 
-      <div class="strip-counts">
-        <button type="button" class="strip-badge is-action-btn num" data-ribbon-open="overview" title="查看人物与在场同伴">在场 ${presentCount}</button>
-        <button type="button" class="strip-badge is-gold is-action-btn num" data-ribbon-open="quests" title="查看已承接委托">委托 ${activeContracts}</button>
-        <button type="button" class="strip-badge is-port is-action-btn num" data-ribbon-open="quests" title="查看已知故事任务">故事 ${activeQuests}</button>
-        <button type="button" class="strip-badge is-action-btn num ${(store.mailbox?.unreadTotal || 0) > 0 ? 'is-mail-unread' : ''}" id="btn-ribbon-mail" title="打开 NEOFORCE 星海书信">${(store.mailbox?.unreadTotal || 0) > 0 ? `书信 ${store.mailbox.unreadTotal} 未读` : '书信'}</button>
-      </div>
+      ${unread ? `<button type="button" class="strip-badge is-action-btn is-mail-unread" id="btn-ribbon-mail" aria-label="${unread} 封未读书信">信 ${unread > 99 ? '99+' : unread}</button>` : ''}
     </div>
-
     <div class="hmi-top-tools">
-      ${
-        store.mode === 'live' && store.activeSaveId
-          ? `<button type="button" class="strat-btn is-primary" id="btn-strategy" ${store.busy || inBattle ? 'disabled' : ''}>战略回合${store.save.campaign?.phase === 'siege' ? ' · '+store.save.campaign.progress+'%' : store.save.campaign?.phase === 'march' ? ' · 在途' : ''}</button>
-            ${!store.save.campaign ? `<button type="button" class="strat-btn" id="btn-advance-day" ${store.busy || inBattle ? 'disabled' : ''}>推进时日</button>` : ''}`
-          : ''
-      }
-      <button type="button" class="action-pill-btn ${store.windows.chronicleOpen ? 'is-active' : ''}" id="btn-toggle-chronicle" title="展开或收起编年长卷浮窗">长卷</button>
-      <button type="button" class="action-pill-btn ${!store.windows.chronicleOpen && !store.windows.ledgerOpen && !store.windows.mailOpen ? 'is-active' : ''}" id="btn-clear-windows" title="收起浮窗，浏览全屏大地图">全图</button>
+      ${store.mode === 'live' && store.activeSaveId ? `
+        <button type="button" class="strat-btn is-primary" id="btn-strategy" ${locked}>军事${status}</button>
+        <button type="button" class="strat-btn" id="btn-diplomacy" ${locked}>外交${wars ? ` · ${wars}战` : ''}</button>
+        ${!campaign ? `<button type="button" class="strat-btn" id="btn-advance-day" ${locked}>推进</button>` : ''}` : ''}
+      <details class="hud-more">
+        <summary class="action-pill-btn" id="btn-more-menu">更多</summary>
+        <div class="hud-menu">
       ${
         store.mode === 'preview' || !store.activeSaveId
           ? `<select id="sample-switcher" class="field-input" style="width:auto;min-height:29px;padding:3px 8px;font-size:12px" aria-label="切换网页样例">
@@ -739,9 +744,12 @@ function renderRibbon() {
       <button type="button" class="action-pill-btn" id="btn-worldbook">世界书</button>
       <button type="button" class="action-pill-btn" id="btn-prompt-presets">预设</button>
       <button type="button" class="action-pill-btn" id="btn-settings-main" title="网页版说明">试玩说明</button>
-      <button type="button" class="hmi-tool-btn" id="btn-theme-main" aria-label="切换主题"></button>
+      <button type="button" class="action-pill-btn" id="btn-theme-main" aria-label="切换主题"></button>
+      <button type="button" class="action-pill-btn" id="btn-clear-windows">全图</button>
       <button type="button" class="action-pill-btn" id="btn-back-opening">开局</button>
       <button type="button" class="action-pill-btn" id="btn-back-menu-main">主菜单</button>
+        </div>
+      </details>
     </div>
   `;
 
@@ -760,8 +768,11 @@ function renderRibbon() {
   });
   const mailRibbonBtn = ribbonEl.querySelector('#btn-ribbon-mail');
   if (mailRibbonBtn) mailRibbonBtn.onclick = () => openMailWindow({ toggle: true });
-  const toggleChronBtn = ribbonEl.querySelector('#btn-toggle-chronicle');
-  if (toggleChronBtn) toggleChronBtn.onclick = () => setChronicleOpen(!store.windows.chronicleOpen);
+  const more = ribbonEl.querySelector('.hud-more');
+  more.addEventListener('click', e => { if (e.target.closest('button')) more.open = false; },true);
+  more.onfocusout = e => { if (e.relatedTarget && !more.contains(e.relatedTarget)) more.open = false; };
+  const diplomacyBtn = ribbonEl.querySelector('#btn-diplomacy');
+  if (diplomacyBtn) diplomacyBtn.onclick = () => showDiplomacy(expeditionUI);
   const clearWinBtn = ribbonEl.querySelector('#btn-clear-windows');
   if (clearWinBtn) clearWinBtn.onclick = () => {
     closeAllFloatingWindows();
@@ -991,7 +1002,7 @@ async function markMailRead(contactId) {
 async function executeAction(type, fields = {}) {
   if (store.mode !== 'live' || !store.activeSaveId || !store.save || store.busy) return;
   const beforeBattle = type === 'round' && store.save.battle ? structuredClone(store.save.battle) : null;
-  if (type === 'battle' || (type === 'strategy' && ['assault','field','march'].includes(fields.order))) {
+  if (type === 'battle' || (type === 'strategy' && ['assault','field','march','expedition'].includes(fields.order))) {
     store.battlePlayback = null;
     ledgerView?.resetBattleStage?.();
   }
@@ -1229,7 +1240,12 @@ function openAdvanceModal() {
   );
 }
 
-const expeditionUI = {store, openModal, closeModal, executeAction, openLedgerWindow, toast};
+const expeditionUI = {store, openModal, closeModal, executeAction, openLedgerWindow, toast,
+  focusSite(code) {
+    closeAllFloatingWindows();
+    mainMap.focusSite(code,{openCard:true});
+  }
+};
 
 function openBattleModal(kind) {
   const isPractice = kind === 'practice';
@@ -1413,7 +1429,7 @@ function inspectPeople(view, group, selected) {
 }
 
 function attachCharacterMarkers(view) {
-  view.inspect = group => inspectPeople(view,group);
+  installShipgirlMarkers(view, group => inspectPeople(view,group));
 }
 
 function initOpeningMap() {
@@ -1480,28 +1496,24 @@ function initMainMap() {
           container.append(btn);
         }
       }
-      if (store.save.campaign && store.activeSaveId) {
-        const canMarch = !live.isCurrent && store.save.campaign.phase === 'ready';
-        container.innerHTML = `${estatePill}<button type="button" class="hmi-ext-btn is-primary" data-campaign ${store.busy || inBattle ? 'disabled' : ''}>${canMarch ? '行军至'+escapeHtml(site.name) : '战略回合'}</button>`;
-        container.querySelector('[data-campaign]').onclick = () => showStrategy(expeditionUI,canMarch ? site.code : '');
-        addOwner();
-        return;
-      }
-      if (live.isCurrent) {
-        container.innerHTML = `<span class="hmi-ext-pill">你正驻足于此</span>${estatePill}`;
-        addOwner();
-        return;
-      }
+      const c = store.save.campaign;
+      const target = store.options.diplomacy?.neighbors.find(t => t.code === site.code);
+      const disabled = store.mode !== 'live' || !store.activeSaveId || store.busy || inBattle ? 'disabled' : '';
+      const canChoose = !c || c.phase === 'ready';
       container.innerHTML = `
-        ${estatePill}
-        <button type="button" class="hmi-ext-btn is-primary" data-travel-to="${escapeHtml(site.code)}" ${store.mode !== 'live' || !store.activeSaveId || store.busy || inBattle ? 'disabled' : ''}>
-          启程前往 ${escapeHtml(site.name)}
-        </button>
-      `;
-      const btn = container.querySelector('[data-travel-to]');
-      if (btn) btn.onclick = () => showTravel(expeditionUI,site.code);
+        ${estatePill}${live.isCurrent ? '<span class="hmi-ext-pill">当前驻地</span>' : !c ?
+          `<button type="button" class="hmi-ext-btn" data-travel-to="${escapeHtml(site.code)}" ${disabled}>启程前往</button>` : ''}
+        ${target ? `<button type="button" class="hmi-ext-btn" data-diplomacy ${disabled}>${target.active?'交战中 · 议和':'外交 / 宣战'}</button>` : ''}
+        ${c || target ? `<button type="button" class="hmi-ext-btn is-primary" data-campaign ${disabled}>${!canChoose ? '当前军令' : target && store.save.role !== 'admiral' ? '出征攻打' : '行军部署'}</button>` : ''}`;
+      container.querySelector('[data-travel-to]')?.addEventListener('click',()=>showTravel(expeditionUI,site.code));
+      container.querySelector('[data-diplomacy]')?.addEventListener('click',()=>showDiplomacy(expeditionUI,site.code));
+      container.querySelector('[data-campaign]')?.addEventListener('click',()=>showStrategy(expeditionUI,canChoose ? site.code : ''));
       addOwner();
     },
+  });
+  // 地图拦截拖动时不会转移焦点，在同源框架内捕获指针事件。
+  mainMap.frame.addEventListener('load', () => {
+    mainMap.frame.contentDocument.addEventListener('pointerdown', dismissMoreOutside, true);
   });
   attachCharacterMarkers(mainMap);
 }
@@ -1655,6 +1667,7 @@ async function initApp() {
       catalog: store.catalog,
       art: store.art,
       onAction: (type, fields) => executeAction(type, fields),
+      onCampaignOrders: () => showStrategy(expeditionUI),
       onOpenDrawModal: (pool) => openDrawModal(pool),
       onOpenBattleModal: (kind) => openBattleModal(kind),
       onFocusSite: (code) => {

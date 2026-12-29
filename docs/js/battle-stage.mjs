@@ -25,8 +25,63 @@ const STANCE_SUBS = {
   retreat: '鸣金收兵 · 整队后撤',
 };
 
-const assets={ready:false,props:{}};
-export async function preloadBattleAssets(){return assets;}
+// 共享资源单次加载缓存
+let assetsPromise = null;
+const assets = {
+  ready: false,
+  sheet: null,
+  manifest: null,
+  props: {},
+};
+
+function loadImage(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+export function preloadBattleAssets() {
+  if (assetsPromise) return assetsPromise;
+  assetsPromise = (async () => {
+    const [sheet, manifest, tent, fence, bush, tree, grass] = await Promise.all([
+      loadImage('./assets/battle/units-sheet.png'),
+      fetch('./assets/battle/units-manifest.json')
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+      loadImage('./assets/battle/props/tent.png'),
+      loadImage('./assets/battle/props/fence.png'),
+      loadImage('./assets/battle/props/bush.png'),
+      loadImage('./assets/battle/props/tree.png'),
+      loadImage('./assets/battle/props/grass.png'),
+    ]);
+    assets.sheet = sheet;
+    assets.manifest = manifest || {
+      cellWidth: 64,
+      cellHeight: 56,
+      groundY: 51,
+      poses: ['idle', 'march', 'attack', 'hurt', 'down'],
+      rows: {
+        'heavy_cav:player': 0, 'heavy_cav:enemy': 1,
+        'light_cav:player': 2, 'light_cav:enemy': 3,
+        'horse_archer:player': 4, 'horse_archer:enemy': 5,
+        'pikeman:player': 6, 'pikeman:enemy': 7,
+        'heavy_inf:player': 8, 'heavy_inf:enemy': 9,
+        'archer:player': 10, 'archer:enemy': 11,
+        'skirmisher:player': 12, 'skirmisher:enemy': 13,
+        'gunner:player': 14, 'gunner:enemy': 15,
+        'siege:player': 16, 'siege:enemy': 17,
+        'flamer:player': 18, 'flamer:enemy': 19,
+      },
+    };
+    assets.props = { tent, fence, bush, tree, grass };
+    assets.ready = Boolean(sheet);
+    return assets;
+  })();
+  return assetsPromise;
+}
 
 // 优先按兵团名关键词判别视觉原型（避开 battle-module.js 将含「火」字类别归入攻城器械的误差）
 export function resolveUnitArchetype(unit) {
@@ -1328,10 +1383,46 @@ export class BattleStageController {
     ctx.save();
     ctx.globalAlpha = a.opacity;
 
-    // 双军棋子，沿用战局动作、位移和受击。
-    ctx.fillStyle=INK;ctx.fillRect(drawX-7,drawY-19,14,19);
-    ctx.fillStyle=a.side==='player'?'#598fc1':'#ce5144';ctx.fillRect(drawX-6,drawY-18,12,16);
-    ctx.fillStyle='#ffdc87';ctx.fillRect(drawX-4,drawY-14,8,2);ctx.fillRect(drawX-1,drawY-16,2,10);
+    if (assets.sheet && manifest) {
+      const rowKey = a.arch + ':' + a.side;
+      const rowIdx = manifest.rows?.[rowKey] ?? 0;
+      let poseName = a.pose;
+      if (poseName === 'march' && Math.floor(this.clock * 10 + a.bobPhase) % 2 === 1) {
+        poseName = 'idle';
+      }
+      const colIdx = Math.max(0, (manifest.poses || []).indexOf(poseName));
+      const cw = manifest.cellWidth || 64;
+      const ch = manifest.cellHeight || 56;
+      const gy = manifest.groundY || 51;
+      const sx = colIdx * cw;
+      const sy = rowIdx * ch;
+
+      ctx.save();
+      ctx.translate(drawX, drawY - gy);
+      if (a.facing < 0) ctx.scale(-1, 1);
+      if (a.flash > 0 && this._flashCtx) {
+        const fc = this._flashCtx;
+        if (this._flashCanvas.width !== cw || this._flashCanvas.height !== ch) {
+          this._flashCanvas.width = cw;
+          this._flashCanvas.height = ch;
+          fc.imageSmoothingEnabled = false;
+        }
+        fc.clearRect(0, 0, cw, ch);
+        fc.globalCompositeOperation = 'source-over';
+        fc.drawImage(assets.sheet, sx, sy, cw, ch, 0, 0, cw, ch);
+        fc.globalCompositeOperation = 'source-atop';
+        fc.fillStyle = 'rgba(255, 250, 236, 0.78)';
+        fc.fillRect(0, 0, cw, ch);
+        fc.globalCompositeOperation = 'source-over';
+        ctx.drawImage(this._flashCanvas, -Math.round(cw / 2), 0);
+      } else {
+        ctx.drawImage(assets.sheet, sx, sy, cw, ch, -Math.round(cw / 2), 0, cw, ch);
+      }
+      ctx.restore();
+    } else {
+      ctx.fillStyle = a.side === 'player' ? '#4e8ec2' : '#c44b52';
+      ctx.fillRect(drawX - 6, drawY - 18, 12, 18);
+    }
 
     if (a.panicMark) {
       const py = drawY - 40 + Math.round(Math.sin(this.clock * 18) * 1.5);

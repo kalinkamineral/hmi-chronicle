@@ -41,6 +41,8 @@
   transition: transform 9.5s ease-out;
 }
 
+.menu-slide img.estate-cover { image-rendering: pixelated; object-position: center !important; transform: none; }
+.menu-slide.is-active img.estate-cover { transform: none; }
 .menu-slide.is-active img {
   transform: scale(1.085);
 }

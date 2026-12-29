@@ -659,10 +659,6 @@
   .ledger-subdrawer.is-overlay.is-open {
     transform: translateY(0);
   }
-  .ck-top-hud #btn-toggle-chronicle,
-  .ck-top-hud #btn-clear-windows {
-    display: none;
-  }
   .ck-top-hud .hmi-top-tools {
     flex-wrap: wrap;
     width: 100%;

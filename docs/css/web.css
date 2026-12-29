@@ -1,11 +1,3 @@
-.menu-backdrop canvas{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
 .edition{font-size:clamp(14px,1.3vw,20px);color:#ffdc95;letter-spacing:.18em;margin:0 0 .7em}
 .menu-bottom{color:#f5dcad;font-size:14px}.menu-bottom a{text-decoration:none}
-.web-atlas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;background:radial-gradient(ellipse,#ecddbaaa,#987c5744),repeating-linear-gradient(90deg,transparent 0 59px,#846d4940 59px 60px),repeating-linear-gradient(0deg,#dac298 0 59px,#c3ad83 59px 60px)}
-.web-atlas:active{cursor:grabbing}.web-zoom,.web-site{position:absolute;background:#292217f5;color:#f0dfc4;border:1px solid #ae8b53;box-shadow:0 5px 16px #301c1433;border-radius:5px}
-.web-zoom{bottom:18px;left:50%;transform:translateX(-50%);white-space:nowrap}
-.web-site{bottom:66px;left:50%;transform:translateX(-50%);padding:16px;width:min(380px,88%);max-height:42%;overflow:auto;line-height:1.65}
-.web-site p{margin:8px 0;font-size:14px}.web-site strong{font-size:21px}
-.web-site button,.web-zoom button{background:#251e19;color:#f4d49d;border:1px solid #916f46;border-radius:4px;padding:7px 10px;cursor:pointer;margin:3px}
-.web-site button:disabled{display:none}.web-site button:hover,.web-zoom button:hover{background:#614726}.web-site .web-x{float:right;padding:1px 9px}
-@media(max-width:700px){.menu-bottom{justify-content:center}.menu-title{font-size:7vw}.edition{text-align:center}.menu-footer-row{flex-wrap:wrap;justify-content:center}.menu-mini-btn{padding:7px 9px}.web-zoom{bottom:60px}.web-site{bottom:110px}}
+@media(max-width:700px){.menu-bottom{justify-content:center}.menu-title{font-size:7vw}.edition{text-align:center}.menu-footer-row{flex-wrap:wrap;justify-content:center}.menu-mini-btn{padding:7px 9px}}
