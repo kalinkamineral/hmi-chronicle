@@ -1,0 +1,582 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
+const {Game, catalog} = require('../game.cjs');
+const {options, travelQuote} = require('../actions.cjs');
+const {route, nextMonth} = require('../journey.cjs');
+const {Narrator} = require('../narrative.cjs');
+function fixture(t, config) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(),'hmi-campaign-'));
+  t.after(() => fs.rmSync(dir,{recursive:true,force:true}));
+  const g = new Game(dir), {id} = g.create(config);
+  const read = () => g.read(id);
+  const act = async (type,fields={}) => {
+    const base = read().revision;
+    return (await g.action(id,{key:'order-'+base,base,type,...fields})).result;
+  };
+  return {g,id,read,act,turn:(order,fields) => act('strategy',{order,...fields}),cash:()=>Number(read().tables.stats[0].金钱)};
+}
+const adv = {role:'adventurer',wealthId:'wealthy'};
+const job = {days:1,materials:'布',foreman:'张三',confirmed:true};
+const accept = {accept:true,confirmed:true,slotNo:1};
+
+test('115 据点连通，含补接支线、山地、跨海和长途；不能指定天数或凭空使用设施',async t=>{
+  const {read,act,cash} = fixture(t,{...adv,wealthId:'poor'});
+  for (const {code} of catalog.sites) if(code!=='s_jinchang') assert(route('s_jinchang',code).days>0,code);
+  assert.equal(route('s_jinchang','s_changle').days,2);
+  assert(route('s_jinchang','s_suyab').mountain);
+  const q = travelQuote(read(),'s_london');
+  assert(q.sea && q.days>100 && q.modes[1].cost>30);
+  for (const fields of [{days:1},{mode:'air'},{mode:'relay'},{companions:['路人']}])
+    await assert.rejects(act('travel',{siteCode:q.siteCode,...fields}),/路程|不可使用|旅费不足|同行者/);
+  assert.equal(read().revision,0);
+  const trip = travelQuote(read(),'s_changan'), express = trip.modes.find(m=>m.id==='relay');
+  const result = await act('travel',{siteCode:trip.siteCode,mode:'relay'});
+  assert.equal(result.days,30);
+  assert.equal(read().tables.global[0].当前时间,express.arrival);
+  assert.equal(cash(),30-express.cost);
+  assert.equal(read().tables.camp[0].营地名,'长安商旅营');
+});
+for (const [facilityId,mode,days] of [['hm_helicopte','air',15],['baggage','baggage',37]]) {
+  test(`${facilityId} 在建不加速，验收后随营出发`, async t=>{
+    const {read,act,cash} = fixture(t,adv);
+    await act('facility',{...job,facilityId});
+    await act('advance',{days:1});
+    const to = 's_changan';
+    assert(!travelQuote(read(),to).modes.some(m=>m.id===mode));
+    await act('facility',accept);
+    const q = travelQuote(read(),to).modes.find(m=>m.id===mode), before = cash();
+    assert.equal(q.days,days); // 44.312 日按速度折算后再向上取整，不先取 45。
+    const result = await act('travel',{siteCode:to,mode});
+    assert.equal(result.date,q.arrival);
+    assert.equal(cash(),before);
+    assert.equal(read().tables.camp[0].营地位置,'长安');
+    assert(travelQuote(read(),'s_jinchang').modes.some(m=>m.id===mode));
+  });
+}
+test('河西试点已受封，不随玩家搬走庄园',async t=>{
+  const {read,act} = fixture(t,{...adv,hexiPilot:true});
+  assert.equal(travelQuote(read(),'s_changan').carry,false);
+  await act('travel',{siteCode:'s_changan'});
+  assert.equal(read().tables.camp[0].营地位置,'瓜州');
+  assert(options(read()).residence.manor);
+});
+test('日历月保留月末锚点，跨年与闰月；跨月只结一次，控制按月初先恢复后计税',async t=>{
+  assert.equal(nextMonth('0867-12-31 08:00').date,'0868-01-31 08:00');
+  assert.equal(nextMonth('0868-01-31 08:00').days,29);
+  const {read,act,turn,g,id,cash} = fixture(t);
+  const control = ()=>read().tables.domains.map(d=>d.控制力);
+  const january = await act('advance',{days:30});
+  assert.deepEqual(january.settlements,[]);
+  assert.equal(cash(),150);
+  const before = cash(), initial = control();
+  const order = {type:'strategy',order:'wait',base:1,key:'february'};
+  const r = await g.action(id,order);
+  assert.deepEqual(await g.action(id,order),r);
+  assert.equal(r.result.date,'0867-02-28 08:00');
+  assert.equal(r.result.income,55);
+  assert.equal(r.result.income,options(read()).finance.tax);
+  assert.equal(cash(),before+55-15);
+  assert.equal(r.result.settlements.length,1);
+  assert.deepEqual(read().lastSettlement,r.result.settlements[0]);
+  assert.deepEqual(control(),[initial[0]+5,initial[1]+5,initial[2]]);
+  assert.equal((await turn('wait',{autoTax:false})).date,'0867-03-31 08:00');
+  assert.equal(cash(),231);
+  await act('reform',{rowId:1,system:'共和制'});
+  await act('advance',{days:1});
+  assert.equal(control()[0],initial[0]+10);
+  await act('reform',{rowId:1,system:'港区制'});
+  assert.equal(control()[0],initial[0]+10);
+  const start = cash();
+  const trip = await act('travel',{siteCode:'s_london',autoTax:false});
+  assert(trip.settlements.length>1);
+  let at = '0867-04-01 08:00';
+  for (const month of trip.settlements) {
+    at=nextMonth(at).date;
+    assert.equal(month.date,at.slice(0,10));
+    assert.equal(month.maintenance,15);
+    assert.equal(month.net,month.tax-15);
+  }
+  assert.equal(at.slice(0,7),trip.date.slice(0,7));
+  assert.deepEqual(read().lastSettlement,trip.settlements.at(-1));
+  assert.equal(cash(),start+trip.net);
+  assert.equal(trip.expenses,15*trip.settlements.length);
+  assert.deepEqual(control(),[100,100,initial[2]]);
+  assert.equal(read().tables.domains[0].日税折算, options(read()).domains[0].tax.total);
+  assert.equal(read().tables.domains[0].已结日期,at.slice(0,10));
+});
+test('跨月行军锁定军令、真实驻地、同行及分支；提督不夺地',async t=>{
+  const {read,act,turn,g,id} = fixture(t,{role:'admiral'});
+  await assert.rejects(turn('march',{siteCode:'s_changan'}),/先集结/);
+  await turn('muster');
+  assert.match(travelQuote(read(),'s_changan').target.issue,/协理提督/);
+  const first = await turn('march',{siteCode:'s_changan'});
+  assert.equal(read().campaign.remaining,67-first.days);
+  const branch = g.fork(id,read().revision);
+  assert(read().tables.regiments.every(r=>r.状态==='在途'));
+  await assert.rejects(turn('march',{siteCode:'s_london'}),/原路线/);
+  await assert.rejects(turn('siege'),/原路线/);
+  for (const type of ['advance','travel','deploy','recruit','battle']) await assert.rejects(act(type),/出征期间/);
+  await turn('march'); await turn('march');
+  assert.equal(g.read(branch.id).campaign.remaining,67-first.days);
+  assert.equal(read().siteCode,'s_changan');
+  assert(read().tables.regiments.every(r=>r.驻防位置==='长安' && r.状态==='参战'));
+  assert.equal(read().tables.characters[0].所在地点,'长安');
+  assert.equal(read().tables.camp[0].营地位置,'瓜州');
+  await assert.rejects(turn('siege'),/协理提督/);
+  await turn('disband');
+  assert(read().tables.regiments.every(r=>r.状态==='驻守'));
+});
+test('正常冒险者募兵入侵，含在建升级实付；回滚与重发不重复折款，自立后有地税和改制权',async t=>{
+  const {g,id,read,act,turn,cash} = fixture(t,{...adv,age:32});
+  await assert.rejects(turn('muster'),/招募/);
+  const build = await act('facility',{...job,facilityId:'supply'});
+  await act('advance',{days:1}); await act('facility',accept);
+  const upgrade = await act('facility',{...job,slotNo:1,days:365});
+  await act('recruit',{name:'轻步兵'});
+  const remaining = cash();
+  await turn('muster');
+  await assert.rejects(turn('siege'),/兵力不足/);
+  assert.equal(travelQuote(read(),'s_changle').target.issue,'');
+  assert.match(travelQuote(read(),'s_changan').target.issue,/兵力/);
+  await turn('march',{siteCode:'s_changle'});
+  assert.equal(read().tables.camp[0].营地位置,'常乐');
+  await assert.rejects(turn('assault'),/先围城/);
+  await assert.rejects(turn('siege',{siteCode:'s_london'}),/当前据点/);
+  let r;
+  for(let i=0;i<10 && read().campaign;i++) r=await turn('siege',{progress:100,win:true});
+  const state = read(), before = g.fork(id,state.revision-1);
+  assert.equal(state.role,'lord');
+  assert.equal(before.role,'adventurer');
+  assert(before.campaign.progress<100 && before.campaign.progress>0);
+  assert.equal(before.tables.facilities[0].设施状态,'在建');
+  assert.equal(r.refund,build.cost+upgrade.cost);
+  const months = g.history(id).flatMap(e=>e.settlements || []);
+  const paid = 5 + 6 + 7*(months.length-2); // 轻步兵集结、行军、逐月围攻
+  assert.equal(cash(),remaining+r.refund-paid);
+  assert.equal(cash(),105-paid);
+  const base = state.revision-1;
+  assert.deepEqual((await g.action(id,{type:'strategy',order:'siege',progress:100,win:true,key:'order-'+base,base})).result,r);
+  assert.equal(cash(),105-paid);
+  assert.equal(state.tables.facilities.length,0);
+  assert.equal(state.tables.camp[0].营地名,'常乐庄园');
+  assert(options(state).residence.manor);
+  assert.equal(state.tables.domains[0].据点编号,'s_changle');
+  assert.equal(state.tables.strongholds.find(s=>s.据点编号==='s_changle').直属领主,'陆衡');
+  const n = new Narrator(g),ctx=n.context(id,n.begin(id,{base:state.revision,input:'视察庄园'}).id);
+  assert.equal(ctx.hero.年龄,32);
+  assert.match(ctx.hero.身份,/领主/);
+  assert.equal(ctx.camp.营地位置,'常乐');
+  await act('reform',{rowId:1,system:'港区制'});
+  await turn('muster');
+  await assert.rejects(turn('siege'),/直辖/);
+  await turn('march',{siteCode:'s_shouchang'});
+  for(let i=0;i<10 && read().campaign;i++) r=await turn('siege');
+  assert.equal(read().tables.domains.length,2);
+  assert(!('refund' in r));
+  assert.equal(read().tables.camp[0].营地位置,'常乐');
+  assert.equal(read().tables.domains[0].控制力,85);
+});
+test('强攻以真实城防战决胜；中途不能另下令，撤军不易主，分支胜利纳入港区',async t=>{
+  const {read,act,turn,g,id} = fixture(t);
+  await turn('muster');
+  await assert.rejects(turn('siege'),/直辖/);
+  await assert.rejects(turn('march',{siteCode:'s_shouchang'}).then(()=>turn('siege')),/封臣或自治领/);
+  await turn('march',{siteCode:'s_turpan'});
+  const siege = await turn('siege'), assault = await turn('assault');
+  assert.equal(siege.expenses,45);
+  assert.equal(assault.expenses,45);
+  assert.equal(assault.settlements[0].siege,10);
+  const battle = read().battle;
+  assert.equal(battle.source,'assault');
+  assert.equal(battle.terrain,'城防');
+  assert.equal(battle.location,'吐鲁番');
+  await assert.rejects(turn('wait'),/战斗/);
+  const branch = g.fork(id,read().revision);
+  await act('round',{stance:'retreat'});
+  assert(!read().campaign);
+  assert.equal(read().tables.domains.length,3);
+  let s=branch,r;
+  while (s.battle) {
+    r=await g.action(s.id,{type:'round',stance:'assault',base:s.revision,key:'fight'+s.revision});
+    s=g.read(s.id);
+  }
+  assert.equal(r.result.status,'win');
+  assert.equal(s.tables.domains.length,4);
+  assert.deepEqual(s.lastSettlement,assault.settlements[0]);
+  assert.equal(+s.tables.stats[0].金钱,s.lastSettlement.balance);
+  assert.equal(s.tables.strongholds.find(x=>x.据点名称==='吐鲁番').地产改建,'港区');
+  assert.equal(s.tables.camp[0].营地位置,'瓜州');
+  assert.equal(s.tables.facilities.length,0);
+});
+
+test('城镇可用标准盘缠就地夺取；同为一队时攻城器械更快，守方换人必须先撤围',async t=>{
+  const config = {role:'adventurer',siteCode:'s_changle'};
+  const foot = fixture(t,config), siege = fixture(t,config);
+  await foot.act('recruit',{name:'轻步兵'});
+  await siege.act('recruit',{name:'野驴炮'});
+  await foot.turn('muster'); await siege.turn('muster');
+  const a = await foot.turn('siege'), b = await siege.turn('siege');
+  assert(b.progress>a.progress);
+  const n = new Narrator(foot.g);
+  const d = n.begin(foot.id,{base:foot.read().revision,kind:'world',input:'守军换防'});
+  const ctx = n.context(foot.id,d.id);
+  assert.equal(ctx.campaign.progress,a.progress);
+  const changed = await n.stage(foot.id,d.id,{version:d.version,stage:'world'},async()=>JSON.stringify({summary:'改换守方',proposals:[{
+    type:'transfer',code:'s_changle',from:ctx.campaign.defender,to:'王二',evidence:'守军易主'}]}));
+  n.accept(foot.id,d.id,{version:changed.version,approve:[0]});
+  await assert.rejects(foot.turn('siege'),/守方已易主/);
+  await foot.turn('disband');
+  assert.equal(foot.read().tables.domains.length,0);
+  for(let i=0;i<5 && siege.read().campaign;i++) await siege.turn('siege');
+  assert.equal(siege.read().role,'lord');
+  assert.equal(siege.read().tables.global[0].当前位置,'常乐');
+  assert.equal(siege.read().tables.protagonist[0].所在地点,'常乐');
+  assert.equal(siege.read().founding.refund,0);
+  const siegeMonths = siege.g.history(siege.id).filter(e=>e.order==='siege');
+  assert.equal(siege.cash(),10-7-9*siegeMonths.length);
+  assert(siege.cash()<0);
+  assert.equal(options(siege.read()).finance.maintenance,3);
+  const debt = siege.cash(), month = await siege.turn('wait');
+  assert(month.income>3);
+  assert.equal(siege.cash(),debt+month.income-3);
+});
+
+test('离路聚落不扩展开局；越野、海渡、向导、随营和场景均用同一报价',async t=>{
+  const {g,id,act,read,cash} = fixture(t,adv);
+  assert.equal(catalog.sites.length,115);
+  assert.equal(catalog.waypoints.length,161);
+  assert.throws(()=>g.create({...adv,siteCode:'s_derlenka'}));
+  for(const s of catalog.waypoints) {
+    const q = route('s_jinchang',s.code);
+    assert(q.days>0 && q.days===Math.ceil(q.duration),s.name);
+    assert.equal(route(s.code,'s_jinchang').days,q.days,s.name);
+  }
+  assert(route('s_jinchang','b_amami').sea);
+  const rough = route('s_derlenka','s_xining');
+  assert.equal(rough.duration,rough.wildDays);
+  assert.equal(Math.round(rough.duration*38/2/10)*10,rough.km);
+  const before = cash(), q = travelQuote(read(),'b_iliq'), fast = q.modes.find(m=>m.id==='relay');
+  const trip = await act('travel',{siteCode:q.siteCode,mode:fast.id});
+  assert.equal(trip.date,fast.arrival);
+  assert.equal(cash(),before-fast.cost);
+  assert.equal(read().tables.camp[0].营地位置,'伊丽');
+  assert.match(options(read()).strategy.issue,/仅可驻足/);
+  const n = new Narrator(g), d = n.begin(id,{base:read().revision,kind:'world',input:'驻足伊丽'});
+  assert(n.context(id,d.id));
+  await act('travel',{siteCode:'s_derlenka'});
+  assert.equal(read().tables.strongholds.at(-1).直属领主,'吉支〔305890〕');
+  await act('travel',{siteCode:'s_xining'});
+  await act('travel',{siteCode:'s_derlenka'});
+  assert.equal(read().tables.strongholds.length,116);
+});
+
+test('张长春从瓜州实控河西，分镇宣战、阻路、野战、围堡和强攻均可重放',async t=>{
+  const {g,id,act,read,turn} = fixture(t);
+  const holder = code => read().tables.strongholds.find(s => s.据点编号 === code).直属领主;
+  const march = async siteCode => {
+    await turn('march',{siteCode});
+    while (read().campaign.phase==='march') await turn('march');
+  };
+  const west='s_derlenka', east='s_xining';
+  await assert.rejects(turn('proclaim'),/实控/);
+  await assert.rejects(turn('declare',{siteCode:east}),/先颁布/);
+  await act('recruit',{name:'野驴炮'});
+  for (const code of ['jincheng_1']) {
+    await turn('muster'); await march('s_'+code);
+    do { await turn('siege'); } while(read().campaign);
+  }
+  assert.equal(holder('s_jincheng_1'),'张长春〔hm_guiyi01〕');
+  assert.equal(options(read()).domains.at(-1).canReform,false);
+  await turn('proclaim');
+  assert(!read().wars);
+  await assert.rejects(turn('proclaim'),/一次/);
+  await turn('declare',{siteCode:west});
+  assert(!read().wars[east]);
+  await assert.rejects(turn('declare',{siteCode:west}),/尚未宣战/);
+  await turn('declare',{siteCode:east});
+  const before=options(read()).strategy.fronts.targets;
+  assert.deepEqual(before.map(x=>[x.direct.length,x.allies.length,x.field,x.guard,x.reserve]),[[3,3,4,1,0],[3,1,2,2,1]]);
+  assert.equal(new Set(before.flatMap(x=>[...x.direct,...x.allies])).size,10);
+  await turn('muster');
+  assert(!travelQuote(read(),west).stops.includes('西宁'));
+  assert.equal(travelQuote(read(),east).target.front.field,3);
+  await march(east);
+  assert.equal(read().battle.terrain,'河谷');
+  assert.equal(read().battle.source,'intercept');
+  await assert.rejects(turn('siege'),/战斗/);
+  await act('round',{stance:'flank'});
+  const mid=read(), copy=g.fork(id,mid.revision);
+  await act('round',{stance:'retreat'});
+  assert(!read().campaign);
+  await turn('muster');
+  await assert.rejects(turn('siege'),/击退/);
+  await turn('field');
+  assert.deepEqual(read().battle.enemyUnits.map(u=>u.hp),mid.battle.enemyUnits.filter(u=>u.squads).map(u=>u.hp));
+  assert.deepEqual(g.read(copy.id).battle,mid.battle);
+  while (read().battle) await act('round',{stance:'flank'});
+  assert.equal(holder(east),'松乃〔305950〕');
+  assert.equal(read().wars[east].field.length,0);
+  assert.equal((await turn('siege')).progress,39);
+  const siege=g.fork(id,read().revision);
+  await turn('assault');
+  assert.equal(read().battle.wall,2.22);
+  assert.equal(read().battle.enemyUnits.length,2);
+  await act('round',{stance:'assault'});
+  const wounded=read().battle.enemyUnits;
+  await act('round',{stance:'retreat'});
+  assert.equal(holder(east),'松乃〔305950〕');
+  assert.equal(read().wars[east].field.length,0);
+  await turn('muster'); await turn('siege'); await turn('assault');
+  assert.deepEqual(read().battle.enemyUnits,wounded);
+  let req,res;
+  while (read().battle) {
+    req={type:'round',key:'finish'+read().revision,base:read().revision,stance:'assault'};
+    res=await g.action(id,req);
+  }
+  assert.deepEqual(await g.action(id,req),res);
+  const s=read();
+  assert.equal(res.result.status,'win');
+  assert(!s.wars[east] && s.wars[west]);
+  assert.equal(s.tables.domains.at(-1).据点编号,east);
+  assert.equal(s.tables.domains.at(-1).日税折算,2);
+  assert.equal(options(s).domains.at(-1).canReform,false);
+  assert.equal(holder(east),'张长春〔hm_guiyi01〕');
+  let branch=siege;
+  while(branch.campaign){
+    await g.action(branch.id,{type:'strategy',order:'siege',base:branch.revision,key:'wait'+branch.revision});
+    branch=g.read(branch.id);
+  }
+  assert.equal(branch.tables.domains.at(-1).据点编号,east);
+  assert.equal(read().revision,s.revision);
+});
+
+test('外来冒险者败于西宁野战，真实军籍损失，堡垒不易主',async t=>{
+  const {act,turn,read}=fixture(t,{...adv,siteCode:'s_xining'});
+  await act('recruit',{name:'轻步兵'});
+  await turn('declare',{siteCode:'s_xining'});
+  await turn('muster');
+  await turn('field');
+  let result;
+  while (read().battle) result=await act('round',{stance:'normal'});
+  assert.equal(result.status,'lose');
+  assert.equal(read().tables.regiments.length,0);
+  assert(!read().campaign);
+  assert.equal(read().tables.domains.length,0);
+  assert.equal(read().wars.s_xining.guard.length,2);
+});
+
+test('出征费用按实际军籍与当月军令；留防不领出征饷，续行逐月耗粮',async t=>{
+  const {act,turn,read} = fixture(t);
+  await act('deploy',{rowId:1});
+  const q = options(read());
+  assert.equal(q.strategy.squads,1);
+  assert.equal(q.strategy.costs.muster.expenses,21);
+  const muster=await turn('muster',{autoTax:false,expenses:0});
+  assert.equal(muster.expenses,21);
+  assert.equal(muster.settlements[0].expedition,6);
+  do {
+    const r=await turn('march',{siteCode:'s_changan'});
+    assert.equal(r.settlements[0].supplies,1);
+    assert.equal(r.settlements[0].march,1);
+    assert.equal(r.expenses,22);
+  } while (read().campaign.phase==='march');
+  assert.equal((await turn('disband')).expenses,15);
+  assert.equal(options(read()).finance.expedition,0);
+});
+test('无地负债仍能收兵、步行和推进；收入抵扣欠款，不能透支募兵或雇驿马', async t=>{
+  const {act,read,turn,cash}=fixture(t,{role:'adventurer'});
+  await act('recruit',{name:'野驴炮'});
+  await turn('muster');
+  await turn('march',{siteCode:'s_changle'});
+  assert.equal(cash(),-5);
+  assert.equal((await turn('disband')).expenses,3);
+  assert.equal(cash(),-8);
+  await assert.rejects(act('recruit',{name:'轻步兵'}),/金币不足/);
+  await assert.rejects(act('travel',{siteCode:'s_changan',mode:'relay'}),/旅费不足/);
+  const travel=await act('travel',{siteCode:'s_jinchang'});
+  assert.equal(travel.cost,0);
+  assert.equal(cash(),-8);
+  assert.equal((await turn('wait')).net,-3);
+  assert.equal(cash(),-11);
+  assert.equal(options(read()).finance.net,-3);
+});
+test('旧政府与旧税账只在正常提交时转正，不补征旧月份，分支同样识别',async t=>{
+  const {g}=fixture(t);
+  const {start,world}=require('../rules.cjs');
+  const old=start(), b=old.tables;
+  b.global[0].当前时间='0867-10-19 08:00';
+  for(const s of b.strongholds) if(s.实行政体==='港区制') s.实行政体=['瓜州','雍归'].includes(s.据点名称)?'靖海军':'舰队制';
+  b.scene[0].场景描述='如今张长春以靖海军制镇守于此';
+  for(const d of b.domains) d.已结日期='0867-10-19';
+  const {id}=g.createSave(old);
+  const current=g.fork(id,0);
+  for(const s of [current,g.read(id)]){
+    assert.equal(s.tables.strongholds.filter(x=>x.实行政体==='港区制').length,14);
+    assert.doesNotMatch(s.tables.scene[0].场景描述,/靖海军/);
+    const q=options(s);
+    assert(q.residence.isPortSettlement);
+    assert.equal(q.domains[2].settlement.system,'');
+    assert.equal(q.finance.tax,38);
+    assert.equal(q.finance.net,23);
+    const r=await g.action(s.id,{type:'advance',base:0,key:'next',days:13});
+    assert.equal(r.result.settlements.length,1);
+    assert.equal(r.result.settlements[0].date,'0867-11-01');
+    assert.equal(r.result.settlements[0].balance,174);
+    const n = new Narrator(g), draft=n.begin(s.id,{base:1,input:'查核靖海军市税账'});
+    const ctx=n.context(s.id,draft.id);
+    assert.equal(ctx.lastSettlement.net,24);
+    assert.equal(ctx.domains[0].月税折算,20);
+    assert(!('日税折算' in ctx.domains[0]));
+    assert(ctx.lore.some(e=>e.title==='地区制度｜港区制的文武差遣'));
+  }
+  for(const e of world.lore) assert.doesNotMatch(e.comment+e.content,/靖海军|舰队制|日税|港区制制|港区制或港区制/);
+  assert.match(world.lore.find(e=>e.uid===23).content,/文武总督/);
+});
+
+test('外交按据点即时宣战和议和，拒绝越权目标；战争跟随易主清除',async t=>{
+  const {act,read,g,id,cash}=fixture(t), date=read().tables.global[0].当前时间;
+  const declare=siteCode=>act('diplomacy',{mode:'declare',siteCode});
+  for(const [code,reason] of [['s_jinchang',/直辖/],['s_shouchang',/封臣/],['b_iliq',/不能宣战/],['s_xining',/先颁布/],['absent',/守方/]])
+    await assert.rejects(declare(code),reason);
+  await assert.rejects(fixture(t,{role:'admiral'}).act('diplomacy',{mode:'declare',siteCode:'s_turpan'}),/提督/);
+  const targets=options(read()).diplomacy.neighbors;
+  assert(targets.some(f=>f.code==='s_london'));
+  assert(!targets.some(f=>['s_jinchang','s_shouchang','b_iliq'].includes(f.code)));
+  assert.equal((await declare('s_turpan')).days,0);
+  await declare('s_jincheng_1');
+  assert.equal(options(read()).strategy.fronts.activeWars.length,2);
+  await act('diplomacy',{mode:'peace',siteCode:'s_turpan'});
+  assert.deepEqual(Object.keys(read().wars),['s_jincheng_1']);
+  assert.equal(cash(),150);
+  assert.equal(read().tables.global[0].当前时间,date);
+  const n=new Narrator(g), d=n.begin(id,{base:read().revision,kind:'world',input:'换防'});
+  assert.equal(n.context(id,d.id).fronts.activeWars[0].name,'金城');
+  const changed=await n.stage(id,d.id,{version:d.version,stage:'world'},async()=>JSON.stringify({summary:'改换守方',proposals:[{
+    type:'transfer',code:'s_jincheng_1',from:read().wars.s_jincheng_1.owner,to:'王二',evidence:'守军易主'}]}));
+  n.accept(id,d.id,{version:changed.version,approve:[0]});
+  assert.equal(options(read()).strategy.fronts.activeWars.length,0);
+});
+test('出征逐月结算与军费报价一致，班师不改变攻克事件；重试、冲突及分支',async t=>{
+  const {g,id,read,cash}=fixture(t), before=read(), siteCode='s_jincheng_1';
+  const q=travelQuote(before,siteCode).target;
+  const a={key:'auto',base:0,type:'strategy',order:'expedition',siteCode,autoSiege:true};
+  const {result:r}=await g.action(id,a);
+  const months=Math.ceil(100/q.rate);
+  assert.equal(q.marchMonths,2);
+  assert.equal(r.steps.length,months+2);
+  assert.equal(r.expenses,q.march*q.marchMonths+months*q.siege);
+  assert.deepEqual(r.steps.map(s=>s.order),['march','march',...Array(months).fill('siege')]);
+  assert.deepEqual(r.settlements.map(s=>s.month),r.steps.map(s=>s.date.slice(0,7)));
+  assert.equal(new Set(r.settlements.map(s=>s.month)).size,months+2);
+  assert.equal(cash(),150+r.net);
+  assert.equal(cash(),r.settlements.at(-1).balance);
+  assert.equal(r.events[0].code,siteCode);
+  assert(r.returned && !read().campaign);
+  assert.equal(read().siteCode,before.siteCode);
+  assert(read().tables.regiments.every(u=>u.驻防位置==='瓜州' && u.状态==='驻守'));
+  assert.deepEqual((await g.action(id,a)).result,r);
+  await assert.rejects(g.action(id,{...a,autoReturn:false}),{status:409});
+  await assert.rejects(g.action(id,{...a,key:'stale'}),{status:409});
+  assert.deepEqual(g.fork(id,0).tables,before.tables);
+  assert.deepEqual(g.fork(id,1).tables,read().tables);
+});
+test('通用战线：援军加入真实野战，胜后可围至投降；撤退分支班师保留战线',async t=>{
+  const {g,id,read,turn,act}=fixture(t), siteCode='s_turpan';
+  const f=travelQuote(read(),siteCode).target.front;
+  assert(f.estimated && f.reserve>0);
+  const r=await turn('expedition',{siteCode,declareFirst:true,autoSiege:true});
+  assert.equal(r.aid.length,1);
+  assert.equal(read().battle.terrain,f.terrain);
+  assert.equal(read().battle.enemyUnits.reduce((n,u)=>n+u.squads,0),f.field+f.reserve);
+  assert.equal(read().battle.source,'intercept');
+  await assert.rejects(act('diplomacy',{mode:'peace',siteCode}),/战斗/);
+  const fork=g.fork(id,read().revision);
+  await g.action(fork.id,{base:fork.revision,key:'stop',type:'round',stance:'retreat'});
+  const ret=g.read(fork.id);
+  assert(ret.wars[siteCode] && !ret.campaign && ret.siteCode==='s_jinchang');
+  while(read().battle) await act('round',{stance:'normal'});
+  assert.equal(read().campaign.phase,'ready');
+  assert.equal(read().wars[siteCode].field.length,0);
+  const end=await turn('siege_all');
+  assert(end.returned && !read().wars[siteCode]);
+  assert.equal(read().siteCode,'s_jinchang');
+});
+test('全境集结不带整备军，解散时各归驻地，封臣军仍可重新动员',async t=>{
+  const {act,read,turn}=fixture(t), code='s_dunhuang_2';
+  await act('travel',{siteCode:'s_jiuquan'});
+  assert.equal(options(read()).strategy.squads,0);
+  assert.equal(options(read()).strategy.allReadySquads,3);
+  for(let i=0;i<3;i++) await act('deploy',{rowId:1});
+  const levy=await act('vassal_levy',{mode:'raise',code});
+  await turn('expedition',{siteCode:'s_jincheng_1',musterAll:true});
+  assert(!read().campaign.ids.includes(1));
+  assert(read().campaign.ids.includes(levy.regimentId));
+  assert((await turn('siege_all')).returned);
+  assert.equal(read().siteCode,'s_jiuquan');
+  assert.equal(read().tables.regiments[0].状态,'整备');
+  assert.equal(read().tables.regiments[1].驻防位置,'瓜州');
+  assert.equal(read().tables.regiments.length,2);
+  assert.equal(options(read()).vassalSummary.raisedCount,0);
+  assert((await act('vassal_levy',{mode:'raise',code})).squads);
+});
+test('首邑折款不返乡；野战全灭不可复活；旧档无驻地收兵不传送',async t=>{
+  const a=fixture(t,adv);
+  await a.act('recruit',{name:'轻步兵'});
+  const r=await a.turn('expedition',{siteCode:'s_changle',autoSiege:true});
+  assert(r.founded && !r.returned);
+  assert.equal(a.read().siteCode,'s_changle');
+  assert.equal(a.read().tables.camp[0].营地名,'常乐庄园');
+  const b=fixture(t,{...adv,siteCode:'s_xining'});
+  await b.act('recruit',{name:'轻步兵'});
+  await b.turn('expedition',{siteCode:'s_xining',declareFirst:true});
+  while(b.read().battle) await b.act('round',{stance:'normal'});
+  assert.equal(b.read().tables.regiments.length,0);
+  const old=require('../rules.cjs').start();
+  old.meta.campaign={phase:'ready',ids:[1,2]};
+  const s=a.g.createSave(old);
+  await a.g.action(s.id,{type:'strategy',order:'return_home',key:'stand-down',base:0});
+  assert(!a.g.read(s.id).campaign);
+  assert(a.g.read(s.id).tables.regiments.every(u=>u.驻防位置==='瓜州' && u.状态==='驻守'));
+});
+test('途中可一键续行、即时撤军；取消自动归位可在前线再次集结',async t=>{
+  const {read,turn,act}=fixture(t);
+  await turn('muster',{autoReturn:true});
+  await turn('march',{siteCode:'s_changan'});
+  await assert.rejects(act('diplomacy',{mode:'declare',siteCode:'s_turpan'}),/行军/);
+  await assert.rejects(turn('expedition',{siteCode:'s_turpan'}),/原路线/);
+  assert.equal((await turn('expedition')).steps.length,2);
+  assert.equal(read().siteCode,'s_changan');
+  assert.equal((await turn('return_home')).days,0);
+  assert.equal(read().siteCode,'s_jinchang');
+  await turn('expedition',{siteCode:'s_jincheng_1',autoSiege:true,autoReturn:false});
+  assert.equal(read().siteCode,'s_jincheng_1');
+  assert.equal(options(read()).strategy.squads,3);
+  await act('diplomacy',{mode:'proclaim'});
+  await turn('muster');
+  await turn('march',{siteCode:'s_london'});
+  await turn('return_home');
+  assert(!read().campaign);
+  assert.equal(read().siteCode,'s_jincheng_1');
+});
+
+test('远征最多自动结算十二个月；途中换主不自动攻打新守方',async t=>{
+  const long=fixture(t);
+  const capped=await long.turn('expedition',{siteCode:'s_london',autoSiege:true});
+  assert.equal(capped.steps.length,12);
+  assert.equal(capped.settlements.length,12);
+  assert.match(capped.message,/确认后继续/);
+  assert(long.read().campaign);
+  const {g,id,read,turn}=fixture(t), siteCode='s_jincheng_1';
+  await turn('muster');
+  await turn('march',{siteCode});
+  const n=new Narrator(g), d=n.begin(id,{base:read().revision,kind:'world',input:'守军换防'});
+  const changed=await n.stage(id,d.id,{version:d.version,stage:'world'},async()=>JSON.stringify({summary:'改换守方',proposals:[{
+    type:'transfer',code:siteCode,from:read().campaign.destinationOwner,to:'王二',evidence:'守军易主'}]}));
+  n.accept(id,d.id,{version:changed.version,approve:[0]});
+  const end=await turn('expedition',{autoSiege:true});
+  assert.match(end.message,/守方已易主/);
+  assert.equal(read().campaign.phase,'ready');
+  assert.equal(read().siteCode,siteCode);
+  assert(!end.events);
+});

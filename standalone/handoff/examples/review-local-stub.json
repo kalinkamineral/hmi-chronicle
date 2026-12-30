@@ -1,0 +1,25 @@
+{
+  "id": "7cb40e05-c6ca-4c21-b802-a9f8672548c4",
+  "version": 2,
+  "base": 1,
+  "committed": null,
+  "kind": "turn",
+  "input": "查阅驿站回执",
+  "body": "驿卒赵七呈上回执。",
+  "original": "驿卒赵七呈上回执。",
+  "facts": {
+    "summary": "收到回执",
+    "characters": [
+      "赵七"
+    ],
+    "proposals": [
+      {
+        "type": "meet",
+        "name": "赵七",
+        "intro": "瓜州驿卒",
+        "gender": "男",
+        "evidence": "驿卒赵七呈上回执"
+      }
+    ]
+  }
+}

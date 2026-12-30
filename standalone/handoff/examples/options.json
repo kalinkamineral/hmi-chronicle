@@ -1,0 +1,6456 @@
+{
+  "lord": {
+    "revision": 0,
+    "inBattle": false,
+    "strategy": {
+      "costs": {
+        "wait": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        },
+        "muster": {
+          "maintenance": 15,
+          "expedition": 20,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 35
+        },
+        "march": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        },
+        "field": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        },
+        "siege": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        },
+        "assault": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        },
+        "disband": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        },
+        "proclaim": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        },
+        "declare": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        }
+      },
+      "fronts": {
+        "changchun": true,
+        "missing": [
+          "金城"
+        ],
+        "targets": [
+          {
+            "name": "德令哈",
+            "realm": "吐谷浑",
+            "owner": "吉支〔305890〕",
+            "direct": [
+              "德令哈",
+              "乌兰",
+              "都兰"
+            ],
+            "support": "上级南曲",
+            "allies": [
+              "伏俟",
+              "赛乾",
+              "子科滩"
+            ],
+            "terrain": "戈壁",
+            "code": "s_derlenka",
+            "field": 2,
+            "guard": 1,
+            "reserve": 2,
+            "active": false,
+            "total": 5,
+            "aid": 2
+          },
+          {
+            "name": "西宁",
+            "realm": "西宁",
+            "owner": "松乃〔305950〕",
+            "direct": [
+              "西宁",
+              "大通",
+              "祁连"
+            ],
+            "support": "属臣诺布",
+            "allies": [
+              "捏工"
+            ],
+            "terrain": "河谷",
+            "code": "s_xining",
+            "field": 2,
+            "guard": 2,
+            "reserve": 1,
+            "active": false,
+            "total": 5,
+            "aid": 1
+          }
+        ],
+        "canDeclare": false
+      },
+      "month": {
+        "anchor": 1,
+        "days": 31,
+        "date": "0867-02-01 08:00"
+      },
+      "portGain": 5,
+      "wall": 1,
+      "name": "瓜州",
+      "defender": "张长春〔hm_guiyi01〕",
+      "squads": 3,
+      "units": [
+        "铁鹞子",
+        "选锋精锐"
+      ],
+      "rate": 39,
+      "tier": "mid",
+      "issue": "此地已由你直辖"
+    },
+    "effects": {
+      "stats": {
+        "外交": 10,
+        "军事": 16,
+        "管理": 14,
+        "谋略": 8,
+        "学识": 11,
+        "勇武": 13
+      },
+      "taxModPct": 8,
+      "taxMult": 1.08,
+      "domainDiscountPct": 8,
+      "armyModPct": 12,
+      "armyMult": 1.12,
+      "facilityDiscountPct": 2,
+      "holyBuildCost": 98,
+      "holyBuildSave": 2,
+      "holyBuildBondBonus": 0,
+      "holyBuildInitFavor": 20,
+      "holyBuildInitTrust": 25,
+      "prowessBonusAtk": 12,
+      "intrigueTier": "寻常"
+    },
+    "trade": [
+      {
+        "code": "s_exeter",
+        "name": "埃克塞特",
+        "owner": "列克星敦〔hm_lexington01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "非斯",
+          "巴里"
+        ]
+      },
+      {
+        "code": "s_roma",
+        "name": "罗马",
+        "owner": "格雷戈里奥〔gregorio_nomenclator〕",
+        "government": "共和制",
+        "system": "共和制",
+        "estate": "未核",
+        "urban": true,
+        "links": [
+          "威尼斯"
+        ]
+      },
+      {
+        "code": "s_alexandria",
+        "name": "亚历山大",
+        "owner": "标枪〔hm_idris21〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "巴里",
+          "加沙"
+        ]
+      },
+      {
+        "code": "s_ghazza",
+        "name": "加沙",
+        "owner": "伦道夫〔hm_yassin01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "亚历山大",
+          "耶路撒冷"
+        ]
+      },
+      {
+        "code": "s_jerusalem",
+        "name": "耶路撒冷",
+        "owner": "伦道夫〔hm_yassin01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "加沙",
+          "安条克"
+        ]
+      },
+      {
+        "code": "s_isfahan",
+        "name": "伊斯法罕",
+        "owner": "初夏〔hm_abumuslim11〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "大不里士",
+          "瓜州"
+        ]
+      },
+      {
+        "code": "s_tabriz",
+        "name": "大不里士",
+        "owner": "不惧〔hm_hadhabanid01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "安条克",
+          "伊斯法罕"
+        ]
+      },
+      {
+        "code": "s_jinchang",
+        "name": "瓜州",
+        "owner": "张长春〔hm_guiyi01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "伊斯法罕",
+          "常乐"
+        ]
+      },
+      {
+        "code": "s_lingwu",
+        "name": "灵武",
+        "owner": "鞍山〔hm_guiyi03〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "常乐",
+          "广州"
+        ]
+      },
+      {
+        "code": "s_nanhai",
+        "name": "广州",
+        "owner": "青霞〔hm_royal_li01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "灵武",
+          "大光"
+        ]
+      },
+      {
+        "code": "s_dagon",
+        "name": "大光",
+        "owner": "大凤〔hm_zheng01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "广州",
+          "楞迦"
+        ]
+      },
+      {
+        "code": "s_anuradhapura",
+        "name": "楞迦",
+        "owner": "初姬〔hm_neozeon_shi21〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "大光"
+        ]
+      },
+      {
+        "code": "s_fes",
+        "name": "非斯",
+        "owner": "标枪〔hm_idris21〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "埃克塞特"
+        ]
+      },
+      {
+        "code": "s_bari",
+        "name": "巴里",
+        "owner": "蕾贝尔〔hm_nautikos01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "埃克塞特",
+          "亚历山大"
+        ]
+      },
+      {
+        "code": "s_venezia",
+        "name": "威尼斯",
+        "owner": "奥尔索〔184026〕",
+        "government": "共和制",
+        "system": "共和制",
+        "estate": "未核",
+        "urban": true,
+        "links": [
+          "罗马"
+        ]
+      },
+      {
+        "code": "s_antiocheia",
+        "name": "安条克",
+        "owner": "声望〔hm_amoria01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "耶路撒冷",
+          "大不里士"
+        ]
+      },
+      {
+        "code": "s_changle",
+        "name": "常乐",
+        "owner": "张长春〔hm_guiyi01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "瓜州",
+          "灵武"
+        ]
+      }
+    ],
+    "finance": {
+      "tax": 54,
+      "directTax": 38,
+      "vassalTax": 16,
+      "overLimitLoss": 0,
+      "maintenance": 15,
+      "expedition": 0,
+      "supplies": 0,
+      "march": 0,
+      "siege": 0,
+      "expenses": 15,
+      "net": 39
+    },
+    "domainLimit": {
+      "current": 3,
+      "limit": 4,
+      "overLimit": 0,
+      "penaltyPct": 0,
+      "mult": 1,
+      "base": 3,
+      "stewardship": 14,
+      "stewardshipBonus": 1,
+      "manorBonus": 0
+    },
+    "vassals": [
+      {
+        "code": "s_dunhuang_2",
+        "name": "敦煌",
+        "siteKind": "城市",
+        "government": "贤能制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "张淮深〔244004〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": true,
+        "canReassign": true,
+        "canRaiseLevy": true,
+        "scale": 2,
+        "prosperity": 3,
+        "devScore": 11.8,
+        "devLabel": "兴旺州城",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 15,
+        "taxRatePct": 20,
+        "tributeTax": 3,
+        "levySquads": 2,
+        "levyMen": 240,
+        "levyUnit": "轻骑兵",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 17,
+            "taxRatePct": 33,
+            "tributeTax": 6,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "披甲步兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "曹海圻": {
+            "grossTax": 17,
+            "taxRatePct": 31,
+            "tributeTax": 5,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "__autonomous__": {
+            "grossTax": 15,
+            "taxRatePct": 20,
+            "tributeTax": 3,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 11.8,
+            "devLabel": "兴旺州城"
+          }
+        }
+      },
+      {
+        "code": "s_yangguan",
+        "name": "阳关",
+        "siteKind": "关隘",
+        "government": "天朝制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "张淮深〔244004〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": true,
+        "canReassign": true,
+        "canRaiseLevy": true,
+        "scale": 1,
+        "prosperity": 3,
+        "devScore": 5.9,
+        "devLabel": "边陲军镇",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 5,
+        "taxRatePct": 20,
+        "tributeTax": 1,
+        "levySquads": 1,
+        "levyMen": 120,
+        "levyUnit": "弓箭手",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 5,
+            "taxRatePct": 33,
+            "tributeTax": 2,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "长枪兵",
+            "devScore": 5.9,
+            "devLabel": "边陲军镇"
+          },
+          "曹海圻": {
+            "grossTax": 5,
+            "taxRatePct": 31,
+            "tributeTax": 2,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "弓箭手",
+            "devScore": 5.9,
+            "devLabel": "边陲军镇"
+          },
+          "__autonomous__": {
+            "grossTax": 5,
+            "taxRatePct": 20,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "弓箭手",
+            "devScore": 5.9,
+            "devLabel": "边陲军镇"
+          }
+        }
+      },
+      {
+        "code": "s_jiuquan",
+        "name": "酒泉",
+        "siteKind": "城市",
+        "government": "贤能制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "英达〔guiyi_character_9〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": true,
+        "canReassign": true,
+        "canRaiseLevy": true,
+        "scale": 2,
+        "prosperity": 3,
+        "devScore": 11.8,
+        "devLabel": "兴旺州城",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 15,
+        "taxRatePct": 20,
+        "tributeTax": 3,
+        "levySquads": 2,
+        "levyMen": 240,
+        "levyUnit": "轻骑兵",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 17,
+            "taxRatePct": 33,
+            "tributeTax": 6,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "披甲步兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "曹海圻": {
+            "grossTax": 17,
+            "taxRatePct": 31,
+            "tributeTax": 5,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "__autonomous__": {
+            "grossTax": 15,
+            "taxRatePct": 20,
+            "tributeTax": 3,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 11.8,
+            "devLabel": "兴旺州城"
+          }
+        }
+      },
+      {
+        "code": "s_zhangye",
+        "name": "张掖",
+        "siteKind": "城市",
+        "government": "贤能制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "通信〔guiyi_character_7〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": true,
+        "canReassign": true,
+        "canRaiseLevy": true,
+        "scale": 2,
+        "prosperity": 3,
+        "devScore": 11.8,
+        "devLabel": "兴旺州城",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 15,
+        "taxRatePct": 20,
+        "tributeTax": 3,
+        "levySquads": 2,
+        "levyMen": 240,
+        "levyUnit": "轻骑兵",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 17,
+            "taxRatePct": 33,
+            "tributeTax": 6,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "披甲步兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "曹海圻": {
+            "grossTax": 17,
+            "taxRatePct": 31,
+            "tributeTax": 5,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "__autonomous__": {
+            "grossTax": 15,
+            "taxRatePct": 20,
+            "tributeTax": 3,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 11.8,
+            "devLabel": "兴旺州城"
+          }
+        }
+      },
+      {
+        "code": "s_guzang",
+        "name": "武威",
+        "siteKind": "城市",
+        "government": "天朝制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "明振〔han_40026〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": true,
+        "canReassign": true,
+        "canRaiseLevy": true,
+        "scale": 2,
+        "prosperity": 3,
+        "devScore": 11.8,
+        "devLabel": "兴旺州城",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 15,
+        "taxRatePct": 20,
+        "tributeTax": 3,
+        "levySquads": 2,
+        "levyMen": 240,
+        "levyUnit": "轻骑兵",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 17,
+            "taxRatePct": 33,
+            "tributeTax": 6,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "披甲步兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "曹海圻": {
+            "grossTax": 17,
+            "taxRatePct": 31,
+            "tributeTax": 5,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "__autonomous__": {
+            "grossTax": 15,
+            "taxRatePct": 20,
+            "tributeTax": 3,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 11.8,
+            "devLabel": "兴旺州城"
+          }
+        }
+      },
+      {
+        "code": "s_hami",
+        "name": "哈密",
+        "siteKind": "堡垒",
+        "government": "封建制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "也希〔sogdian0001〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": true,
+        "canReassign": true,
+        "canRaiseLevy": true,
+        "scale": 1,
+        "prosperity": 0,
+        "devScore": 1.8,
+        "devLabel": "荒僻初垦",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 0,
+        "taxRatePct": 20,
+        "tributeTax": 0,
+        "levySquads": 1,
+        "levyMen": 120,
+        "levyUnit": "弓箭手",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 0,
+            "taxRatePct": 33,
+            "tributeTax": 0,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "长枪兵",
+            "devScore": 1.8,
+            "devLabel": "荒僻初垦"
+          },
+          "曹海圻": {
+            "grossTax": 0,
+            "taxRatePct": 31,
+            "tributeTax": 0,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "弓箭手",
+            "devScore": 1.8,
+            "devLabel": "荒僻初垦"
+          },
+          "__autonomous__": {
+            "grossTax": 0,
+            "taxRatePct": 20,
+            "tributeTax": 0,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "弓箭手",
+            "devScore": 1.8,
+            "devLabel": "荒僻初垦"
+          }
+        }
+      },
+      {
+        "code": "s_mogao",
+        "name": "莫高",
+        "siteKind": "特殊地点",
+        "government": "贤能制",
+        "estate": "未核",
+        "specialBuilding": "莫高窟",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "张淮深〔244004〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": true,
+        "canReassign": true,
+        "canRaiseLevy": true,
+        "scale": 1,
+        "prosperity": 3,
+        "devScore": 6.4,
+        "devLabel": "边陲军镇",
+        "hasPort": false,
+        "hasSpecial": true,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 4,
+        "taxRatePct": 20,
+        "tributeTax": 1,
+        "levySquads": 1,
+        "levyMen": 120,
+        "levyUnit": "轻步兵",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 5,
+            "taxRatePct": 33,
+            "tributeTax": 2,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻步兵",
+            "devScore": 6.4,
+            "devLabel": "边陲军镇"
+          },
+          "曹海圻": {
+            "grossTax": 5,
+            "taxRatePct": 31,
+            "tributeTax": 2,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 6.4,
+            "devLabel": "边陲军镇"
+          },
+          "__autonomous__": {
+            "grossTax": 4,
+            "taxRatePct": 20,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 6.4,
+            "devLabel": "边陲军镇"
+          }
+        }
+      },
+      {
+        "code": "s_shouchang",
+        "name": "寿昌",
+        "siteKind": "城镇",
+        "government": "天朝制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "张淮深〔244004〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": true,
+        "canReassign": true,
+        "canRaiseLevy": true,
+        "scale": 1,
+        "prosperity": 3,
+        "devScore": 7.4,
+        "devLabel": "稳健聚落",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 6,
+        "taxRatePct": 20,
+        "tributeTax": 1,
+        "levySquads": 1,
+        "levyMen": 120,
+        "levyUnit": "轻步兵",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 8,
+            "taxRatePct": 33,
+            "tributeTax": 3,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 8.6,
+            "devLabel": "稳健聚落"
+          },
+          "曹海圻": {
+            "grossTax": 8,
+            "taxRatePct": 31,
+            "tributeTax": 2,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 8.6,
+            "devLabel": "稳健聚落"
+          },
+          "__autonomous__": {
+            "grossTax": 6,
+            "taxRatePct": 20,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 7.4,
+            "devLabel": "稳健聚落"
+          }
+        }
+      },
+      {
+        "code": "s_longle",
+        "name": "龙勒",
+        "siteKind": "特殊地点",
+        "government": "天朝制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "张淮深〔244004〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": true,
+        "canReassign": true,
+        "canRaiseLevy": true,
+        "scale": 1,
+        "prosperity": 3,
+        "devScore": 5.6,
+        "devLabel": "边陲军镇",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 4,
+        "taxRatePct": 20,
+        "tributeTax": 1,
+        "levySquads": 1,
+        "levyMen": 120,
+        "levyUnit": "轻步兵",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 5,
+            "taxRatePct": 33,
+            "tributeTax": 2,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          },
+          "曹海圻": {
+            "grossTax": 5,
+            "taxRatePct": 31,
+            "tributeTax": 2,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          },
+          "__autonomous__": {
+            "grossTax": 4,
+            "taxRatePct": 20,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          }
+        }
+      }
+    ],
+    "vassalSummary": {
+      "count": 9,
+      "autonomousCount": 9,
+      "characterCount": 0,
+      "grossTax": 79,
+      "tributeTax": 16,
+      "totalLevySquads": 13,
+      "totalLevyMen": 1560,
+      "raisedSquads": 0,
+      "raisedCount": 0
+    },
+    "grantCandidates": [
+      {
+        "id": "张赤城",
+        "name": "张赤城",
+        "kind": "character",
+        "roleType": "重要角色",
+        "isShip": true,
+        "present": true,
+        "location": "瓜州行营",
+        "intro": "张议潮嫡女、张长春堂姐，领凉州刺史兼河西防御使虚衔，暂过瓜州共议河西局势。",
+        "stats": {
+          "外交": 15,
+          "军事": 14,
+          "管理": 12,
+          "谋略": 16,
+          "学识": 13,
+          "勇武": 12
+        },
+        "govScore": 13,
+        "milScore": 14,
+        "overallScore": 14,
+        "favor": 55,
+        "trust": 60,
+        "taxRatePct": 32,
+        "holdingCount": 0
+      },
+      {
+        "id": "曹海圻",
+        "name": "曹海圻",
+        "kind": "character",
+        "roleType": "重要角色",
+        "isShip": true,
+        "present": true,
+        "location": "瓜州行营",
+        "intro": "敦煌曹氏家主曹议金的妹妹，海天级二号舰，聪慧敏锐、尤长于理财，随侍于瓜州军府学习军政。",
+        "stats": {
+          "外交": 9,
+          "军事": 8,
+          "管理": 14,
+          "谋略": 10,
+          "学识": 12,
+          "勇武": 6
+        },
+        "govScore": 13,
+        "milScore": 8,
+        "overallScore": 10,
+        "favor": 45,
+        "trust": 50,
+        "taxRatePct": 31,
+        "holdingCount": 0
+      },
+      {
+        "id": "__autonomous__",
+        "name": "当地自治",
+        "kind": "autonomous",
+        "roleType": "地方自治官署",
+        "isShip": false,
+        "present": false,
+        "location": "",
+        "intro": "地方乡绅与归义军旧吏自治理政，按例向宗主纳赋应征。",
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "taxRatePct": 20,
+        "holdingCount": 9
+      }
+    ],
+    "domains": [
+      {
+        "rowId": 1,
+        "settlement": {
+          "code": "s_jinchang",
+          "name": "瓜州",
+          "owner": "张长春〔hm_guiyi01〕",
+          "government": "港区制",
+          "system": "港区制",
+          "estate": "港区",
+          "urban": true,
+          "links": [
+            "伊斯法罕",
+            "常乐"
+          ]
+        },
+        "canReform": true,
+        "reformIssue": "",
+        "canGrant": false,
+        "grantIssue": "庄园本宅所在领地不可分封，请先迁庄园",
+        "grantEstimates": {
+          "张赤城": {
+            "grossTax": 26,
+            "taxRatePct": 33,
+            "tributeTax": 9,
+            "levySquads": 4,
+            "levyMen": 480,
+            "levyUnit": "披甲步兵",
+            "devScore": 15.8,
+            "devLabel": "兴旺州城"
+          },
+          "曹海圻": {
+            "grossTax": 26,
+            "taxRatePct": 32,
+            "tributeTax": 8,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "轻骑兵",
+            "devScore": 15.8,
+            "devLabel": "兴旺州城"
+          },
+          "__autonomous__": {
+            "grossTax": 23,
+            "taxRatePct": 20,
+            "tributeTax": 5,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 14.3,
+            "devLabel": "兴旺州城"
+          }
+        },
+        "tax": {
+          "scale": 3,
+          "scaleLabel": "城市",
+          "prosperity": 3,
+          "base": 18,
+          "bonus": 0,
+          "subtotal": 18,
+          "stewardship": 14,
+          "taxModPct": 8,
+          "opinion": 20,
+          "control": 80,
+          "controlMult": 0.9,
+          "opinionMult": 1.04,
+          "controlPct": 90,
+          "opinionModPct": 4,
+          "sentiment": {
+            "text": "瓜州看起来生计尚稳，且拥护他们的领主。",
+            "tone": "good",
+            "isDirect": true,
+            "prosperity": 3,
+            "prosperityLabel": "寻常",
+            "opinion": 20,
+            "control": 80,
+            "opinionLabel": "拥护",
+            "controlLabel": "严明"
+          },
+          "tradeIncome": 1,
+          "total": 19,
+          "rawTotal": 19,
+          "overLimitPenaltyPct": 0,
+          "overLimitLoss": 0
+        },
+        "upgradeCost": 570,
+        "benefits": {
+          "appease": 25,
+          "favor": 10,
+          "hygiene": 0,
+          "control": 12,
+          "expansion": 0
+        }
+      },
+      {
+        "rowId": 2,
+        "settlement": {
+          "code": "s_changle",
+          "name": "常乐",
+          "owner": "张长春〔hm_guiyi01〕",
+          "government": "港区制",
+          "system": "港区制",
+          "estate": "港区",
+          "urban": true,
+          "links": [
+            "瓜州",
+            "灵武"
+          ]
+        },
+        "canReform": true,
+        "reformIssue": "",
+        "canGrant": true,
+        "grantIssue": "",
+        "grantEstimates": {
+          "张赤城": {
+            "grossTax": 14,
+            "taxRatePct": 33,
+            "tributeTax": 5,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "轻骑兵",
+            "devScore": 10.6,
+            "devLabel": "稳健聚落"
+          },
+          "曹海圻": {
+            "grossTax": 14,
+            "taxRatePct": 32,
+            "tributeTax": 4,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻步兵",
+            "devScore": 10.6,
+            "devLabel": "稳健聚落"
+          },
+          "__autonomous__": {
+            "grossTax": 13,
+            "taxRatePct": 20,
+            "tributeTax": 3,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 9.4,
+            "devLabel": "稳健聚落"
+          }
+        },
+        "tax": {
+          "scale": 2,
+          "scaleLabel": "村镇",
+          "prosperity": 3,
+          "base": 12,
+          "bonus": 0,
+          "subtotal": 12,
+          "stewardship": 14,
+          "taxModPct": 8,
+          "opinion": 20,
+          "control": 80,
+          "controlMult": 0.9,
+          "opinionMult": 1.04,
+          "controlPct": 90,
+          "opinionModPct": 4,
+          "sentiment": {
+            "text": "常乐看起来生计尚稳，且拥护他们的领主。",
+            "tone": "good",
+            "isDirect": true,
+            "prosperity": 3,
+            "prosperityLabel": "寻常",
+            "opinion": 20,
+            "control": 80,
+            "opinionLabel": "拥护",
+            "controlLabel": "严明"
+          },
+          "tradeIncome": 1,
+          "total": 13,
+          "rawTotal": 13,
+          "overLimitPenaltyPct": 0,
+          "overLimitLoss": 0
+        },
+        "upgradeCost": 385,
+        "benefits": {
+          "appease": 25,
+          "favor": 10,
+          "hygiene": 0,
+          "control": 12,
+          "expansion": 0
+        }
+      },
+      {
+        "rowId": 3,
+        "settlement": {
+          "code": "s_yonggui",
+          "name": "雍归",
+          "owner": "张长春〔hm_guiyi01〕",
+          "government": "港区制",
+          "system": "",
+          "estate": "未核",
+          "urban": false,
+          "links": []
+        },
+        "canReform": false,
+        "reformIssue": "仅城市和城镇可改建为港区制或共和制",
+        "canGrant": true,
+        "grantIssue": "",
+        "grantEstimates": {
+          "张赤城": {
+            "grossTax": 5,
+            "taxRatePct": 33,
+            "tributeTax": 2,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          },
+          "曹海圻": {
+            "grossTax": 5,
+            "taxRatePct": 32,
+            "tributeTax": 2,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          },
+          "__autonomous__": {
+            "grossTax": 4,
+            "taxRatePct": 20,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          }
+        },
+        "tax": {
+          "scale": 1,
+          "scaleLabel": "村庄",
+          "prosperity": 3,
+          "base": 6,
+          "bonus": 0,
+          "subtotal": 6,
+          "stewardship": 14,
+          "taxModPct": 8,
+          "opinion": 20,
+          "control": 80,
+          "controlMult": 0.9,
+          "opinionMult": 1.04,
+          "controlPct": 90,
+          "opinionModPct": 4,
+          "sentiment": {
+            "text": "雍归看起来生计尚稳，且拥护他们的领主。",
+            "tone": "good",
+            "isDirect": true,
+            "prosperity": 3,
+            "prosperityLabel": "寻常",
+            "opinion": 20,
+            "control": 80,
+            "opinionLabel": "拥护",
+            "controlLabel": "严明"
+          },
+          "tradeIncome": 0,
+          "total": 6,
+          "rawTotal": 6,
+          "overLimitPenaltyPct": 0,
+          "overLimitLoss": 0
+        },
+        "upgradeCost": 240,
+        "benefits": {
+          "appease": 25,
+          "favor": 10,
+          "hygiene": 0,
+          "control": 12,
+          "expansion": 0
+        }
+      }
+    ],
+    "regiments": [
+      {
+        "name": "轻步兵",
+        "cost": 45,
+        "upkeep": 2,
+        "fieldPay": 3,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "弓箭手",
+        "cost": 55,
+        "upkeep": 3,
+        "fieldPay": 4,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "长枪兵",
+        "cost": 60,
+        "upkeep": 3,
+        "fieldPay": 4,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "轻骑兵",
+        "cost": 65,
+        "upkeep": 3,
+        "fieldPay": 4,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "披甲步兵",
+        "cost": 75,
+        "upkeep": 3,
+        "fieldPay": 5,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "野驴炮",
+        "cost": 70,
+        "upkeep": 3,
+        "fieldPay": 4,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "火枪兵",
+        "cost": 85,
+        "upkeep": 4,
+        "fieldPay": 5,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "意大利盾弩手",
+        "cost": 95,
+        "upkeep": 4,
+        "fieldPay": 6,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "铁鹞子",
+        "cost": 120,
+        "upkeep": 5,
+        "fieldPay": 7,
+        "ok": true,
+        "reason": "现役可扩编"
+      },
+      {
+        "name": "选锋精锐",
+        "cost": 105,
+        "upkeep": 5,
+        "fieldPay": 6,
+        "ok": true,
+        "reason": "现役可扩编"
+      },
+      {
+        "name": "鸦儿军",
+        "cost": 115,
+        "upkeep": 5,
+        "fieldPay": 7,
+        "ok": false,
+        "reason": "仅限在灵武招募"
+      },
+      {
+        "name": "港区警备队",
+        "cost": 75,
+        "upkeep": 3,
+        "fieldPay": 5,
+        "ok": false,
+        "reason": "仅限在皮兰招募"
+      },
+      {
+        "name": "御林军",
+        "cost": 95,
+        "upkeep": 4,
+        "fieldPay": 6,
+        "ok": false,
+        "reason": "仅限在长安招募"
+      },
+      {
+        "name": "青岛港守备队",
+        "cost": 110,
+        "upkeep": 5,
+        "fieldPay": 7,
+        "ok": false,
+        "reason": "仅限在即墨招募"
+      },
+      {
+        "name": "基耶罗喷火筒",
+        "cost": 90,
+        "upkeep": 4,
+        "fieldPay": 5,
+        "ok": false,
+        "reason": "仅限在君士坦丁堡招募"
+      },
+      {
+        "name": "奇兹尔巴什",
+        "cost": 100,
+        "upkeep": 4,
+        "fieldPay": 6,
+        "ok": false,
+        "reason": "仅限在大不里士招募"
+      },
+      {
+        "name": "阿克萨骑士",
+        "cost": 80,
+        "upkeep": 4,
+        "fieldPay": 5,
+        "ok": false,
+        "reason": "仅限在加沙招募"
+      },
+      {
+        "name": "苏赫巴托尔的神侍",
+        "cost": 115,
+        "upkeep": 5,
+        "fieldPay": 7,
+        "ok": false,
+        "reason": "仅限在克孜勒苏招募"
+      },
+      {
+        "name": "北面武士",
+        "cost": 90,
+        "upkeep": 4,
+        "fieldPay": 5,
+        "ok": false,
+        "reason": "仅限在平安京招募"
+      },
+      {
+        "name": "教廷护教军",
+        "cost": 95,
+        "upkeep": 4,
+        "fieldPay": 6,
+        "ok": false,
+        "reason": "仅限在罗马招募"
+      },
+      {
+        "name": "卑尔根民兵",
+        "cost": 80,
+        "upkeep": 4,
+        "fieldPay": 5,
+        "ok": false,
+        "reason": "仅限在卑尔根招募"
+      }
+    ],
+    "residence": {
+      "manor": true,
+      "port": true,
+      "isPortSettlement": true,
+      "relocation": {
+        "destination": "瓜州",
+        "issue": "已驻于此地"
+      },
+      "facilityTax": 0,
+      "title": "瓜州庄园",
+      "capacity": 4,
+      "courtStage": 0,
+      "courtIssue": "",
+      "facilities": [
+        {
+          "id": "port_bathhouse",
+          "slotNo": null,
+          "reason": "",
+          "cost": 85
+        },
+        {
+          "id": "navy_canteen",
+          "slotNo": null,
+          "reason": "",
+          "cost": 65
+        },
+        {
+          "id": "trade_exchange",
+          "slotNo": null,
+          "reason": "",
+          "cost": 100
+        },
+        {
+          "id": "hm_airship",
+          "slotNo": null,
+          "reason": "",
+          "cost": 115
+        },
+        {
+          "id": "hm_school",
+          "slotNo": null,
+          "reason": "",
+          "cost": 90
+        },
+        {
+          "id": "hm_dormitory",
+          "slotNo": null,
+          "reason": "",
+          "cost": 75
+        },
+        {
+          "id": "hm_cinema",
+          "slotNo": null,
+          "reason": "",
+          "cost": 60
+        },
+        {
+          "id": "hm_market",
+          "slotNo": null,
+          "reason": "",
+          "cost": 65
+        },
+        {
+          "id": "hm_workshop",
+          "slotNo": null,
+          "reason": "",
+          "cost": 95
+        },
+        {
+          "id": "hm_storage",
+          "slotNo": null,
+          "reason": "",
+          "cost": 70
+        },
+        {
+          "id": "hm_stable",
+          "slotNo": null,
+          "reason": "",
+          "cost": 80
+        },
+        {
+          "id": "navy_club_maa_manor",
+          "slotNo": null,
+          "reason": "",
+          "cost": 100
+        },
+        {
+          "id": "hm_fortress_artillery",
+          "slotNo": null,
+          "reason": "",
+          "cost": 125
+        },
+        {
+          "id": "hm_train_gun",
+          "slotNo": null,
+          "reason": "",
+          "cost": 150
+        },
+        {
+          "id": "hm_military_staff",
+          "slotNo": null,
+          "reason": "",
+          "cost": 125
+        },
+        {
+          "id": "hm_spandex_plantation",
+          "slotNo": null,
+          "reason": "",
+          "cost": 110
+        }
+      ]
+    }
+  },
+  "admiral": {
+    "revision": 0,
+    "inBattle": false,
+    "strategy": {
+      "costs": {
+        "wait": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        },
+        "muster": {
+          "maintenance": 15,
+          "expedition": 20,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 35
+        },
+        "march": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        },
+        "field": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        },
+        "siege": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        },
+        "assault": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        },
+        "disband": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        },
+        "proclaim": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        },
+        "declare": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        }
+      },
+      "fronts": {
+        "changchun": false,
+        "missing": [],
+        "targets": [
+          {
+            "name": "德令哈",
+            "realm": "吐谷浑",
+            "owner": "吉支〔305890〕",
+            "direct": [
+              "德令哈",
+              "乌兰",
+              "都兰"
+            ],
+            "support": "上级南曲",
+            "allies": [
+              "伏俟",
+              "赛乾",
+              "子科滩"
+            ],
+            "terrain": "戈壁",
+            "code": "s_derlenka",
+            "field": 2,
+            "guard": 1,
+            "reserve": 2,
+            "active": false,
+            "total": 5,
+            "aid": 2
+          },
+          {
+            "name": "西宁",
+            "realm": "西宁",
+            "owner": "松乃〔305950〕",
+            "direct": [
+              "西宁",
+              "大通",
+              "祁连"
+            ],
+            "support": "属臣诺布",
+            "allies": [
+              "捏工"
+            ],
+            "terrain": "河谷",
+            "code": "s_xining",
+            "field": 2,
+            "guard": 2,
+            "reserve": 1,
+            "active": false,
+            "total": 5,
+            "aid": 1
+          }
+        ],
+        "canDeclare": false
+      },
+      "month": {
+        "anchor": 1,
+        "days": 31,
+        "date": "0867-02-01 08:00"
+      },
+      "portGain": 5,
+      "wall": 1,
+      "name": "瓜州",
+      "defender": "张长春〔hm_guiyi01〕",
+      "squads": 3,
+      "units": [
+        "铁鹞子",
+        "选锋精锐"
+      ],
+      "rate": 37,
+      "tier": "mid",
+      "issue": "协理提督不能以个人名义夺地"
+    },
+    "effects": {
+      "stats": {
+        "外交": 13,
+        "军事": 14,
+        "管理": 12,
+        "谋略": 11,
+        "学识": 12,
+        "勇武": 10
+      },
+      "taxModPct": 4,
+      "taxMult": 1.04,
+      "domainDiscountPct": 4,
+      "armyModPct": 8,
+      "armyMult": 1.08,
+      "facilityDiscountPct": 4,
+      "holyBuildCost": 96,
+      "holyBuildSave": 4,
+      "holyBuildBondBonus": 6,
+      "holyBuildInitFavor": 26,
+      "holyBuildInitTrust": 31,
+      "prowessBonusAtk": 0,
+      "intrigueTier": "警觉"
+    },
+    "trade": [
+      {
+        "code": "s_exeter",
+        "name": "埃克塞特",
+        "owner": "列克星敦〔hm_lexington01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "非斯",
+          "巴里"
+        ]
+      },
+      {
+        "code": "s_roma",
+        "name": "罗马",
+        "owner": "格雷戈里奥〔gregorio_nomenclator〕",
+        "government": "共和制",
+        "system": "共和制",
+        "estate": "未核",
+        "urban": true,
+        "links": [
+          "威尼斯"
+        ]
+      },
+      {
+        "code": "s_alexandria",
+        "name": "亚历山大",
+        "owner": "标枪〔hm_idris21〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "巴里",
+          "加沙"
+        ]
+      },
+      {
+        "code": "s_ghazza",
+        "name": "加沙",
+        "owner": "伦道夫〔hm_yassin01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "亚历山大",
+          "耶路撒冷"
+        ]
+      },
+      {
+        "code": "s_jerusalem",
+        "name": "耶路撒冷",
+        "owner": "伦道夫〔hm_yassin01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "加沙",
+          "安条克"
+        ]
+      },
+      {
+        "code": "s_isfahan",
+        "name": "伊斯法罕",
+        "owner": "初夏〔hm_abumuslim11〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "大不里士",
+          "瓜州"
+        ]
+      },
+      {
+        "code": "s_tabriz",
+        "name": "大不里士",
+        "owner": "不惧〔hm_hadhabanid01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "安条克",
+          "伊斯法罕"
+        ]
+      },
+      {
+        "code": "s_jinchang",
+        "name": "瓜州",
+        "owner": "张长春〔hm_guiyi01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "伊斯法罕",
+          "常乐"
+        ]
+      },
+      {
+        "code": "s_lingwu",
+        "name": "灵武",
+        "owner": "鞍山〔hm_guiyi03〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "常乐",
+          "广州"
+        ]
+      },
+      {
+        "code": "s_nanhai",
+        "name": "广州",
+        "owner": "青霞〔hm_royal_li01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "灵武",
+          "大光"
+        ]
+      },
+      {
+        "code": "s_dagon",
+        "name": "大光",
+        "owner": "大凤〔hm_zheng01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "广州",
+          "楞迦"
+        ]
+      },
+      {
+        "code": "s_anuradhapura",
+        "name": "楞迦",
+        "owner": "初姬〔hm_neozeon_shi21〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "大光"
+        ]
+      },
+      {
+        "code": "s_fes",
+        "name": "非斯",
+        "owner": "标枪〔hm_idris21〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "埃克塞特"
+        ]
+      },
+      {
+        "code": "s_bari",
+        "name": "巴里",
+        "owner": "蕾贝尔〔hm_nautikos01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "埃克塞特",
+          "亚历山大"
+        ]
+      },
+      {
+        "code": "s_venezia",
+        "name": "威尼斯",
+        "owner": "奥尔索〔184026〕",
+        "government": "共和制",
+        "system": "共和制",
+        "estate": "未核",
+        "urban": true,
+        "links": [
+          "罗马"
+        ]
+      },
+      {
+        "code": "s_antiocheia",
+        "name": "安条克",
+        "owner": "声望〔hm_amoria01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "耶路撒冷",
+          "大不里士"
+        ]
+      },
+      {
+        "code": "s_changle",
+        "name": "常乐",
+        "owner": "张长春〔hm_guiyi01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "瓜州",
+          "灵武"
+        ]
+      }
+    ],
+    "finance": {
+      "tax": 54,
+      "directTax": 38,
+      "vassalTax": 16,
+      "overLimitLoss": 0,
+      "maintenance": 15,
+      "expedition": 0,
+      "supplies": 0,
+      "march": 0,
+      "siege": 0,
+      "expenses": 15,
+      "net": 39
+    },
+    "domainLimit": {
+      "current": 3,
+      "limit": 4,
+      "overLimit": 0,
+      "penaltyPct": 0,
+      "mult": 1,
+      "base": 3,
+      "stewardship": 12,
+      "stewardshipBonus": 1,
+      "manorBonus": 0
+    },
+    "vassals": [
+      {
+        "code": "s_dunhuang_2",
+        "name": "敦煌",
+        "siteKind": "城市",
+        "government": "贤能制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "张淮深〔244004〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": false,
+        "canReassign": false,
+        "canRaiseLevy": true,
+        "scale": 2,
+        "prosperity": 3,
+        "devScore": 11.8,
+        "devLabel": "兴旺州城",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 15,
+        "taxRatePct": 20,
+        "tributeTax": 3,
+        "levySquads": 2,
+        "levyMen": 240,
+        "levyUnit": "轻骑兵",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 17,
+            "taxRatePct": 29,
+            "tributeTax": 5,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "披甲步兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "张长春": {
+            "grossTax": 17,
+            "taxRatePct": 32,
+            "tributeTax": 5,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "披甲步兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "曹海圻": {
+            "grossTax": 17,
+            "taxRatePct": 29,
+            "tributeTax": 5,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "__autonomous__": {
+            "grossTax": 15,
+            "taxRatePct": 20,
+            "tributeTax": 3,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 11.8,
+            "devLabel": "兴旺州城"
+          }
+        }
+      },
+      {
+        "code": "s_yangguan",
+        "name": "阳关",
+        "siteKind": "关隘",
+        "government": "天朝制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "张淮深〔244004〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": false,
+        "canReassign": false,
+        "canRaiseLevy": true,
+        "scale": 1,
+        "prosperity": 3,
+        "devScore": 5.9,
+        "devLabel": "边陲军镇",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 5,
+        "taxRatePct": 20,
+        "tributeTax": 1,
+        "levySquads": 1,
+        "levyMen": 120,
+        "levyUnit": "弓箭手",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 5,
+            "taxRatePct": 29,
+            "tributeTax": 1,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "长枪兵",
+            "devScore": 5.9,
+            "devLabel": "边陲军镇"
+          },
+          "张长春": {
+            "grossTax": 5,
+            "taxRatePct": 32,
+            "tributeTax": 2,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "长枪兵",
+            "devScore": 5.9,
+            "devLabel": "边陲军镇"
+          },
+          "曹海圻": {
+            "grossTax": 5,
+            "taxRatePct": 29,
+            "tributeTax": 1,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "弓箭手",
+            "devScore": 5.9,
+            "devLabel": "边陲军镇"
+          },
+          "__autonomous__": {
+            "grossTax": 5,
+            "taxRatePct": 20,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "弓箭手",
+            "devScore": 5.9,
+            "devLabel": "边陲军镇"
+          }
+        }
+      },
+      {
+        "code": "s_jiuquan",
+        "name": "酒泉",
+        "siteKind": "城市",
+        "government": "贤能制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "英达〔guiyi_character_9〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": false,
+        "canReassign": false,
+        "canRaiseLevy": true,
+        "scale": 2,
+        "prosperity": 3,
+        "devScore": 11.8,
+        "devLabel": "兴旺州城",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 15,
+        "taxRatePct": 20,
+        "tributeTax": 3,
+        "levySquads": 2,
+        "levyMen": 240,
+        "levyUnit": "轻骑兵",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 17,
+            "taxRatePct": 29,
+            "tributeTax": 5,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "披甲步兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "张长春": {
+            "grossTax": 17,
+            "taxRatePct": 32,
+            "tributeTax": 5,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "披甲步兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "曹海圻": {
+            "grossTax": 17,
+            "taxRatePct": 29,
+            "tributeTax": 5,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "__autonomous__": {
+            "grossTax": 15,
+            "taxRatePct": 20,
+            "tributeTax": 3,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 11.8,
+            "devLabel": "兴旺州城"
+          }
+        }
+      },
+      {
+        "code": "s_zhangye",
+        "name": "张掖",
+        "siteKind": "城市",
+        "government": "贤能制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "通信〔guiyi_character_7〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": false,
+        "canReassign": false,
+        "canRaiseLevy": true,
+        "scale": 2,
+        "prosperity": 3,
+        "devScore": 11.8,
+        "devLabel": "兴旺州城",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 15,
+        "taxRatePct": 20,
+        "tributeTax": 3,
+        "levySquads": 2,
+        "levyMen": 240,
+        "levyUnit": "轻骑兵",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 17,
+            "taxRatePct": 29,
+            "tributeTax": 5,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "披甲步兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "张长春": {
+            "grossTax": 17,
+            "taxRatePct": 32,
+            "tributeTax": 5,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "披甲步兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "曹海圻": {
+            "grossTax": 17,
+            "taxRatePct": 29,
+            "tributeTax": 5,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "__autonomous__": {
+            "grossTax": 15,
+            "taxRatePct": 20,
+            "tributeTax": 3,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 11.8,
+            "devLabel": "兴旺州城"
+          }
+        }
+      },
+      {
+        "code": "s_guzang",
+        "name": "武威",
+        "siteKind": "城市",
+        "government": "天朝制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "明振〔han_40026〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": false,
+        "canReassign": false,
+        "canRaiseLevy": true,
+        "scale": 2,
+        "prosperity": 3,
+        "devScore": 11.8,
+        "devLabel": "兴旺州城",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 15,
+        "taxRatePct": 20,
+        "tributeTax": 3,
+        "levySquads": 2,
+        "levyMen": 240,
+        "levyUnit": "轻骑兵",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 17,
+            "taxRatePct": 29,
+            "tributeTax": 5,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "披甲步兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "张长春": {
+            "grossTax": 17,
+            "taxRatePct": 32,
+            "tributeTax": 5,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "披甲步兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "曹海圻": {
+            "grossTax": 17,
+            "taxRatePct": 29,
+            "tributeTax": 5,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "__autonomous__": {
+            "grossTax": 15,
+            "taxRatePct": 20,
+            "tributeTax": 3,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 11.8,
+            "devLabel": "兴旺州城"
+          }
+        }
+      },
+      {
+        "code": "s_hami",
+        "name": "哈密",
+        "siteKind": "堡垒",
+        "government": "封建制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "也希〔sogdian0001〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": false,
+        "canReassign": false,
+        "canRaiseLevy": true,
+        "scale": 1,
+        "prosperity": 0,
+        "devScore": 1.8,
+        "devLabel": "荒僻初垦",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 0,
+        "taxRatePct": 20,
+        "tributeTax": 0,
+        "levySquads": 1,
+        "levyMen": 120,
+        "levyUnit": "弓箭手",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 0,
+            "taxRatePct": 29,
+            "tributeTax": 0,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "长枪兵",
+            "devScore": 1.8,
+            "devLabel": "荒僻初垦"
+          },
+          "张长春": {
+            "grossTax": 0,
+            "taxRatePct": 32,
+            "tributeTax": 0,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "长枪兵",
+            "devScore": 1.8,
+            "devLabel": "荒僻初垦"
+          },
+          "曹海圻": {
+            "grossTax": 0,
+            "taxRatePct": 29,
+            "tributeTax": 0,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "弓箭手",
+            "devScore": 1.8,
+            "devLabel": "荒僻初垦"
+          },
+          "__autonomous__": {
+            "grossTax": 0,
+            "taxRatePct": 20,
+            "tributeTax": 0,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "弓箭手",
+            "devScore": 1.8,
+            "devLabel": "荒僻初垦"
+          }
+        }
+      },
+      {
+        "code": "s_mogao",
+        "name": "莫高",
+        "siteKind": "特殊地点",
+        "government": "贤能制",
+        "estate": "未核",
+        "specialBuilding": "莫高窟",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "张淮深〔244004〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": false,
+        "canReassign": false,
+        "canRaiseLevy": true,
+        "scale": 1,
+        "prosperity": 3,
+        "devScore": 6.4,
+        "devLabel": "边陲军镇",
+        "hasPort": false,
+        "hasSpecial": true,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 4,
+        "taxRatePct": 20,
+        "tributeTax": 1,
+        "levySquads": 1,
+        "levyMen": 120,
+        "levyUnit": "轻步兵",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 5,
+            "taxRatePct": 29,
+            "tributeTax": 1,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻步兵",
+            "devScore": 6.4,
+            "devLabel": "边陲军镇"
+          },
+          "张长春": {
+            "grossTax": 5,
+            "taxRatePct": 32,
+            "tributeTax": 2,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻步兵",
+            "devScore": 6.4,
+            "devLabel": "边陲军镇"
+          },
+          "曹海圻": {
+            "grossTax": 5,
+            "taxRatePct": 29,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 6.4,
+            "devLabel": "边陲军镇"
+          },
+          "__autonomous__": {
+            "grossTax": 4,
+            "taxRatePct": 20,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 6.4,
+            "devLabel": "边陲军镇"
+          }
+        }
+      },
+      {
+        "code": "s_shouchang",
+        "name": "寿昌",
+        "siteKind": "城镇",
+        "government": "天朝制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "张淮深〔244004〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": false,
+        "canReassign": false,
+        "canRaiseLevy": true,
+        "scale": 1,
+        "prosperity": 3,
+        "devScore": 7.4,
+        "devLabel": "稳健聚落",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 6,
+        "taxRatePct": 20,
+        "tributeTax": 1,
+        "levySquads": 1,
+        "levyMen": 120,
+        "levyUnit": "轻步兵",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 8,
+            "taxRatePct": 29,
+            "tributeTax": 2,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 8.6,
+            "devLabel": "稳健聚落"
+          },
+          "张长春": {
+            "grossTax": 7,
+            "taxRatePct": 32,
+            "tributeTax": 2,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 8.6,
+            "devLabel": "稳健聚落"
+          },
+          "曹海圻": {
+            "grossTax": 8,
+            "taxRatePct": 29,
+            "tributeTax": 2,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 8.6,
+            "devLabel": "稳健聚落"
+          },
+          "__autonomous__": {
+            "grossTax": 6,
+            "taxRatePct": 20,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 7.4,
+            "devLabel": "稳健聚落"
+          }
+        }
+      },
+      {
+        "code": "s_longle",
+        "name": "龙勒",
+        "siteKind": "特殊地点",
+        "government": "天朝制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "张淮深〔244004〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": false,
+        "canReassign": false,
+        "canRaiseLevy": true,
+        "scale": 1,
+        "prosperity": 3,
+        "devScore": 5.6,
+        "devLabel": "边陲军镇",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 4,
+        "taxRatePct": 20,
+        "tributeTax": 1,
+        "levySquads": 1,
+        "levyMen": 120,
+        "levyUnit": "轻步兵",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 5,
+            "taxRatePct": 29,
+            "tributeTax": 1,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          },
+          "张长春": {
+            "grossTax": 5,
+            "taxRatePct": 32,
+            "tributeTax": 2,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          },
+          "曹海圻": {
+            "grossTax": 5,
+            "taxRatePct": 29,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          },
+          "__autonomous__": {
+            "grossTax": 4,
+            "taxRatePct": 20,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          }
+        }
+      }
+    ],
+    "vassalSummary": {
+      "count": 9,
+      "autonomousCount": 9,
+      "characterCount": 0,
+      "grossTax": 79,
+      "tributeTax": 16,
+      "totalLevySquads": 13,
+      "totalLevyMen": 1560,
+      "raisedSquads": 0,
+      "raisedCount": 0
+    },
+    "grantCandidates": [
+      {
+        "id": "张赤城",
+        "name": "张赤城",
+        "kind": "character",
+        "roleType": "重要角色",
+        "isShip": true,
+        "present": true,
+        "location": "瓜州行营",
+        "intro": "张议潮嫡女、张长春堂姐，领凉州刺史兼河西防御使虚衔，暂过瓜州共议河西局势。",
+        "stats": {
+          "外交": 15,
+          "军事": 14,
+          "管理": 12,
+          "谋略": 16,
+          "学识": 13,
+          "勇武": 12
+        },
+        "govScore": 13,
+        "milScore": 14,
+        "overallScore": 14,
+        "favor": 30,
+        "trust": 35,
+        "taxRatePct": 29,
+        "holdingCount": 0
+      },
+      {
+        "id": "张长春",
+        "name": "张长春",
+        "kind": "character",
+        "roleType": "重要角色",
+        "isShip": true,
+        "present": true,
+        "location": "瓜州行营",
+        "intro": "归义军 · 瓜州守将，召唤提督的舰娘。",
+        "stats": {
+          "外交": 10,
+          "军事": 16,
+          "管理": 14,
+          "谋略": 8,
+          "学识": 11,
+          "勇武": 13
+        },
+        "govScore": 12,
+        "milScore": 14,
+        "overallScore": 12,
+        "favor": 50,
+        "trust": 55,
+        "taxRatePct": 31,
+        "holdingCount": 0
+      },
+      {
+        "id": "曹海圻",
+        "name": "曹海圻",
+        "kind": "character",
+        "roleType": "重要角色",
+        "isShip": true,
+        "present": true,
+        "location": "瓜州行营",
+        "intro": "敦煌曹氏家主曹议金的妹妹，海天级二号舰，聪慧敏锐、尤长于理财，随侍于瓜州军府学习军政。",
+        "stats": {
+          "外交": 9,
+          "军事": 8,
+          "管理": 14,
+          "谋略": 10,
+          "学识": 12,
+          "勇武": 6
+        },
+        "govScore": 13,
+        "milScore": 8,
+        "overallScore": 10,
+        "favor": 25,
+        "trust": 30,
+        "taxRatePct": 28,
+        "holdingCount": 0
+      },
+      {
+        "id": "__autonomous__",
+        "name": "当地自治",
+        "kind": "autonomous",
+        "roleType": "地方自治官署",
+        "isShip": false,
+        "present": false,
+        "location": "",
+        "intro": "地方乡绅与归义军旧吏自治理政，按例向宗主纳赋应征。",
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "taxRatePct": 20,
+        "holdingCount": 9
+      }
+    ],
+    "domains": [
+      {
+        "rowId": 1,
+        "settlement": {
+          "code": "s_jinchang",
+          "name": "瓜州",
+          "owner": "张长春〔hm_guiyi01〕",
+          "government": "港区制",
+          "system": "港区制",
+          "estate": "港区",
+          "urban": true,
+          "links": [
+            "伊斯法罕",
+            "常乐"
+          ]
+        },
+        "canReform": false,
+        "reformIssue": "协理提督不可代领主改建地产",
+        "canGrant": false,
+        "grantIssue": "协理提督不可代领主分封地产",
+        "grantEstimates": {
+          "张赤城": {
+            "grossTax": 26,
+            "taxRatePct": 30,
+            "tributeTax": 8,
+            "levySquads": 4,
+            "levyMen": 480,
+            "levyUnit": "披甲步兵",
+            "devScore": 15.8,
+            "devLabel": "兴旺州城"
+          },
+          "张长春": {
+            "grossTax": 25,
+            "taxRatePct": 32,
+            "tributeTax": 8,
+            "levySquads": 4,
+            "levyMen": 480,
+            "levyUnit": "披甲步兵",
+            "devScore": 15.8,
+            "devLabel": "兴旺州城"
+          },
+          "曹海圻": {
+            "grossTax": 26,
+            "taxRatePct": 29,
+            "tributeTax": 8,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "轻骑兵",
+            "devScore": 15.8,
+            "devLabel": "兴旺州城"
+          },
+          "__autonomous__": {
+            "grossTax": 23,
+            "taxRatePct": 20,
+            "tributeTax": 5,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 14.3,
+            "devLabel": "兴旺州城"
+          }
+        },
+        "tax": {
+          "scale": 3,
+          "scaleLabel": "城市",
+          "prosperity": 3,
+          "base": 18,
+          "bonus": 0,
+          "subtotal": 18,
+          "stewardship": 12,
+          "taxModPct": 4,
+          "opinion": 20,
+          "control": 80,
+          "controlMult": 0.9,
+          "opinionMult": 1.04,
+          "controlPct": 90,
+          "opinionModPct": 4,
+          "sentiment": {
+            "text": "瓜州看起来生计尚稳，且拥护他们的领主。",
+            "tone": "good",
+            "isDirect": true,
+            "prosperity": 3,
+            "prosperityLabel": "寻常",
+            "opinion": 20,
+            "control": 80,
+            "opinionLabel": "拥护",
+            "controlLabel": "严明"
+          },
+          "tradeIncome": 1,
+          "total": 19,
+          "rawTotal": 19,
+          "overLimitPenaltyPct": 0,
+          "overLimitLoss": 0
+        },
+        "upgradeCost": 595,
+        "benefits": {
+          "appease": 25,
+          "favor": 10,
+          "hygiene": 0,
+          "control": 12,
+          "expansion": 0
+        }
+      },
+      {
+        "rowId": 2,
+        "settlement": {
+          "code": "s_changle",
+          "name": "常乐",
+          "owner": "张长春〔hm_guiyi01〕",
+          "government": "港区制",
+          "system": "港区制",
+          "estate": "港区",
+          "urban": true,
+          "links": [
+            "瓜州",
+            "灵武"
+          ]
+        },
+        "canReform": false,
+        "reformIssue": "协理提督不可代领主改建地产",
+        "canGrant": false,
+        "grantIssue": "协理提督不可代领主分封地产",
+        "grantEstimates": {
+          "张赤城": {
+            "grossTax": 14,
+            "taxRatePct": 30,
+            "tributeTax": 4,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "轻骑兵",
+            "devScore": 10.6,
+            "devLabel": "稳健聚落"
+          },
+          "张长春": {
+            "grossTax": 14,
+            "taxRatePct": 32,
+            "tributeTax": 4,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "轻骑兵",
+            "devScore": 10.6,
+            "devLabel": "稳健聚落"
+          },
+          "曹海圻": {
+            "grossTax": 14,
+            "taxRatePct": 29,
+            "tributeTax": 4,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻步兵",
+            "devScore": 10.6,
+            "devLabel": "稳健聚落"
+          },
+          "__autonomous__": {
+            "grossTax": 13,
+            "taxRatePct": 20,
+            "tributeTax": 3,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 9.4,
+            "devLabel": "稳健聚落"
+          }
+        },
+        "tax": {
+          "scale": 2,
+          "scaleLabel": "村镇",
+          "prosperity": 3,
+          "base": 12,
+          "bonus": 0,
+          "subtotal": 12,
+          "stewardship": 12,
+          "taxModPct": 4,
+          "opinion": 20,
+          "control": 80,
+          "controlMult": 0.9,
+          "opinionMult": 1.04,
+          "controlPct": 90,
+          "opinionModPct": 4,
+          "sentiment": {
+            "text": "常乐看起来生计尚稳，且拥护他们的领主。",
+            "tone": "good",
+            "isDirect": true,
+            "prosperity": 3,
+            "prosperityLabel": "寻常",
+            "opinion": 20,
+            "control": 80,
+            "opinionLabel": "拥护",
+            "controlLabel": "严明"
+          },
+          "tradeIncome": 1,
+          "total": 13,
+          "rawTotal": 13,
+          "overLimitPenaltyPct": 0,
+          "overLimitLoss": 0
+        },
+        "upgradeCost": 405,
+        "benefits": {
+          "appease": 25,
+          "favor": 10,
+          "hygiene": 0,
+          "control": 12,
+          "expansion": 0
+        }
+      },
+      {
+        "rowId": 3,
+        "settlement": {
+          "code": "s_yonggui",
+          "name": "雍归",
+          "owner": "张长春〔hm_guiyi01〕",
+          "government": "港区制",
+          "system": "",
+          "estate": "未核",
+          "urban": false,
+          "links": []
+        },
+        "canReform": false,
+        "reformIssue": "协理提督不可代领主改建地产",
+        "canGrant": false,
+        "grantIssue": "协理提督不可代领主分封地产",
+        "grantEstimates": {
+          "张赤城": {
+            "grossTax": 5,
+            "taxRatePct": 30,
+            "tributeTax": 2,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          },
+          "张长春": {
+            "grossTax": 5,
+            "taxRatePct": 32,
+            "tributeTax": 2,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          },
+          "曹海圻": {
+            "grossTax": 5,
+            "taxRatePct": 29,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          },
+          "__autonomous__": {
+            "grossTax": 4,
+            "taxRatePct": 20,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          }
+        },
+        "tax": {
+          "scale": 1,
+          "scaleLabel": "村庄",
+          "prosperity": 3,
+          "base": 6,
+          "bonus": 0,
+          "subtotal": 6,
+          "stewardship": 12,
+          "taxModPct": 4,
+          "opinion": 20,
+          "control": 80,
+          "controlMult": 0.9,
+          "opinionMult": 1.04,
+          "controlPct": 90,
+          "opinionModPct": 4,
+          "sentiment": {
+            "text": "雍归看起来生计尚稳，且拥护他们的领主。",
+            "tone": "good",
+            "isDirect": true,
+            "prosperity": 3,
+            "prosperityLabel": "寻常",
+            "opinion": 20,
+            "control": 80,
+            "opinionLabel": "拥护",
+            "controlLabel": "严明"
+          },
+          "tradeIncome": 0,
+          "total": 6,
+          "rawTotal": 6,
+          "overLimitPenaltyPct": 0,
+          "overLimitLoss": 0
+        },
+        "upgradeCost": 250,
+        "benefits": {
+          "appease": 25,
+          "favor": 10,
+          "hygiene": 0,
+          "control": 12,
+          "expansion": 0
+        }
+      }
+    ],
+    "regiments": [
+      {
+        "name": "轻步兵",
+        "cost": 45,
+        "upkeep": 2,
+        "fieldPay": 3,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "弓箭手",
+        "cost": 55,
+        "upkeep": 3,
+        "fieldPay": 4,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "长枪兵",
+        "cost": 60,
+        "upkeep": 3,
+        "fieldPay": 4,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "轻骑兵",
+        "cost": 65,
+        "upkeep": 3,
+        "fieldPay": 4,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "披甲步兵",
+        "cost": 75,
+        "upkeep": 3,
+        "fieldPay": 5,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "野驴炮",
+        "cost": 70,
+        "upkeep": 3,
+        "fieldPay": 4,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "火枪兵",
+        "cost": 85,
+        "upkeep": 4,
+        "fieldPay": 5,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "意大利盾弩手",
+        "cost": 95,
+        "upkeep": 4,
+        "fieldPay": 6,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "铁鹞子",
+        "cost": 120,
+        "upkeep": 5,
+        "fieldPay": 7,
+        "ok": true,
+        "reason": "现役可扩编"
+      },
+      {
+        "name": "选锋精锐",
+        "cost": 105,
+        "upkeep": 5,
+        "fieldPay": 6,
+        "ok": true,
+        "reason": "现役可扩编"
+      },
+      {
+        "name": "鸦儿军",
+        "cost": 115,
+        "upkeep": 5,
+        "fieldPay": 7,
+        "ok": false,
+        "reason": "仅限在灵武招募"
+      },
+      {
+        "name": "港区警备队",
+        "cost": 75,
+        "upkeep": 3,
+        "fieldPay": 5,
+        "ok": false,
+        "reason": "仅限在皮兰招募"
+      },
+      {
+        "name": "御林军",
+        "cost": 95,
+        "upkeep": 4,
+        "fieldPay": 6,
+        "ok": false,
+        "reason": "仅限在长安招募"
+      },
+      {
+        "name": "青岛港守备队",
+        "cost": 110,
+        "upkeep": 5,
+        "fieldPay": 7,
+        "ok": false,
+        "reason": "仅限在即墨招募"
+      },
+      {
+        "name": "基耶罗喷火筒",
+        "cost": 90,
+        "upkeep": 4,
+        "fieldPay": 5,
+        "ok": false,
+        "reason": "仅限在君士坦丁堡招募"
+      },
+      {
+        "name": "奇兹尔巴什",
+        "cost": 100,
+        "upkeep": 4,
+        "fieldPay": 6,
+        "ok": false,
+        "reason": "仅限在大不里士招募"
+      },
+      {
+        "name": "阿克萨骑士",
+        "cost": 80,
+        "upkeep": 4,
+        "fieldPay": 5,
+        "ok": false,
+        "reason": "仅限在加沙招募"
+      },
+      {
+        "name": "苏赫巴托尔的神侍",
+        "cost": 115,
+        "upkeep": 5,
+        "fieldPay": 7,
+        "ok": false,
+        "reason": "仅限在克孜勒苏招募"
+      },
+      {
+        "name": "北面武士",
+        "cost": 90,
+        "upkeep": 4,
+        "fieldPay": 5,
+        "ok": false,
+        "reason": "仅限在平安京招募"
+      },
+      {
+        "name": "教廷护教军",
+        "cost": 95,
+        "upkeep": 4,
+        "fieldPay": 6,
+        "ok": false,
+        "reason": "仅限在罗马招募"
+      },
+      {
+        "name": "卑尔根民兵",
+        "cost": 80,
+        "upkeep": 4,
+        "fieldPay": 5,
+        "ok": false,
+        "reason": "仅限在卑尔根招募"
+      }
+    ],
+    "residence": {
+      "manor": true,
+      "port": false,
+      "isPortSettlement": true,
+      "relocation": {
+        "destination": "瓜州",
+        "issue": "已驻于此地"
+      },
+      "facilityTax": 0,
+      "title": "瓜州庄园",
+      "capacity": 4,
+      "courtStage": 0,
+      "courtIssue": "须先拥有自有港区。",
+      "facilities": [
+        {
+          "id": "port_bathhouse",
+          "slotNo": null,
+          "reason": "",
+          "cost": 80
+        },
+        {
+          "id": "navy_canteen",
+          "slotNo": null,
+          "reason": "",
+          "cost": 60
+        },
+        {
+          "id": "trade_exchange",
+          "slotNo": null,
+          "reason": "",
+          "cost": 95
+        },
+        {
+          "id": "hm_airship",
+          "slotNo": null,
+          "reason": "",
+          "cost": 110
+        },
+        {
+          "id": "hm_school",
+          "slotNo": null,
+          "reason": "",
+          "cost": 85
+        },
+        {
+          "id": "hm_dormitory",
+          "slotNo": null,
+          "reason": "",
+          "cost": 70
+        },
+        {
+          "id": "hm_cinema",
+          "slotNo": null,
+          "reason": "",
+          "cost": 60
+        },
+        {
+          "id": "hm_market",
+          "slotNo": null,
+          "reason": "",
+          "cost": 60
+        },
+        {
+          "id": "hm_workshop",
+          "slotNo": null,
+          "reason": "",
+          "cost": 90
+        },
+        {
+          "id": "hm_storage",
+          "slotNo": null,
+          "reason": "",
+          "cost": 65
+        },
+        {
+          "id": "hm_stable",
+          "slotNo": null,
+          "reason": "",
+          "cost": 75
+        },
+        {
+          "id": "navy_club_maa_manor",
+          "slotNo": null,
+          "reason": "",
+          "cost": 95
+        },
+        {
+          "id": "hm_fortress_artillery",
+          "slotNo": null,
+          "reason": "",
+          "cost": 125
+        },
+        {
+          "id": "hm_train_gun",
+          "slotNo": null,
+          "reason": "",
+          "cost": 150
+        },
+        {
+          "id": "hm_military_staff",
+          "slotNo": null,
+          "reason": "",
+          "cost": 120
+        },
+        {
+          "id": "hm_spandex_plantation",
+          "slotNo": null,
+          "reason": "",
+          "cost": 105
+        }
+      ]
+    }
+  },
+  "adventurer": {
+    "revision": 0,
+    "inBattle": false,
+    "strategy": {
+      "costs": {
+        "wait": {
+          "maintenance": 0,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 0
+        },
+        "muster": {
+          "maintenance": 0,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 0
+        },
+        "march": {
+          "maintenance": 0,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 0
+        },
+        "field": {
+          "maintenance": 0,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 0
+        },
+        "siege": {
+          "maintenance": 0,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 0
+        },
+        "assault": {
+          "maintenance": 0,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 0
+        },
+        "disband": {
+          "maintenance": 0,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 0
+        },
+        "proclaim": {
+          "maintenance": 0,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 0
+        },
+        "declare": {
+          "maintenance": 0,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 0
+        }
+      },
+      "fronts": {
+        "changchun": false,
+        "missing": [],
+        "targets": [
+          {
+            "name": "德令哈",
+            "realm": "吐谷浑",
+            "owner": "吉支〔305890〕",
+            "direct": [
+              "德令哈",
+              "乌兰",
+              "都兰"
+            ],
+            "support": "上级南曲",
+            "allies": [
+              "伏俟",
+              "赛乾",
+              "子科滩"
+            ],
+            "terrain": "戈壁",
+            "code": "s_derlenka",
+            "field": 2,
+            "guard": 1,
+            "reserve": 2,
+            "active": false,
+            "total": 5,
+            "aid": 2
+          },
+          {
+            "name": "西宁",
+            "realm": "西宁",
+            "owner": "松乃〔305950〕",
+            "direct": [
+              "西宁",
+              "大通",
+              "祁连"
+            ],
+            "support": "属臣诺布",
+            "allies": [
+              "捏工"
+            ],
+            "terrain": "河谷",
+            "code": "s_xining",
+            "field": 2,
+            "guard": 2,
+            "reserve": 1,
+            "active": false,
+            "total": 5,
+            "aid": 1
+          }
+        ],
+        "canDeclare": true
+      },
+      "month": {
+        "anchor": 1,
+        "days": 31,
+        "date": "0867-02-01 08:00"
+      },
+      "portGain": 5,
+      "wall": 1,
+      "name": "长安",
+      "defender": "李漼〔han_3641〕",
+      "squads": 0,
+      "units": [],
+      "rate": 8,
+      "tier": "high",
+      "issue": "兵力不足，此地至少需 5 队"
+    },
+    "effects": {
+      "stats": {
+        "外交": 13,
+        "军事": 10,
+        "管理": 15,
+        "谋略": 11,
+        "学识": 12,
+        "勇武": 11
+      },
+      "taxModPct": 10,
+      "taxMult": 1.1,
+      "domainDiscountPct": 10,
+      "armyModPct": 0,
+      "armyMult": 1,
+      "facilityDiscountPct": 4,
+      "holyBuildCost": 96,
+      "holyBuildSave": 4,
+      "holyBuildBondBonus": 6,
+      "holyBuildInitFavor": 26,
+      "holyBuildInitTrust": 31,
+      "prowessBonusAtk": 4,
+      "intrigueTier": "警觉"
+    },
+    "trade": [
+      {
+        "code": "s_exeter",
+        "name": "埃克塞特",
+        "owner": "列克星敦〔hm_lexington01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "非斯",
+          "巴里"
+        ]
+      },
+      {
+        "code": "s_roma",
+        "name": "罗马",
+        "owner": "格雷戈里奥〔gregorio_nomenclator〕",
+        "government": "共和制",
+        "system": "共和制",
+        "estate": "未核",
+        "urban": true,
+        "links": [
+          "威尼斯"
+        ]
+      },
+      {
+        "code": "s_alexandria",
+        "name": "亚历山大",
+        "owner": "标枪〔hm_idris21〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "巴里",
+          "加沙"
+        ]
+      },
+      {
+        "code": "s_ghazza",
+        "name": "加沙",
+        "owner": "伦道夫〔hm_yassin01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "亚历山大",
+          "耶路撒冷"
+        ]
+      },
+      {
+        "code": "s_jerusalem",
+        "name": "耶路撒冷",
+        "owner": "伦道夫〔hm_yassin01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "加沙",
+          "安条克"
+        ]
+      },
+      {
+        "code": "s_isfahan",
+        "name": "伊斯法罕",
+        "owner": "初夏〔hm_abumuslim11〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "大不里士",
+          "瓜州"
+        ]
+      },
+      {
+        "code": "s_tabriz",
+        "name": "大不里士",
+        "owner": "不惧〔hm_hadhabanid01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "安条克",
+          "伊斯法罕"
+        ]
+      },
+      {
+        "code": "s_jinchang",
+        "name": "瓜州",
+        "owner": "张长春〔hm_guiyi01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "伊斯法罕",
+          "常乐"
+        ]
+      },
+      {
+        "code": "s_lingwu",
+        "name": "灵武",
+        "owner": "鞍山〔hm_guiyi03〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "常乐",
+          "广州"
+        ]
+      },
+      {
+        "code": "s_nanhai",
+        "name": "广州",
+        "owner": "青霞〔hm_royal_li01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "灵武",
+          "大光"
+        ]
+      },
+      {
+        "code": "s_dagon",
+        "name": "大光",
+        "owner": "大凤〔hm_zheng01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "广州",
+          "楞迦"
+        ]
+      },
+      {
+        "code": "s_anuradhapura",
+        "name": "楞迦",
+        "owner": "初姬〔hm_neozeon_shi21〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "大光"
+        ]
+      },
+      {
+        "code": "s_fes",
+        "name": "非斯",
+        "owner": "标枪〔hm_idris21〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "埃克塞特"
+        ]
+      },
+      {
+        "code": "s_bari",
+        "name": "巴里",
+        "owner": "蕾贝尔〔hm_nautikos01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "埃克塞特",
+          "亚历山大"
+        ]
+      },
+      {
+        "code": "s_venezia",
+        "name": "威尼斯",
+        "owner": "奥尔索〔184026〕",
+        "government": "共和制",
+        "system": "共和制",
+        "estate": "未核",
+        "urban": true,
+        "links": [
+          "罗马"
+        ]
+      },
+      {
+        "code": "s_antiocheia",
+        "name": "安条克",
+        "owner": "声望〔hm_amoria01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "耶路撒冷",
+          "大不里士"
+        ]
+      },
+      {
+        "code": "s_changle",
+        "name": "常乐",
+        "owner": "张长春〔hm_guiyi01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "瓜州",
+          "灵武"
+        ]
+      }
+    ],
+    "finance": {
+      "tax": 0,
+      "directTax": 0,
+      "vassalTax": 0,
+      "overLimitLoss": 0,
+      "maintenance": 0,
+      "expedition": 0,
+      "supplies": 0,
+      "march": 0,
+      "siege": 0,
+      "expenses": 0,
+      "net": 0
+    },
+    "domainLimit": {
+      "current": 0,
+      "limit": 4,
+      "overLimit": 0,
+      "penaltyPct": 0,
+      "mult": 1,
+      "base": 3,
+      "stewardship": 15,
+      "stewardshipBonus": 1,
+      "manorBonus": 0
+    },
+    "vassals": [],
+    "vassalSummary": {
+      "count": 0,
+      "autonomousCount": 0,
+      "characterCount": 0,
+      "grossTax": 0,
+      "tributeTax": 0,
+      "totalLevySquads": 0,
+      "totalLevyMen": 0,
+      "raisedSquads": 0,
+      "raisedCount": 0
+    },
+    "grantCandidates": [
+      {
+        "id": "__autonomous__",
+        "name": "当地自治",
+        "kind": "autonomous",
+        "roleType": "地方自治官署",
+        "isShip": false,
+        "present": false,
+        "location": "",
+        "intro": "地方乡绅与归义军旧吏自治理政，按例向宗主纳赋应征。",
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "taxRatePct": 20,
+        "holdingCount": 0
+      }
+    ],
+    "domains": [],
+    "regiments": [
+      {
+        "name": "轻步兵",
+        "cost": 45,
+        "upkeep": 2,
+        "fieldPay": 3,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "弓箭手",
+        "cost": 55,
+        "upkeep": 3,
+        "fieldPay": 4,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "长枪兵",
+        "cost": 60,
+        "upkeep": 3,
+        "fieldPay": 4,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "轻骑兵",
+        "cost": 65,
+        "upkeep": 3,
+        "fieldPay": 4,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "披甲步兵",
+        "cost": 75,
+        "upkeep": 3,
+        "fieldPay": 5,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "野驴炮",
+        "cost": 70,
+        "upkeep": 3,
+        "fieldPay": 4,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "火枪兵",
+        "cost": 85,
+        "upkeep": 4,
+        "fieldPay": 5,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "意大利盾弩手",
+        "cost": 95,
+        "upkeep": 4,
+        "fieldPay": 6,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "铁鹞子",
+        "cost": 120,
+        "upkeep": 5,
+        "fieldPay": 7,
+        "ok": false,
+        "reason": "仅限在瓜州招募"
+      },
+      {
+        "name": "选锋精锐",
+        "cost": 105,
+        "upkeep": 5,
+        "fieldPay": 6,
+        "ok": true,
+        "reason": "当前可募"
+      },
+      {
+        "name": "鸦儿军",
+        "cost": 115,
+        "upkeep": 5,
+        "fieldPay": 7,
+        "ok": false,
+        "reason": "仅限在灵武招募"
+      },
+      {
+        "name": "港区警备队",
+        "cost": 75,
+        "upkeep": 3,
+        "fieldPay": 5,
+        "ok": false,
+        "reason": "仅限在皮兰招募"
+      },
+      {
+        "name": "御林军",
+        "cost": 95,
+        "upkeep": 4,
+        "fieldPay": 6,
+        "ok": true,
+        "reason": "当地可募"
+      },
+      {
+        "name": "青岛港守备队",
+        "cost": 110,
+        "upkeep": 5,
+        "fieldPay": 7,
+        "ok": false,
+        "reason": "仅限在即墨招募"
+      },
+      {
+        "name": "基耶罗喷火筒",
+        "cost": 90,
+        "upkeep": 4,
+        "fieldPay": 5,
+        "ok": false,
+        "reason": "仅限在君士坦丁堡招募"
+      },
+      {
+        "name": "奇兹尔巴什",
+        "cost": 100,
+        "upkeep": 4,
+        "fieldPay": 6,
+        "ok": false,
+        "reason": "仅限在大不里士招募"
+      },
+      {
+        "name": "阿克萨骑士",
+        "cost": 80,
+        "upkeep": 4,
+        "fieldPay": 5,
+        "ok": false,
+        "reason": "仅限在加沙招募"
+      },
+      {
+        "name": "苏赫巴托尔的神侍",
+        "cost": 115,
+        "upkeep": 5,
+        "fieldPay": 7,
+        "ok": false,
+        "reason": "仅限在克孜勒苏招募"
+      },
+      {
+        "name": "北面武士",
+        "cost": 90,
+        "upkeep": 4,
+        "fieldPay": 5,
+        "ok": false,
+        "reason": "仅限在平安京招募"
+      },
+      {
+        "name": "教廷护教军",
+        "cost": 95,
+        "upkeep": 4,
+        "fieldPay": 6,
+        "ok": false,
+        "reason": "仅限在罗马招募"
+      },
+      {
+        "name": "卑尔根民兵",
+        "cost": 80,
+        "upkeep": 4,
+        "fieldPay": 5,
+        "ok": false,
+        "reason": "仅限在卑尔根招募"
+      }
+    ],
+    "residence": {
+      "manor": false,
+      "port": false,
+      "isPortSettlement": false,
+      "relocation": {
+        "destination": "长安",
+        "issue": "已驻于此地"
+      },
+      "facilityTax": 0,
+      "title": "长安商旅营",
+      "capacity": 4,
+      "courtStage": 0,
+      "courtIssue": "须先拥有自有港区。",
+      "facilities": [
+        {
+          "id": "supply",
+          "slotNo": null,
+          "reason": "",
+          "cost": 40
+        },
+        {
+          "id": "barber",
+          "slotNo": null,
+          "reason": "",
+          "cost": 45
+        },
+        {
+          "id": "baggage",
+          "slotNo": null,
+          "reason": "",
+          "cost": 55
+        },
+        {
+          "id": "mess",
+          "slotNo": null,
+          "reason": "",
+          "cost": 50
+        },
+        {
+          "id": "fire",
+          "slotNo": null,
+          "reason": "",
+          "cost": 30
+        },
+        {
+          "id": "training",
+          "slotNo": null,
+          "reason": "",
+          "cost": 60
+        },
+        {
+          "id": "perimeter",
+          "slotNo": null,
+          "reason": "",
+          "cost": 55
+        },
+        {
+          "id": "hm_tank",
+          "slotNo": null,
+          "reason": "",
+          "cost": 110
+        },
+        {
+          "id": "hm_helicopte",
+          "slotNo": null,
+          "reason": "",
+          "cost": 135
+        }
+      ]
+    }
+  },
+  "battle": {
+    "revision": 3,
+    "inBattle": true,
+    "strategy": {
+      "costs": {
+        "wait": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        },
+        "muster": {
+          "maintenance": 15,
+          "expedition": 20,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 35
+        },
+        "march": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        },
+        "field": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        },
+        "siege": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        },
+        "assault": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        },
+        "disband": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        },
+        "proclaim": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        },
+        "declare": {
+          "maintenance": 15,
+          "expedition": 0,
+          "supplies": 0,
+          "march": 0,
+          "siege": 0,
+          "expenses": 15
+        }
+      },
+      "fronts": {
+        "changchun": true,
+        "missing": [
+          "金城"
+        ],
+        "targets": [
+          {
+            "name": "德令哈",
+            "realm": "吐谷浑",
+            "owner": "吉支〔305890〕",
+            "direct": [
+              "德令哈",
+              "乌兰",
+              "都兰"
+            ],
+            "support": "上级南曲",
+            "allies": [
+              "伏俟",
+              "赛乾",
+              "子科滩"
+            ],
+            "terrain": "戈壁",
+            "code": "s_derlenka",
+            "field": 2,
+            "guard": 1,
+            "reserve": 2,
+            "active": false,
+            "total": 5,
+            "aid": 2
+          },
+          {
+            "name": "西宁",
+            "realm": "西宁",
+            "owner": "松乃〔305950〕",
+            "direct": [
+              "西宁",
+              "大通",
+              "祁连"
+            ],
+            "support": "属臣诺布",
+            "allies": [
+              "捏工"
+            ],
+            "terrain": "河谷",
+            "code": "s_xining",
+            "field": 2,
+            "guard": 2,
+            "reserve": 1,
+            "active": false,
+            "total": 5,
+            "aid": 1
+          }
+        ],
+        "canDeclare": false
+      },
+      "month": {
+        "anchor": 1,
+        "days": 31,
+        "date": "0867-02-01 08:00"
+      },
+      "portGain": 5,
+      "wall": 1,
+      "name": "瓜州",
+      "defender": "张长春〔hm_guiyi01〕",
+      "squads": 3,
+      "units": [
+        "铁鹞子",
+        "选锋精锐"
+      ],
+      "rate": 39,
+      "tier": "mid",
+      "issue": "此地已由你直辖"
+    },
+    "effects": {
+      "stats": {
+        "外交": 10,
+        "军事": 16,
+        "管理": 14,
+        "谋略": 8,
+        "学识": 11,
+        "勇武": 13
+      },
+      "taxModPct": 8,
+      "taxMult": 1.08,
+      "domainDiscountPct": 8,
+      "armyModPct": 12,
+      "armyMult": 1.12,
+      "facilityDiscountPct": 2,
+      "holyBuildCost": 98,
+      "holyBuildSave": 2,
+      "holyBuildBondBonus": 0,
+      "holyBuildInitFavor": 20,
+      "holyBuildInitTrust": 25,
+      "prowessBonusAtk": 12,
+      "intrigueTier": "寻常"
+    },
+    "trade": [
+      {
+        "code": "s_exeter",
+        "name": "埃克塞特",
+        "owner": "列克星敦〔hm_lexington01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "非斯",
+          "巴里"
+        ]
+      },
+      {
+        "code": "s_roma",
+        "name": "罗马",
+        "owner": "格雷戈里奥〔gregorio_nomenclator〕",
+        "government": "共和制",
+        "system": "共和制",
+        "estate": "未核",
+        "urban": true,
+        "links": [
+          "威尼斯"
+        ]
+      },
+      {
+        "code": "s_alexandria",
+        "name": "亚历山大",
+        "owner": "标枪〔hm_idris21〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "巴里",
+          "加沙"
+        ]
+      },
+      {
+        "code": "s_ghazza",
+        "name": "加沙",
+        "owner": "伦道夫〔hm_yassin01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "亚历山大",
+          "耶路撒冷"
+        ]
+      },
+      {
+        "code": "s_jerusalem",
+        "name": "耶路撒冷",
+        "owner": "伦道夫〔hm_yassin01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "加沙",
+          "安条克"
+        ]
+      },
+      {
+        "code": "s_isfahan",
+        "name": "伊斯法罕",
+        "owner": "初夏〔hm_abumuslim11〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "大不里士",
+          "瓜州"
+        ]
+      },
+      {
+        "code": "s_tabriz",
+        "name": "大不里士",
+        "owner": "不惧〔hm_hadhabanid01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "安条克",
+          "伊斯法罕"
+        ]
+      },
+      {
+        "code": "s_jinchang",
+        "name": "瓜州",
+        "owner": "张长春〔hm_guiyi01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "伊斯法罕",
+          "常乐"
+        ]
+      },
+      {
+        "code": "s_lingwu",
+        "name": "灵武",
+        "owner": "鞍山〔hm_guiyi03〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "常乐",
+          "广州"
+        ]
+      },
+      {
+        "code": "s_nanhai",
+        "name": "广州",
+        "owner": "青霞〔hm_royal_li01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "灵武",
+          "大光"
+        ]
+      },
+      {
+        "code": "s_dagon",
+        "name": "大光",
+        "owner": "大凤〔hm_zheng01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "广州",
+          "楞迦"
+        ]
+      },
+      {
+        "code": "s_anuradhapura",
+        "name": "楞迦",
+        "owner": "初姬〔hm_neozeon_shi21〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "大光"
+        ]
+      },
+      {
+        "code": "s_fes",
+        "name": "非斯",
+        "owner": "标枪〔hm_idris21〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "埃克塞特"
+        ]
+      },
+      {
+        "code": "s_bari",
+        "name": "巴里",
+        "owner": "蕾贝尔〔hm_nautikos01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "埃克塞特",
+          "亚历山大"
+        ]
+      },
+      {
+        "code": "s_venezia",
+        "name": "威尼斯",
+        "owner": "奥尔索〔184026〕",
+        "government": "共和制",
+        "system": "共和制",
+        "estate": "未核",
+        "urban": true,
+        "links": [
+          "罗马"
+        ]
+      },
+      {
+        "code": "s_antiocheia",
+        "name": "安条克",
+        "owner": "声望〔hm_amoria01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "耶路撒冷",
+          "大不里士"
+        ]
+      },
+      {
+        "code": "s_changle",
+        "name": "常乐",
+        "owner": "张长春〔hm_guiyi01〕",
+        "government": "港区制",
+        "system": "港区制",
+        "estate": "港区",
+        "urban": true,
+        "links": [
+          "瓜州",
+          "灵武"
+        ]
+      }
+    ],
+    "finance": {
+      "tax": 54,
+      "directTax": 38,
+      "vassalTax": 16,
+      "overLimitLoss": 0,
+      "maintenance": 15,
+      "expedition": 0,
+      "supplies": 0,
+      "march": 0,
+      "siege": 0,
+      "expenses": 15,
+      "net": 39
+    },
+    "domainLimit": {
+      "current": 3,
+      "limit": 4,
+      "overLimit": 0,
+      "penaltyPct": 0,
+      "mult": 1,
+      "base": 3,
+      "stewardship": 14,
+      "stewardshipBonus": 1,
+      "manorBonus": 0
+    },
+    "vassals": [
+      {
+        "code": "s_dunhuang_2",
+        "name": "敦煌",
+        "siteKind": "城市",
+        "government": "贤能制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "张淮深〔244004〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": false,
+        "canReassign": false,
+        "canRaiseLevy": false,
+        "scale": 2,
+        "prosperity": 3,
+        "devScore": 11.8,
+        "devLabel": "兴旺州城",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 15,
+        "taxRatePct": 20,
+        "tributeTax": 3,
+        "levySquads": 2,
+        "levyMen": 240,
+        "levyUnit": "轻骑兵",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 17,
+            "taxRatePct": 33,
+            "tributeTax": 6,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "披甲步兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "曹海圻": {
+            "grossTax": 17,
+            "taxRatePct": 31,
+            "tributeTax": 5,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "萨拉托加": {
+            "grossTax": 16,
+            "taxRatePct": 28,
+            "tributeTax": 4,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "轻骑兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "赵七": {
+            "grossTax": 15,
+            "taxRatePct": 25,
+            "tributeTax": 4,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 11.8,
+            "devLabel": "兴旺州城"
+          },
+          "__autonomous__": {
+            "grossTax": 15,
+            "taxRatePct": 20,
+            "tributeTax": 3,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 11.8,
+            "devLabel": "兴旺州城"
+          }
+        }
+      },
+      {
+        "code": "s_yangguan",
+        "name": "阳关",
+        "siteKind": "关隘",
+        "government": "天朝制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "张淮深〔244004〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": false,
+        "canReassign": false,
+        "canRaiseLevy": false,
+        "scale": 1,
+        "prosperity": 3,
+        "devScore": 5.9,
+        "devLabel": "边陲军镇",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 5,
+        "taxRatePct": 20,
+        "tributeTax": 1,
+        "levySquads": 1,
+        "levyMen": 120,
+        "levyUnit": "弓箭手",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 5,
+            "taxRatePct": 33,
+            "tributeTax": 2,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "长枪兵",
+            "devScore": 5.9,
+            "devLabel": "边陲军镇"
+          },
+          "曹海圻": {
+            "grossTax": 5,
+            "taxRatePct": 31,
+            "tributeTax": 2,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "弓箭手",
+            "devScore": 5.9,
+            "devLabel": "边陲军镇"
+          },
+          "萨拉托加": {
+            "grossTax": 5,
+            "taxRatePct": 28,
+            "tributeTax": 1,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "弓箭手",
+            "devScore": 5.9,
+            "devLabel": "边陲军镇"
+          },
+          "赵七": {
+            "grossTax": 5,
+            "taxRatePct": 25,
+            "tributeTax": 1,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "弓箭手",
+            "devScore": 5.9,
+            "devLabel": "边陲军镇"
+          },
+          "__autonomous__": {
+            "grossTax": 5,
+            "taxRatePct": 20,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "弓箭手",
+            "devScore": 5.9,
+            "devLabel": "边陲军镇"
+          }
+        }
+      },
+      {
+        "code": "s_jiuquan",
+        "name": "酒泉",
+        "siteKind": "城市",
+        "government": "贤能制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "英达〔guiyi_character_9〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": false,
+        "canReassign": false,
+        "canRaiseLevy": false,
+        "scale": 2,
+        "prosperity": 3,
+        "devScore": 11.8,
+        "devLabel": "兴旺州城",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 15,
+        "taxRatePct": 20,
+        "tributeTax": 3,
+        "levySquads": 2,
+        "levyMen": 240,
+        "levyUnit": "轻骑兵",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 17,
+            "taxRatePct": 33,
+            "tributeTax": 6,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "披甲步兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "曹海圻": {
+            "grossTax": 17,
+            "taxRatePct": 31,
+            "tributeTax": 5,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "萨拉托加": {
+            "grossTax": 16,
+            "taxRatePct": 28,
+            "tributeTax": 4,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "轻骑兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "赵七": {
+            "grossTax": 15,
+            "taxRatePct": 25,
+            "tributeTax": 4,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 11.8,
+            "devLabel": "兴旺州城"
+          },
+          "__autonomous__": {
+            "grossTax": 15,
+            "taxRatePct": 20,
+            "tributeTax": 3,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 11.8,
+            "devLabel": "兴旺州城"
+          }
+        }
+      },
+      {
+        "code": "s_zhangye",
+        "name": "张掖",
+        "siteKind": "城市",
+        "government": "贤能制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "通信〔guiyi_character_7〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": false,
+        "canReassign": false,
+        "canRaiseLevy": false,
+        "scale": 2,
+        "prosperity": 3,
+        "devScore": 11.8,
+        "devLabel": "兴旺州城",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 15,
+        "taxRatePct": 20,
+        "tributeTax": 3,
+        "levySquads": 2,
+        "levyMen": 240,
+        "levyUnit": "轻骑兵",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 17,
+            "taxRatePct": 33,
+            "tributeTax": 6,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "披甲步兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "曹海圻": {
+            "grossTax": 17,
+            "taxRatePct": 31,
+            "tributeTax": 5,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "萨拉托加": {
+            "grossTax": 16,
+            "taxRatePct": 28,
+            "tributeTax": 4,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "轻骑兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "赵七": {
+            "grossTax": 15,
+            "taxRatePct": 25,
+            "tributeTax": 4,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 11.8,
+            "devLabel": "兴旺州城"
+          },
+          "__autonomous__": {
+            "grossTax": 15,
+            "taxRatePct": 20,
+            "tributeTax": 3,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 11.8,
+            "devLabel": "兴旺州城"
+          }
+        }
+      },
+      {
+        "code": "s_guzang",
+        "name": "武威",
+        "siteKind": "城市",
+        "government": "天朝制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "明振〔han_40026〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": false,
+        "canReassign": false,
+        "canRaiseLevy": false,
+        "scale": 2,
+        "prosperity": 3,
+        "devScore": 11.8,
+        "devLabel": "兴旺州城",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 15,
+        "taxRatePct": 20,
+        "tributeTax": 3,
+        "levySquads": 2,
+        "levyMen": 240,
+        "levyUnit": "轻骑兵",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 17,
+            "taxRatePct": 33,
+            "tributeTax": 6,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "披甲步兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "曹海圻": {
+            "grossTax": 17,
+            "taxRatePct": 31,
+            "tributeTax": 5,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "萨拉托加": {
+            "grossTax": 16,
+            "taxRatePct": 28,
+            "tributeTax": 4,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "轻骑兵",
+            "devScore": 13.3,
+            "devLabel": "兴旺州城"
+          },
+          "赵七": {
+            "grossTax": 15,
+            "taxRatePct": 25,
+            "tributeTax": 4,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 11.8,
+            "devLabel": "兴旺州城"
+          },
+          "__autonomous__": {
+            "grossTax": 15,
+            "taxRatePct": 20,
+            "tributeTax": 3,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 11.8,
+            "devLabel": "兴旺州城"
+          }
+        }
+      },
+      {
+        "code": "s_hami",
+        "name": "哈密",
+        "siteKind": "堡垒",
+        "government": "封建制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "也希〔sogdian0001〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": false,
+        "canReassign": false,
+        "canRaiseLevy": false,
+        "scale": 1,
+        "prosperity": 0,
+        "devScore": 1.8,
+        "devLabel": "荒僻初垦",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 0,
+        "taxRatePct": 20,
+        "tributeTax": 0,
+        "levySquads": 1,
+        "levyMen": 120,
+        "levyUnit": "弓箭手",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 0,
+            "taxRatePct": 33,
+            "tributeTax": 0,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "长枪兵",
+            "devScore": 1.8,
+            "devLabel": "荒僻初垦"
+          },
+          "曹海圻": {
+            "grossTax": 0,
+            "taxRatePct": 31,
+            "tributeTax": 0,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "弓箭手",
+            "devScore": 1.8,
+            "devLabel": "荒僻初垦"
+          },
+          "萨拉托加": {
+            "grossTax": 0,
+            "taxRatePct": 28,
+            "tributeTax": 0,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "弓箭手",
+            "devScore": 1.8,
+            "devLabel": "荒僻初垦"
+          },
+          "赵七": {
+            "grossTax": 0,
+            "taxRatePct": 25,
+            "tributeTax": 0,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "弓箭手",
+            "devScore": 1.8,
+            "devLabel": "荒僻初垦"
+          },
+          "__autonomous__": {
+            "grossTax": 0,
+            "taxRatePct": 20,
+            "tributeTax": 0,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "弓箭手",
+            "devScore": 1.8,
+            "devLabel": "荒僻初垦"
+          }
+        }
+      },
+      {
+        "code": "s_mogao",
+        "name": "莫高",
+        "siteKind": "特殊地点",
+        "government": "贤能制",
+        "estate": "未核",
+        "specialBuilding": "莫高窟",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "张淮深〔244004〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": false,
+        "canReassign": false,
+        "canRaiseLevy": false,
+        "scale": 1,
+        "prosperity": 3,
+        "devScore": 6.4,
+        "devLabel": "边陲军镇",
+        "hasPort": false,
+        "hasSpecial": true,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 4,
+        "taxRatePct": 20,
+        "tributeTax": 1,
+        "levySquads": 1,
+        "levyMen": 120,
+        "levyUnit": "轻步兵",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 5,
+            "taxRatePct": 33,
+            "tributeTax": 2,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻步兵",
+            "devScore": 6.4,
+            "devLabel": "边陲军镇"
+          },
+          "曹海圻": {
+            "grossTax": 5,
+            "taxRatePct": 31,
+            "tributeTax": 2,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 6.4,
+            "devLabel": "边陲军镇"
+          },
+          "萨拉托加": {
+            "grossTax": 5,
+            "taxRatePct": 28,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 6.4,
+            "devLabel": "边陲军镇"
+          },
+          "赵七": {
+            "grossTax": 5,
+            "taxRatePct": 25,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 6.4,
+            "devLabel": "边陲军镇"
+          },
+          "__autonomous__": {
+            "grossTax": 4,
+            "taxRatePct": 20,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 6.4,
+            "devLabel": "边陲军镇"
+          }
+        }
+      },
+      {
+        "code": "s_shouchang",
+        "name": "寿昌",
+        "siteKind": "城镇",
+        "government": "天朝制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "张淮深〔244004〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": false,
+        "canReassign": false,
+        "canRaiseLevy": false,
+        "scale": 1,
+        "prosperity": 3,
+        "devScore": 7.4,
+        "devLabel": "稳健聚落",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 6,
+        "taxRatePct": 20,
+        "tributeTax": 1,
+        "levySquads": 1,
+        "levyMen": 120,
+        "levyUnit": "轻步兵",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 8,
+            "taxRatePct": 33,
+            "tributeTax": 3,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 8.6,
+            "devLabel": "稳健聚落"
+          },
+          "曹海圻": {
+            "grossTax": 8,
+            "taxRatePct": 31,
+            "tributeTax": 2,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 8.6,
+            "devLabel": "稳健聚落"
+          },
+          "萨拉托加": {
+            "grossTax": 7,
+            "taxRatePct": 28,
+            "tributeTax": 2,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻步兵",
+            "devScore": 8.6,
+            "devLabel": "稳健聚落"
+          },
+          "赵七": {
+            "grossTax": 6,
+            "taxRatePct": 25,
+            "tributeTax": 2,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 7.4,
+            "devLabel": "稳健聚落"
+          },
+          "__autonomous__": {
+            "grossTax": 6,
+            "taxRatePct": 20,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 7.4,
+            "devLabel": "稳健聚落"
+          }
+        }
+      },
+      {
+        "code": "s_longle",
+        "name": "龙勒",
+        "siteKind": "特殊地点",
+        "government": "天朝制",
+        "estate": "未核",
+        "specialBuilding": "未核",
+        "ownerLabel": "当地自治〔归义军〕",
+        "holder": "当地自治",
+        "kind": "autonomous",
+        "localOfficer": "张淮深〔244004〕",
+        "grantedAt": "0867-01-01",
+        "levyRaised": false,
+        "levyRegimentId": null,
+        "levyRegimentName": "",
+        "levyRegimentStatus": "",
+        "canRevoke": false,
+        "canReassign": false,
+        "canRaiseLevy": false,
+        "scale": 1,
+        "prosperity": 3,
+        "devScore": 5.6,
+        "devLabel": "边陲军镇",
+        "hasPort": false,
+        "hasSpecial": false,
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "govModPct": -3,
+        "tradeIncome": 0,
+        "grossTax": 4,
+        "taxRatePct": 20,
+        "tributeTax": 1,
+        "levySquads": 1,
+        "levyMen": 120,
+        "levyUnit": "轻步兵",
+        "estimates": {
+          "张赤城": {
+            "grossTax": 5,
+            "taxRatePct": 33,
+            "tributeTax": 2,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          },
+          "曹海圻": {
+            "grossTax": 5,
+            "taxRatePct": 31,
+            "tributeTax": 2,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          },
+          "萨拉托加": {
+            "grossTax": 5,
+            "taxRatePct": 28,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          },
+          "赵七": {
+            "grossTax": 5,
+            "taxRatePct": 25,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          },
+          "__autonomous__": {
+            "grossTax": 4,
+            "taxRatePct": 20,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          }
+        }
+      }
+    ],
+    "vassalSummary": {
+      "count": 9,
+      "autonomousCount": 9,
+      "characterCount": 0,
+      "grossTax": 79,
+      "tributeTax": 16,
+      "totalLevySquads": 13,
+      "totalLevyMen": 1560,
+      "raisedSquads": 0,
+      "raisedCount": 0
+    },
+    "grantCandidates": [
+      {
+        "id": "张赤城",
+        "name": "张赤城",
+        "kind": "character",
+        "roleType": "重要角色",
+        "isShip": true,
+        "present": true,
+        "location": "瓜州行营",
+        "intro": "张议潮嫡女、张长春堂姐，领凉州刺史兼河西防御使虚衔，暂过瓜州共议河西局势。",
+        "stats": {
+          "外交": 15,
+          "军事": 14,
+          "管理": 12,
+          "谋略": 16,
+          "学识": 13,
+          "勇武": 12
+        },
+        "govScore": 13,
+        "milScore": 14,
+        "overallScore": 14,
+        "favor": 55,
+        "trust": 60,
+        "taxRatePct": 32,
+        "holdingCount": 0
+      },
+      {
+        "id": "曹海圻",
+        "name": "曹海圻",
+        "kind": "character",
+        "roleType": "重要角色",
+        "isShip": true,
+        "present": true,
+        "location": "瓜州行营",
+        "intro": "敦煌曹氏家主曹议金的妹妹，海天级二号舰，聪慧敏锐、尤长于理财，随侍于瓜州军府学习军政。",
+        "stats": {
+          "外交": 9,
+          "军事": 8,
+          "管理": 14,
+          "谋略": 10,
+          "学识": 12,
+          "勇武": 6
+        },
+        "govScore": 13,
+        "milScore": 8,
+        "overallScore": 10,
+        "favor": 45,
+        "trust": 50,
+        "taxRatePct": 31,
+        "holdingCount": 0
+      },
+      {
+        "id": "萨拉托加",
+        "name": "萨拉托加",
+        "kind": "character",
+        "roleType": "配角",
+        "isShip": true,
+        "present": true,
+        "location": "瓜州行营",
+        "intro": "美国·航母舰娘",
+        "stats": {
+          "外交": 10,
+          "军事": 10,
+          "管理": 10,
+          "谋略": 10,
+          "学识": 10,
+          "勇武": 10
+        },
+        "govScore": 10,
+        "milScore": 10,
+        "overallScore": 10,
+        "favor": 20,
+        "trust": 25,
+        "taxRatePct": 27,
+        "holdingCount": 0
+      },
+      {
+        "id": "赵七",
+        "name": "赵七",
+        "kind": "character",
+        "roleType": "配角",
+        "isShip": false,
+        "present": true,
+        "location": "瓜州行营",
+        "intro": "瓜州驿卒",
+        "stats": {
+          "外交": 10,
+          "军事": 10,
+          "管理": 10,
+          "谋略": 10,
+          "学识": 10,
+          "勇武": 10
+        },
+        "govScore": 10,
+        "milScore": 10,
+        "overallScore": 10,
+        "favor": 0,
+        "trust": 0,
+        "taxRatePct": 25,
+        "holdingCount": 0
+      },
+      {
+        "id": "__autonomous__",
+        "name": "当地自治",
+        "kind": "autonomous",
+        "roleType": "地方自治官署",
+        "isShip": false,
+        "present": false,
+        "location": "",
+        "intro": "地方乡绅与归义军旧吏自治理政，按例向宗主纳赋应征。",
+        "stats": {
+          "外交": 9,
+          "军事": 9,
+          "管理": 9,
+          "谋略": 8,
+          "学识": 9,
+          "勇武": 8
+        },
+        "govScore": 9,
+        "milScore": 9,
+        "overallScore": 9,
+        "favor": 35,
+        "trust": 35,
+        "taxRatePct": 20,
+        "holdingCount": 9
+      }
+    ],
+    "domains": [
+      {
+        "rowId": 1,
+        "settlement": {
+          "code": "s_jinchang",
+          "name": "瓜州",
+          "owner": "张长春〔hm_guiyi01〕",
+          "government": "港区制",
+          "system": "港区制",
+          "estate": "港区",
+          "urban": true,
+          "links": [
+            "伊斯法罕",
+            "常乐"
+          ]
+        },
+        "canReform": true,
+        "reformIssue": "",
+        "canGrant": false,
+        "grantIssue": "出征或战中不可分封地产",
+        "grantEstimates": {
+          "张赤城": {
+            "grossTax": 26,
+            "taxRatePct": 33,
+            "tributeTax": 9,
+            "levySquads": 4,
+            "levyMen": 480,
+            "levyUnit": "披甲步兵",
+            "devScore": 15.8,
+            "devLabel": "兴旺州城"
+          },
+          "曹海圻": {
+            "grossTax": 26,
+            "taxRatePct": 32,
+            "tributeTax": 8,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "轻骑兵",
+            "devScore": 15.8,
+            "devLabel": "兴旺州城"
+          },
+          "萨拉托加": {
+            "grossTax": 24,
+            "taxRatePct": 28,
+            "tributeTax": 7,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "轻骑兵",
+            "devScore": 15.8,
+            "devLabel": "兴旺州城"
+          },
+          "赵七": {
+            "grossTax": 24,
+            "taxRatePct": 25,
+            "tributeTax": 6,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "轻骑兵",
+            "devScore": 15.8,
+            "devLabel": "兴旺州城"
+          },
+          "__autonomous__": {
+            "grossTax": 23,
+            "taxRatePct": 20,
+            "tributeTax": 5,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻骑兵",
+            "devScore": 14.3,
+            "devLabel": "兴旺州城"
+          }
+        },
+        "tax": {
+          "scale": 3,
+          "scaleLabel": "城市",
+          "prosperity": 3,
+          "base": 18,
+          "bonus": 0,
+          "subtotal": 18,
+          "stewardship": 14,
+          "taxModPct": 8,
+          "opinion": 20,
+          "control": 80,
+          "controlMult": 0.9,
+          "opinionMult": 1.04,
+          "controlPct": 90,
+          "opinionModPct": 4,
+          "sentiment": {
+            "text": "瓜州看起来生计尚稳，且拥护他们的领主。",
+            "tone": "good",
+            "isDirect": true,
+            "prosperity": 3,
+            "prosperityLabel": "寻常",
+            "opinion": 20,
+            "control": 80,
+            "opinionLabel": "拥护",
+            "controlLabel": "严明"
+          },
+          "tradeIncome": 1,
+          "total": 19,
+          "rawTotal": 19,
+          "overLimitPenaltyPct": 0,
+          "overLimitLoss": 0
+        },
+        "upgradeCost": 570,
+        "benefits": {
+          "appease": 25,
+          "favor": 10,
+          "hygiene": 0,
+          "control": 12,
+          "expansion": 0
+        }
+      },
+      {
+        "rowId": 2,
+        "settlement": {
+          "code": "s_changle",
+          "name": "常乐",
+          "owner": "张长春〔hm_guiyi01〕",
+          "government": "港区制",
+          "system": "港区制",
+          "estate": "港区",
+          "urban": true,
+          "links": [
+            "瓜州",
+            "灵武"
+          ]
+        },
+        "canReform": true,
+        "reformIssue": "",
+        "canGrant": false,
+        "grantIssue": "出征或战中不可分封地产",
+        "grantEstimates": {
+          "张赤城": {
+            "grossTax": 14,
+            "taxRatePct": 33,
+            "tributeTax": 5,
+            "levySquads": 3,
+            "levyMen": 360,
+            "levyUnit": "轻骑兵",
+            "devScore": 10.6,
+            "devLabel": "稳健聚落"
+          },
+          "曹海圻": {
+            "grossTax": 14,
+            "taxRatePct": 32,
+            "tributeTax": 4,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻步兵",
+            "devScore": 10.6,
+            "devLabel": "稳健聚落"
+          },
+          "萨拉托加": {
+            "grossTax": 13,
+            "taxRatePct": 28,
+            "tributeTax": 4,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻步兵",
+            "devScore": 10.6,
+            "devLabel": "稳健聚落"
+          },
+          "赵七": {
+            "grossTax": 13,
+            "taxRatePct": 25,
+            "tributeTax": 3,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻步兵",
+            "devScore": 10.6,
+            "devLabel": "稳健聚落"
+          },
+          "__autonomous__": {
+            "grossTax": 13,
+            "taxRatePct": 20,
+            "tributeTax": 3,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 9.4,
+            "devLabel": "稳健聚落"
+          }
+        },
+        "tax": {
+          "scale": 2,
+          "scaleLabel": "村镇",
+          "prosperity": 3,
+          "base": 12,
+          "bonus": 0,
+          "subtotal": 12,
+          "stewardship": 14,
+          "taxModPct": 8,
+          "opinion": 20,
+          "control": 80,
+          "controlMult": 0.9,
+          "opinionMult": 1.04,
+          "controlPct": 90,
+          "opinionModPct": 4,
+          "sentiment": {
+            "text": "常乐看起来生计尚稳，且拥护他们的领主。",
+            "tone": "good",
+            "isDirect": true,
+            "prosperity": 3,
+            "prosperityLabel": "寻常",
+            "opinion": 20,
+            "control": 80,
+            "opinionLabel": "拥护",
+            "controlLabel": "严明"
+          },
+          "tradeIncome": 1,
+          "total": 13,
+          "rawTotal": 13,
+          "overLimitPenaltyPct": 0,
+          "overLimitLoss": 0
+        },
+        "upgradeCost": 385,
+        "benefits": {
+          "appease": 25,
+          "favor": 10,
+          "hygiene": 0,
+          "control": 12,
+          "expansion": 0
+        }
+      },
+      {
+        "rowId": 3,
+        "settlement": {
+          "code": "s_yonggui",
+          "name": "雍归",
+          "owner": "张长春〔hm_guiyi01〕",
+          "government": "港区制",
+          "system": "",
+          "estate": "未核",
+          "urban": false,
+          "links": []
+        },
+        "canReform": false,
+        "reformIssue": "仅城市和城镇可改建为港区制或共和制",
+        "canGrant": false,
+        "grantIssue": "出征或战中不可分封地产",
+        "grantEstimates": {
+          "张赤城": {
+            "grossTax": 5,
+            "taxRatePct": 33,
+            "tributeTax": 2,
+            "levySquads": 2,
+            "levyMen": 240,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          },
+          "曹海圻": {
+            "grossTax": 5,
+            "taxRatePct": 32,
+            "tributeTax": 2,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          },
+          "萨拉托加": {
+            "grossTax": 5,
+            "taxRatePct": 28,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          },
+          "赵七": {
+            "grossTax": 5,
+            "taxRatePct": 25,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          },
+          "__autonomous__": {
+            "grossTax": 4,
+            "taxRatePct": 20,
+            "tributeTax": 1,
+            "levySquads": 1,
+            "levyMen": 120,
+            "levyUnit": "轻步兵",
+            "devScore": 5.6,
+            "devLabel": "边陲军镇"
+          }
+        },
+        "tax": {
+          "scale": 1,
+          "scaleLabel": "村庄",
+          "prosperity": 3,
+          "base": 6,
+          "bonus": 0,
+          "subtotal": 6,
+          "stewardship": 14,
+          "taxModPct": 8,
+          "opinion": 20,
+          "control": 80,
+          "controlMult": 0.9,
+          "opinionMult": 1.04,
+          "controlPct": 90,
+          "opinionModPct": 4,
+          "sentiment": {
+            "text": "雍归看起来生计尚稳，且拥护他们的领主。",
+            "tone": "good",
+            "isDirect": true,
+            "prosperity": 3,
+            "prosperityLabel": "寻常",
+            "opinion": 20,
+            "control": 80,
+            "opinionLabel": "拥护",
+            "controlLabel": "严明"
+          },
+          "tradeIncome": 0,
+          "total": 6,
+          "rawTotal": 6,
+          "overLimitPenaltyPct": 0,
+          "overLimitLoss": 0
+        },
+        "upgradeCost": 240,
+        "benefits": {
+          "appease": 25,
+          "favor": 10,
+          "hygiene": 0,
+          "control": 12,
+          "expansion": 0
+        }
+      }
+    ],
+    "regiments": [
+      {
+        "name": "轻步兵",
+        "cost": 45,
+        "upkeep": 2,
+        "fieldPay": 3,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "弓箭手",
+        "cost": 55,
+        "upkeep": 3,
+        "fieldPay": 4,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "长枪兵",
+        "cost": 60,
+        "upkeep": 3,
+        "fieldPay": 4,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "轻骑兵",
+        "cost": 65,
+        "upkeep": 3,
+        "fieldPay": 4,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "披甲步兵",
+        "cost": 75,
+        "upkeep": 3,
+        "fieldPay": 5,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "野驴炮",
+        "cost": 70,
+        "upkeep": 3,
+        "fieldPay": 4,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "火枪兵",
+        "cost": 85,
+        "upkeep": 4,
+        "fieldPay": 5,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "意大利盾弩手",
+        "cost": 95,
+        "upkeep": 4,
+        "fieldPay": 6,
+        "ok": true,
+        "reason": "各地可募"
+      },
+      {
+        "name": "铁鹞子",
+        "cost": 120,
+        "upkeep": 5,
+        "fieldPay": 7,
+        "ok": true,
+        "reason": "现役可扩编"
+      },
+      {
+        "name": "选锋精锐",
+        "cost": 105,
+        "upkeep": 5,
+        "fieldPay": 6,
+        "ok": true,
+        "reason": "现役可扩编"
+      },
+      {
+        "name": "鸦儿军",
+        "cost": 115,
+        "upkeep": 5,
+        "fieldPay": 7,
+        "ok": false,
+        "reason": "仅限在灵武招募"
+      },
+      {
+        "name": "港区警备队",
+        "cost": 75,
+        "upkeep": 3,
+        "fieldPay": 5,
+        "ok": false,
+        "reason": "仅限在皮兰招募"
+      },
+      {
+        "name": "御林军",
+        "cost": 95,
+        "upkeep": 4,
+        "fieldPay": 6,
+        "ok": false,
+        "reason": "仅限在长安招募"
+      },
+      {
+        "name": "青岛港守备队",
+        "cost": 110,
+        "upkeep": 5,
+        "fieldPay": 7,
+        "ok": false,
+        "reason": "仅限在即墨招募"
+      },
+      {
+        "name": "基耶罗喷火筒",
+        "cost": 90,
+        "upkeep": 4,
+        "fieldPay": 5,
+        "ok": false,
+        "reason": "仅限在君士坦丁堡招募"
+      },
+      {
+        "name": "奇兹尔巴什",
+        "cost": 100,
+        "upkeep": 4,
+        "fieldPay": 6,
+        "ok": false,
+        "reason": "仅限在大不里士招募"
+      },
+      {
+        "name": "阿克萨骑士",
+        "cost": 80,
+        "upkeep": 4,
+        "fieldPay": 5,
+        "ok": false,
+        "reason": "仅限在加沙招募"
+      },
+      {
+        "name": "苏赫巴托尔的神侍",
+        "cost": 115,
+        "upkeep": 5,
+        "fieldPay": 7,
+        "ok": false,
+        "reason": "仅限在克孜勒苏招募"
+      },
+      {
+        "name": "北面武士",
+        "cost": 90,
+        "upkeep": 4,
+        "fieldPay": 5,
+        "ok": false,
+        "reason": "仅限在平安京招募"
+      },
+      {
+        "name": "教廷护教军",
+        "cost": 95,
+        "upkeep": 4,
+        "fieldPay": 6,
+        "ok": false,
+        "reason": "仅限在罗马招募"
+      },
+      {
+        "name": "卑尔根民兵",
+        "cost": 80,
+        "upkeep": 4,
+        "fieldPay": 5,
+        "ok": false,
+        "reason": "仅限在卑尔根招募"
+      }
+    ],
+    "residence": {
+      "manor": true,
+      "port": true,
+      "isPortSettlement": true,
+      "relocation": {
+        "destination": "瓜州",
+        "issue": "已驻于此地"
+      },
+      "facilityTax": 0,
+      "title": "瓜州庄园",
+      "capacity": 4,
+      "courtStage": 0,
+      "courtIssue": "",
+      "facilities": [
+        {
+          "id": "port_bathhouse",
+          "slotNo": null,
+          "reason": "",
+          "cost": 85
+        },
+        {
+          "id": "navy_canteen",
+          "slotNo": null,
+          "reason": "",
+          "cost": 65
+        },
+        {
+          "id": "trade_exchange",
+          "slotNo": null,
+          "reason": "",
+          "cost": 100
+        },
+        {
+          "id": "hm_airship",
+          "slotNo": null,
+          "reason": "",
+          "cost": 115
+        },
+        {
+          "id": "hm_school",
+          "slotNo": null,
+          "reason": "",
+          "cost": 90
+        },
+        {
+          "id": "hm_dormitory",
+          "slotNo": null,
+          "reason": "",
+          "cost": 75
+        },
+        {
+          "id": "hm_cinema",
+          "slotNo": null,
+          "reason": "",
+          "cost": 60
+        },
+        {
+          "id": "hm_market",
+          "slotNo": null,
+          "reason": "",
+          "cost": 65
+        },
+        {
+          "id": "hm_workshop",
+          "slotNo": null,
+          "reason": "",
+          "cost": 95
+        },
+        {
+          "id": "hm_storage",
+          "slotNo": null,
+          "reason": "",
+          "cost": 70
+        },
+        {
+          "id": "hm_stable",
+          "slotNo": null,
+          "reason": "",
+          "cost": 80
+        },
+        {
+          "id": "navy_club_maa_manor",
+          "slotNo": null,
+          "reason": "",
+          "cost": 100
+        },
+        {
+          "id": "hm_fortress_artillery",
+          "slotNo": null,
+          "reason": "",
+          "cost": 125
+        },
+        {
+          "id": "hm_train_gun",
+          "slotNo": null,
+          "reason": "",
+          "cost": 150
+        },
+        {
+          "id": "hm_military_staff",
+          "slotNo": null,
+          "reason": "",
+          "cost": 125
+        },
+        {
+          "id": "hm_spandex_plantation",
+          "slotNo": null,
+          "reason": "",
+          "cost": 110
+        }
+      ]
+    }
+  }
+}

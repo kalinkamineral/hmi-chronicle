@@ -1,0 +1,2510 @@
+[
+  {
+    "id": "tactics_GF357",
+    "name": "阿斯特拉左轮",
+    "quote": "嘻嘻♪今后承蒙您的照顾啦，指挥官！",
+    "source": "GF357_GAIN"
+  },
+  {
+    "id": "tactics_GF06TypeSMG",
+    "name": "CF05",
+    "quote": "哇——终于找到个可以涮火锅儿的地方了，实在是太安逸咯！咳，我是说，你好，指挥官……",
+    "source": "GF06TypeSMG_GAIN"
+  },
+  {
+    "id": "tactics_GF4type",
+    "name": "四式步枪",
+    "quote": "四式自动步枪，向您问安。您若有何需求，请尽管向吾辈下达命令！",
+    "source": "GF4type_GAIN"
+  },
+  {
+    "id": "tactics_GF561type",
+    "name": "56式冲",
+    "quote": "我从地狱回来了！指挥官，这次有什么食物，啊不，敌人需要消灭？",
+    "source": "GF561type_Mod_GAIN"
+  },
+  {
+    "id": "tactics_GF56typeR",
+    "name": "56式半",
+    "quote": "56式半，向您报到！嗯，这身装扮还不错吧？",
+    "source": "GF56typeR_Mod_GAIN"
+  },
+  {
+    "id": "tactics_GF59type",
+    "name": "59式手",
+    "quote": "您就是长官吧，我是59式，今后嘛，还请多多关照！",
+    "source": "GF59type_GAIN"
+  },
+  {
+    "id": "tactics_GF63type",
+    "name": "63式自",
+    "quote": "63式，报到！长官，感谢您的提拔，请让我重新发挥作用吧！",
+    "source": "GF63type_GAIN"
+  },
+  {
+    "id": "tactics_GF64type",
+    "name": "64式微冲",
+    "quote": "64式，入队！长官，我们又可以一起迎接全新的任务了。",
+    "source": "GF64type_Mod_GAIN"
+  },
+  {
+    "id": "tactics_GF6P62",
+    "name": "6P62",
+    "quote": "初次见面，6P62向您致敬。啊……不认识我也没关系，我的实力，您很快就会见识到了！",
+    "source": "GF6P62_GAIN"
+  },
+  {
+    "id": "tactics_GF79type",
+    "name": "79式冲",
+    "quote": "新素体真的好棒啊~！哎？不要再弄坏了？我、我会好好爱惜的啦！",
+    "source": "GF79type_Mod_GAIN"
+  },
+  {
+    "id": "tactics_GF80type",
+    "name": "80式通机",
+    "quote": "这就是心智升级吗……指挥官，你这里有没有镜子？",
+    "source": "GF80type_Mod_GAIN"
+  },
+  {
+    "id": "tactics_GF81typeR",
+    "name": "八一式马",
+    "quote": "指挥官您好，感谢您使用八一式马，我将带您前往胜利的终点，接下来一定是场愉快的旅程。",
+    "source": "GF81typeR_GAIN"
+  },
+  {
+    "id": "tactics_GF88type",
+    "name": "汉阳造",
+    "quote": "您好，主人！从今天开始，为您提供全新的优质服务哦！",
+    "source": "GF88type_Mod_GAIN"
+  },
+  {
+    "id": "tactics_GF92type",
+    "name": "92式手",
+    "quote": "崭新的92式，正在等待您的命令！长官，我随时都可以开始行动！",
+    "source": "GF92type_Mod_GAIN"
+  },
+  {
+    "id": "tactics_GF95type",
+    "name": "95式",
+    "quote": "长官您好。95式，从今天开始为您效力，承蒙您的关照了。",
+    "source": "GF95type_GAIN"
+  },
+  {
+    "id": "tactics_GF97type",
+    "name": "97式",
+    "quote": "97式，申请加入。您就是我的新长官吧，95姐也在你这里吗？",
+    "source": "GF97type_GAIN"
+  },
+  {
+    "id": "tactics_GF97typeS",
+    "name": "97式霰",
+    "quote": "长官，难道您也知道了？……没什么，当我啥也没说吧！",
+    "source": "GF97typeS_Mod_GAIN"
+  },
+  {
+    "id": "tactics_GF98K",
+    "name": "Kar98k",
+    "quote": "卡尔，归队。一切都和往常一样，我将继续陪伴在您的身边，为您扫除前行路上的阻碍。",
+    "source": "GF98K_Mod_GAIN"
+  },
+  {
+    "id": "tactics_GF9A91",
+    "name": "9A91",
+    "quote": "您就是……我的指挥官吗？9A-91……这是我的名字，指挥官，您会记住我吗？",
+    "source": "GF9A91_GAIN"
+  },
+  {
+    "id": "tactics_A91",
+    "name": "A91",
+    "quote": "嗯？让我看看是谁来接我了？……一个、两个……呵呵，指挥官还真是多呢~",
+    "source": "A91_GAIN"
+  },
+  {
+    "id": "tactics_AA12",
+    "name": "AA12",
+    "quote": "指挥官您好，我是AA-12，今后请多多……唔呕！不好……被突然一本正经的自己恶心到了。",
+    "source": "AA12_GAIN"
+  },
+  {
+    "id": "tactics_AAT52",
+    "name": "AAT52",
+    "quote": "Bonjour！指挥官，AAT-52机枪，从今天起为您效命了哦！",
+    "source": "AAT52_GAIN"
+  },
+  {
+    "id": "tactics_ACR",
+    "name": "ACR",
+    "quote": "Bushmaster ACR，向您报道。我会把一切事项都好好记录下来的。",
+    "source": "ACR_GAIN"
+  },
+  {
+    "id": "tactics_ADS",
+    "name": "ADS",
+    "quote": "我的名字是ADS水陆突击步枪，记住了吗？指挥官，不管是陆地上还是水下，您可都要记得让我来打头阵！",
+    "source": "ADS_GAIN"
+  },
+  {
+    "id": "tactics_AEK999",
+    "name": "AEK999",
+    "quote": "指挥官是吗？AEK-999，这个名字的命运就交给你啦！",
+    "source": "AEK999_GAIN"
+  },
+  {
+    "id": "tactics_AK12",
+    "name": "AK12",
+    "quote": "AK12，向您报到……真遗憾，没想到再次相见，居然是以如此丑陋的模样。",
+    "source": "AK12_Mod_GAIN"
+  },
+  {
+    "id": "tactics_AK15",
+    "name": "AK15",
+    "quote": "……AK15，已就位。",
+    "source": "AK15_Mod_GAIN"
+  },
+  {
+    "id": "tactics_AK47",
+    "name": "AK-47",
+    "quote": "哈，总算轮到我啦！期待我横扫世间的表现吧！",
+    "source": "AK47_GAIN"
+  },
+  {
+    "id": "tactics_Ak5",
+    "name": "Ak5",
+    "quote": "拜见指挥官大人，我是Ak5，今后我会遵从您的吩咐，献上自己的一切。",
+    "source": "Ak5_GAIN"
+  },
+  {
+    "id": "tactics_AK74U",
+    "name": "AK74U",
+    "quote": "啊，是BOSS吗？AK-74U，我的名字。为了你的事业，好好考虑下我给的服务吧。",
+    "source": "AK74U_GAIN"
+  },
+  {
+    "id": "tactics_AKAlfa",
+    "name": "AK阿尔法",
+    "quote": "我是AK阿尔法，但不是欧米茄……打扰了，请问天文馆往哪边走？",
+    "source": "AKAlfa_GAIN"
+  },
+  {
+    "id": "tactics_Ameli",
+    "name": "阿梅利",
+    "quote": "指挥官，在您这里报到就可以了吗？……那按照规定，现在我就是属于您的了。",
+    "source": "Ameli_GAIN"
+  },
+  {
+    "id": "tactics_AN94",
+    "name": "AN94",
+    "quote": "AN94……即刻起回归队伍，好久不见，指挥官。",
+    "source": "AN94_Mod_GAIN"
+  },
+  {
+    "id": "tactics_APS",
+    "name": "斯捷奇金",
+    "quote": "军用冲锋手枪，全新的斯捷奇金APS，为您服务。亲爱的长官，有没有想我呢？",
+    "source": "APS_Mod_GAIN"
+  },
+  {
+    "id": "tactics_AR",
+    "name": "加利尔",
+    "quote": "呀，今后就请多关照啦，我的指挥官大人。",
+    "source": "AR_GAIN"
+  },
+  {
+    "id": "tactics_AR15",
+    "name": "AR15",
+    "quote": "这就是现在的我所拥有的力量吗？……不过，指挥官，仅仅如此还不足以满足您的期待吧？",
+    "source": "AR15_Mod_GAIN"
+  },
+  {
+    "id": "tactics_AR70",
+    "name": "AR70",
+    "quote": "初次见面，尊敬的指挥官，AR70向您致以问候。我将真诚地期待与您相处的时光，一定会十分愉快呢。",
+    "source": "AR70_GAIN"
+  },
+  {
+    "id": "tactics_ART556",
+    "name": "ART556",
+    "quote": "嘿嘿！指挥官你好！我是ART55——呜啊！……咬、咬到舌头了……是556啦……",
+    "source": "ART556_GAIN"
+  },
+  {
+    "id": "tactics_ARX160",
+    "name": "ARX160",
+    "quote": "Ciao……我是ARX-160，新世纪的新星哦……嗯，不像吗？差不多就可以了哦。",
+    "source": "ARX160_GAIN"
+  },
+  {
+    "id": "tactics_Ash127",
+    "name": "ASh-12.7",
+    "quote": "ASh-12.7……指挥官身份认证完毕……已启动待命模式，Over。",
+    "source": "Ash127_GAIN"
+  },
+  {
+    "id": "tactics_ASVAL",
+    "name": "ASVal",
+    "quote": "我不会再对过去感到后悔了，指挥官。今后不只是我，也会连小熊的份一并努力表现给您看的。",
+    "source": "ASVAL_Mod_GAIN"
+  },
+  {
+    "id": "tactics_AUG",
+    "name": "AUG",
+    "quote": "指挥官，如果您想给敌人的葬礼献花……那我一定是您最好的选择。",
+    "source": "AUG_GAIN"
+  },
+  {
+    "id": "tactics_AUGPARA",
+    "name": "AUGPARA",
+    "quote": "AUG SMG，从今天开始在格里芬就职！请多指教啦，前辈。对了，这里上班可以带宠物吧？",
+    "source": "AUGPARA_GAIN"
+  },
+  {
+    "id": "tactics_Ballista",
+    "name": "芭莉斯塔",
+    "quote": "芭莉斯塔，今日起加入您的梯队……您在看哪里？现在战事紧张，请专心一点。",
+    "source": "Ballista_GAIN"
+  },
+  {
+    "id": "tactics_BM59",
+    "name": "BM59",
+    "quote": "BM59，加入。指挥官，经过重新改进的我，不会令您失望的。",
+    "source": "BM59_GAIN"
+  },
+  {
+    "id": "tactics_BrenMK",
+    "name": "布伦",
+    "quote": "已经获得全新力量的我，再次站在您的面前等待着命令！",
+    "source": "BrenMK_Mod_GAIN"
+  },
+  {
+    "id": "tactics_BrenTen",
+    "name": "布伦坦",
+    "quote": "手枪界的希望之星——布伦·坦！今日又卷土重来了！指挥官，期待我的第一场表现吧！",
+    "source": "BrenTen_GAIN"
+  },
+  {
+    "id": "tactics_BrowningHP",
+    "name": "HP-35",
+    "quote": "FN勃朗宁，向您致意。今天的风很不错呢，指挥官。在工作之前要不要一起出去逛逛？",
+    "source": "BrowningHP_GAIN"
+  },
+  {
+    "id": "tactics_C14",
+    "name": "C14",
+    "quote": "在静谧中为你消灭目标，C14“森林狼”前来报到！",
+    "source": "C14_GAIN"
+  },
+  {
+    "id": "tactics_C93",
+    "name": "C93",
+    "quote": "镪镪~博查特C93前来报道！喔——我认识您，您是个名人呢。哼哼，在这里应该有不少让我也能够出名的机会吧！",
+    "source": "C93_GAIN"
+  },
+  {
+    "id": "tactics_C96",
+    "name": "C96",
+    "quote": "当当，魔术师降临！不要眨眼睛哦，神奇魔术变变变！",
+    "source": "C96_1_GAIN"
+  },
+  {
+    "id": "tactics_CAR",
+    "name": "CAR",
+    "quote": "指，指挥官……您好，我是CAR……要，要欢迎我？不不，不用了，只要这儿是个安全的地方就好……",
+    "source": "CAR_GAIN"
+  },
+  {
+    "id": "tactics_Carcano1891",
+    "name": "卡尔卡诺M1891",
+    "quote": "卡尔卡诺M1891报到！终于和您见面了指挥官，您想要的正义和理想，我一定会和您一起见证！",
+    "source": "Carcano1891_GAIN"
+  },
+  {
+    "id": "tactics_Carcano1938",
+    "name": "卡尔卡诺M91/38",
+    "quote": "指挥官，您好，如您所见，我是一位开朗活泼的人形，所以请让我们友好相处。",
+    "source": "Carcano1938_GAIN"
+  },
+  {
+    "id": "tactics_CBJMS",
+    "name": "C-MS",
+    "quote": "居然把我捡了回来……你不会只是一时兴起吧？想让我相信你的话，可得好好做我的“部下”哦。",
+    "source": "CBJMS_GAIN"
+  },
+  {
+    "id": "tactics_CETME556",
+    "name": "Model L",
+    "quote": "您好，您就是我的指挥官吧，介意跟我握个手吗？……谢谢配合。",
+    "source": "CETME556_GAIN"
+  },
+  {
+    "id": "tactics_ChauchatM1915",
+    "name": "绍沙M1915",
+    "quote": "您就是这里的指挥官吗？那么，绍沙M1915，向您报到。",
+    "source": "ChauchatM1915_GAIN"
+  },
+  {
+    "id": "tactics_ColtDefender",
+    "name": "防卫者",
+    "quote": "防卫者，报、报道……别过来，直接给我命令就好。",
+    "source": "ColtDefender_GAIN"
+  },
+  {
+    "id": "tactics_ColtSCW",
+    "name": "SCW",
+    "quote": "您就是我的长官吗？……嗯，不错的眼神呢，今后请多指教了。",
+    "source": "ColtSCW_GAIN"
+  },
+  {
+    "id": "tactics_Contender",
+    "name": "竞争者",
+    "quote": "我的每一发子弹获得胜利的概率是99%，剩下的1%，就交给长官您带来的奇迹了。",
+    "source": "Contender_GAIN"
+  },
+  {
+    "id": "tactics_CR21",
+    "name": "CR21",
+    "quote": "CR-21入列！指挥官，向你重新介绍一下——这些动物都是我的伙伴！",
+    "source": "CR21_Mod_GAIN"
+  },
+  {
+    "id": "tactics_Cx4Storm",
+    "name": "风暴（Cx4Storm）",
+    "quote": "我一定，能在这里找到真正的自己！……我是Cx4-Storm，指挥官，请多指教了！",
+    "source": "Cx4Storm_GAIN"
+  },
+  {
+    "id": "tactics_CZ2000",
+    "name": "CZ2000",
+    "quote": "CZ2000报到！指挥官，今后就把同伴的后背交给我吧！……哼哼~这样的台词早就想说一次了！",
+    "source": "CZ2000_GAIN"
+  },
+  {
+    "id": "tactics_CZ52",
+    "name": "CZ52",
+    "quote": "指挥官您好，我是CZ52，虽然还只是个新人，不过还请您多多关照。",
+    "source": "CZ52_GAIN"
+  },
+  {
+    "id": "tactics_CZ75",
+    "name": "CZ75",
+    "quote": "是吗……你就是传闻中的那个长官啊。这里是CZ75，可别让我闲着哦？",
+    "source": "CZ75_GAIN"
+  },
+  {
+    "id": "tactics_CZ805",
+    "name": "CZ805",
+    "quote": "呦吼！崭新出众的CZ805A1，今天起为您效劳，指挥官，要期待我的表现哦。",
+    "source": "CZ805_GAIN"
+  },
+  {
+    "id": "tactics_Danuvia43M",
+    "name": "Danuvia43M",
+    "quote": "长官，日安！今天也是不错的一天，对吧？",
+    "source": "Danuvia43M_GAIN"
+  },
+  {
+    "id": "tactics_DesertEagle",
+    "name": "沙漠之鹰",
+    "quote": "制片人……不对，应该称您为“指挥官”吧？您好，沙漠之鹰今天正式加入您的剧组，今后请您多加指教。",
+    "source": "DesertEagle_GAIN"
+  },
+  {
+    "id": "tactics_DP12",
+    "name": "DP12",
+    "quote": "很高兴让您见识到这样的我……DP-12，愿为您提供更温柔可靠的全面保护。",
+    "source": "DP12_Mod_GAIN"
+  },
+  {
+    "id": "tactics_DP28",
+    "name": "DP28",
+    "quote": "您好啊，指挥官，遇到麻烦了吗，尽管交给我。",
+    "source": "DP28_GAIN"
+  },
+  {
+    "id": "tactics_DSR50",
+    "name": "DSR50",
+    "quote": "DSR-50，指挥官……相信您做梦都会念着这个名字的，哼哼……",
+    "source": "DSR50_GAIN"
+  },
+  {
+    "id": "tactics_DTASRS",
+    "name": "SRS",
+    "quote": "您好，请问您就是我的指挥官吗？……原来如此，印象分上算是及格了，请多指教。",
+    "source": "DTASRS_GAIN"
+  },
+  {
+    "id": "tactics_EM2",
+    "name": "EM2",
+    "quote": "“我们”回来了，指挥官，作为崭新的银色子弹，请期待我们的表现吧。",
+    "source": "EM2_Mod_GAIN"
+  },
+  {
+    "id": "tactics_EVO3",
+    "name": "EVO3",
+    "quote": "感谢您一如既往的信任。无论身为队长或是队员，EVO3都不会令您失望的。请拭目以待。",
+    "source": "EVO3_Mod_GAIN"
+  },
+  {
+    "id": "tactics_F1",
+    "name": "F1",
+    "quote": "指挥官，我来向您报到啦！咦，今天的天气也很适合出去冒险哦。",
+    "source": "F1_Mod_GAIN"
+  },
+  {
+    "id": "tactics_F2000",
+    "name": "F2000",
+    "quote": "全新的突击武器，F2000。指挥官，不用客气，让我们好好相处吧！",
+    "source": "F2000_GAIN"
+  },
+  {
+    "id": "tactics_Falcon",
+    "name": "隼",
+    "quote": "Ahoj！小羊羔，你来得正好，要不要听听我新创作的歌？",
+    "source": "Falcon_Mod_GAIN"
+  },
+  {
+    "id": "tactics_FAMAS",
+    "name": "FAMAS",
+    "quote": "准备迎接以一敌十的我，指挥官，您做好准备了吗？",
+    "source": "FAMAS_GAIN"
+  },
+  {
+    "id": "tactics_FG42",
+    "name": "FG42",
+    "quote": "FG42，报到！指挥官，希望能在您这里获得更多的磨练！",
+    "source": "FG42_GAIN"
+  },
+  {
+    "id": "tactics_FMG9",
+    "name": "FMG9",
+    "quote": "FMG9，加入BOSS麾下。请放心，这就是我的真面目。",
+    "source": "FMG9_GAIN"
+  },
+  {
+    "id": "tactics_FN49",
+    "name": "FN49",
+    "quote": "指挥官，现在的我看上去如何？嘻嘻，还是有点不好意思呢。",
+    "source": "FN49_Mod_GAIN"
+  },
+  {
+    "id": "tactics_FN57",
+    "name": "FN57",
+    "quote": "哎呀，你就是我的指挥官喽？要对我好一点哦，因为你很快就会喜欢上我的。",
+    "source": "FN57_GAIN"
+  },
+  {
+    "id": "tactics_FNFAL",
+    "name": "FAL",
+    "quote": "那么，你就是我的指挥官喽……好吧，打起精神来，别让我失望哦。",
+    "source": "FNFAL_GAIN"
+  },
+  {
+    "id": "tactics_FNFNC",
+    "name": "FNC",
+    "quote": "初次见面，指挥官大人。我这里有巧克力，要吃吗？",
+    "source": "FNFNC_GAIN"
+  },
+  {
+    "id": "tactics_FNP9",
+    "name": "FNP9",
+    "quote": "FNP-9，华丽登场啦！指挥官，让我加入您吧！",
+    "source": "FNP9_GAIN"
+  },
+  {
+    "id": "tactics_FNSPR",
+    "name": "A3G",
+    "quote": "失礼了指挥官，我来之前监视了您三天三夜，只是一些个人调查，希望您别太介意哦。",
+    "source": "FNSPR_GAIN"
+  },
+  {
+    "id": "tactics_FP6",
+    "name": "FP6",
+    "quote": "哎呀抱歉……原来是新的长官啊，因为一脸可疑的样子，差点抓错人了呢。",
+    "source": "FP6_GAIN"
+  },
+  {
+    "id": "tactics_G11",
+    "name": "G11",
+    "quote": "指挥官，有什么要帮忙的吗？我没有发烧！真是……没事的话那我睡一会好了……",
+    "source": "G11_Mod_GAIN"
+  },
+  {
+    "id": "tactics_G28",
+    "name": "G28",
+    "quote": "狙击武器G-28！指挥官，不讨厌我的话，就快点带我回家吧！",
+    "source": "G28_GAIN"
+  },
+  {
+    "id": "tactics_G3",
+    "name": "G3",
+    "quote": "指挥官，此刻的我，已经焕然一新了，不过当然，还是用那个名字来称呼我吧。",
+    "source": "G3_Mod_GAIN"
+  },
+  {
+    "id": "tactics_G36",
+    "name": "G36",
+    "quote": "长官，这次我的服务将会全面升级，请好好地体验一下吧。",
+    "source": "G36_Mod_GAIN"
+  },
+  {
+    "id": "tactics_G36C",
+    "name": "G36C",
+    "quote": "指挥官大人，G36姐说更喜欢我现在的样子了，您也是这么觉得吗？啊……请别再盯着我的护盾发生器了……",
+    "source": "G36C_Mod_GAIN"
+  },
+  {
+    "id": "tactics_G41",
+    "name": "G41",
+    "quote": "G41。您就是我的主人吗？请带我回家吧，我会好好做的！",
+    "source": "G41_GAIN"
+  },
+  {
+    "id": "tactics_G43",
+    "name": "G43",
+    "quote": "Guten Tag！我是G43，从今天起，请欣赏我的优雅作战！",
+    "source": "G43_GAIN"
+  },
+  {
+    "id": "tactics_GeneralLiu",
+    "name": "刘氏步枪",
+    "quote": "长官您好，我是刘将军自装枪……呃，就先这样吧，不好意思。",
+    "source": "GeneralLiu_GAIN"
+  },
+  {
+    "id": "tactics_GepardM1",
+    "name": "猎豹M1",
+    "quote": "好久不见……指挥官，不，对不起，对我来说似乎才刚刚见过不久……",
+    "source": "GepardM1_Mod_GAIN"
+  },
+  {
+    "id": "tactics_Glock17",
+    "name": "格洛克17",
+    "quote": "格洛克17式，报到。BOSS，看您的嘴角，明明应该更开心一点吧？",
+    "source": "Glock17_GAIN"
+  },
+  {
+    "id": "tactics_Gm6Lynx",
+    "name": "Lynx",
+    "quote": "哈哈，指挥官，你看起来缺一位猎手嘛！",
+    "source": "Gm6Lynx_GAIN"
+  },
+  {
+    "id": "tactics_Grizzly",
+    "name": "灰熊MkⅤ",
+    "quote": "你好啊，长官。L.A.R灰熊.50，今后就跟着您一起啦。",
+    "source": "Grizzly_GAIN"
+  },
+  {
+    "id": "tactics_GSH18",
+    "name": "GSh18",
+    "quote": "GSH18就位！不管是什么难度的问题，我都可以完美解决！",
+    "source": "GSH18_Mod_GAIN"
+  },
+  {
+    "id": "tactics_HEZISM1",
+    "name": "SM1",
+    "quote": "要来这里工作还真是不容易呢……指挥官您好，希望我来的正是时候，要马上开始任务吗？",
+    "source": "HEZISM1_GAIN"
+  },
+  {
+    "id": "tactics_HK21",
+    "name": "HK21",
+    "quote": "呼……姐姐，我终于来到这个地方了……指挥官，虽然很麻烦，不过今后请多关照了。",
+    "source": "HK21_GAIN"
+  },
+  {
+    "id": "tactics_HK23",
+    "name": "HK23",
+    "quote": "您、您就是那位大人吗？我是HK23，还请您对我手下留情……",
+    "source": "HK23_GAIN"
+  },
+  {
+    "id": "tactics_HK33",
+    "name": "HK33",
+    "quote": "HK33前来格里芬报到。但是……指挥官，您的表情看起来……您真的是友军吗？",
+    "source": "HK33_GAIN"
+  },
+  {
+    "id": "tactics_HK416",
+    "name": "HK416",
+    "quote": "和以前比起来？差别不大，毕竟满分之上还是满分。",
+    "source": "HK416_Mod_GAIN"
+  },
+  {
+    "id": "tactics_HK45",
+    "name": "HK45",
+    "quote": "指挥官您好，我就是可爱又迷人的HK45！现在，能邀您跳一支舞吗？",
+    "source": "HK45_GAIN"
+  },
+  {
+    "id": "tactics_HKCAWS",
+    "name": "CAWS",
+    "quote": "HKCAWS，为您服务。不需要什么额外的欢迎……你给钱，我干活就好。",
+    "source": "HKCAWS_GAIN"
+  },
+  {
+    "id": "tactics_HowaType89",
+    "name": "89式自",
+    "quote": "锵锵！89式自动步枪前来报道！啊呀，指挥官，64式自也在您这里吗？",
+    "source": "HowaType89_GAIN"
+  },
+  {
+    "id": "tactics_HS2000",
+    "name": "HS2000",
+    "quote": "原来如此，指挥官的心率是这个样子的啊……嗯，我会好好记住的，请多指教了。",
+    "source": "HS2000_GAIN"
+  },
+  {
+    "id": "tactics_HSM10",
+    "name": "高标10型",
+    "quote": "高标10型霰弹枪，报道！长官，我将为您献上我的忠诚！",
+    "source": "HSM10_GAIN"
+  },
+  {
+    "id": "tactics_IDW",
+    "name": "IDW",
+    "quote": "IDW超进化！今后我就要大放异彩啦！长官，多夸人家几句吧！",
+    "source": "IDW_Mod_GAIN"
+  },
+  {
+    "id": "tactics_INSAS",
+    "name": "英萨斯",
+    "quote": "哼，能将我这样高贵优秀的人形收之麾下，真不知是你几世修来的福分。",
+    "source": "INSAS_GAIN"
+  },
+  {
+    "id": "tactics_Ithaca37",
+    "name": "M37",
+    "quote": "啊……我是伊萨卡，今天就要加入您了哦。指挥官，快点感到开心吧！",
+    "source": "Ithaca37_GAIN"
+  },
+  {
+    "id": "tactics_IWS2000",
+    "name": "IWS2000",
+    "quote": "IWS 2000报到，指挥官，让我成为您最可靠的力量吧。",
+    "source": "IWS2000_GAIN"
+  },
+  {
+    "id": "tactics_Jericho",
+    "name": "杰里科",
+    "quote": "您就是这里的领导吗？……完全看不出来呢，请拿出您该有的威严出来，不要小瞧了指挥官的身份。",
+    "source": "Jericho_GAIN"
+  },
+  {
+    "id": "tactics_JS127",
+    "name": "JS05",
+    "quote": "我记得好像是这边……诶？您就是指挥官吗？居然比我想象中的还……啊！不，没什么……",
+    "source": "JS127_GAIN"
+  },
+  {
+    "id": "tactics_JS9mm",
+    "name": "JS9",
+    "quote": "指挥官，这是我给您的第一个建议——请确保我的工作在我的能力范围之内，谢谢。",
+    "source": "JS9mm_GAIN"
+  },
+  {
+    "id": "tactics_K11",
+    "name": "K11",
+    "quote": "看看这是谁——格里芬的指挥官！我是K11，应对突发状况的专家，请让我发挥出最大的价值吧！",
+    "source": "K11_GAIN"
+  },
+  {
+    "id": "tactics_K2",
+    "name": "K2",
+    "quote": "K2来啦！我可爱的后辈们在哪里呢？一定迫不及待地想见我了吧！",
+    "source": "K2_GAIN"
+  },
+  {
+    "id": "tactics_K3",
+    "name": "K31",
+    "quote": "报告，K3已成功抵达终点！请指挥官发布接下来的训练内容吧！",
+    "source": "K3_GAIN"
+  },
+  {
+    "id": "tactics_K31",
+    "name": "K3",
+    "quote": "很好，就如预计的一样，在这个时间遇上我，这可是指挥官您最幸运的一刻哦。",
+    "source": "K31_GAIN"
+  },
+  {
+    "id": "tactics_K5",
+    "name": "K5",
+    "quote": "我亲手拨乱了命运的轮盘，终于等到与您重逢的这一刻。",
+    "source": "K5_Mod_GAIN"
+  },
+  {
+    "id": "tactics_KAC",
+    "name": "KAC-PDW",
+    "quote": "KAC敬礼！有葡萄的气息……您果然就是我寻找已久的Honey！不用这么见外，您也叫我Honey就行~♥",
+    "source": "KAC_GAIN"
+  },
+  {
+    "id": "tactics_KLIN",
+    "name": "KLIN",
+    "quote": "长官你要记好了！我就是要成为格里芬NO.1的人形——KLIN！",
+    "source": "KLIN_GAIN"
+  },
+  {
+    "id": "tactics_Kord",
+    "name": "Kord",
+    "quote": "您好，指挥官。Kord向您报到。啊……这里有点热啊……",
+    "source": "Kord_GAIN"
+  },
+  {
+    "id": "tactics_KP31",
+    "name": "索米",
+    "quote": "指挥官……我可要找您好好抱怨一下喔，您说的好办法可把我害苦了。作为补偿，请跟我一起去看演出吧。",
+    "source": "KP31_Mod_GAIN"
+  },
+  {
+    "id": "tactics_KS23",
+    "name": "KS23",
+    "quote": "KS-23，哼哼……长官，被吓到了吗？别紧张哦，今后还要相处很久呢。",
+    "source": "KS23_GAIN"
+  },
+  {
+    "id": "tactics_KSG",
+    "name": "KSG",
+    "quote": "霰弹武器KSG，加入梯队。指挥官，需要驱逐的目标在哪里。",
+    "source": "KSG_GAIN"
+  },
+  {
+    "id": "tactics_KSVK",
+    "name": "KSVK",
+    "quote": "被命运选中的指挥官啊，我将会见证你前进的道路，请你做好觉悟吧！",
+    "source": "KSVK_1_GAIN"
+  },
+  {
+    "id": "tactics_L85A1",
+    "name": "L85A1",
+    "quote": "初次见面，我是L85A1，指挥官，要来一杯红茶吗？",
+    "source": "L85A1_GAIN"
+  },
+  {
+    "id": "tactics_Lewis",
+    "name": "刘易斯",
+    "quote": "太好了~这里的指挥官看上去是个好人呢！我是刘易斯式，请多多关照！",
+    "source": "Lewis_GAIN"
+  },
+  {
+    "id": "tactics_Liberator",
+    "name": "解放者",
+    "quote": "Hello！公平、公正的温彻斯特解放者登场！指挥官，请将我派遣到所有不平等的战场吧！",
+    "source": "Liberator_GAIN"
+  },
+  {
+    "id": "tactics_Lusa",
+    "name": "卢萨",
+    "quote": "指挥官！身材不错嘛，要不要来一起踢足球呀？啊，忘了说了，初次见面，我是卢萨！踢足球的卢萨！",
+    "source": "Lusa_GAIN"
+  },
+  {
+    "id": "tactics_LWMMG",
+    "name": "LWMMG",
+    "quote": "我获得了这样的成长，也会为他人减少很多负担吧……太好了。",
+    "source": "LWMMG_Mod_GAIN"
+  },
+  {
+    "id": "tactics_M1",
+    "name": "M1加兰德",
+    "quote": "M1加兰德，指挥官，从今以后，请让我陪伴在您左右吧。",
+    "source": "M1_GAIN"
+  },
+  {
+    "id": "tactics_M1014",
+    "name": "M1014",
+    "quote": "请问您就是指挥官吗？真意外，没想到这么年轻呢，我还以为是更加成熟的那种类型……啊、失礼了！",
+    "source": "M1014_GAIN"
+  },
+  {
+    "id": "tactics_M12",
+    "name": "M12",
+    "quote": "Ciao！M12冲锋枪，从今天起跟随您的指挥。指挥官，要我立刻上阵吗！",
+    "source": "M12_GAIN"
+  },
+  {
+    "id": "tactics_M14",
+    "name": "M14",
+    "quote": "指挥官，我们是不是也稍微变得成熟一点了呢？现在的我们，感觉什么都能做得到哦~",
+    "source": "M14_Mod_GAIN"
+  },
+  {
+    "id": "tactics_M16A1",
+    "name": "M16A1",
+    "quote": "嘿！我是M16A1。有什么任务，尽管交给我！",
+    "source": "M16A1_GAIN"
+  },
+  {
+    "id": "tactics_M1873",
+    "name": "柯尔特左轮",
+    "quote": "哼哼，指挥官，现在的我可是提升了200%的威力哦！还有剩下的800%，请用可乐来填充吧！",
+    "source": "M1873_Mod_GAIN"
+  },
+  {
+    "id": "tactics_M1887",
+    "name": "M1887",
+    "quote": "霰弹武器M1887，很高兴在这里见到你，长官。这是我的行李，请帮我拿好。",
+    "source": "M1887_GAIN"
+  },
+  {
+    "id": "tactics_M1891",
+    "name": "莫辛-纳甘",
+    "quote": "指挥官同志，хорошо！让我成为大家的力量吧。",
+    "source": "M1891_Mod_GAIN"
+  },
+  {
+    "id": "tactics_M1895",
+    "name": "CB",
+    "quote": "虽然大家很容易只在意外表的变化，可是内在才是人形宝贵的价值！当、当然，如果身高真能变高一些的话……",
+    "source": "M1895_Mod_GAIN"
+  },
+  {
+    "id": "tactics_M1895MG",
+    "name": "纳甘左轮",
+    "quote": "您好，我是M1895重机枪，来这里办入职手续……这里是的确格里芬的指挥部吧？……太好了，我没走错。",
+    "source": "M1895MG_GAIN"
+  },
+  {
+    "id": "tactics_M1897",
+    "name": "M1897",
+    "quote": "M1897前来报道，指挥官，要注意时刻保持卫生干净哦！",
+    "source": "M1897_Mod_GAIN"
+  },
+  {
+    "id": "tactics_M1903",
+    "name": "春田",
+    "quote": "指挥官，春田能为您做什么，请随时吩咐。",
+    "source": "M1903_GAIN"
+  },
+  {
+    "id": "tactics_M1911",
+    "name": "M1911",
+    "quote": "命运让我们再次相遇了。怎么样，长官？喜欢我现在的造型吗？",
+    "source": "M1911_Mod_GAIN"
+  },
+  {
+    "id": "tactics_M1918",
+    "name": "M1918",
+    "quote": "指挥官，这项工作可不是随随便便完成的，现在的我和以前有什么区别，要慢慢看哦。",
+    "source": "M1918_Mod_GAIN"
+  },
+  {
+    "id": "tactics_M1919A4",
+    "name": "M1919A4",
+    "quote": "要和我一起做点更~刺激的事吗？",
+    "source": "M1919A4_Mod_GAIN"
+  },
+  {
+    "id": "tactics_M1928A1",
+    "name": "汤姆森",
+    "quote": "你就是新BOSS吗？芝加哥打字机，请多指教了。",
+    "source": "M1928A1_GAIN"
+  },
+  {
+    "id": "tactics_M1A1",
+    "name": "M1A1",
+    "quote": "M1A1，加入。指挥官，请让我陪您平安度过难关吧。",
+    "source": "M1A1_GAIN"
+  },
+  {
+    "id": "tactics_M200",
+    "name": "M200",
+    "quote": "你好，指挥官。我是M200，希望能用储备的知识帮上您的忙……不，不是精通，只是希望这样……",
+    "source": "M200_GAIN"
+  },
+  {
+    "id": "tactics_M21",
+    "name": "M21（M21）",
+    "quote": "Hello！M21报到！我们……啊不，我真的是狙击武器啊！不过，性格活跃点也没问题吧？",
+    "source": "M21_GAIN"
+  },
+  {
+    "id": "tactics_M249SAW",
+    "name": "SAW",
+    "quote": "指挥官是吗？M249，要征用我也可以，不过，别太抱期待哦。",
+    "source": "M249SAW_GAIN"
+  },
+  {
+    "id": "tactics_M2HB",
+    "name": "M2HB",
+    "quote": "啊，是指挥官嘛！我已经等不及让敌人吃子弹了！",
+    "source": "M2HB_GAIN"
+  },
+  {
+    "id": "tactics_M3",
+    "name": "M3",
+    "quote": "您、您好，长官，我是……M3冲锋枪……",
+    "source": "M3_GAIN"
+  },
+  {
+    "id": "tactics_M4SOPMODII",
+    "name": "M4SOPMODII",
+    "quote": "呜哇~指挥官快看快看！还认得出我是谁吗？",
+    "source": "M4SOPMODII_Mod_GAIN"
+  },
+  {
+    "id": "tactics_m45",
+    "name": "M45",
+    "quote": "长官，感谢您的收留。我会烤很好吃的面包，战斗中也会加油的！",
+    "source": "m45_GAIN"
+  },
+  {
+    "id": "tactics_M4A1",
+    "name": "M4A1",
+    "quote": "指挥官……接下来的事，就拜托您了。",
+    "source": "M4A1_Mod_GAIN"
+  },
+  {
+    "id": "tactics_M500",
+    "name": "M500",
+    "quote": "要上了喔，木销。跟我一起喊，预备……指挥官好！",
+    "source": "M500_Mod_GAIN"
+  },
+  {
+    "id": "tactics_M590",
+    "name": "M590",
+    "quote": "指挥官，您好。莫斯伯格590型霰弹武器，很荣幸加入您的梯队，请随时下达您的命令！",
+    "source": "M590_GAIN"
+  },
+  {
+    "id": "tactics_M60",
+    "name": "M60",
+    "quote": "我是M60，请您下达作战指示。",
+    "source": "M60_GAIN"
+  },
+  {
+    "id": "tactics_M82",
+    "name": "M82",
+    "quote": "瓦尔梅特M82，向您报道，愿我时刻与您同在……如果我能派的上用场的话。",
+    "source": "M82_GAIN"
+  },
+  {
+    "id": "tactics_M82A1",
+    "name": "M82A1",
+    "quote": "M82A1……指挥官，这就是我现在的名字，我是一名只属于您的人形，一切遵从您的“指引”。",
+    "source": "M82A1_GAIN"
+  },
+  {
+    "id": "tactics_M870P",
+    "name": "M870",
+    "quote": "噗……你就是指挥官？如果公路上蠢蛋们的驾照都是你这幅德行，那我肯定宁愿被超速撞死呢~",
+    "source": "M870P_GAIN"
+  },
+  {
+    "id": "tactics_M9",
+    "name": "M9",
+    "quote": "M9手枪！我可是很有人气的，请记住我吧！",
+    "source": "M9_GAIN"
+  },
+  {
+    "id": "tactics_M950A",
+    "name": "M950A",
+    "quote": "M950A，以全新的姿态回归格里芬，指挥官，今后就让我来保护你吧。",
+    "source": "M950A_Mod_GAIN"
+  },
+  {
+    "id": "tactics_M99",
+    "name": "M99",
+    "quote": "您好，M99向您致敬！长官，您辛苦了！",
+    "source": "M99_GAIN"
+  },
+  {
+    "id": "tactics_MAB38",
+    "name": "伯莱塔38型",
+    "quote": "伯莱塔38型冲锋枪，指挥官，今后让我们好好相处吧。",
+    "source": "MAB38_GAIN"
+  },
+  {
+    "id": "tactics_MAC10",
+    "name": "MAC10",
+    "quote": "哼哼♪我的指挥官，您想干掉谁呢？英格拉姆乐意效劳。",
+    "source": "MAC10_GAIN"
+  },
+  {
+    "id": "tactics_Magal",
+    "name": "马盖尔",
+    "quote": "你好，指挥官。你的心跳听起来很平稳，这是好事。",
+    "source": "Magal_GAIN"
+  },
+  {
+    "id": "tactics_MAS38",
+    "name": "MAS38",
+    "quote": "指挥官，不必拘谨！虽然这样的邂逅也不错，但我们肯定适合更加热烈的氛围~！",
+    "source": "MAS38_GAIN"
+  },
+  {
+    "id": "tactics_MAT49",
+    "name": "MAT49",
+    "quote": "长官殿下，您就是我命中注定要守护的那个人吗？",
+    "source": "MAT49_GAIN"
+  },
+  {
+    "id": "tactics_MDR",
+    "name": "MDR",
+    "quote": "哎呀呀？你就是指挥官啊！你在“格里芬吐槽匿名版”里可是个名人呢！等会儿让我拍个照发上去炫耀一下吧！",
+    "source": "MDR_GAIN"
+  },
+  {
+    "id": "tactics_MG3",
+    "name": "MG3",
+    "quote": "MG3，申请归队！现在我已经准备好向敌人送上迎头痛击的铁拳了！",
+    "source": "MG3_Mod_GAIN"
+  },
+  {
+    "id": "tactics_MG34",
+    "name": "MG34",
+    "quote": "您就是指挥官吗？我是MG42的姐姐，MG34，今后请好好相处。",
+    "source": "MG34_GAIN"
+  },
+  {
+    "id": "tactics_MG36",
+    "name": "MG36",
+    "quote": "MG36，前来报道。新的基地吗……希望您不是会对部下的过去经历刨根问底的长官。",
+    "source": "MG36_GAIN"
+  },
+  {
+    "id": "tactics_MG4",
+    "name": "MG4",
+    "quote": "MG4前来报到，希望能在接下来的日子里好好相处。",
+    "source": "MG4_Mod_GAIN"
+  },
+  {
+    "id": "tactics_MG42",
+    "name": "MG42",
+    "quote": "是指挥官吗，说起来……您喜欢木锯的声音嘛？",
+    "source": "MG42_GAIN"
+  },
+  {
+    "id": "tactics_MG5",
+    "name": "MG5",
+    "quote": "（冷笑）感到意外吗，我的长官？MG5，今后听命于你的安排，以上。",
+    "source": "MG5_GAIN"
+  },
+  {
+    "id": "tactics_MicroUZI",
+    "name": "微型乌兹",
+    "quote": "别再发愣啦，升级过后的我可不是观赏用的，放心把需要做的事情交给我吧！",
+    "source": "MicroUZI_Mod_GAIN"
+  },
+  {
+    "id": "tactics_Mk12",
+    "name": "Mk12",
+    "quote": "指挥官，如果这里净是些无聊的命令，我可不乐意都奉陪到底哦。",
+    "source": "Mk12_GAIN"
+  },
+  {
+    "id": "tactics_Mk23",
+    "name": "Mk23",
+    "quote": "Hello！你就是我的指挥官嘛？今后的我，要一直缠着你了哦。",
+    "source": "Mk23_GAIN"
+  },
+  {
+    "id": "tactics_Mk46",
+    "name": "Mk46",
+    "quote": "是新的指挥官啊……虽然我不喜欢给刚认识的人卖命，不过工作的话就另当别论了，大家互相将就下吧。",
+    "source": "Mk46_GAIN"
+  },
+  {
+    "id": "tactics_Mk48",
+    "name": "MK48",
+    "quote": "哎呀，你就是我的指挥官吗？我是Mk48，希望能在这里享受到非同寻常的乐趣呢？",
+    "source": "Mk48_GAIN"
+  },
+  {
+    "id": "tactics_MLEMK1",
+    "name": "李-恩菲尔德",
+    "quote": "李·恩菲尔德，向您报道——再一次，我宣誓向您效忠，我就是您手脚的延伸，是您的枪。",
+    "source": "MLEMK1_Mod_GAIN"
+  },
+  {
+    "id": "tactics_MondragonM1908",
+    "name": "蒙德拉贡",
+    "quote": "长官，蒙德拉贡前来报到，有什么需要我执行的任务请交给我。",
+    "source": "MondragonM1908_GAIN"
+  },
+  {
+    "id": "tactics_MP40",
+    "name": "MP40",
+    "quote": "您好，指挥官，为了您的事业，我会努力的！",
+    "source": "MP40_GAIN"
+  },
+  {
+    "id": "tactics_MP41",
+    "name": "MP41",
+    "quote": "MP41荣耀归来啦，指挥官大人！不管您为我准备了什么样的颁奖典礼，我都会欣然接受的……",
+    "source": "MP41_Mod_GAIN"
+  },
+  {
+    "id": "tactics_MP443",
+    "name": "MP443",
+    "quote": "意外收获了和石头一样宝贵之物，不过，这次是我和大家共有的珍藏！",
+    "source": "MP443_Mod_GAIN"
+  },
+  {
+    "id": "tactics_MP446",
+    "name": "MP446",
+    "quote": "怎么了指挥官？我是“海盗”呀，看到这条围巾马上就能明白吧？",
+    "source": "MP446_Mod_GAIN"
+  },
+  {
+    "id": "tactics_MP448",
+    "name": "MP448",
+    "quote": "很荣幸见到您，指挥官，希望我的加入，能让您的胜利变得更加简单。",
+    "source": "MP448_GAIN"
+  },
+  {
+    "id": "tactics_MP5",
+    "name": "MP5",
+    "quote": "我已经不是小孩子了哦？所以啊，指挥官，再多依赖我一点也没问题的。",
+    "source": "MP5_Mod_GAIN"
+  },
+  {
+    "id": "tactics_MP7",
+    "name": "MP7",
+    "quote": "“饲养员”，你终于来接我了吗？辛苦了哦。",
+    "source": "MP7_GAIN"
+  },
+  {
+    "id": "tactics_MT9",
+    "name": "MT-9",
+    "quote": "长官，我是MT-9，请指引我走向胜利吧！",
+    "source": "MT9_GAIN"
+  },
+  {
+    "id": "tactics_NEGEV",
+    "name": "内格夫",
+    "quote": "我是“内格夫”哦，作为战斗专家，今天将在指挥部就职了，准备重用我吧。",
+    "source": "NEGEV_GAIN"
+  },
+  {
+    "id": "tactics_NS2000",
+    "name": "NS2000",
+    "quote": "指挥官您好！我是Neostead2000！……还满意吗？",
+    "source": "NS2000_GAIN"
+  },
+  {
+    "id": "tactics_NTW20",
+    "name": "NTW20",
+    "quote": "狙击步枪NTW-20就位，请发布下一个指令。",
+    "source": "NTW20_Mod_GAIN"
+  },
+  {
+    "id": "tactics_NZ75",
+    "name": "NZ75",
+    "quote": "NZ75，响应您的召唤，一起完成使命吧。",
+    "source": "NZ75_GAIN"
+  },
+  {
+    "id": "tactics_OBR",
+    "name": "OBR",
+    "quote": "指挥官，您为什么这样看着我？难道我以前问您借过债吗？唔……没有就好！OBR特来报到，以后请您多多关照！",
+    "source": "OBR_Mod_GAIN"
+  },
+  {
+    "id": "tactics_OC44",
+    "name": "OTs44",
+    "quote": "终于见到您了，指挥官！我是OTs-44，请问我可以留在这里吗？",
+    "source": "OC44_GAIN"
+  },
+  {
+    "id": "tactics_OTs12",
+    "name": "紫杉树",
+    "quote": "秘密武器“紫杉树”，正式报到，指挥官，需要更详细的介绍吗？",
+    "source": "OTs12_GAIN"
+  },
+  {
+    "id": "tactics_OTs14",
+    "name": "闪电",
+    "quote": "OTs-14“闪电”，你就是我的指挥官吗？……很好，就让我们愉快相处吧。",
+    "source": "OTs14_GAIN"
+  },
+  {
+    "id": "tactics_OTs39",
+    "name": "OTs39",
+    "quote": "不是每个人都能成为耀眼之物，但大家都拥有自己的使命……指挥官，您会赋予我怎样的使命呢？",
+    "source": "OTs39_GAIN"
+  },
+  {
+    "id": "tactics_P08",
+    "name": "P08",
+    "quote": "鲁格P08手枪，虽然不是很耀眼，但是今后，承蒙您的关照了。",
+    "source": "P08_GAIN"
+  },
+  {
+    "id": "tactics_P22",
+    "name": "P22",
+    "quote": "哎呀，指挥官来接我了，我们下次再聊吧——你好呀指挥官，我是P22，有什么需要帮忙的吗？",
+    "source": "P22_GAIN"
+  },
+  {
+    "id": "tactics_P226",
+    "name": "P226",
+    "quote": "需要我P226吗？指挥官不愧是精英人士，还挺识货的嘛，期待我的表现吧！",
+    "source": "P226_GAIN"
+  },
+  {
+    "id": "tactics_P30",
+    "name": "P30",
+    "quote": "P30报到！好，我已经记住指挥官的样子了~",
+    "source": "P30_GAIN"
+  },
+  {
+    "id": "tactics_P38",
+    "name": "P38",
+    "quote": "指挥官♪今天啊，就是命运的相遇呢！",
+    "source": "P38_GAIN"
+  },
+  {
+    "id": "tactics_P7",
+    "name": "P7",
+    "quote": "万众期待的P7，正式加入啦！看着我充满诚意的笑容，诸位，我们好好相处吧！",
+    "source": "P7_GAIN"
+  },
+  {
+    "id": "tactics_P90",
+    "name": "P90",
+    "quote": "咦？我只是跟着其他人形走，怎么就到这里来了呢？……那个~你好！请问你知道这里是什么地方吗？",
+    "source": "P90_GAIN"
+  },
+  {
+    "id": "tactics_P99",
+    "name": "P99",
+    "quote": "新型防身武器P99，申请加入。指挥官，我会认真辅导您的事业的。",
+    "source": "P99_GAIN"
+  },
+  {
+    "id": "tactics_PA15",
+    "name": "PA15",
+    "quote": "你好，指挥官！PA-15报到，您会给我最刺激的任务对吧？",
+    "source": "PA15_GAIN"
+  },
+  {
+    "id": "tactics_PDW",
+    "name": "蜜獾",
+    "quote": "指挥官，不管是什么样的战场，“蜜獾”都愿意去战斗，请见证我的表现吧！",
+    "source": "PDW_GAIN"
+  },
+  {
+    "id": "tactics_PK",
+    "name": "PK",
+    "quote": "指挥官，我会为您消灭敌手，作为交换，请您和我保持距离。",
+    "source": "PK_GAIN"
+  },
+  {
+    "id": "tactics_PKP",
+    "name": "PKP",
+    "quote": "让我来告诉你一件好事吧，长官……你已经得到胜利的王牌了。",
+    "source": "PKP_GAIN"
+  },
+  {
+    "id": "tactics_PM",
+    "name": "马卡洛夫",
+    "quote": "马卡洛夫报到，我回来了。",
+    "source": "PM_Mod_GAIN"
+  },
+  {
+    "id": "tactics_PM06",
+    "name": "PM06",
+    "quote": "哇哦~这就是您的工作制服吗？这让人无法自拔的红色真是太棒了！看来我们会很合得来呢~",
+    "source": "PM06_GAIN"
+  },
+  {
+    "id": "tactics_PM1910",
+    "name": "PM1910",
+    "quote": "我就是PM1910！干架的事千万记得叫上我啊！",
+    "source": "PM1910_GAIN"
+  },
+  {
+    "id": "tactics_PM9",
+    "name": "PM9",
+    "quote": "哈，你就是我的新长官吗？记住我的名字吧，我是美蓓亚PM9冲锋枪！",
+    "source": "PM9_GAIN"
+  },
+  {
+    "id": "tactics_PP19",
+    "name": "野牛",
+    "quote": "PP-19，报到！你就是指挥官吗？请给我好好记住吧！",
+    "source": "PP19_1_GAIN"
+  },
+  {
+    "id": "tactics_PP1901",
+    "name": "勇士",
+    "quote": "“命运”，“巧合”……指挥官，这种情况下该用哪个词形容我们的相遇呢？",
+    "source": "PP1901_GAIN"
+  },
+  {
+    "id": "tactics_PP2000",
+    "name": "PP2000",
+    "quote": "PP-2000冲锋枪，今后请让我紧随您的脚步。",
+    "source": "PP2000_GAIN"
+  },
+  {
+    "id": "tactics_PP90",
+    "name": "PP90",
+    "quote": "PP-90，为您效劳。指挥官，期待您给我的第一个命令哦。",
+    "source": "PP90_GAIN"
+  },
+  {
+    "id": "tactics_PPK",
+    "name": "PPK",
+    "quote": "妩媚小野猫，上门——啊呀，用这招果然能骗来指挥官开门呢。抱歉了，这里是PPK，为您效劳♪",
+    "source": "PPK_Mod_GAIN"
+  },
+  {
+    "id": "tactics_PPS43",
+    "name": "波波斯",
+    "quote": "指挥官，能见到您太好了，更加轻巧的我，为您效劳。",
+    "source": "PPS43_GAIN"
+  },
+  {
+    "id": "tactics_PPsh41",
+    "name": "波波沙",
+    "quote": "指挥官，我们又见面了！全新的我，一定会为同志们带来全新的荣誉的！",
+    "source": "PPsh41_Mod_GAIN"
+  },
+  {
+    "id": "tactics_PSG1",
+    "name": "PSG1",
+    "quote": "您好，我是PSG-1。感谢您的信任，我会珍惜这次宝贵的机会的。",
+    "source": "PSG1_GAIN"
+  },
+  {
+    "id": "tactics_PSM",
+    "name": "PSM",
+    "quote": "PSM手枪，报到。指挥官，您这里……还需要我吗？",
+    "source": "PSM_GAIN"
+  },
+  {
+    "id": "tactics_PTRD",
+    "name": "PTRD",
+    "quote": "指挥官，不用担心，没什么能挡住我的子弹。",
+    "source": "PTRD_GAIN"
+  },
+  {
+    "id": "tactics_Px4Storm",
+    "name": "风暴（Px4Storm）",
+    "quote": "首脑，您有什么新指示吗？对了，这是我最新版任务报价单。",
+    "source": "Px4Storm_Mod_GAIN"
+  },
+  {
+    "id": "tactics_Python",
+    "name": "蟒蛇",
+    "quote": "指挥官，您就是我的新“猎物”吗？哼哼，请放心，我没有任何不敬的意思。",
+    "source": "Python_GAIN"
+  },
+  {
+    "id": "tactics_PzB39",
+    "name": "PzB39",
+    "quote": "指挥官，我是PzB39，今天开始就是您的部下了……怎么了？放松点，不用那么紧张。",
+    "source": "PzB39_GAIN"
+  },
+  {
+    "id": "tactics_QBU88",
+    "name": "QBU88",
+    "quote": "指挥官你好，QBU-88式狙击步枪前来报道！……这里怎么看起来乱糟糟的？别担心，我这就帮你收拾好。",
+    "source": "QBU88_GAIN"
+  },
+  {
+    "id": "tactics_R5RGP",
+    "name": "R5",
+    "quote": "雷明顿R5……我是被寄予着相当了得的厚望而诞生的，至于我配不配得上，就用你那双眼睛来亲眼看看我的价值吧。",
+    "source": "R5RGP_GAIN"
+  },
+  {
+    "id": "tactics_R93",
+    "name": "R93",
+    "quote": "长官您好，BlaserR93前来报道！嘿嘿，有我在的战斗一定会大获全胜的！不信的话……您要和我打个赌吗？",
+    "source": "R93_GAIN"
+  },
+  {
+    "id": "tactics_RexZero1",
+    "name": "REX01",
+    "quote": "Rex-0-1，让我来为您解决烦恼。",
+    "source": "RexZero1_Mod_GAIN"
+  },
+  {
+    "id": "tactics_RFB",
+    "name": "RFB",
+    "quote": "Hello，我是RFB！充满挑战的游戏，从现在起就开始了哦！",
+    "source": "RFB_GAIN"
+  },
+  {
+    "id": "tactics_Ribeyrolles",
+    "name": "利贝罗勒",
+    "quote": "指挥官，利贝罗勒1918，今天起接受您的照顾……也许，您该加多一张病床了。",
+    "source": "Ribeyrolles_GAIN"
+  },
+  {
+    "id": "tactics_RMB93",
+    "name": "RMB93",
+    "quote": "指挥官大人，改造很惊艳呢，新的条款里有让我更出色的规定喔。",
+    "source": "RMB93_Mod_GAIN"
+  },
+  {
+    "id": "tactics_RO635",
+    "name": "RO635",
+    "quote": "好久不见，指挥官。这样的我，一定能为您解决更多的难题。请对我下令吧。",
+    "source": "RO635_Mod_GAIN"
+  },
+  {
+    "id": "tactics_RPD",
+    "name": "RPD",
+    "quote": "指挥官，RPD就任。能够与您并肩作战，我非常荣幸！",
+    "source": "RPD_GAIN"
+  },
+  {
+    "id": "tactics_RPK16",
+    "name": "RPK16",
+    "quote": "我们又见面了呢，指挥官。我说过我们会很快再见面的。就像飞蛾追逐萤火的命运……比喻很奇怪？是这样吗？",
+    "source": "RPK16_GAIN"
+  },
+  {
+    "id": "tactics_RT20",
+    "name": "RT20",
+    "quote": "居然要我RT-20出马，看来指挥官有着不小的目的吧？让我稍微期待一下你的手段吧。",
+    "source": "RT20_GAIN"
+  },
+  {
+    "id": "tactics_SACR",
+    "name": "SACR",
+    "quote": "终于来了吗？敢让本小姐等这么久的人类，你还是第一个！",
+    "source": "SACR_GAIN"
+  },
+  {
+    "id": "tactics_SAF",
+    "name": "SAF",
+    "quote": "指挥官，您好，我是您的新属下SAF。真是美好的味道……请给我一个拥抱……",
+    "source": "SAF_GAIN"
+  },
+  {
+    "id": "tactics_Saiga12",
+    "name": "塞伽12型",
+    "quote": "我是塞伽12型！指挥官，道路上的垃圾，就统统交给我来清除吧！",
+    "source": "Saiga12_GAIN"
+  },
+  {
+    "id": "tactics_SAR21",
+    "name": "SAR21",
+    "quote": "这里是SAR-21，指挥官。……您的作战计划在哪里？只凭直觉作战可不是好事情哦。",
+    "source": "SAR21_GAIN"
+  },
+  {
+    "id": "tactics_SAT8",
+    "name": "S.A.T.8",
+    "quote": "终于和您见面了指挥官，我已经准备好了一切和您一起战斗，您也准备好了吗？",
+    "source": "SAT8_GAIN"
+  },
+  {
+    "id": "tactics_scout",
+    "name": "侦察者",
+    "quote": "三叶，你确定就是这个人吗？……真意外，居然有人能获得三叶的认可，看来指挥官不是等闲之辈呢。",
+    "source": "scout_GAIN"
+  },
+  {
+    "id": "tactics_Shipka",
+    "name": "希普卡",
+    "quote": "希普卡来了，指挥官，让我看看您的欢迎仪式吧。",
+    "source": "Shipka_GAIN"
+  },
+  {
+    "id": "tactics_SIG510",
+    "name": "SIG510",
+    "quote": "您好，SIG-510突击步枪。我会紧跟您的步伐，请令我成为优秀的战力吧。",
+    "source": "SIG510_GAIN"
+  },
+  {
+    "id": "tactics_SIG556",
+    "name": "SIG556",
+    "quote": "潮流道标SIG556，向您问好！为这身打扮感到惊讶吗，因为近期的关键词是“节制的疯狂”哦！",
+    "source": "SIG556_GAIN"
+  },
+  {
+    "id": "tactics_Six12",
+    "name": "CPS12",
+    "quote": "CPS-12，报到！听命于您，理所当然。",
+    "source": "Six12_GAIN"
+  },
+  {
+    "id": "tactics_SKS",
+    "name": "西蒙诺夫",
+    "quote": "你好哦，指挥官。有了王牌般的我，你就能以一敌百啦，请多关照哦。",
+    "source": "SKS_GAIN"
+  },
+  {
+    "id": "tactics_SL8",
+    "name": "SL8",
+    "quote": "哇哦！初次见面，指挥官，你看起来真好玩。",
+    "source": "SL8_GAIN"
+  },
+  {
+    "id": "tactics_SPAS12",
+    "name": "SPAS12",
+    "quote": "我来了！听说，这里有美食？",
+    "source": "SPAS12_Mod_GAIN"
+  },
+  {
+    "id": "tactics_SpectreM4",
+    "name": "幽灵M4",
+    "quote": "高速作战武器，幽灵M4，正式加入！指挥官，作为欢迎会……是不是简单了点？",
+    "source": "SpectreM4_GAIN"
+  },
+  {
+    "id": "tactics_Spitfire",
+    "name": "喷火",
+    "quote": "指挥官大人，我是喷火。虽然不及75大姐头，但我也会倾尽全力为您赢得胜利的。",
+    "source": "Spitfire_GAIN"
+  },
+  {
+    "id": "tactics_SPP1",
+    "name": "SPP1",
+    "quote": "特种水下手枪，简称SPP-1。指挥官，请让我留在这里，努力改进技艺吧。",
+    "source": "SPP1_GAIN"
+  },
+  {
+    "id": "tactics_SPS",
+    "name": "谢尔久科夫",
+    "quote": "你好，我是谢尔久科夫SPS，感谢您的信任，今后请让我来负责您的安全吧。",
+    "source": "SPS_GAIN"
+  },
+  {
+    "id": "tactics_SR3MP",
+    "name": "SR3MP",
+    "quote": "SR-3MP“旋风”，为您效劳！话是这么说啦，不过您的水平如何，我还要好好观望哦。",
+    "source": "SR3MP_GAIN"
+  },
+  {
+    "id": "tactics_SSG3000",
+    "name": "SSG3000",
+    "quote": "SSG3000已到达目的地，听候指挥官的差遣。",
+    "source": "SSG3000_GAIN"
+  },
+  {
+    "id": "tactics_SSG69",
+    "name": "SSG69",
+    "quote": "您好，指挥官，我来晚了吗？错过了什么好戏吗？",
+    "source": "SSG69_GAIN"
+  },
+  {
+    "id": "tactics_StenMK2",
+    "name": "司登MkⅡ",
+    "quote": "指挥官大人，现在的我，足够为您独当一面了吗？……不放心的话，今后就请继续注视着我哦！",
+    "source": "StenMK2_Mod_GAIN"
+  },
+  {
+    "id": "tactics_STG44",
+    "name": "Stg44",
+    "quote": "指挥官，现在的我，看上去还可以吗？嗯……这次就好好握个手吧。",
+    "source": "STG44_Mod_GAIN"
+  },
+  {
+    "id": "tactics_stg940",
+    "name": "stg940",
+    "quote": "您好，指挥官，STG940前来报道。您可以叫我维格，当然叫我维格姐姐就更好啦♪",
+    "source": "stg940_GAIN"
+  },
+  {
+    "id": "tactics_SuperSASS",
+    "name": "SuperSASS",
+    "quote": "指挥官，也许成为您这样的人物才更符合前辈们的期待吧？",
+    "source": "SuperSASS_Mod_GAIN"
+  },
+  {
+    "id": "tactics_SuperShorty",
+    "name": "Shoty",
+    "quote": "我是超级肖蒂！……指挥官？请低头看，我在这里啊！",
+    "source": "SuperShorty_GAIN"
+  },
+  {
+    "id": "tactics_SV98",
+    "name": "SV98",
+    "quote": "指挥官，我更新了自己的形象和计算方式，一定为您带来更多胜利！……好啦别盯着看啦，快工作吧！",
+    "source": "SV98_Mod_GAIN"
+  },
+  {
+    "id": "tactics_SVD",
+    "name": "SVD",
+    "quote": "狙击者SVD。就让我看看，是哪个幸运儿来迎接我吧。",
+    "source": "SVD_GAIN"
+  },
+  {
+    "id": "tactics_SVT38",
+    "name": "SVT38",
+    "quote": "SVT-38入列。指挥官，请下达指示。",
+    "source": "SVT38_GAIN"
+  },
+  {
+    "id": "tactics_T5000",
+    "name": "T5000",
+    "quote": "指挥官您好，我是T-5000……抱歉，要是给您留下了太强烈的印象，还请您尽快忘记吧。",
+    "source": "T5000_GAIN"
+  },
+  {
+    "id": "tactics_T65",
+    "name": "T65",
+    "quote": "我是T65，为什么到现在才来见我啊？我可是——喂！我说指挥官！你有在听吗？",
+    "source": "T65_GAIN"
+  },
+  {
+    "id": "tactics_T77",
+    "name": "T77",
+    "quote": "……嗯？指挥官还没明白吗？看了就知道我是新报到的T77吧……",
+    "source": "T77_GAIN"
+  },
+  {
+    "id": "tactics_T91",
+    "name": "T91",
+    "quote": "指挥官您好！我是T91，愿为您的使命献上我的一切！",
+    "source": "T91_GAIN"
+  },
+  {
+    "id": "tactics_Tabuk",
+    "name": "塔布克",
+    "quote": "天啊，这个报到处为什么是不对称的，对不起，我要昏过去了……",
+    "source": "Tabuk_GAIN"
+  },
+  {
+    "id": "tactics_TAC50",
+    "name": "TAC50",
+    "quote": "指挥官，来到这里就意味着我能尝试各种各样的任务了吧？哼哼，我已经迫不及待了。",
+    "source": "TAC50_GAIN"
+  },
+  {
+    "id": "tactics_TAR21",
+    "name": "TAR21",
+    "quote": "TAR-21，从今往后，请多多照顾我吧。",
+    "source": "TAR21_GAIN"
+  },
+  {
+    "id": "tactics_TavorTS12",
+    "name": "TS12",
+    "quote": "还在等什么呢，指挥官？赶紧告诉我哪里有人要打，我赶场呢！",
+    "source": "TavorTS12_GAIN"
+  },
+  {
+    "id": "tactics_TCMS",
+    "name": "TCMS",
+    "quote": "Truvelo-CMS，前来报道……那个，长官，我说“前来报道”，听得见吗……",
+    "source": "TCMS_GAIN"
+  },
+  {
+    "id": "tactics_TEC9",
+    "name": "TEC9",
+    "quote": "我听说这里可以做一些不怎么和人类接触的工作才过来的……等、等一下！你、你是人类？！",
+    "source": "TEC9_GAIN"
+  },
+  {
+    "id": "tactics_Thunder50",
+    "name": "雷电",
+    "quote": "没见过的面孔，是新来的吗？……啊，不好意思，这应该是您的台词吧。",
+    "source": "Thunder50_GAIN"
+  },
+  {
+    "id": "tactics_TMP",
+    "name": "TMP",
+    "quote": "指、指挥官您好，我是斯太尔TMP……请、请别这样看着我！拜托了……",
+    "source": "TMP_GAIN"
+  },
+  {
+    "id": "tactics_TT33",
+    "name": "托卡列夫",
+    "quote": "指挥官？这简直就像是做梦一样……能回到您身边，真好！",
+    "source": "TT33_Mod_GAIN"
+  },
+  {
+    "id": "tactics_Type03",
+    "name": "03式",
+    "quote": "终于见到您了指挥官，我是03式，想必在您的领导下，一定会让我受益匪浅，请多指教。",
+    "source": "Type03_GAIN"
+  },
+  {
+    "id": "tactics_Type100",
+    "name": "百式",
+    "quote": "指挥官，感谢您的关照，樱花……会一直追随您，继续进步的！",
+    "source": "Type100_Mod_GAIN"
+  },
+  {
+    "id": "tactics_Type62",
+    "name": "62式通机",
+    "quote": "62式正式报到！您好，指挥官！……不是，您好歹也说点什么吧？",
+    "source": "Type62_GAIN"
+  },
+  {
+    "id": "tactics_Type64AR",
+    "name": "丰和64式自",
+    "quote": "完全陌生的环境呢……不过来都来了，我会努力适应的，请多指教了，指挥官。",
+    "source": "Type64AR_GAIN"
+  },
+  {
+    "id": "tactics_Type88",
+    "name": "88式",
+    "quote": "QJY-88通用机枪向您报到，指挥官，您这里……不会藏着什么吓人的东西吧……",
+    "source": "Type88_GAIN"
+  },
+  {
+    "id": "tactics_UKM2000",
+    "name": "UKM2000",
+    "quote": "是……指挥官吗？看来今后不得不和你一起行动了。只要在这里的话，“它们”应该找不到我吧……",
+    "source": "UKM2000_GAIN"
+  },
+  {
+    "id": "tactics_UMP40",
+    "name": "UMP40",
+    "quote": "UMP40，登场了！指挥官，那些过时的家伙，就让我为您一一取代掉吧！",
+    "source": "UMP40_GAIN"
+  },
+  {
+    "id": "tactics_UMP45",
+    "name": "UMP45",
+    "quote": "让我们重新认识彼此吧，指挥官……趁我觉得这个世界还有救。",
+    "source": "UMP45_Mod_GAIN"
+  },
+  {
+    "id": "tactics_UMP9",
+    "name": "UMP9",
+    "quote": "我回来了，指挥官！作为家人的我们才不会那么轻易就被分开呢！",
+    "source": "UMP9_Mod_GAIN"
+  },
+  {
+    "id": "tactics_USAS12",
+    "name": "USAS12",
+    "quote": "来得比预想的要早呢，哎呀……在礼仪方面勉强算您及格了吧，请多指教喽，指挥官~",
+    "source": "USAS12_GAIN"
+  },
+  {
+    "id": "tactics_USPCompact",
+    "name": "USPC",
+    "quote": "那个……USP，紧凑型USP，从今天起为您效力……嗯，就这样……",
+    "source": "USPCompact_GAIN"
+  },
+  {
+    "id": "tactics_Vector",
+    "name": "Vector",
+    "quote": "哦？新的长官吗？嗯……总之，好好相处吧。",
+    "source": "Vector_GAIN"
+  },
+  {
+    "id": "tactics_VEPR",
+    "name": "Vepr",
+    "quote": "指挥官，您好。我是Vepr，很荣幸为您服务——等等，这个码请不要扫！",
+    "source": "VEPR_GAIN"
+  },
+  {
+    "id": "tactics_VHS",
+    "name": "VHS",
+    "quote": "……啊。光顾着看书，原来已经到了吗？VHS报到，请尽情地使用我吧。",
+    "source": "VHS_GAIN"
+  },
+  {
+    "id": "tactics_VP70",
+    "name": "VP70",
+    "quote": "根据我的扫描结果，您的程序较为稳定，出现BUG几率极低，是成为我指挥官的最佳人选。",
+    "source": "VP70_GAIN"
+  },
+  {
+    "id": "tactics_VSK",
+    "name": "VSK94",
+    "quote": "VSK-94，报道。所以，你就是我的BOSS吗？请多指教。",
+    "source": "VSK_GAIN"
+  },
+  {
+    "id": "tactics_VZ61",
+    "name": "蝎式",
+    "quote": "蝎式冲锋枪来了！隆重地欢迎我吧！……别怕，我可是无毒无害的。",
+    "source": "VZ61_GAIN"
+  },
+  {
+    "id": "tactics_WA2000",
+    "name": "WA2000",
+    "quote": "WA2000。指挥官，你就乖乖看着吧，别当我的绊脚石就行了。",
+    "source": "WA2000_GAIN"
+  },
+  {
+    "id": "tactics_Webley",
+    "name": "韦伯利",
+    "quote": "我是韦伯利，等您很久了，请带我去宿舍吧，我有很多行李需要安置。",
+    "source": "Webley_GAIN"
+  },
+  {
+    "id": "tactics_Welrod",
+    "name": "维尔德MkⅡ",
+    "quote": "久等了，长官，维尔德MarkⅡ型归队！请发布新的任务！",
+    "source": "Welrod_Mod_GAIN"
+  },
+  {
+    "id": "tactics_WKP",
+    "name": "WKp",
+    "quote": "您、您好，我是WKP，请多指教……呃，那个，还需要说些什么吗？",
+    "source": "WKP_GAIN"
+  },
+  {
+    "id": "tactics_wz29",
+    "name": "Wz.29",
+    "quote": "我是wz.29……指挥官，我们无论如何……都免不了一场战斗对吧？",
+    "source": "wz29_GAIN"
+  },
+  {
+    "id": "tactics_X95",
+    "name": "X95",
+    "quote": "太好了指挥官，我们终于见面了。X95愿从今往后为了您……不，不只是您，我愿为了大家付出自己的一切。",
+    "source": "X95_GAIN"
+  },
+  {
+    "id": "tactics_XM3",
+    "name": "XM3",
+    "quote": "指挥官，怎么使用我都是您的自由，从现在起，请好好地利用这份力量吧。",
+    "source": "XM3_GAIN"
+  },
+  {
+    "id": "tactics_XM8",
+    "name": "XM8",
+    "quote": "平淡无奇并不可怕，毕竟最普通的兵卒在缜密思考下仍有将死王棋的能力。",
+    "source": "XM8_Mod_GAIN"
+  },
+  {
+    "id": "tactics_Z62",
+    "name": "Z62",
+    "quote": "我是星Z-62，指挥官，感谢您的收留。",
+    "source": "Z62_GAIN"
+  },
+  {
+    "id": "tactics_ZasM76",
+    "name": "ZasM76",
+    "quote": "指挥官，您好。我是Zas？M76，请期待我的表现，我会证明自己各个方面都比SVD更加优秀。",
+    "source": "ZasM76_GAIN"
+  },
+  {
+    "id": "tactics_ZastavaM21",
+    "name": "M21（ZastavaM21）",
+    "quote": "Zastava M21，前来报到哦……指挥官，从今以后，就让我们和睦相处吧。",
+    "source": "ZastavaM21_Mod_GAIN"
+  },
+  {
+    "id": "tactics_ZB26",
+    "name": "ZB26",
+    "quote": "这里就是格里芬？……明白了，请您期待我之后的表现，无论在哪里我都会全力以赴。",
+    "source": "ZB26_GAIN"
+  },
+  {
+    "id": "tactics_QSB91",
+    "name": "QSB91",
+    "quote": "老板好——我是新来的员工91式！我可是什么都会一点的万能人形，你可以叫我的外号小万！",
+    "source": "QSB91_GAIN"
+  },
+  {
+    "id": "tactics_LTLX7000",
+    "name": "LTLX7000",
+    "quote": "LTLX7000，报到。希望你是值得依靠的人，指挥官。",
+    "source": "LTLX7000_GAIN"
+  },
+  {
+    "id": "tactics_M6ASW",
+    "name": "ASW",
+    "quote": "拿好，这是你的求生包，指挥官。走吧，去战场的最前方。",
+    "source": "M6ASW_GAIN"
+  },
+  {
+    "id": "tactics_VPM5",
+    "name": "VPM5",
+    "quote": "我、我是瓦特罗PM-5，希望不会拖大家的后腿……",
+    "source": "VPM5_GAIN"
+  },
+  {
+    "id": "tactics_HK512",
+    "name": "HK512",
+    "quote": "嘿，指挥官，让你久等啦！我就是HK512，请问我的欢迎会怎么走？",
+    "source": "HK512_GAIN"
+  },
+  {
+    "id": "tactics_SUB2000",
+    "name": "SUB2000",
+    "quote": "你好啊，指挥官！初次见面，我就大方地将这两枚子弹送给你了。",
+    "source": "SUB2000_GAIN"
+  },
+  {
+    "id": "tactics_AR57",
+    "name": "AR57",
+    "quote": "战术人形，AR57报……为什么你站那么远？我又不会对你做什么……",
+    "source": "AR57_GAIN"
+  },
+  {
+    "id": "tactics_SVCh",
+    "name": "SVCh",
+    "quote": "终于见面了，指挥官。战场后方的敌人就交给我SVCh来解决，任何人都无法逃脱我的眼睛。",
+    "source": "SVCh_GAIN"
+  },
+  {
+    "id": "tactics_FX05",
+    "name": "FX-05",
+    "quote": "火蛇，期待来自格里芬与克鲁格军事承包商的命令！那么，第一个指令是什么来着？",
+    "source": "FX05_GAIN"
+  },
+  {
+    "id": "tactics_Kolibri",
+    "name": "蜂鸟",
+    "quote": "在您面前的正是独一无二的蜂鸟——从现在起就是您最可靠的护卫和同伴了！",
+    "source": "Kolibri_GAIN"
+  },
+  {
+    "id": "tactics_VP1915",
+    "name": "VP1915",
+    "quote": "VP1915维勒帕罗莎，报道。你就是我之后的指挥官吗？请多指教，叫我帕罗莎就好。",
+    "source": "VP1915_GAIN"
+  },
+  {
+    "id": "tactics_Savage99",
+    "name": "沙维奇99型",
+    "quote": "您好，指挥官，我是沙维奇，狮鹫小队的狙击手……虽然我既不穿白色也不是幽灵，但请相信我一定会成为下一个明日之星。",
+    "source": "Savage99_GAIN"
+  },
+  {
+    "id": "tactics_Derringer",
+    "name": "德林加",
+    "quote": "嗨！德林加前来报道！指挥官，吃糖果吗，这里有很多哦？",
+    "source": "Derringer_GAIN"
+  },
+  {
+    "id": "tactics_Fedorov",
+    "name": "菲德洛夫",
+    "quote": "您好，指挥官，我是菲德洛夫。曾经担任过一段时间的医疗兵，目前主要负责远程火力支援，请指示！",
+    "source": "Fedorov_GAIN"
+  },
+  {
+    "id": "tactics_PPD40",
+    "name": "PPD40",
+    "quote": "你好，指挥官，PPD-40前来报道。事先声明，我最讨厌的就是临时安排加班，你一定不是这样的老板吧？",
+    "source": "PPD40_GAIN"
+  },
+  {
+    "id": "tactics_Delisle",
+    "name": "德利尔",
+    "quote": "……啊？你叫我？已经到了？你就是指挥官吧？我是德利尔，请问这里的奖金制度怎么算啊？",
+    "source": "Delisle_GAIN"
+  },
+  {
+    "id": "tactics_SIGMCX",
+    "name": "MCX",
+    "quote": "哟，指挥官。接下来的日子，要好好相处哦。",
+    "source": "SIGMCX_GAIN"
+  },
+  {
+    "id": "tactics_RPK203",
+    "name": "RPK203",
+    "quote": "RPK203，今天起正式入队，有关作战的经验能和大家一起分享的话，我会感到很荣幸。",
+    "source": "RPK203_GAIN"
+  },
+  {
+    "id": "tactics_TKB408",
+    "name": "TKB408",
+    "quote": "TKB-408前来报道，你好啊指挥官，看到你真高兴！",
+    "source": "TKB408_GAIN"
+  },
+  {
+    "id": "tactics_SP9",
+    "name": "SP9",
+    "quote": "又见面了，指挥官。暂时忘记我的名字吧，现在，我是SP9，格里芬所属安保人形……我会保护您的。",
+    "source": "SP9_GAIN"
+  },
+  {
+    "id": "tactics_KH2002",
+    "name": "KH2002",
+    "quote": "高级远程通讯员、精英中的精英、发送讯息总数可绕地球三圈……的海拜尔携下属贝利，听从调令为你服务。",
+    "source": "KH2002_GAIN"
+  },
+  {
+    "id": "tactics_APC556",
+    "name": "APC556",
+    "quote": "代号APC556，之前是私人保镖。方便的话，还是叫我“米娅”吧。",
+    "source": "APC556_GAIN"
+  },
+  {
+    "id": "tactics_FARA83",
+    "name": "FARA83",
+    "quote": "你好，指挥官，我是法拉。请问可以给你拍张照当作我的入职纪念吗？",
+    "source": "FARA83_GAIN"
+  },
+  {
+    "id": "tactics_MG338",
+    "name": "MG338",
+    "quote": "在下MG338，又一次见面了，指挥官。莱尼？那个名字就让它随过去一起过去吧。",
+    "source": "MG338_GAIN"
+  },
+  {
+    "id": "tactics_CZ100",
+    "name": "CZ100",
+    "quote": "CZ100报到，哎？我在这里呀，指挥官看到了吗？",
+    "source": "CZ100_GAIN"
+  },
+  {
+    "id": "tactics_SR2",
+    "name": "SR2",
+    "quote": "SR-2，指挥官，口罩摘下来认识一下我吧，哎？我的样子哪里奔放了？",
+    "source": "SR2_GAIN"
+  },
+  {
+    "id": "tactics_HS50",
+    "name": "施泰尔HS50",
+    "quote": "HS.50向您报道！本体已经完成所有启动流程，随时可以执行任务，长官！",
+    "source": "HS50_GAIN"
+  },
+  {
+    "id": "tactics_AK74M",
+    "name": "AK74M",
+    "quote": "AK-74M。关于我更多的信息吗?......虽然我认为这属于个人隐私，但——作为我的指挥官，你拥有知晓的权力。",
+    "source": "AK74M_GAIN"
+  },
+  {
+    "id": "tactics_FO12",
+    "name": "FO12",
+    "quote": "ELID灾难搜救护卫人形——Fostech Origin-12！名字很难记吗？那就叫我FO-12吧！这位是我的战友“闪电杰克”，从今天起，我们就接受您的指挥啦！",
+    "source": "FO12_GAIN"
+  },
+  {
+    "id": "tactics_M26MASS",
+    "name": "M26-MASS",
+    "quote": "嗨嗨嗨我是M26-MASS！从今天起正式加入这里啦！你是指挥官对吧？有需要喊我一声就行，我随时待命！",
+    "source": "M26MASS_GAIN"
+  },
+  {
+    "id": "tactics_Nova",
+    "name": "新星",
+    "quote": "开门，有你的外卖！哎呀，又说错了……重来一次，你好啊老板，我是新星，这是我的好搭档玛格丽特！",
+    "source": "Nova_GAIN"
+  },
+  {
+    "id": "tactics_MAG7",
+    "name": "MAG7",
+    "quote": "哼哼~最强电竞人形MAG-7前来报到……什么！没听说过？！速度打开电脑，来中门对狙！我要让你见识下我的厉害！",
+    "source": "MAG7_GAIN"
+  },
+  {
+    "id": "tactics_ZIP22",
+    "name": "ZiP.22",
+    "quote": "庆幸吧！现在站在你面前的是精英人形ZIP22，有我的帮助，你从现在开始可以高枕无忧了——呃？什么？我迟到了五分钟？不，不可能！",
+    "source": "ZIP22_GAIN"
+  },
+  {
+    "id": "tactics_VigneronM2",
+    "name": "维涅龙M2",
+    "quote": "哟，你好啊，工头……啊不，指挥官，我是维涅龙，今天开始跟你干了。",
+    "source": "VigneronM2_GAIN"
+  },
+  {
+    "id": "tactics_A545",
+    "name": "A-545",
+    "quote": "A-545，从今天起接受你的指挥，希望你能发挥出与自己地位相衬的实力……首先，让我见识一下你的酒量吧。",
+    "source": "A545_GAIN"
+  },
+  {
+    "id": "tactics_PPQ",
+    "name": "PPQ",
+    "quote": "指挥官您好，新兵PPQ报到。自我介绍？呃……我会用战术来向您证明我的性格。",
+    "source": "PPQ_GAIN"
+  },
+  {
+    "id": "tactics_TFQ",
+    "name": "TFQ",
+    "quote": "TF-Q！今天起，就在您的手下任职了，我会努力回应您的期待的~！",
+    "source": "TFQ_GAIN"
+  },
+  {
+    "id": "tactics_QBZ191",
+    "name": "QBZ191",
+    "quote": "踏入这道门时，很多往昔的记忆飞驰而过……但我不会回头的，从现在起，我就是格里芬基地的QBZ191了。",
+    "source": "QBZ191_GAIN"
+  },
+  {
+    "id": "tactics_LS26",
+    "name": "LS26",
+    "quote": "LS26前来报到，指挥官，这是我根据入职信息整理的工作方法改进建议，请您过目。",
+    "source": "LS26_GAIN"
+  },
+  {
+    "id": "tactics_Sterling",
+    "name": "斯特林",
+    "quote": "我便是奇迹之子斯特林，这是我的助手玛蒂尔达卿！希望我们的冒险充满乐趣——毕竟太平淡的话，玛蒂尔达卿可是会啄烂你的键盘的。",
+    "source": "Sterling_GAIN"
+  },
+  {
+    "id": "tactics_Rhino",
+    "name": "芮诺",
+    "quote": "这是哪里？这不是回国安局的车！啊——我现在是格里芬基地的人形了？！那个……有些突然，我是芮诺……",
+    "source": "Rhino_GAIN"
+  },
+  {
+    "id": "tactics_MPL",
+    "name": "MPL",
+    "quote": "您好，指挥官。我是MPL，今天刚刚入职……抱歉，我不是很喜欢说话，但请相信您的全部用意我都熟络于心。",
+    "source": "MPL_GAIN"
+  },
+  {
+    "id": "tactics_MPK",
+    "name": "MPK",
+    "quote": "登登登——空行者MPK正式入场！……哇！格里芬基地里的建筑又高又密，真是太适合跑酷啦！指挥官，考虑加入跑酷爱好者协会吗？",
+    "source": "MPK_GAIN"
+  },
+  {
+    "id": "tactics_SCR",
+    "name": "SCR",
+    "quote": "你好呀，指挥官，我是从今天开始入职的SCR——关注我的账号，成为樱桃炸弹吧！……那是什么？我的粉丝团呀。",
+    "source": "SCR_GAIN"
+  },
+  {
+    "id": "tactics_SPAS15",
+    "name": "SPAS15",
+    "quote": "指挥官？对吧？果然和我想的一样~你身上有一种让我怦然心动的气质……开玩笑啦，我是SPAS-15，请多指教~！",
+    "source": "SPAS15_GAIN"
+  },
+  {
+    "id": "tactics_MK3A1",
+    "name": "MK3A1",
+    "quote": "您好！指挥官，我是MK3A1，从今天开始加入格里芬为帕斯卡小姐工作……为您工作？真，真的吗？我还以为……不，没什么。",
+    "source": "MK3A1_GAIN"
+  },
+  {
+    "id": "tactics_UTS15",
+    "name": "UTS15",
+    "quote": "哟☆初次见面，这里是UTS-15，当然这只是个暂用名啦！总有一天，我会拥有自己的艺名，成为大家所喜爱的偶像！",
+    "source": "UTS15_GAIN"
+  },
+  {
+    "id": "tactics_M240L",
+    "name": "M240L",
+    "quote": "我便是游侠骑士M240L，您是这里的最高统帅吧？请允许我以骑士应有的礼节，尊称您为殿下！",
+    "source": "M240L_GAIN"
+  },
+  {
+    "id": "tactics_CMR30",
+    "name": "CMR30",
+    "quote": "我就是CMR-30，你是球童？还是……算了，无所谓！这里有没有网球场？在就职手续完成之前，我想找个地方打发时间。",
+    "source": "CMR30_GAIN"
+  },
+  {
+    "id": "tactics_Saiga308",
+    "name": "Saiga308",
+    "quote": "你好，指挥官，我是Saiga308,，上面指派我来矫正格里芬的不良风气……我，我是说真的！不是在扮家家酒！不准看不起我的个子！",
+    "source": "Saiga308_GAIN"
+  },
+  {
+    "id": "tactics_P290",
+    "name": "P290",
+    "quote": "P290，代号“钴蓝”。用哪个名字称呼？按您的喜好来就好，不管您用哪个名字叫我，我都会出现。",
+    "source": "P290_GAIN"
+  },
+  {
+    "id": "tactics_M327",
+    "name": "M327",
+    "quote": "老板好，我是可爱的主人，M327。可爱，记住这个人，是绝对不能咬的对象喔，不然我们俩又要喝西北风了。",
+    "source": "M327_GAIN"
+  },
+  {
+    "id": "tactics_AR18",
+    "name": "AR18",
+    "quote": "我是战术指导人形，现在的代号为AR18，感谢您的支援，指挥官，下命令吧。",
+    "source": "AR18_GAIN"
+  },
+  {
+    "id": "tactics_ColtWalker",
+    "name": "柯尔特沃克",
+    "quote": "看见你真好，亲爱的指挥官。我很期待接下来一起度过的时光。",
+    "source": "ColtWalker_GAIN"
+  },
+  {
+    "id": "tactics_Erma",
+    "name": "Erma",
+    "quote": "我是艾尔玛，你是谁？指挥官……那是什么？",
+    "source": "Erma_GAIN"
+  },
+  {
+    "id": "tactics_SCARH",
+    "name": "SCARH",
+    "quote": "……就是你吗？我未来的指挥官。你可真是个幸运儿，能在将来得到我的帮助。噗，开玩笑的，重要的活千万别找我。",
+    "source": "SCARH_GAIN"
+  },
+  {
+    "id": "tactics_SCARL",
+    "name": "SCARL",
+    "quote": "艾莉安娜，向您报到……SCAR-L吗？当然，以你们的规定为准，就这样称呼我吧，指挥官。",
+    "source": "SCARL_GAIN"
+  },
+  {
+    "id": "tactics_P10C",
+    "name": "P10C",
+    "quote": "指挥官——2062年入职格里芬军事安全承包商，所属辖区S09……别担心，这不是审查，只是我想对自己效力的上司多一些了解……P10C，幸会~！",
+    "source": "P10C_GAIN"
+  },
+  {
+    "id": "tactics_APC9K",
+    "name": "APC9K",
+    "quote": "这地方真不赖啊，面积大、员工多、装潢也还行……喔，你一定就是姐姐说的那位心地善良、给钱大方的老板吧！我的代号是APC9k，简单点，就叫我9k吧，之后请多关照咯~",
+    "source": "APC9K_GAIN"
+  },
+  {
+    "id": "tactics_M110",
+    "name": "M110",
+    "quote": "没错~在您面前的正是将烘焙技艺磨炼到极致的M110——也就是我~！指挥官，做好味蕾被征服的准备了吗？",
+    "source": "M110_GAIN"
+  },
+  {
+    "id": "tactics_MSBS",
+    "name": "MSBS",
+    "quote": "指挥官，MSBS前来报到！我是今天第一个入职的新人吗？是的吧？",
+    "source": "MSBS_GAIN"
+  },
+  {
+    "id": "tactics_VP9",
+    "name": "VP9",
+    "quote": "指挥官~这里是VP9……哎？要握手吗！？等等等等一下，我先擦擦手！！",
+    "source": "VP9_GAIN"
+  },
+  {
+    "id": "tactics_Jatimatic",
+    "name": "Jatimatic",
+    "quote": "Jatimatic——就是我的名字，你也可以叫我杰蒂，随你喜欢。",
+    "source": "Jatimatic_GAIN"
+  },
+  {
+    "id": "tactics_VRB",
+    "name": "VRB",
+    "quote": "宇宙反抗军同盟，第七十一舰队，荣耀中队队长，上尉VRB，向您致敬，地球反抗军总指挥官！",
+    "source": "VRB_GAIN"
+  },
+  {
+    "id": "tactics_LAMG",
+    "name": "LAMG",
+    "quote": "LAMG，已抵达目标地点。您就是我接下来的指挥官吗？请带我回基地吧。",
+    "source": "LAMG_GAIN"
+  },
+  {
+    "id": "tactics_TPS",
+    "name": "TPS",
+    "quote": "呀吼——FN TPS前来报到啰~指挥官喜欢玩游戏吗？要不要来我的直播间做客，一起打上几局，不会玩也没关系，我又不会笑话您，大概~！",
+    "source": "TPS_GAIN"
+  },
+  {
+    "id": "tactics_QBU191",
+    "name": "QBU191",
+    "quote": "虽然已经见过面了，但我似乎还欠您一个正式的自我介绍——QBU191，代号“鹮”。走吧，带我参观下基地。入职手续？在您对着我的档案照片发呆的时候，我就全部搞定了~",
+    "source": "QBU191_GAIN"
+  },
+  {
+    "id": "tactics_BoysAntiTank",
+    "name": "博斯",
+    "quote": "您好，博斯反坦克步枪前来报到。",
+    "source": "BoysAntiTank_GAIN"
+  },
+  {
+    "id": "tactics_HK433",
+    "name": "HK433",
+    "quote": "HK433。幸会，指挥官。我会让您深深记住我的。",
+    "source": "HK433_GAIN"
+  },
+  {
+    "id": "tactics_Type82S",
+    "name": "82式微冲",
+    "quote": "请收下这颗如晚霞般美丽的红苹果吧！这是指挥官和霞相遇的开始哦！",
+    "source": "Type82S_GAIN"
+  },
+  {
+    "id": "tactics_Owen",
+    "name": "欧文",
+    "quote": "您好！指挥官，我是欧文，现在向您报到……可以拍一张您的照片吗？这会成为我新记事本的第一页。",
+    "source": "Owen_GAIN"
+  },
+  {
+    "id": "tactics_Beowulf",
+    "name": "贝奥武夫",
+    "quote": "贝奥武夫。作为故事的开场，一个名字已经足够了。",
+    "source": "Beowulf_GAIN"
+  },
+  {
+    "id": "tactics_CM901",
+    "name": "CM901",
+    "quote": "CM901，到！前辈们都在这里吗？那我也不能懈怠了啊……",
+    "source": "CM901_GAIN"
+  },
+  {
+    "id": "tactics_FM24",
+    "name": "FM24",
+    "quote": "您好，尊敬的老板，这是我的名片。或许您有兴趣成为未来商业帝国的合伙人吗？",
+    "source": "FM24_GAIN"
+  },
+  {
+    "id": "tactics_MG15",
+    "name": "MG15",
+    "quote": "哟，你好呀，指挥官，有我在，你就得到一城之力啦……不过，你有没有驯龙的觉悟呢？",
+    "source": "MG15_GAIN"
+  },
+  {
+    "id": "tactics_Stevens520",
+    "name": "史蒂文斯520",
+    "quote": "是瑞亚的指引吗……指挥官，希望你和我见过的人类都不一样。",
+    "source": "Stevens520_GAIN"
+  },
+  {
+    "id": "tactics_Stevens620",
+    "name": "史蒂文斯620",
+    "quote": "您下达命令，我推进战线，愿我们能达成完美无瑕的合作——史蒂文斯620，向您报道，长官。",
+    "source": "Stevens620_GAIN"
+  },
+  {
+    "id": "tactics_P2000",
+    "name": "P2000",
+    "quote": "天才驾驶员露比大驾光临！把你们这儿性能最好的车派给我，保证给你带回胜利！",
+    "source": "P2000_GAIN"
+  },
+  {
+    "id": "tactics_M1851N",
+    "name": "M1851N",
+    "quote": "指挥官，谢谢您愿意收留我，感激不尽！如果您有失眠、多梦等睡眠方面的困扰，请让我为您调理吧。",
+    "source": "M1851N_GAIN"
+  },
+  {
+    "id": "tactics_P50",
+    "name": "P50",
+    "quote": "这是P50，这是赫拉冬。所以，你就是我接下来的合伙人？",
+    "source": "P50_GAIN"
+  },
+  {
+    "id": "tactics_MartiniHenry",
+    "name": "马提尼 - 亨利",
+    "quote": "哟，指挥官——为什么还没介绍就知道是你？哼！不这么做，你又怎么会知道我能预测未来呢？",
+    "source": "MartiniHenry_GAIN"
+  },
+  {
+    "id": "tactics_SIGCROSS",
+    "name": "SIGCROSS",
+    "quote": "我叫克罗丝，擅长狩猎，有什么麻烦的家伙，可以交给我来对付。",
+    "source": "SIGCROSS_GAIN"
+  },
+  {
+    "id": "tactics_MK18",
+    "name": "MK18",
+    "quote": "Mk18，向您报到……您看起来很合适做一位水手，我可以叫您“鹦鹉螺”吗？",
+    "source": "MK18_GAIN"
+  },
+  {
+    "id": "tactics_SIGM400",
+    "name": "SIGM400",
+    "quote": "喂，我叫赫莎。你这把办公椅看着不错，它现在是我的了。",
+    "source": "SIGM400_GAIN"
+  },
+  {
+    "id": "tactics_XM556",
+    "name": "XM556",
+    "quote": "……哦，已经可以自我介绍了？我是XM556，幸会，指挥官。",
+    "source": "XM556_GAIN"
+  },
+  {
+    "id": "tactics_HTI",
+    "name": "HTI",
+    "quote": "HTI向您报到。我会成为您最有力的助手，最强的尖兵……一定不会比别人差的。",
+    "source": "HTI_GAIN"
+  },
+  {
+    "id": "tactics_HecateII",
+    "name": "黑卡蒂 II",
+    "quote": "Hecate II，为您效劳。请不要打扰我的准备仪式……这关乎到任务的成败。",
+    "source": "HecateII_GAIN"
+  },
+  {
+    "id": "tactics_IA2",
+    "name": "IA2",
+    "quote": "Olá, 指挥官！我是IMBEL IA2，让我用桑巴的热情点燃你的心吧！",
+    "source": "IA2_GAIN"
+  },
+  {
+    "id": "tactics_Maxim9",
+    "name": "Maxim9",
+    "quote": "贵安，指挥官大人，Maxim9向您致以问候。这位是贝蒂……她有些怕生，还请您多加关照。",
+    "source": "Maxim9_GAIN"
+  },
+  {
+    "id": "tactics_Mini14",
+    "name": "Mini14",
+    "quote": "卢格Mini-14，前来报道。希望你有能力指导像我这样的精英。",
+    "source": "Mini14_GAIN"
+  },
+  {
+    "id": "tactics_XCR",
+    "name": "XCR",
+    "quote": "XCR来啦！能选中如此靓丽的我，证明指挥官您很有眼光喔~",
+    "source": "XCR_GAIN"
+  },
+  {
+    "id": "tactics_Unica6",
+    "name": "Unica6",
+    "quote": "正义的伙伴，Unica 6——闪亮登场！从今天开始，就由我们来一同守护世界的爱与和平吧~",
+    "source": "Unica6_GAIN"
+  },
+  {
+    "id": "tactics_MandP9",
+    "name": "M&P9",
+    "quote": "委托人你好，我就是你一直在寻找的M&P9。从今天起，你的一切难题都将由我接手……呃，怎么样，刚刚那句开场白帅气吗？",
+    "source": "MandP9_GAIN"
+  },
+  {
+    "id": "tactics_wz63",
+    "name": "Wz.63",
+    "quote": "这里的气压很稳定，是个好兆头。从此以后，我——wz.63的风向，将会与您正式交汇。",
+    "source": "wz63_GAIN"
+  },
+  {
+    "id": "tactics_SSGM1",
+    "name": "SSGM1",
+    "quote": "初次见面，我是SSG M1……请放心，我会尽力让基地里的一切都变得井井有条的。",
+    "source": "SSGM1_GAIN"
+  },
+  {
+    "id": "tactics_EF88",
+    "name": "EF88",
+    "quote": "我是EF88……不必刻意记住我的名字，只要清楚我在战场上的作用就够了。",
+    "source": "EF88_GAIN"
+  },
+  {
+    "id": "tactics_ChiappaTripleCrown",
+    "name": "三重冕",
+    "quote": "你就是指挥官吗？我是齐亚帕三重冕。很好，我已经把我们第一次见面的时刻记录下来了。",
+    "source": "ChiappaTripleCrown_GAIN"
+  },
+  {
+    "id": "tactics_GF93R",
+    "name": "93R",
+    "quote": "您好，93R向您报道——唔？不用这么拘谨？呃……总之，我会遵从您的旨意。",
+    "source": "GF93R_GAIN"
+  },
+  {
+    "id": "tactics_RexAlpha",
+    "name": "RexAlpha",
+    "quote": "您好呀，指挥官，从今天起我会担任射击教官。不用那么紧张，深呼吸，放松。以后的日子，我会手——把——手教您的，请多指教咯？",
+    "source": "RexAlpha_GAIN"
+  },
+  {
+    "id": "tactics_HiPointC9",
+    "name": "HiPointC9",
+    "quote": "哟，老板！听说你这的场子缺人手？放心交给我吧，只要钱管够，乐器和打架我都会……啥？你问我琴盒里装的是什么？嘿嘿，商业机密，少打听为好。",
+    "source": "HiPointC9_GAIN"
+  },
+  {
+    "id": "tactics_Mx4Storm",
+    "name": "Mx4风暴",
+    "quote": "哟吼！指挥官，以后侦查和突击任务就交给我吧！我会冲过去把他们都干掉！",
+    "source": "Mx4Storm_GAIN"
+  },
+  {
+    "id": "tactics_LR300",
+    "name": "LR300",
+    "quote": "到你这报道吗？看来我找对人了。我是新来的LR-300，丑话说在前头——关于我的事，之前不管你听见什么，总之那不是真的！",
+    "source": "LR300_GAIN"
+  },
+  {
+    "id": "tactics_K7",
+    "name": "K7",
+    "quote": "",
+    "source": "K7_GAIN"
+  },
+  {
+    "id": "tactics_KGP9",
+    "name": "KGP9",
+    "quote": "",
+    "source": "KGP9_GAIN"
+  }
+]

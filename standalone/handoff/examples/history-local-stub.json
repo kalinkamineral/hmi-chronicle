@@ -1,0 +1,55 @@
+[
+  {
+    "revision": 0,
+    "created": "2026-12-29T13:10:27.737Z",
+    "type": "create",
+    "message": "867年1月1日 08:00 · 归义军 · 瓜州行营\n玩家扮演：张长春（女），舰娘 · 归义军 · 瓜州守将。\n初始档案已写入表格，请以表中记录为准，不要补猜或重写。请结合此时此地的局势，自然写出开场正文，不复述设定，不替主角发言或决定行动。"
+  },
+  {
+    "revision": 1,
+    "created": "2026-12-29T13:10:27.808Z",
+    "type": "draw",
+    "ok": true,
+    "picked": {
+      "id": "wsg_Saratoga",
+      "name": "萨拉托加",
+      "nation": "美国",
+      "hull": "航母",
+      "quote": "列克星敦级航空母舰2号，萨拉托加。作为列克星敦的妹妹，我感到很自豪。",
+      "source": "wsg_line_30_Get"
+    },
+    "pool": "ship",
+    "doll": false,
+    "operator": false,
+    "record": "0867-01-01 于瓜州行营，指名圣建，支付98金。【原型：wsg_Saratoga】",
+    "cost": 98,
+    "initFavor": 20,
+    "initTrust": 25,
+    "nextMoney": 52,
+    "remaining": 676,
+    "location": "瓜州行营",
+    "message": "指名圣建：萨拉托加 已抵达，支付 98 金。"
+  },
+  {
+    "revision": 2,
+    "created": "2026-12-29T13:10:27.886Z",
+    "type": "turn",
+    "input": "查阅驿站回执",
+    "body": "驿卒赵七呈上回执。",
+    "summary": "收到回执",
+    "characters": [
+      "赵七"
+    ],
+    "site": "s_jinchang",
+    "events": [
+      {
+        "type": "meet",
+        "name": "赵七",
+        "intro": "瓜州驿卒",
+        "gender": "男",
+        "evidence": "驿卒赵七呈上回执"
+      }
+    ],
+    "date": "0867-01-01 08:00"
+  }
+]

@@ -1,0 +1,5464 @@
+[
+  {
+    "id": "wsg_Hood",
+    "name": "胡德",
+    "nation": "英国",
+    "hull": "战巡",
+    "quote": "贵安，我是皇家海军的荣耀，胡德。指挥官，要来一杯红茶么。",
+    "source": "wsg_line_1_Get"
+  },
+  {
+    "id": "wsg_Fusou",
+    "name": "扶桑",
+    "nation": "日本",
+    "hull": "航战",
+    "quote": "超弩级战列舰-扶桑。和妹妹山城一起请多关照，唔…您的眼神在往哪看……？",
+    "source": "wsg_line_2_Get"
+  },
+  {
+    "id": "wsg_Yamashiro",
+    "name": "山城",
+    "nation": "日本",
+    "hull": "战列",
+    "quote": "战列舰，山城在此。提督，你看见扶桑姐姐了么。",
+    "source": "wsg_line_3_Get"
+  },
+  {
+    "id": "wsg_Ise",
+    "name": "伊势",
+    "nation": "日本",
+    "hull": "航战",
+    "quote": "超弩级战舰——伊势！提督大人，别傻愣着在那里了。这份受到神明加护的力量，是时候展现一番了~",
+    "source": "wsg_line_4_Get"
+  },
+  {
+    "id": "wsg_Hyuuga",
+    "name": "日向",
+    "nation": "日本",
+    "hull": "航战",
+    "quote": "超弩级战舰——日向！哪里哪里？不长眼的家伙们在哪里？就用我这压倒性的火力，来一场特别的“神乐”吧！",
+    "source": "wsg_line_5_Get"
+  },
+  {
+    "id": "wsg_Bismarck",
+    "name": "俾斯麦",
+    "nation": "德国",
+    "hull": "战列",
+    "quote": "我是德意志科技的结晶俾斯麦，请铭记于心。",
+    "source": "wsg_line_6_Get"
+  },
+  {
+    "id": "wsg_Tirpitz",
+    "name": "提尔比茨",
+    "nation": "德国",
+    "hull": "战列",
+    "quote": "战列舰，提尔比茨，就是我啦~呜，好麻烦…赶快收工回港休息啦。",
+    "source": "wsg_line_7_Get"
+  },
+  {
+    "id": "wsg_Nelson",
+    "name": "纳尔逊",
+    "nation": "英国",
+    "hull": "战列",
+    "quote": "英格兰期盼人人都恪尽其责，我是战列舰纳尔逊。向指挥官致以最诚挚的敬意。",
+    "source": "wsg_line_8_Get"
+  },
+  {
+    "id": "wsg_Rodney",
+    "name": "罗德尼",
+    "nation": "英国",
+    "hull": "战列",
+    "quote": "战列舰，罗德尼。我喜欢大西洋的海风，你呢？",
+    "source": "wsg_line_9_Get"
+  },
+  {
+    "id": "wsg_PrinceofWales",
+    "name": "威尔士亲王",
+    "nation": "英国",
+    "hull": "战列",
+    "quote": "您一定十分惊讶吧，你我竟然在这种境况下相遇。但事物总是这样不可思议和无法预料。",
+    "source": "wsg_line_10_Get"
+  },
+  {
+    "id": "wsg_Nevada",
+    "name": "内华达",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "哟！少年，我是内华达！要姐姐陪你好好玩玩吗。",
+    "source": "wsg_line_11_Get"
+  },
+  {
+    "id": "wsg_Oklahoma",
+    "name": "俄克拉荷马",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "内华达级2号舰，俄克拉荷马。让我们共同奋战吧。",
+    "source": "wsg_line_12_Get"
+  },
+  {
+    "id": "wsg_AndreaDoria",
+    "name": "安德烈亚·多利亚",
+    "nation": "意大利",
+    "hull": "战列",
+    "quote": "我是安德烈亚·多利亚，你这个小不点就是新的指挥官？可不要拖我后腿哦~",
+    "source": "wsg_line_13_Get"
+  },
+  {
+    "id": "wsg_Kongou",
+    "name": "金刚",
+    "nation": "日本",
+    "hull": "战列",
+    "quote": "提督，金刚我留学归来啦！跟我来吧，让我们击溃那些还用着老旧装备和战术的敌人吧！",
+    "source": "wsg_line_14_Get"
+  },
+  {
+    "id": "wsg_Hiei",
+    "name": "比睿",
+    "nation": "日本",
+    "hull": "战巡",
+    "quote": "比睿号前来报道，我一定能…啊，姐姐已经先我一步来到府上了吗？抱歉，比起我来，还是姐姐更可靠一些对吧……",
+    "source": "wsg_line_15_Get"
+  },
+  {
+    "id": "wsg_Haruna",
+    "name": "榛名",
+    "nation": "日本",
+    "hull": "战巡",
+    "quote": "向您致以敬意，提督阁下。金刚型三番舰——榛名，即日起加入您的港区。我将辅佐您，向着美好的明天前进。",
+    "source": "wsg_line_16_Get"
+  },
+  {
+    "id": "wsg_Kirishima",
+    "name": "雾岛",
+    "nation": "日本",
+    "hull": "战巡",
+    "quote": "提督见过姐姐们了吗？嘻嘻，辛苦啦，接下来就让雾岛来为提督排忧解难吧。",
+    "source": "wsg_line_17_Get"
+  },
+  {
+    "id": "wsg_Renown",
+    "name": "声望",
+    "nation": "英国",
+    "hull": "战巡",
+    "quote": "声望级战列巡洋舰1号舰，声望在此。无论战斗还是侍奉都会潇洒应对。",
+    "source": "wsg_line_18_Get"
+  },
+  {
+    "id": "wsg_Repulse",
+    "name": "反击",
+    "nation": "英国",
+    "hull": "战巡",
+    "quote": "声望级战列巡洋舰2号舰，反击在此。今后您就是我的主人了。",
+    "source": "wsg_line_19_Get"
+  },
+  {
+    "id": "wsg_Alaska",
+    "name": "阿拉斯加",
+    "nation": "美国",
+    "hull": "大巡",
+    "quote": "司~令~就用这首热情的演奏来庆祝我们相遇吧！阿拉斯加的演奏会现在开始啦！",
+    "source": "wsg_line_20_Get"
+  },
+  {
+    "id": "wsg_Guam",
+    "name": "关岛",
+    "nation": "美国",
+    "hull": "大巡",
+    "quote": "战列巡洋舰关岛，无论是战斗还是演奏都不会让您失望的。",
+    "source": "wsg_line_21_Get"
+  },
+  {
+    "id": "wsg_Akagi",
+    "name": "赤城",
+    "nation": "日本",
+    "hull": "航母",
+    "quote": "看来分配到了不错的港区，漂泊的日子已经结束了。一航战——赤城，我将与加贺一道为您夺得无上的荣耀。",
+    "source": "wsg_line_22_Get"
+  },
+  {
+    "id": "wsg_Kaga",
+    "name": "加贺",
+    "nation": "日本",
+    "hull": "航母",
+    "quote": "航空母舰，加贺参上。航空战，就请交给我和赤城小姐吧！",
+    "source": "wsg_line_23_Get"
+  },
+  {
+    "id": "wsg_Shouhou",
+    "name": "祥凤",
+    "nation": "日本",
+    "hull": "轻母",
+    "quote": "轻型航母，祥凤参上。唔？支援任务交给我好了。",
+    "source": "wsg_line_24_Get"
+  },
+  {
+    "id": "wsg_Zuihou",
+    "name": "瑞凤",
+    "nation": "日本",
+    "hull": "轻母",
+    "quote": "轻型航母，瑞凤参上。提督，我的身体就是你的利刃，愿凭驱策！",
+    "source": "wsg_line_25_Get"
+  },
+  {
+    "id": "wsg_Argus",
+    "name": "百眼巨人",
+    "nation": "英国",
+    "hull": "轻母",
+    "quote": "百眼巨人见过指挥官，虽然战斗这种事情我不擅长，但是各位航母小姐的训练就请交给老身了。",
+    "source": "wsg_line_26_Get"
+  },
+  {
+    "id": "wsg_Langley",
+    "name": "兰利",
+    "nation": "美国",
+    "hull": "轻母",
+    "quote": "兰、兰利号航母，希望可以帮到您，请，请务必相信我，我会努力的！",
+    "source": "wsg_line_27_Get"
+  },
+  {
+    "id": "wsg_Ranger",
+    "name": "突击者",
+    "nation": "美国",
+    "hull": "航母",
+    "quote": "哈喽~以后您就是突击者的指挥官了吗？我会一直为您加油鼓劲的哟~",
+    "source": "wsg_line_28_Get"
+  },
+  {
+    "id": "wsg_Lexington",
+    "name": "列克星敦(CV-2)",
+    "nation": "美国",
+    "hull": "航母",
+    "quote": "列克星敦级航空母舰1号舰，列克星敦。司令官，感受到海风的气息了么？",
+    "source": "wsg_line_29_Get"
+  },
+  {
+    "id": "wsg_Saratoga",
+    "name": "萨拉托加",
+    "nation": "美国",
+    "hull": "航母",
+    "quote": "列克星敦级航空母舰2号，萨拉托加。作为列克星敦的妹妹，我感到很自豪。",
+    "source": "wsg_line_30_Get"
+  },
+  {
+    "id": "wsg_Hornet",
+    "name": "大黄蜂",
+    "nation": "美国",
+    "hull": "航母",
+    "quote": "我是约克城级的大黄蜂号。坚持到底是我的风格。",
+    "source": "wsg_line_31_Get"
+  },
+  {
+    "id": "wsg_Takao",
+    "name": "高雄",
+    "nation": "日本",
+    "hull": "重巡",
+    "quote": "重巡洋舰，高雄在此。您就是提督？请多指教。",
+    "source": "wsg_line_32_Get"
+  },
+  {
+    "id": "wsg_Atago",
+    "name": "爱宕",
+    "nation": "日本",
+    "hull": "重巡",
+    "quote": "重巡洋舰，爱宕。这位提督看上去挺可爱的嘛。",
+    "source": "wsg_line_33_Get"
+  },
+  {
+    "id": "wsg_Maya",
+    "name": "摩耶",
+    "nation": "日本",
+    "hull": "重巡",
+    "quote": "嘿嘿，我是伟大的摩耶大人。想要成为我的仆从吗？",
+    "source": "wsg_line_34_Get"
+  },
+  {
+    "id": "wsg_Choukai",
+    "name": "鸟海",
+    "nation": "日本",
+    "hull": "重巡",
+    "quote": "重巡洋舰，鸟海在此。我会像姐姐们那样努力！",
+    "source": "wsg_line_35_Get"
+  },
+  {
+    "id": "wsg_AdmiralHipper",
+    "name": "希佩尔海军上将",
+    "nation": "德国",
+    "hull": "重巡",
+    "quote": "我是重巡洋舰，希佩尔。请多多派我上场哦，让我们一起欺负敌人吧。",
+    "source": "wsg_line_36_Get"
+  },
+  {
+    "id": "wsg_Blucher",
+    "name": "布吕歇尔(重巡洋舰)",
+    "nation": "德国",
+    "hull": "重巡",
+    "quote": "重巡洋舰，布吕歇尔在此。长官的舰队真是热闹呢，一起加油吧。",
+    "source": "wsg_line_37_Get"
+  },
+  {
+    "id": "wsg_PrinzEugen",
+    "name": "欧根亲王",
+    "nation": "德国",
+    "hull": "重巡",
+    "quote": "我是重巡洋舰特格特…欧根亲王号。很高兴成为您的护卫舰…我会好好保护您的…请多指教。",
+    "source": "wsg_line_38_Get"
+  },
+  {
+    "id": "wsg_Wichita",
+    "name": "威奇塔",
+    "nation": "美国",
+    "hull": "重巡",
+    "quote": "超级威奇塔号重巡洋舰在此~需要让哪里感受到自由和正义，就请您指明方向了。",
+    "source": "wsg_line_39_Get"
+  },
+  {
+    "id": "wsg_Quincy",
+    "name": "昆西",
+    "nation": "美国",
+    "hull": "重巡",
+    "quote": "重巡洋舰，昆西。请问新奥尔良级的同伴在哪里呢？",
+    "source": "wsg_line_40_Get"
+  },
+  {
+    "id": "wsg_Tenryuu",
+    "name": "天龙",
+    "nation": "日本",
+    "hull": "轻巡",
+    "quote": "翩若惊鸿，宛若蛟龙。吾乃轻巡洋舰天龙。就让我来规范港区制度。",
+    "source": "wsg_line_41_Get"
+  },
+  {
+    "id": "wsg_Tatsuta",
+    "name": "龙田",
+    "nation": "日本",
+    "hull": "轻巡",
+    "quote": "轻巡洋舰，龙田，前来拜会。只有努力训练积蓄力量，才能厚积薄发。",
+    "source": "wsg_line_42_Get"
+  },
+  {
+    "id": "wsg_Kitakami",
+    "name": "北上",
+    "nation": "日本",
+    "hull": "雷巡",
+    "quote": "轻巡洋舰，北上。发射鱼雷真的是非常有趣呐。",
+    "source": "wsg_line_43_Get"
+  },
+  {
+    "id": "wsg_Ooi",
+    "name": "大井",
+    "nation": "日本",
+    "hull": "雷巡",
+    "quote": "轻巡洋舰，大井。请您相信我，鱼雷是可以左右战局的武器。",
+    "source": "wsg_line_44_Get"
+  },
+  {
+    "id": "wsg_Isuzu",
+    "name": "五十铃",
+    "nation": "日本",
+    "hull": "轻巡",
+    "quote": "轻巡洋舰，五十铃号在此，不论是什么任务都请放心的交给我吧！",
+    "source": "wsg_line_45_Get"
+  },
+  {
+    "id": "wsg_Yuubari",
+    "name": "夕张",
+    "nation": "日本",
+    "hull": "轻巡",
+    "quote": "高科技的轻巡，夕张号~提督要来和我一起做实验吗？",
+    "source": "wsg_line_46_Get"
+  },
+  {
+    "id": "wsg_Konigsberg",
+    "name": "柯尼斯堡",
+    "nation": "德国",
+    "hull": "轻巡",
+    "quote": "轻巡洋舰，柯尼斯堡在此。我会为你带来最棒的胜利。",
+    "source": "wsg_line_47_Get"
+  },
+  {
+    "id": "wsg_Karlsruhe",
+    "name": "卡尔斯鲁厄",
+    "nation": "德国",
+    "hull": "轻巡",
+    "quote": "我是卡尔斯鲁厄号，将会成为您值得信赖的部下。",
+    "source": "wsg_line_48_Get"
+  },
+  {
+    "id": "wsg_Koln",
+    "name": "科隆",
+    "nation": "德国",
+    "hull": "轻巡",
+    "quote": "轻巡洋舰，科隆在此。长官么么哒。",
+    "source": "wsg_line_49_Get"
+  },
+  {
+    "id": "wsg_Sirius",
+    "name": "天狼星",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "防空巡洋舰，天狼星。请放心，我不会让任何敌人靠近。",
+    "source": "wsg_line_50_Get"
+  },
+  {
+    "id": "wsg_Arethusa",
+    "name": "林仙",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "林仙级轻巡洋舰首舰林仙号，指挥官，愿月神祝福你。",
+    "source": "wsg_line_51_Get"
+  },
+  {
+    "id": "wsg_Galatea",
+    "name": "加拉蒂亚",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "轻巡洋舰加拉蒂亚在此，是友军，不要开火，是友军。",
+    "source": "wsg_line_52_Get"
+  },
+  {
+    "id": "wsg_Penelope",
+    "name": "佩内洛珀",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "轻巡洋舰，佩内洛珀。您的命令呢，指挥官。",
+    "source": "wsg_line_53_Get"
+  },
+  {
+    "id": "wsg_ChungKing",
+    "name": "重庆",
+    "nation": "中国",
+    "hull": "轻巡",
+    "quote": "夜色中找寻黎明，在下曙光女神号。希望能为您带来胜利。",
+    "source": "wsg_line_54_Get"
+  },
+  {
+    "id": "wsg_Omaha",
+    "name": "奥马哈",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "轻巡洋舰奥马哈在此，我的作战经验可是相当丰富哦。",
+    "source": "wsg_line_55_Get"
+  },
+  {
+    "id": "wsg_Atlanta",
+    "name": "亚特兰大",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "我是亚特兰大号防空巡洋舰，（嘀嘀嘀~）你听到什么了吗？",
+    "source": "wsg_line_56_Get"
+  },
+  {
+    "id": "wsg_Juneau",
+    "name": "朱诺(CL-52)",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "哼，我是朱诺号。喂！哪个喊我傲娇的，给我过来！",
+    "source": "wsg_line_57_Get"
+  },
+  {
+    "id": "wsg_OHiggins",
+    "name": "奥希金斯",
+    "nation": "其他",
+    "hull": "轻巡",
+    "quote": "轻巡洋舰 布鲁克林号在此，司令官挺可爱的嘛，好好相处哦！",
+    "source": "wsg_line_58_Get"
+  },
+  {
+    "id": "wsg_Helena",
+    "name": "海伦娜",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "我是轻巡洋舰，海伦娜号…请别用这样的眼神看着我，我真的是轻巡洋舰。",
+    "source": "wsg_line_59_Get"
+  },
+  {
+    "id": "wsg_NingHai",
+    "name": "宁海",
+    "nation": "中国",
+    "hull": "轻巡",
+    "quote": "轻巡洋舰，宁海。虽然我不是C国出身，但身为C国的战舰也感到非常高兴。",
+    "source": "wsg_line_60_Get"
+  },
+  {
+    "id": "wsg_PingHai",
+    "name": "平海",
+    "nation": "中国",
+    "hull": "轻巡",
+    "quote": "轻巡洋舰，平海。是C国自行建造的军舰哦（自豪）~！",
+    "source": "wsg_line_61_Get"
+  },
+  {
+    "id": "wsg_Roberts",
+    "name": "罗伯茨",
+    "nation": "英国",
+    "hull": "重炮",
+    "quote": "锵锵锵！罗伯茨号报到~。别看我小，我的火力可是战列舰级别的。",
+    "source": "wsg_line_62_Get"
+  },
+  {
+    "id": "wsg_Abercrombie",
+    "name": "阿贝克隆比",
+    "nation": "英国",
+    "hull": "重炮",
+    "quote": "呼哧，重炮舰阿贝克隆比。能让我先把炮塔放下来吗？",
+    "source": "wsg_line_63_Get"
+  },
+  {
+    "id": "wsg_Fubuki",
+    "name": "吹雪",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "吹雪型一番舰，吹雪登场！嘻嘻，这样的开场白是不是很有气势呢？请多关照啦，提~督~大~人~",
+    "source": "wsg_line_64_Get"
+  },
+  {
+    "id": "wsg_Shirayuki",
+    "name": "白雪",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "吹雪型二番舰，白雪前来报道。家姐有点过于活泼了，希望没有给您带来麻烦才是。",
+    "source": "wsg_line_65_Get"
+  },
+  {
+    "id": "wsg_Hatsuyuki",
+    "name": "初雪",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "吹雪型三番舰，初雪。提督，一起来运动吧！长跑哦长跑！",
+    "source": "wsg_line_66_Get"
+  },
+  {
+    "id": "wsg_Miyuki",
+    "name": "深雪",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "吹雪型四番舰，深雪，哇，电酱不要过来！",
+    "source": "wsg_line_67_Get"
+  },
+  {
+    "id": "wsg_Akatsuki",
+    "name": "晓",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "耶！晓大人驾到！我可是很厉害的哟。",
+    "source": "wsg_line_68_Get"
+  },
+  {
+    "id": "wsg_Verniy",
+    "name": "信赖",
+    "nation": "苏联",
+    "hull": "驱逐",
+    "quote": "那个…对不起，我是响号驱逐舰。",
+    "source": "wsg_line_69_Get"
+  },
+  {
+    "id": "wsg_Ikazuchi",
+    "name": "雷",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "驱逐舰，雷。哼，就勉为其难的努力下吧。",
+    "source": "wsg_line_70_Get"
+  },
+  {
+    "id": "wsg_Inazuma",
+    "name": "电",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "驱逐舰，电。嗯哼~提督看上去挺帅的嘛。",
+    "source": "wsg_line_71_Get"
+  },
+  {
+    "id": "wsg_Ayanami",
+    "name": "绫波",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "驱逐舰，绫波。为提督效力。",
+    "source": "wsg_line_72_Get"
+  },
+  {
+    "id": "wsg_Shikinami",
+    "name": "敷波",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "驱逐舰，敷波。你…就是提督？",
+    "source": "wsg_line_73_Get"
+  },
+  {
+    "id": "wsg_Z1",
+    "name": "Z1",
+    "nation": "德国",
+    "hull": "驱逐",
+    "quote": "Z系列1号舰，Z1。这个…那个…您好！",
+    "alias": "蕾贝尔",
+    "source": "wsg_line_74_Get"
+  },
+  {
+    "id": "wsg_Z16",
+    "name": "Z16",
+    "nation": "德国",
+    "hull": "驱逐",
+    "quote": "1934A系列11号舰，弗雷德里克报道！啊不过，希望能叫我芙蕾德莉卡……",
+    "alias": "芙蕾德莉卡",
+    "source": "wsg_line_75_Get"
+  },
+  {
+    "id": "wsg_Z21",
+    "name": "Z21",
+    "nation": "德国",
+    "hull": "驱逐",
+    "quote": "驱逐舰，Z21，为您战斗，请相信我的实力。",
+    "alias": "威廉明娜",
+    "source": "wsg_line_76_Get"
+  },
+  {
+    "id": "wsg_Z22",
+    "name": "Z22",
+    "nation": "德国",
+    "hull": "驱逐",
+    "quote": "驱逐舰，Z22，为您战斗，请不要小瞧我哦。",
+    "alias": "安东尼娅",
+    "source": "wsg_line_77_Get"
+  },
+  {
+    "id": "wsg_Z24",
+    "name": "Z24",
+    "nation": "德国",
+    "hull": "驱逐",
+    "quote": "驱逐舰Z24号。为您效命（困）。",
+    "alias": "卡尔·冯·勋伯格",
+    "source": "wsg_line_78_Get"
+  },
+  {
+    "id": "wsg_Z28",
+    "name": "Z28",
+    "nation": "德国",
+    "hull": "驱逐",
+    "quote": "驱逐舰Z28号。为您提供战术参谋。",
+    "alias": "恩斯特·盖德",
+    "source": "wsg_line_79_Get"
+  },
+  {
+    "id": "wsg_Z31",
+    "name": "Z31",
+    "nation": "德国",
+    "hull": "驱逐",
+    "quote": "您好，我是Z31号驱逐舰。我会向姐姐们好好学习的。",
+    "alias": "赫尔曼·阿尔贝茨",
+    "source": "wsg_line_80_Get"
+  },
+  {
+    "id": "wsg_Amethyst",
+    "name": "紫石英",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": "吾乃紫石英号。汝能解开我被封印的左眼吗？",
+    "source": "wsg_line_81_Get"
+  },
+  {
+    "id": "wsg_Glowworm",
+    "name": "萤火虫",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": "减速减速！啊呼…这里是G级驱逐舰的萤火虫号，指挥官您愿意和我做朋友吗？",
+    "source": "wsg_line_82_Get"
+  },
+  {
+    "id": "wsg_Javelin",
+    "name": "标枪",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": "贯穿海洋之面，突破天际之间。驱逐舰，标枪。让你见识下本小姐的实力吧。",
+    "source": "wsg_line_83_Get"
+  },
+  {
+    "id": "wsg_Juno",
+    "name": "天后",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": "吾乃天后号驱逐舰，妾身可以从命运的红绳中看到您的未来哟。",
+    "source": "wsg_line_84_Get"
+  },
+  {
+    "id": "wsg_Jackal",
+    "name": "黑背豺",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": "（嗅~嗅~）啊，是指挥官啊。我是J级驱逐舰黑背豺，刚刚还以为是敌人，失礼了。",
+    "source": "wsg_line_85_Get"
+  },
+  {
+    "id": "wsg_Cossack",
+    "name": "哥萨克人",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": "部族级驱逐舰，哥萨克人报告。呵呵呵呵，怕了么。",
+    "source": "wsg_line_86_Get"
+  },
+  {
+    "id": "wsg_Eskimo",
+    "name": "爱斯基摩人",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": "我是英格兰部落级驱逐舰，爱斯基摩人号。指挥官，您穿得那么少，不会觉得冷吗？",
+    "source": "wsg_line_87_Get"
+  },
+  {
+    "id": "wsg_Punjabi",
+    "name": "旁遮普人",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": "KiHalAy！英格兰部落级驱逐舰，旁遮普人号向您致敬！伟大的将军，请带领我们取得胜利！",
+    "source": "wsg_line_88_Get"
+  },
+  {
+    "id": "wsg_Fletcher",
+    "name": "弗莱彻",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "我是弗莱彻号驱逐舰，我有很多姐妹，你有见到她们吗？",
+    "source": "wsg_line_89_Get"
+  },
+  {
+    "id": "wsg_CassinYoung",
+    "name": "卡辛杨",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "我是卡杨辛，不对卡信仰，不对卡辛杨号驱逐舰…刚才的你什么都没听到。",
+    "source": "wsg_line_90_Get"
+  },
+  {
+    "id": "wsg_Anthony",
+    "name": "安东尼",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "驱逐舰，安东尼。司令官要陪我一起打飞机吗？",
+    "source": "wsg_line_91_Get"
+  },
+  {
+    "id": "wsg_Braine",
+    "name": "布雷恩",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "我是布雷恩号驱逐舰。希望能协助您作战。",
+    "source": "wsg_line_92_Get"
+  },
+  {
+    "id": "wsg_Gearing",
+    "name": "基林",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "基林级驱逐舰基里——呜，咬到舌头了。",
+    "source": "wsg_line_93_Get"
+  },
+  {
+    "id": "wsg_Gyatt",
+    "name": "基阿特",
+    "nation": "美国",
+    "hull": "防驱",
+    "quote": "我是驱逐舰，基阿特。不给糖果就捣蛋！",
+    "source": "wsg_line_94_Get"
+  },
+  {
+    "id": "wsg_FrankKnox",
+    "name": "弗兰克·诺克斯",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "弗兰克·诺克斯向您致敬，这位司令官，愿我能成为您忠诚的伙伴。",
+    "source": "wsg_line_95_Get"
+  },
+  {
+    "id": "wsg_Power",
+    "name": "鲍尔",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "基林级驱逐舰鲍尔号。您有看到我的笨蛋姐姐们吗？",
+    "source": "wsg_line_96_Get"
+  },
+  {
+    "id": "wsg_Changchun",
+    "name": "长春",
+    "nation": "中国",
+    "hull": "导驱",
+    "quote": "驱逐舰，果敢报道。偷懒的人要被遣送去西伯利亚挖土豆哦~",
+    "source": "wsg_line_97_Get"
+  },
+  {
+    "id": "wsg_Vauquelin",
+    "name": "沃克兰",
+    "nation": "法国",
+    "hull": "驱逐",
+    "quote": "驱逐舰沃克兰号。请让我好好协助您吧。",
+    "source": "wsg_line_98_Get"
+  },
+  {
+    "id": "wsg_LeFantasque",
+    "name": "空想",
+    "nation": "法国",
+    "hull": "驱逐",
+    "quote": "Bonjour~我是空想号，没有船能比我更快~将军你呢？",
+    "source": "wsg_line_99_Get"
+  },
+  {
+    "id": "wsg_Lion",
+    "name": "狮(战列舰)",
+    "nation": "英国",
+    "hull": "战列",
+    "quote": "诞生于幻想之洋，消失于现实之海，妾身乃狮号战列舰，终于有幸与您相见。",
+    "source": "wsg_line_100_Get"
+  },
+  {
+    "id": "wsg_Nagato",
+    "name": "长门",
+    "nation": "日本",
+    "hull": "战列",
+    "quote": "即使粉身碎骨，也不能忘记属于海军的精神和骄傲。我，绝不会让您失望。",
+    "source": "wsg_line_101_Get"
+  },
+  {
+    "id": "wsg_Mutsu",
+    "name": "陆奥",
+    "nation": "日本",
+    "hull": "战列",
+    "quote": "嘻嘻~看样子是一个呆呆的提督呢，长门型二番舰，陆奥，起风的时候可不准偷看我的裙子哟。",
+    "source": "wsg_line_102_Get"
+  },
+  {
+    "id": "wsg_RoyalOak",
+    "name": "皇家橡树",
+    "nation": "英国",
+    "hull": "战列",
+    "quote": "皇家橡树号，所属R级战列舰。从今天开始加入您的舰队（困）。",
+    "source": "wsg_line_103_Get"
+  },
+  {
+    "id": "wsg_Warspite",
+    "name": "厌战",
+    "nation": "英国",
+    "hull": "战列",
+    "quote": "诶呀，看来这位就是舰队指挥了呢。我是伊丽莎白女王级的厌战号，有战斗的话，可一定要叫上我哦~",
+    "source": "wsg_line_104_Get"
+  },
+  {
+    "id": "wsg_Vanguard",
+    "name": "前卫",
+    "nation": "英国",
+    "hull": "战列",
+    "quote": "前卫号，永远为您领航。你就是新的指挥官么。也好，总算从无聊的演习中脱身了。",
+    "source": "wsg_line_105_Get"
+  },
+  {
+    "id": "wsg_Tennessee",
+    "name": "田纳西",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "嗨，这位就是司令吗？我是田纳西号战列舰，碾压敌人的活交给我就是了。",
+    "source": "wsg_line_106_Get"
+  },
+  {
+    "id": "wsg_California",
+    "name": "加利福尼亚",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "我是加利福尼亚号战列舰。我将带来一场精彩的演出，您有兴趣一起加入吗？",
+    "source": "wsg_line_107_Get"
+  },
+  {
+    "id": "wsg_Colorado",
+    "name": "科罗拉多",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "这里的空气不错呢。BB-45，科罗拉多前来报到。非常期待今后的舰队作战。",
+    "source": "wsg_line_108_Get"
+  },
+  {
+    "id": "wsg_Maryland",
+    "name": "马里兰",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "嗨~这里是马里兰，快点派我上战场吧，我已经等不及了。",
+    "source": "wsg_line_109_Get"
+  },
+  {
+    "id": "wsg_WestVirginia",
+    "name": "西弗吉尼亚",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "哟吼~我是西弗吉尼亚号战列舰。如果想让敌人尝尝16英寸主炮的威力，就请派我上场吧。",
+    "source": "wsg_line_110_Get"
+  },
+  {
+    "id": "wsg_Washington",
+    "name": "华盛顿",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "我是北卡罗来纳级，华盛顿号战列舰。当自由受到威胁，我便会挺身而出。",
+    "source": "wsg_line_111_Get"
+  },
+  {
+    "id": "wsg_VittorioVeneto",
+    "name": "维托里奥·维内托",
+    "nation": "意大利",
+    "hull": "战列",
+    "quote": "buongiorno signor ammiraglio，I国海军所属，维托里奥维内托级战列舰维内托。有幸与长官会面，接下来的军务有劳长官协助我一同处理。",
+    "source": "wsg_line_112_Get"
+  },
+  {
+    "id": "wsg_Richelieu",
+    "name": "黎塞留",
+    "nation": "法国",
+    "hull": "战列",
+    "quote": "黎塞留号战列舰。为解放家园而战！这位将军，请助我一臂之力。",
+    "source": "wsg_line_113_Get"
+  },
+  {
+    "id": "wsg_Scharnhorst",
+    "name": "沙恩霍斯特",
+    "nation": "德国",
+    "hull": "战巡",
+    "quote": "长官，沙恩霍斯特号向您报到，我向高高扬起的战旗宣誓，将会竭尽所能为您夺取胜利！",
+    "source": "wsg_line_114_Get"
+  },
+  {
+    "id": "wsg_Gneisenau",
+    "name": "格奈森瑙",
+    "nation": "德国",
+    "hull": "战巡",
+    "quote": "长官，我是格奈森瑙号战列巡洋舰。从今天开始归属于您的港区，希望能跟其他同僚好好相处。",
+    "source": "wsg_line_115_Get"
+  },
+  {
+    "id": "wsg_Goeben",
+    "name": "戈本",
+    "nation": "其他",
+    "hull": "战巡",
+    "quote": "戈本号战列巡洋舰，我的存在就是一个传奇~",
+    "source": "wsg_line_8116_Get"
+  },
+  {
+    "id": "wsg_Taihou",
+    "name": "大凤",
+    "nation": "日本",
+    "hull": "装母",
+    "quote": "如果一朵花很美，那么我就有理由继续战斗下去。提督，你能听到战火中那清澈到近乎悲戚的歌声吗？",
+    "source": "wsg_line_117_Get"
+  },
+  {
+    "id": "wsg_GrafZeppelin",
+    "name": "齐柏林伯爵",
+    "nation": "德国",
+    "hull": "装母",
+    "quote": "G国海军Z计划，齐柏林伯爵航空母舰。接受您的检阅。战斗可不是儿戏，让我们来好好教训那些目中无人的杂鱼们吧。",
+    "source": "wsg_line_118_Get"
+  },
+  {
+    "id": "wsg_ArkRoyal",
+    "name": "皇家方舟(91)",
+    "nation": "英国",
+    "hull": "航母",
+    "quote": "初次会面，年轻的指挥官，吾将成为您麾下的箭矢，刺穿笼罩这个世界的黑暗。",
+    "source": "wsg_line_119_Get"
+  },
+  {
+    "id": "wsg_Yorktown",
+    "name": "约克城",
+    "nation": "美国",
+    "hull": "航母",
+    "quote": "您忠实的部下，约克城号，听候您的调遣！",
+    "source": "wsg_line_120_Get"
+  },
+  {
+    "id": "wsg_Enterprise",
+    "name": "企业",
+    "nation": "美国",
+    "hull": "航母",
+    "quote": "企业号，向您报到。有任何问题都请放心交给我吧。",
+    "source": "wsg_line_121_Get"
+  },
+  {
+    "id": "wsg_Ryuujou",
+    "name": "龙骧",
+    "nation": "日本",
+    "hull": "轻母",
+    "quote": "时不待人，您可不要就这样傻站着。请跟着咱，一起向前进发啦！",
+    "source": "wsg_line_122_Get"
+  },
+  {
+    "id": "wsg_Bogue",
+    "name": "博格",
+    "nation": "美国",
+    "hull": "轻母",
+    "quote": "这边是博格级护航航母，虽然只是临时应征入伍，但我也会尽力而为。",
+    "source": "wsg_line_123_Get"
+  },
+  {
+    "id": "wsg_Chaser",
+    "name": "追赶者",
+    "nation": "英国",
+    "hull": "轻母",
+    "quote": "我是追赶者号航空母舰。我只是顺路来到这里的，才不是特地为了支援你这个不起眼的指挥官呐，哼。",
+    "source": "wsg_line_124_Get"
+  },
+  {
+    "id": "wsg_Arromanches",
+    "name": "埃罗芒什",
+    "nation": "法国",
+    "hull": "轻母",
+    "quote": "我是巨像号…明明是轻型航母为什么给我这个名字啊，很容易被当成重要目标的啦。",
+    "source": "wsg_line_125_Get"
+  },
+  {
+    "id": "wsg_Princeton",
+    "name": "普林斯顿",
+    "nation": "美国",
+    "hull": "轻母",
+    "quote": "您好，我是普林斯顿号轻型航母。请观赏我的表演吧。",
+    "source": "wsg_line_126_Get"
+  },
+  {
+    "id": "wsg_Unicorn",
+    "name": "独角兽",
+    "nation": "英国",
+    "hull": "轻母",
+    "quote": "贵安，我是皇家海军独角兽号轻型航母。希望能够成为您的助力，为您排忧解难。嗯，放心地交给我吧。",
+    "source": "wsg_line_127_Get"
+  },
+  {
+    "id": "wsg_Deutschland",
+    "name": "德意志(装甲舰)",
+    "nation": "德国",
+    "hull": "战巡",
+    "quote": "袖珍战列舰德意志号为您效劳！可不要小看我的火力哦~嘿嘿嘿。",
+    "source": "wsg_line_128_Get"
+  },
+  {
+    "id": "wsg_AdmiralScheer",
+    "name": "舍尔海军上将",
+    "nation": "德国",
+    "hull": "战巡",
+    "quote": "我是袖珍战列舰舍尔海军上将号！我好像错过了很多战役，那就不要犹豫啦，长官请快让我投入实战吧！",
+    "source": "wsg_line_129_Get"
+  },
+  {
+    "id": "wsg_AdmiralGrafSpee",
+    "name": "斯佩伯爵海军上将",
+    "nation": "德国",
+    "hull": "战巡",
+    "quote": "袖珍战列舰，斯佩伯爵海军上将。长官你不会欺负我的…对吧？",
+    "source": "wsg_line_130_Get"
+  },
+  {
+    "id": "wsg_Furutaka",
+    "name": "古鹰",
+    "nation": "日本",
+    "hull": "重巡",
+    "quote": "这里是重巡洋舰古鹰号来着，需要提供夜战支持吗？舰队的提督。",
+    "source": "wsg_line_131_Get"
+  },
+  {
+    "id": "wsg_Kako",
+    "name": "加古",
+    "nation": "日本",
+    "hull": "重巡",
+    "quote": "古鹰型的重巡洋舰加古号，从今天开始编入舰队，请多指教。",
+    "source": "wsg_line_132_Get"
+  },
+  {
+    "id": "wsg_Aoba",
+    "name": "青叶",
+    "nation": "日本",
+    "hull": "重巡",
+    "quote": "青叶型一番舰，青叶号就是我了，提督请不要把青叶型和古鹰型搞混了哟。",
+    "source": "wsg_line_133_Get"
+  },
+  {
+    "id": "wsg_Kinugasa",
+    "name": "衣笠",
+    "nation": "日本",
+    "hull": "重巡",
+    "quote": "青叶型二番舰，衣笠是也！从今天开始全力为提督干活！",
+    "source": "wsg_line_134_Get"
+  },
+  {
+    "id": "wsg_London",
+    "name": "伦敦",
+    "nation": "英国",
+    "hull": "重巡",
+    "quote": "您好，这边是伦敦级重巡洋舰的伦敦号，很高兴来到您的舰队。",
+    "source": "wsg_line_135_Get"
+  },
+  {
+    "id": "wsg_Kent",
+    "name": "肯特",
+    "nation": "英国",
+    "hull": "重巡",
+    "quote": "肯特号重巡洋舰，装甲薄弱也不是我的错啊…呜……",
+    "source": "wsg_line_136_Get"
+  },
+  {
+    "id": "wsg_Portland",
+    "name": "波特兰",
+    "nation": "美国",
+    "hull": "重巡",
+    "quote": "重巡洋舰，波特兰。战事紧迫，多说无益，尽快让我派上用场就好。",
+    "source": "wsg_line_137_Get"
+  },
+  {
+    "id": "wsg_Indianapolis",
+    "name": "印第安纳波利斯",
+    "nation": "美国",
+    "hull": "重巡",
+    "quote": "咦~~哈！波特兰级2号舰，印第安纳波利斯号，策马前来支援咯！姐姐总是不在，那我来陪伴你吧！",
+    "source": "wsg_line_138_Get"
+  },
+  {
+    "id": "wsg_Pensacola",
+    "name": "彭萨科拉",
+    "nation": "美国",
+    "hull": "重巡",
+    "quote": "这位就是司令官大人吗？我是彭萨科拉号重巡洋舰。我将尽我所能为您效力。",
+    "source": "wsg_line_139_Get"
+  },
+  {
+    "id": "wsg_SaltLakeCity",
+    "name": "盐湖城",
+    "nation": "美国",
+    "hull": "重巡",
+    "quote": "唔，又要前往战场了吗？有些头疼呢……我是彭萨科拉级二号舰盐湖城，战斗的话……确实不是我的强项。",
+    "source": "wsg_line_140_Get"
+  },
+  {
+    "id": "wsg_Northampton",
+    "name": "北安普顿",
+    "nation": "美国",
+    "hull": "重巡",
+    "quote": "司令官，我是北安普顿号重巡洋舰，护航任务就请放心交给我吧。",
+    "source": "wsg_line_141_Get"
+  },
+  {
+    "id": "wsg_Houston",
+    "name": "休斯顿",
+    "nation": "美国",
+    "hull": "重巡",
+    "quote": "哦，你就是新来的司令官么。我是休斯顿号重巡洋舰，以后就有劳你指挥了哦。",
+    "source": "wsg_line_142_Get"
+  },
+  {
+    "id": "wsg_NewOrleans",
+    "name": "新奥尔良",
+    "nation": "美国",
+    "hull": "重巡",
+    "quote": "我是新奥尔良号重巡洋舰，不喜欢吃烤鸡腿堡！",
+    "source": "wsg_line_143_Get"
+  },
+  {
+    "id": "wsg_Kirov",
+    "name": "基洛夫",
+    "nation": "苏联",
+    "hull": "轻巡",
+    "quote": "我是轻巡洋舰-基洛夫，我们已无路可退，请允许我为了祖国献身吧。",
+    "source": "wsg_line_144_Get"
+  },
+  {
+    "id": "wsg_Sendai",
+    "name": "川内",
+    "nation": "日本",
+    "hull": "轻巡",
+    "quote": "轻巡洋舰川内，加入您的港区。啊，吹雪型的孩子们也在~姐姐不在的时间里，有好好的练习吗？嗯嗯，大家都是乖孩子呢~",
+    "source": "wsg_line_145_Get"
+  },
+  {
+    "id": "wsg_Jintsuu",
+    "name": "神通",
+    "nation": "日本",
+    "hull": "轻巡",
+    "quote": "哟哈~您好啊，提督阁下！轻巡洋舰神通，为您效劳！啊哈！这不是阳炎级的小家伙们嘛！这不是又可以进行特训了吗？！咬紧牙关做好心理准备吧！！",
+    "source": "wsg_line_146_Get"
+  },
+  {
+    "id": "wsg_Naka",
+    "name": "那珂",
+    "nation": "日本",
+    "hull": "轻巡",
+    "quote": "唔、唔唔唔…噗哈！嗯？这是哪里呀？哦——您莫非就是传说中的提督？川内型轻巡洋舰三番舰——那珂~今后就多多叨扰了~",
+    "source": "wsg_line_147_Get"
+  },
+  {
+    "id": "wsg_KreuzerM",
+    "name": "M计划",
+    "nation": "德国",
+    "hull": "轻巡",
+    "quote": "呀呵！轻巡洋舰M计划，就是我啦！让我们立即出港战斗吧！",
+    "alias": "慕尼黑",
+    "source": "wsg_line_148_Get"
+  },
+  {
+    "id": "wsg_Emden",
+    "name": "埃姆登",
+    "nation": "德国",
+    "hull": "轻巡",
+    "quote": "轻巡洋舰埃姆登号静待候命，咳咳咳…身体不太好了呢，能帮到大家就好了呢。",
+    "source": "wsg_line_149_Get"
+  },
+  {
+    "id": "wsg_Emerald",
+    "name": "翡翠",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "我是海上的青风，您可靠的卫士，E级轻巡洋舰，翡翠号。很高兴认识您，指挥官！",
+    "source": "wsg_line_150_Get"
+  },
+  {
+    "id": "wsg_ENEnterprise",
+    "name": "进取",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "在向前迈进的同时，也别忘了回头，因为还有我在守护着您。指挥官，E级轻巡洋舰进取号，从今天开始为您而战。",
+    "source": "wsg_line_151_Get"
+  },
+  {
+    "id": "wsg_Edinburgh",
+    "name": "爱丁堡",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "皇家海军，爱丁堡号轻巡洋舰是也。无论火力和装甲，我都是超一流的！（小声）仅限轻巡…",
+    "source": "wsg_line_152_Get"
+  },
+  {
+    "id": "wsg_Belfast",
+    "name": "贝尔法斯特",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "呜？您就是新任指挥官吗？我是贝尔法斯特号轻巡洋舰，很高兴来到您的舰队。",
+    "source": "wsg_line_153_Get"
+  },
+  {
+    "id": "wsg_Courageous",
+    "name": "勇敢",
+    "nation": "英国",
+    "hull": "战巡",
+    "quote": "轻装上阵，出其不意。指挥官，强袭作战准备好了吗？接下来，就看我怎么让敌人陷入混乱吧。",
+    "source": "wsg_line_154_Get"
+  },
+  {
+    "id": "wsg_Glorious",
+    "name": "光荣(大型轻巡洋舰)",
+    "nation": "英国",
+    "hull": "战巡",
+    "quote": "属下是勇敢级大型巡洋舰2号舰，光荣号。有我在的海域绝不会让敌舰践踏！大概…",
+    "source": "wsg_line_155_Get"
+  },
+  {
+    "id": "wsg_Furious",
+    "name": "暴怒",
+    "nation": "英国",
+    "hull": "航战",
+    "quote": "您好，请告知我您的姓名、身份以及来此处的目的…感谢您的配合，指挥官，英国皇家海军近卫——暴怒号。若有敌人犯我疆土，则必将让其感受到吾等的怒火。",
+    "source": "wsg_line_156_Get"
+  },
+  {
+    "id": "wsg_SanDiego",
+    "name": "圣地亚哥",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "呜喵~欢迎来到圣地亚哥的身边，司令官……啊，不要抓我尾巴啦……好痛。",
+    "source": "wsg_line_157_Get"
+  },
+  {
+    "id": "wsg_SanJuan",
+    "name": "圣胡安",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "嗨，我是亚特兰大级圣胡安号，第一次见到您，有些，有些不知所措呢。以后就请多多指教咯。",
+    "source": "wsg_line_158_Get"
+  },
+  {
+    "id": "wsg_Somers",
+    "name": "索莫斯",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "来啦～刚才有人叫我吧？DD-381，索莫斯号为您效劳！嘿嘿，终于到我大显身手的时候啦！",
+    "source": "wsg_line_159_Get"
+  },
+  {
+    "id": "wsg_Murmansk",
+    "name": "摩尔曼斯克",
+    "nation": "苏联",
+    "hull": "轻巡",
+    "quote": "YO~！还记得我吗？曾经的大西洋警卫，今日的北冰洋战士，摩尔曼斯克号向您问好。根据约定，接下来就请让我为您而战吧。",
+    "source": "wsg_line_160_Get"
+  },
+  {
+    "id": "wsg_DeRuyter",
+    "name": "德·鲁伊特",
+    "nation": "其他",
+    "hull": "轻巡",
+    "quote": "我是Ho国轻巡洋舰德·鲁伊特，是缘分让我在巡洋任务中能遇见你吗？",
+    "source": "wsg_line_161_Get"
+  },
+  {
+    "id": "wsg_YatSen",
+    "name": "逸仙",
+    "nation": "中国",
+    "hull": "轻巡",
+    "quote": "在下逸仙，是C国自行设计的战舰，有需要的请尽管吩咐吧。",
+    "source": "wsg_line_162_Get"
+  },
+  {
+    "id": "wsg_Vainamoinen",
+    "name": "维那莫依嫩",
+    "nation": "其他",
+    "hull": "重炮",
+    "quote": "我是来自波罗的海的维那莫依嫩，是您海岸线可靠的后盾。虽然我个子小，但这颗心中蕴含的信念，赋予了我无比强大的力量。接下来——这里有果园吗？",
+    "source": "wsg_line_163_Get"
+  },
+  {
+    "id": "wsg_Akizuki",
+    "name": "秋月",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "驱逐舰，秋月号在此。提督大人，困难的任务，尽可交给秋月哦。",
+    "source": "wsg_line_164_Get"
+  },
+  {
+    "id": "wsg_Suzutsuki",
+    "name": "凉月",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "驱逐舰，凉月在此。下次的作战计划？嗯，唔，嗯，我知道了。",
+    "source": "wsg_line_165_Get"
+  },
+  {
+    "id": "wsg_Kagerou",
+    "name": "阳炎",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "阳炎号驱逐舰，阳炎型首舰。我可是最厉害的驱逐舰之一哦，说是本作主角（自称）也不为过呢。",
+    "source": "wsg_line_166_Get"
+  },
+  {
+    "id": "wsg_Shiranui",
+    "name": "不知火",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "在下是阳炎型驱逐舰2番舰不知火号。能和提督并肩作战，感到非常荣幸。",
+    "source": "wsg_line_167_Get"
+  },
+  {
+    "id": "wsg_Kuroshio",
+    "name": "黑潮",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "阳炎级3番舰，黑潮。提督就是你吗？唔…还不赖。",
+    "source": "wsg_line_168_Get"
+  },
+  {
+    "id": "wsg_Yukikaze",
+    "name": "丹阳",
+    "nation": "中国",
+    "hull": "驱逐",
+    "quote": "提督，阳…阳炎级8番舰，雪风…报道。如果，能给大家帮上忙的话…雪风，就很高兴了呢。",
+    "alias": "雪风",
+    "source": "wsg_line_169_Get"
+  },
+  {
+    "id": "wsg_Z3",
+    "name": "Z3",
+    "nation": "德国",
+    "hull": "驱逐",
+    "quote": "“长官”——可以这样称呼您吗？我是1934型驱逐舰Z3，应该会成为您可靠的帮手——仅限白天。呃……似乎说了丧气话的样子，请不要太在意。",
+    "alias": "玛可欣",
+    "source": "wsg_line_170_Get"
+  },
+  {
+    "id": "wsg_Z46",
+    "name": "Z46",
+    "nation": "德国",
+    "hull": "驱逐",
+    "quote": "呼——为了找到正确的战斗方式真是费了不少功夫，果然只有实战才能检验真理。长官，您好，我是1936C型1号舰Z46，我的姐姐们您一定已经见过了，相处得还愉快吗？",
+    "alias": "格奥尔格·霍夫曼",
+    "source": "wsg_line_171_Get"
+  },
+  {
+    "id": "wsg_Ardent",
+    "name": "热心",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": "驱逐舰热心前来报到！让我的剑为您开辟胜利之路。",
+    "source": "wsg_line_172_Get"
+  },
+  {
+    "id": "wsg_Acasta",
+    "name": "阿卡司塔",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": "立正！举枪！射击！驱逐舰阿卡司塔在此，您就是我的指挥官吗？",
+    "source": "wsg_line_173_Get"
+  },
+  {
+    "id": "wsg_Saumarez",
+    "name": "索玛雷兹",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": "啊…您好…我是索玛雷兹号驱逐舰，您，您的信仰是什么呢？",
+    "source": "wsg_line_174_Get"
+  },
+  {
+    "id": "wsg_Venus",
+    "name": "维纳斯",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": "您好，我是维纳斯号驱逐舰，想知道我的秘密吗？那就请多多了解我吧。",
+    "source": "wsg_line_175_Get"
+  },
+  {
+    "id": "wsg_Legion",
+    "name": "军团",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": "锵锵锵~军团号，嗯也就是我啦。以后演奏进军的军乐要算上我一个哦。",
+    "source": "wsg_line_176_Get"
+  },
+  {
+    "id": "wsg_Thatcher",
+    "name": "撒切尔",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "我是小海狸编队的撒切尔号。司令官司令官，来陪我玩嘛。",
+    "source": "wsg_line_177_Get"
+  },
+  {
+    "id": "wsg_TheSullivans",
+    "name": "沙利文",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "驱逐舰沙利文号。请您牢记那些牺牲的英雄们。",
+    "source": "wsg_line_178_Get"
+  },
+  {
+    "id": "wsg_Sigsbee",
+    "name": "西格斯比",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "西格斯比号驱逐舰。嘿嘿，谢谢司令官的搭救，我会好好表现的。",
+    "source": "wsg_line_179_Get"
+  },
+  {
+    "id": "wsg_OBannon",
+    "name": "奥班农",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "您好，我是奥班农，弗莱彻级的驱逐舰。希望我的好运能分享给您。",
+    "source": "wsg_line_180_Get"
+  },
+  {
+    "id": "wsg_WilliamDPorter",
+    "name": "威廉·D·波特",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "我是弗莱彻级驱逐舰威廉·D·波特，喊我威利就行啦，诶？不要走啊。",
+    "source": "wsg_line_181_Get"
+  },
+  {
+    "id": "wsg_Porter",
+    "name": "波特",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "HI~我是波特号，我可是火力强大的驱逐舰哦。以后就拜托您指挥了哦。",
+    "source": "wsg_line_182_Get"
+  },
+  {
+    "id": "wsg_Laffey",
+    "name": "拉菲(DD-724)",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "厉害的拉菲号加入了您的舰队，司令官感到非常开心！",
+    "source": "wsg_line_183_Get"
+  },
+  {
+    "id": "wsg_oldLaffey",
+    "name": "拉菲(DD-459)",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "本森级驱逐舰，拉菲号。无论有多少敌人都通通一起来吧，不过是一堆废物而已，我会让她们尝到苦头的。司令官大人，该欢迎我的到来了。",
+    "source": "wsg_line_184_Get"
+  },
+  {
+    "id": "wsg_Lyogkyy",
+    "name": "机灵",
+    "nation": "苏联",
+    "hull": "驱逐",
+    "quote": "维内托大姐提到的长官就是你吗？我叫卡米契亚，多多指教噢。我正在帮大姐办事，有兴趣一起行动吗？",
+    "source": "wsg_line_185_Get"
+  },
+  {
+    "id": "wsg_Aviere",
+    "name": "阿维埃尔",
+    "nation": "意大利",
+    "hull": "驱逐",
+    "quote": "稍微担心卡米契亚就跟了出来…但是迷路了…嗯！？对不起，我没留意到你…你就是大家说的长官吗？那…我可以相信你吗？…",
+    "source": "wsg_line_186_Get"
+  },
+  {
+    "id": "wsg_AntoniodaNoli",
+    "name": "安东尼奥·达诺利",
+    "nation": "意大利",
+    "hull": "驱逐",
+    "quote": "我是I国驱逐舰安东尼奥达诺利哦，长官记住了喵，不要忘记咯！",
+    "source": "wsg_line_187_Get"
+  },
+  {
+    "id": "wsg_UgolinoVivaldi",
+    "name": "乌戈里尼·维瓦尔迪",
+    "nation": "意大利",
+    "hull": "驱逐",
+    "quote": "I国驱逐舰，乌戈里尼·维瓦尔迪，向您问候了哦，请让我陪在您身边吧~长~官~大~人~！",
+    "source": "wsg_line_188_Get"
+  },
+  {
+    "id": "wsg_Amagi",
+    "name": "天城",
+    "nation": "日本",
+    "hull": "战巡",
+    "quote": "哟，初次见面。听说我家的小妹在你这混的不错。既然如此，再多加双筷子也不是问题吧？哈哈，你答应得真快。很好！我天城跟定你了。",
+    "source": "wsg_line_189_Get"
+  },
+  {
+    "id": "wsg_Tosa",
+    "name": "土佐",
+    "nation": "日本",
+    "hull": "战列",
+    "quote": "盲目听从命令…是对我过去的真实写照。我必须改变，就从现在开始。在下土佐，请您为我指明道路——即便隐匿于黑暗，也能侍奉光明的道路。",
+    "source": "wsg_line_190_Get"
+  },
+  {
+    "id": "wsg_A150",
+    "name": "A150",
+    "nation": "日本",
+    "hull": "战列",
+    "quote": "原本以为只要走个过场，没想到搞得这么隆重啊。还用自我介绍吗？大家都是老熟人了。是规定？我才不管！你自个头疼去吧。好了，散场——！",
+    "alias": "OTAMAY",
+    "source": "wsg_line_191_Get"
+  },
+  {
+    "id": "wsg_Tashkent",
+    "name": "塔什干",
+    "nation": "苏联",
+    "hull": "驱逐",
+    "quote": "我是S国驱逐舰，塔什干号。我负责战斗，你负责指挥。交给你啦，将军。",
+    "source": "wsg_line_192_Get"
+  },
+  {
+    "id": "wsg_Engels",
+    "name": "恩格斯",
+    "nation": "苏联",
+    "hull": "驱逐",
+    "quote": "迈开步伐向前进，响应号召我们去战斗。从不列颠到西伯利亚，嘿世界上我们最强大。我的同志，我是恩格斯号驱逐舰。",
+    "source": "wsg_line_193_Get"
+  },
+  {
+    "id": "wsg_Albacore",
+    "name": "大青花鱼",
+    "nation": "美国",
+    "hull": "潜艇",
+    "quote": "小鲨鱼级7号舰，潜艇大青花鱼。到底是谁呀，竟然给我起的这种名字……",
+    "source": "wsg_line_194_Get"
+  },
+  {
+    "id": "wsg_Archerfish",
+    "name": "射水鱼",
+    "nation": "美国",
+    "hull": "潜艇",
+    "quote": "我是射水鱼号潜艇。嘘，小声点，不要惊动敌人。",
+    "source": "wsg_line_195_Get"
+  },
+  {
+    "id": "wsg_M1",
+    "name": "M1",
+    "nation": "英国",
+    "hull": "炮潜",
+    "quote": "M级重炮潜艇M1号，前来支援舰队咯~！在敌人看不见的地方给她来上一炮吧！",
+    "source": "wsg_line_196_Get"
+  },
+  {
+    "id": "wsg_U47",
+    "name": "U-47",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "（咕噜咕噜）呜？你什么都没看到！",
+    "source": "wsg_line_197_Get"
+  },
+  {
+    "id": "wsg_U505",
+    "name": "U-505",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "大难不死，必有后福。长官，谢谢您救了我。U-505会努力为您作战的。",
+    "source": "wsg_line_198_Get"
+  },
+  {
+    "id": "wsg_Surcouf",
+    "name": "絮库夫",
+    "nation": "法国",
+    "hull": "炮潜",
+    "quote": "我是重炮潜艇絮库夫号，将军有看到我的头盔么，明明刚刚就掉在这里…",
+    "source": "wsg_line_199_Get"
+  },
+  {
+    "id": "wsg_Hindenburg",
+    "name": "兴登堡",
+    "nation": "德国",
+    "hull": "战列",
+    "quote": "Z计划，完成！您好，尊贵的长官，兴登堡向您致敬。这片大海，就让我亲手为您夺回！",
+    "source": "wsg_line_200_Get"
+  },
+  {
+    "id": "wsg_ProjectV",
+    "name": "V方案",
+    "nation": "其他",
+    "hull": "战列",
+    "quote": "亚得里亚海上只能有一面旗帜，那就是帝国光荣的海军旗！",
+    "alias": "王冠领地",
+    "source": "wsg_line_201_Get"
+  },
+  {
+    "id": "wsg_Illinois",
+    "name": "伊利诺伊",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "第一战的对手是你们吗？这是值得纪念的时刻，我会毫无保留地打败你们的。别愁眉苦脸的，能成为伊利诺伊传奇人生的开篇角色，你们应当感到高兴才对。来，笑一个吧。然后，跟这个世界说再见。",
+    "source": "wsg_line_202_Get"
+  },
+  {
+    "id": "wsg_QueenElizabeth",
+    "name": "伊丽莎白女王(00)",
+    "nation": "英国",
+    "hull": "战列",
+    "quote": "贵安，指挥官阁下。妾身愿化作您手中的剑戟，于战场之上纵横驰骋。",
+    "source": "wsg_line_203_Get"
+  },
+  {
+    "id": "wsg_DukeofYork",
+    "name": "约克公爵",
+    "nation": "英国",
+    "hull": "战列",
+    "quote": "强敌当前，无畏不惧。果敢忠义，无愧上帝。英国皇家海军约克公爵，以神与君主之名起誓：此剑为正义而战，此身为弱者抵挡烈焰，此生为贯彻您的意志！",
+    "source": "wsg_line_205_Get"
+  },
+  {
+    "id": "wsg_NorthCarolina",
+    "name": "北卡罗来纳",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "北卡罗来纳号向您报告！新的时代已经来临了吗？看来无论对于我，还是司令官，都将会是一场不小的考验。一起加油吧！",
+    "source": "wsg_line_206_Get"
+  },
+  {
+    "id": "wsg_SouthDakota",
+    "name": "南达科他(BB-57)",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "呜……在小黑屋呆了好久，南达科他终于看到司令官您了，让我们迎着风前进…（哈欠）啊，稍微有点困呢…不，请不用担心我（打呼噜）",
+    "source": "wsg_line_207_Get"
+  },
+  {
+    "id": "wsg_Massachusetts",
+    "name": "马萨诸塞",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "昆西造船厂怎么这么慢才送来我的舰装，真是耽误时间…算了，不为难那些人了，算是我的宽宏大量。马萨诸塞号，南达科他级战列舰，我那个笨笨的姐姐没给你添麻烦吧？希望您有好好对她。",
+    "source": "wsg_line_208_Get"
+  },
+  {
+    "id": "wsg_Missouri",
+    "name": "密苏里",
+    "nation": "美国",
+    "hull": "导战",
+    "quote": "协议书已就位，现在就去战场上让敌人签字吧。司令官？您的话…准备好发言稿即可。",
+    "source": "wsg_line_209_Get"
+  },
+  {
+    "id": "wsg_Iowa",
+    "name": "衣阿华",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "重新服役真是意外，这次不会再军费不足了吧？…啊，您就是司令官，刚刚失礼了，我是战列舰衣阿华，奉命再次回到前线。有没有为我准备特别的礼物呢？…开玩笑的，一起加油吧！",
+    "source": "wsg_line_210_Get"
+  },
+  {
+    "id": "wsg_CaioDuilio",
+    "name": "卡约·杜伊里奥",
+    "nation": "意大利",
+    "hull": "战列",
+    "quote": "卡约·杜伊里奥，加入您的港区。司令官大人…那个，我有哪里很奇怪吗？您的眼神……",
+    "source": "wsg_line_211_Get"
+  },
+  {
+    "id": "wsg_Littorio",
+    "name": "利托里奥",
+    "nation": "意大利",
+    "hull": "战列",
+    "quote": "I国海军所属，利托里奥。请问，维内托是在这任职吗？真稀奇，那个心高气傲的家伙竟然会窝在这种小地方。不要误会，我没有在贬低你的领地，这只是客观的评价。",
+    "source": "wsg_line_212_Get"
+  },
+  {
+    "id": "wsg_Roma",
+    "name": "罗马",
+    "nation": "意大利",
+    "hull": "战列",
+    "quote": "我就是维内托级三号舰罗马！我与姐姐的威名，想必您已经知晓。那还等什么呢？从今天起，这个港区的一切，我都接手了，包括你，长官。",
+    "source": "wsg_line_213_Get"
+  },
+  {
+    "id": "wsg_SovetskySoyuz",
+    "name": "苏联",
+    "nation": "苏联",
+    "hull": "战列",
+    "quote": "指挥官同志，我是苏联号战列舰，多余的客套就不必了，召集大家，我们赶紧讨论作战计划。",
+    "source": "wsg_line_214_Get"
+  },
+  {
+    "id": "wsg_ImperatritsaMariya",
+    "name": "玛丽亚皇后",
+    "nation": "苏联",
+    "hull": "战列",
+    "quote": "极北的北风吹来胜利的低语，准备好一起迎接荣耀了吗？",
+    "source": "wsg_line_215_Get"
+  },
+  {
+    "id": "wsg_Dunkerque",
+    "name": "敦刻尔克",
+    "nation": "法国",
+    "hull": "战列",
+    "quote": "伟大的将军，敦刻尔克向您致敬。自此时起，以此地为见证，我将永远忠诚与您，为您献上生命。",
+    "source": "wsg_line_216_Get"
+  },
+  {
+    "id": "wsg_Strasbourg",
+    "name": "斯特拉斯堡",
+    "nation": "法国",
+    "hull": "战列",
+    "quote": "您拥有坚定的意志，正是我所寻找的人。斯特拉斯堡，在此恳求您：为了拯救这个战火纷飞的时代，请您助我一臂之力。",
+    "source": "wsg_line_217_Get"
+  },
+  {
+    "id": "wsg_GustavV",
+    "name": "古斯塔夫五世",
+    "nation": "其他",
+    "hull": "重炮",
+    "quote": "Sv国皇家海军古斯塔夫五世向您问安，虽说不如战列舰那般拥有强大的火力，但任何敌人只要敢踏入我所在的海域，都将为其的无礼付出代价。",
+    "source": "wsg_line_218_Get"
+  },
+  {
+    "id": "wsg_Zuikaku",
+    "name": "瑞鹤",
+    "nation": "日本",
+    "hull": "航母",
+    "quote": "真想快点到来啊，出场的机会！五航战——瑞鹤！作为最新锐的空母，不好好的大展身手怎么行！",
+    "source": "wsg_line_219_Get"
+  },
+  {
+    "id": "wsg_Shoukaku",
+    "name": "翔鹤",
+    "nation": "日本",
+    "hull": "航母",
+    "quote": "五航战——翔鹤。啊啦？这位就是提督吗？希望能在各种地方都帮上您。最新锐的空母，怎么能够被这些问题所难倒~",
+    "source": "wsg_line_220_Get"
+  },
+  {
+    "id": "wsg_Hiryuu",
+    "name": "飞龙",
+    "nation": "日本",
+    "hull": "航母",
+    "quote": "二航战——飞龙，参见提督。这片天空，绝不会让其被侵犯。",
+    "source": "wsg_line_221_Get"
+  },
+  {
+    "id": "wsg_Souryuu",
+    "name": "苍龙",
+    "nation": "日本",
+    "hull": "航母",
+    "quote": "啊，你好呀，提督。无尽的大海等待着我们去探索。二航战——苍龙…嗯，就这样吧。",
+    "source": "wsg_line_222_Get"
+  },
+  {
+    "id": "wsg_Shinano",
+    "name": "信浓",
+    "nation": "日本",
+    "hull": "装母",
+    "quote": "这段时间的经历真是一波三折，不过一切都已尘埃落定。此刻，正是新时代的开端。装甲航母——信浓，将胜利紧握于吾等手中。",
+    "source": "wsg_line_223_Get"
+  },
+  {
+    "id": "wsg_Formidable",
+    "name": "可畏",
+    "nation": "英国",
+    "hull": "装母",
+    "quote": "还有谁要来尝尝本姑娘的箭矢吗？还有吗？…好了，指挥官，那些垃圾应该不敢来打扰我们了。自我介绍是吗？可畏，装甲航空母舰。至于其它的…以后日子还很长，我可以慢慢说给您听。",
+    "source": "wsg_line_224_Get"
+  },
+  {
+    "id": "wsg_Wasp",
+    "name": "黄蜂(CV-7)",
+    "nation": "美国",
+    "hull": "航母",
+    "quote": "U国海军所属，黄蜂级航空母舰一号舰黄蜂号，盟友现在需要我们，司令官，请迅速让我前去支援吧！",
+    "source": "wsg_line_225_Get"
+  },
+  {
+    "id": "wsg_Essex",
+    "name": "埃塞克斯",
+    "nation": "美国",
+    "hull": "航母",
+    "quote": "埃，埃塞克斯已经准备就绪……（只等您的命令了！指挥官大人，让我们夺回合众国失去的荣耀吧！）",
+    "source": "wsg_line_226_Get"
+  },
+  {
+    "id": "wsg_Hiyou",
+    "name": "飞鹰",
+    "nation": "日本",
+    "hull": "轻母",
+    "quote": "飞鹰型一号舰，飞鹰号航空母舰来也。经历了那么多次图纸改装和故障，总算可以到战场上大显身手了。",
+    "source": "wsg_line_227_Get"
+  },
+  {
+    "id": "wsg_Junyou",
+    "name": "隼鹰",
+    "nation": "日本",
+    "hull": "轻母",
+    "quote": "隼鹰号航母前来支援，提督可要按照战术行事，不要乱来哦~",
+    "source": "wsg_line_228_Get"
+  },
+  {
+    "id": "wsg_Houshou",
+    "name": "凤翔",
+    "nation": "日本",
+    "hull": "轻母",
+    "quote": "您就是这里的提督吗？凤翔，向您报到。小女子不才，还望您多多见谅。",
+    "source": "wsg_line_229_Get"
+  },
+  {
+    "id": "wsg_Hermes",
+    "name": "竞技神",
+    "nation": "英国",
+    "hull": "轻母",
+    "quote": "您好，我名为竞技神，是英国皇家海军的航空母舰，请问有什么可以帮到您的吗？",
+    "source": "wsg_line_230_Get"
+  },
+  {
+    "id": "wsg_Randolph",
+    "name": "伦道夫",
+    "nation": "美国",
+    "hull": "航母",
+    "quote": "司令官您好，我是伦道夫，听大姐说这里有仗可打所以我就来了，希望您不会让我失望。",
+    "source": "wsg_line_231_Get"
+  },
+  {
+    "id": "wsg_Bearn",
+    "name": "贝亚恩",
+    "nation": "法国",
+    "hull": "航母",
+    "quote": "自甘堕落的人，就由我代替上帝来惩罚她们。贝亚恩号航空母舰，下一发子弹，LN.401——将军，您想要让我赠予谁呢？",
+    "source": "wsg_line_232_Get"
+  },
+  {
+    "id": "wsg_Mogami",
+    "name": "最上",
+    "nation": "日本",
+    "hull": "航巡",
+    "quote": "最上级，首舰最上是也。哼哼，最上的原味联装炮弹，谁要尝一尝呢？",
+    "source": "wsg_line_233_Get"
+  },
+  {
+    "id": "wsg_Mikuma",
+    "name": "三隈",
+    "nation": "日本",
+    "hull": "重巡",
+    "quote": "重巡洋舰三隈登场！快快抓紧时间，时间可是很宝贵的哦！",
+    "source": "wsg_line_234_Get"
+  },
+  {
+    "id": "wsg_Suzuya",
+    "name": "铃谷",
+    "nation": "日本",
+    "hull": "重巡",
+    "quote": "人家是铃谷哟~！嘻嘻嘻，快点完成工作就能去玩了。",
+    "source": "wsg_line_235_Get"
+  },
+  {
+    "id": "wsg_Kumano",
+    "name": "熊野",
+    "nation": "日本",
+    "hull": "重巡",
+    "quote": "最上级重巡洋舰，熊野在此！任何工作都会全力完成！",
+    "source": "wsg_line_236_Get"
+  },
+  {
+    "id": "wsg_Suffolk",
+    "name": "萨福克",
+    "nation": "英国",
+    "hull": "重巡",
+    "quote": "重巡洋舰萨福克号向您致敬。只要有我在，没人能逃过我的眼睛。",
+    "source": "wsg_line_237_Get"
+  },
+  {
+    "id": "wsg_York",
+    "name": "约克",
+    "nation": "英国",
+    "hull": "重巡",
+    "quote": "重巡洋舰约克级一号舰，约克，向您问好！去拯救受困的人们吧！",
+    "source": "wsg_line_238_Get"
+  },
+  {
+    "id": "wsg_Exeter",
+    "name": "埃克赛特",
+    "nation": "英国",
+    "hull": "重巡",
+    "quote": "日安，指挥官阁下，我是约克级重巡洋舰二号舰，埃克赛特号，请让我为您贡献我的绵薄之力，去保护那些受困的人。",
+    "source": "wsg_line_239_Get"
+  },
+  {
+    "id": "wsg_SanFrancisco",
+    "name": "旧金山",
+    "nation": "美国",
+    "hull": "重巡",
+    "quote": "天气不错，适合远航作战。司令官您好，我是新奥尔良级五号舰旧金山号。不知道您对姐妹们的表现是否满意？请放心，我会带领大家走向胜利。",
+    "source": "wsg_line_240_Get"
+  },
+  {
+    "id": "wsg_Baltimore",
+    "name": "巴尔的摩",
+    "nation": "美国",
+    "hull": "重巡",
+    "quote": "为了自由的使命奏响战歌吧各位，无需再隐忍下去，是时候释放我们的愤怒了。巴尔的摩号重巡洋舰来了，弱小的敌人们，为自己当初的无知付出代价吧！",
+    "source": "wsg_line_241_Get"
+  },
+  {
+    "id": "wsg_Card",
+    "name": "卡德",
+    "nation": "美国",
+    "hull": "轻母",
+    "quote": "司令官好，听说您碰到了一些来自水下的麻烦？请放心，很快就没有了。",
+    "source": "wsg_line_242_Get"
+  },
+  {
+    "id": "wsg_DesMoines",
+    "name": "德梅因",
+    "nation": "美国",
+    "hull": "重巡",
+    "quote": "破坏和平的家伙应该已经想到会有今天了吧~虽然制造这身装备花了很长时间，不过mark16型8英寸速射炮绝对不会让您失望的。谁要来试试？战列舰也可以哦~！",
+    "source": "wsg_line_243_Get"
+  },
+  {
+    "id": "wsg_Soobrazitel",
+    "name": "灵敏",
+    "nation": "苏联",
+    "hull": "驱逐",
+    "quote": "我是舰队最优秀的侦察兵灵敏，再危险的地方都有自信能够全身而退。",
+    "source": "wsg_line_244_Get"
+  },
+  {
+    "id": "wsg_Zara",
+    "name": "扎拉",
+    "nation": "意大利",
+    "hull": "重巡",
+    "quote": "结束了吗？还没有结束吧。向敌人与盟友展现我等的威名，就在此时，就在此地。",
+    "source": "wsg_line_245_Get"
+  },
+  {
+    "id": "wsg_Algerie",
+    "name": "阿尔及利亚",
+    "nation": "法国",
+    "hull": "重巡",
+    "quote": "承蒙关照，将军。我是阿尔及利亚号重巡洋舰，现担任第一巡洋舰支队的旗舰，希望我们之间可以合作愉快。",
+    "source": "wsg_line_246_Get"
+  },
+  {
+    "id": "wsg_Katori",
+    "name": "香取",
+    "nation": "日本",
+    "hull": "轻巡",
+    "quote": "J国海军巡洋舰香取，很高兴来到您的港区，接下来就请让我与您一同制定训练任务吧。",
+    "source": "wsg_line_247_Get"
+  },
+  {
+    "id": "wsg_Ooyodo",
+    "name": "大淀",
+    "nation": "日本",
+    "hull": "航巡",
+    "quote": "轻巡洋舰，大淀——今日起在您的港区就任。港区的大小事务都请放心交给我吧。",
+    "source": "wsg_line_248_Get"
+  },
+  {
+    "id": "wsg_Leipzig",
+    "name": "莱比锡",
+    "nation": "德国",
+    "hull": "轻巡",
+    "quote": "轻巡洋舰莱比锡号登场。为了大家的未来…还有下个月的薪水而战~",
+    "source": "wsg_line_249_Get"
+  },
+  {
+    "id": "wsg_Worcester",
+    "name": "伍斯特",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "为了迎合现在的潮流，换了一身衣服才来…不会晚了吧？我是伍斯特号巡洋舰，我可爱吗？…嘿嘿，司令官，记住一句话：可爱的人，往往会带来死亡。",
+    "source": "wsg_line_250_Get"
+  },
+  {
+    "id": "wsg_Oakland",
+    "name": "奥克兰",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "亚特兰大级五号舰奥克兰号向您……空中又有讨厌的声音了，司令官请稍等，让我先把这些蚊子消灭掉，您也不想有人打扰我们这浪漫的会面吧。",
+    "source": "wsg_line_251_Get"
+  },
+  {
+    "id": "wsg_Cleveland",
+    "name": "克利夫兰",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "让人好等呀，司令官。我是CL-55，克利夫兰。我会成为航母编队的保护伞，并且不会放弃任何胜利的机会。不过首先——请授予我指挥权，把一切都放心地交给我吧。",
+    "source": "wsg_line_252_Get"
+  },
+  {
+    "id": "wsg_YingSwei",
+    "name": "应瑞",
+    "nation": "中国",
+    "hull": "轻巡",
+    "quote": "您好，我是应瑞号轻巡洋舰。请不要太在意肇和那个熊孩子……",
+    "source": "wsg_line_253_Get"
+  },
+  {
+    "id": "wsg_ChaoHo",
+    "name": "肇和",
+    "nation": "中国",
+    "hull": "轻巡",
+    "quote": "哈哈哈，本大爷就是肇和了！以后我就是你舰队的旗舰了！",
+    "source": "wsg_line_254_Get"
+  },
+  {
+    "id": "wsg_Caroline",
+    "name": "加罗林",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "这回是需要我上一线还是帮助指挥？放心，这两方面我都很有经验。",
+    "source": "wsg_line_255_Get"
+  },
+  {
+    "id": "wsg_Blake",
+    "name": "布莱克",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "只要您的目标是攘除邪恶之徒，我——布莱克，将永远为您效劳。",
+    "source": "wsg_line_256_Get"
+  },
+  {
+    "id": "wsg_Albion",
+    "name": "阿尔比翁",
+    "nation": "英国",
+    "hull": "轻母",
+    "quote": "在全新的时代，继承皇家海军的荣光。",
+    "source": "wsg_line_257_Get"
+  },
+  {
+    "id": "wsg_Takanami",
+    "name": "高波",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "哎呀，怎么聚光灯又集中在我身上了，这次应该不会再有炮弹飞过来了吧？",
+    "source": "wsg_line_258_Get"
+  },
+  {
+    "id": "wsg_Thonburi",
+    "name": "吞武里",
+    "nation": "其他",
+    "hull": "重炮",
+    "quote": "亚洲第二大舰队——T国皇家海军主力舰吞武里来支援弱小的提督了，嘿嘿嘿，让我们去征服不肯听话的敌人吧！",
+    "source": "wsg_line_259_Get"
+  },
+  {
+    "id": "wsg_Mutsuki",
+    "name": "睦月",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "提督…那个…我是睦月…今后就拜托您了。",
+    "source": "wsg_line_260_Get"
+  },
+  {
+    "id": "wsg_Shiratsuyu",
+    "name": "白露",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "白露级驱逐舰首舰——白露！多余的话就省略了，我可记不住那些长篇大论。",
+    "source": "wsg_line_261_Get"
+  },
+  {
+    "id": "wsg_Shigure",
+    "name": "时雨",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "唔……我这是跑到哪里来了？我吗？我是白露型驱逐舰二番舰——时雨。啊……不用太在意，我只不过是一介迷途的驱逐舰罢了。",
+    "source": "wsg_line_262_Get"
+  },
+  {
+    "id": "wsg_Murasame",
+    "name": "村雨",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "唔噗噗——发现了非常可靠的提督大人。白露级驱逐舰三番舰——村雨，就这样子加入您的港区啦~接下来和您相处的日子~村雨很期待哦~",
+    "source": "wsg_line_263_Get"
+  },
+  {
+    "id": "wsg_Yuudachi",
+    "name": "夕立",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "白露级驱逐舰四番舰——夕立~您一直在等着我吗？嘿嘿，如愿以偿的心情是不是非常激昂呢~这份心情，我也是一样哦~请多指教，提督君！",
+    "source": "wsg_line_264_Get"
+  },
+  {
+    "id": "wsg_Arashi",
+    "name": "岚",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "咦？是这里么？岚号完成反潜任务归队了！总觉得走错了…",
+    "source": "wsg_line_265_Get"
+  },
+  {
+    "id": "wsg_Hatsunatsu",
+    "name": "初夏",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "您好，提督大人。好神奇呀，数不清的红绳，最终都汇聚到了您身上。看来，您的故事一定很精彩。不对，跑题了。我是初夏，请您多多指教。",
+    "source": "wsg_line_266_Get"
+  },
+  {
+    "id": "wsg_Shimakaze",
+    "name": "岛风(岛风型驱逐舰)",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "岛风号来咯！提督提督，快带我去见见港区的姐妹们吧，已经等不及啦！",
+    "source": "wsg_line_267_Get"
+  },
+  {
+    "id": "wsg_Minekaze",
+    "name": "峰风",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "峰风级驱逐舰首舰，峰风…对不起，我还不是很熟悉这些装备。请…请多指教！",
+    "source": "wsg_line_268_Get"
+  },
+  {
+    "id": "wsg_Z17",
+    "name": "Z17",
+    "nation": "德国",
+    "hull": "驱逐",
+    "quote": "长官好，这里是Z17，我可和姐姐们有很大的不同哦~不仅是舰装方面——啊！头上的可不是帽子……请认真听人说话啦！",
+    "alias": "迪特琳德",
+    "source": "wsg_line_269_Get"
+  },
+  {
+    "id": "wsg_Z18",
+    "name": "Z18",
+    "nation": "德国",
+    "hull": "驱逐",
+    "quote": "长官~Z18向您报道！我可是很强的，要不要现在就去演习场试试？相信我，一切问题都会迎刃而解的~",
+    "alias": "汉娜",
+    "source": "wsg_line_270_Get"
+  },
+  {
+    "id": "wsg_Vampire",
+    "name": "吸血鬼",
+    "nation": "其他",
+    "hull": "驱逐",
+    "quote": "英属A国海军V级驱逐舰吸血鬼号，有谁需要治疗，嘻嘻，让我先来验验血吧~",
+    "source": "wsg_line_271_Get"
+  },
+  {
+    "id": "wsg_Haida",
+    "name": "海达人",
+    "nation": "其他",
+    "hull": "驱逐",
+    "quote": "CA国部落级驱逐舰海达人号狩猎归来，嘿~有谁能和我说说获胜后的战利品要如何分配吗？",
+    "source": "wsg_line_272_Get"
+  },
+  {
+    "id": "wsg_Selfridges",
+    "name": "塞尔弗里奇",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "呼，和平的感觉真好~我可不想再被鱼雷给偷袭了…到时间了！——赛尔弗里吉号，定时海况汇报：一切正常，保持当前队列继续航行。",
+    "source": "wsg_line_273_Get"
+  },
+  {
+    "id": "wsg_X1",
+    "name": "X1",
+    "nation": "英国",
+    "hull": "炮潜",
+    "quote": "呼，久违的透气时间！再加上这身伪装，应该没人能认出我来了吧？咦？您看上去很眼熟…这不是指挥官大人嘛！X-1！向您报道！",
+    "source": "wsg_line_274_Get"
+  },
+  {
+    "id": "wsg_Converse",
+    "name": "康弗斯",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "“小海狸”中队所属，康弗斯。也可以称呼我为“DD-509”。名字不过是代号，请您随意。",
+    "source": "wsg_line_275_Get"
+  },
+  {
+    "id": "wsg_Dyson",
+    "name": "戴森",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "“小海狸”中队所属DD-572，戴森登场~指挥官大人！和我一起，把那些笨蛋敌人全部打飞吧！",
+    "source": "wsg_line_276_Get"
+  },
+  {
+    "id": "wsg_Claxton",
+    "name": "克拉克斯顿",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "您好~指挥官大人。今天起我就是您的人了，诶？有哪里不对吗？啊，自我介绍！“小海狸”中队所属DD-571，克拉克斯顿~您为什么红着脸呢？",
+    "source": "wsg_line_277_Get"
+  },
+  {
+    "id": "wsg_Hoel",
+    "name": "霍埃尔",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "司令官贵安。塔菲三号护航编队的霍埃尔向您报道，嗯，我也是弗莱彻级的一员啦，看样子您已经习惯了，嘻嘻~",
+    "source": "wsg_line_278_Get"
+  },
+  {
+    "id": "wsg_SamuelBRoberts",
+    "name": "塞缪尔·B·罗伯茨",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "塔菲三号编队所属，巴特勒级护航驱逐舰塞缪尔·罗伯茨，虽说力量微小，但也希望能够帮上大家，请多多指教。",
+    "alias": "塞缪尔·罗伯茨",
+    "source": "wsg_line_279_Get"
+  },
+  {
+    "id": "wsg_Johnston",
+    "name": "约翰斯顿",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "我是约翰斯顿，你应该见过我不少姐妹啦，不过我可不同，我是来自强大的塔菲三号编队哦！请期待我的表现吧。",
+    "source": "wsg_line_280_Get"
+  },
+  {
+    "id": "wsg_Gremyashchiy",
+    "name": "雷鸣",
+    "nation": "苏联",
+    "hull": "驱逐",
+    "quote": "用暴怒的轰雷给予敌人无情的打击，光荣的近卫军——雷鸣。向同志致敬！",
+    "source": "wsg_line_281_Get"
+  },
+  {
+    "id": "wsg_U120",
+    "name": "潜甲",
+    "nation": "中国",
+    "hull": "潜艇",
+    "quote": "非常高兴能成为港区的一员！我会好好表现的！糟了，还没自我介绍——我是巧心！差点就忘了礼数，真不应该……",
+    "alias": "巧言",
+    "source": "wsg_line_282_Get"
+  },
+  {
+    "id": "wsg_U121",
+    "name": "潜乙",
+    "nation": "中国",
+    "hull": "潜艇",
+    "quote": "嚯，这阵仗还真不小呐。那么，今天的首个幸运儿会是谁呢？哎，别着急，人人都有份。对了，我叫巧言！去阎王那报到的时候别忘了说是谁好心送了你一程～",
+    "alias": "巧心",
+    "source": "wsg_line_283_Get"
+  },
+  {
+    "id": "wsg_oldBlucher",
+    "name": "布吕歇尔(装甲巡洋舰)",
+    "nation": "德国",
+    "hull": "重巡",
+    "quote": "我是装甲巡洋舰布吕歇尔号！很好，有您这么优秀的长官在，我非常期待日后的战斗。不，是迫不及待想要上场了！",
+    "source": "wsg_line_284_Get"
+  },
+  {
+    "id": "wsg_Project85",
+    "name": "85工程",
+    "nation": "苏联",
+    "hull": "航母",
+    "quote": "继往开来，一起驶向星辰大海。",
+    "alias": "第聂伯罗彼得罗夫斯克",
+    "source": "wsg_line_285_Get"
+  },
+  {
+    "id": "wsg_BcIndomitable",
+    "name": "不挠(战列巡洋舰)",
+    "nation": "英国",
+    "hull": "战巡",
+    "quote": "作为新时代的引路人，我可还没准备退居二线！",
+    "source": "wsg_line_286_Get"
+  },
+  {
+    "id": "wsg_Yingtan",
+    "name": "鹰潭",
+    "nation": "中国",
+    "hull": "防驱",
+    "quote": "鹰潭，前来报到。请放心地为我指派任务。",
+    "source": "wsg_line_287_Get"
+  },
+  {
+    "id": "wsg_U552",
+    "name": "U-552",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "您有与魔鬼同行的勇气吗？很好，够爽快。接下来的旅途，一定非常有意思。",
+    "source": "wsg_line_288_Get"
+  },
+  {
+    "id": "wsg_U81",
+    "name": "U-81",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "（咕噜咕噜）...我是U-81哦。关键时候还得靠我呢...对吧？",
+    "source": "wsg_line_289_Get"
+  },
+  {
+    "id": "wsg_U96",
+    "name": "U-96",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "U-96报告，“前进狼群”已整装待发！长官，这次需要追击哪个猎物？请下令吧。",
+    "source": "wsg_line_290_Get"
+  },
+  {
+    "id": "wsg_U2540",
+    "name": "U-2540",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "真正的潜艇，U-2540报道。是时候让敌人见识一下名副其实的海狼了。",
+    "source": "wsg_line_291_Get"
+  },
+  {
+    "id": "wsg_U156",
+    "name": "U-156",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "长官，你有看到拉科尼亚号的人们吗？如果可以的话……在战斗结束的这一个黎明，让我们和那些无辜的人一起返航吧。",
+    "source": "wsg_line_292_Get"
+  },
+  {
+    "id": "wsg_U1206",
+    "name": "U-1206",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "一切准备就绪，U-1206整装待发，让我们出击吧！",
+    "source": "wsg_line_293_Get"
+  },
+  {
+    "id": "wsg_Tang",
+    "name": "刺尾鱼",
+    "nation": "美国",
+    "hull": "潜艇",
+    "quote": "刺尾鱼号登场，敌人要开始感慨自己的不幸了。",
+    "source": "wsg_line_294_Get"
+  },
+  {
+    "id": "wsg_S56",
+    "name": "S-56",
+    "nation": "苏联",
+    "hull": "潜艇",
+    "quote": "命令已收到，同志，这里就交给我吧。",
+    "source": "wsg_line_295_Get"
+  },
+  {
+    "id": "wsg_BelleauWood",
+    "name": "贝劳伍德",
+    "nation": "美国",
+    "hull": "轻母",
+    "quote": "我是贝劳伍德，独立级轻型航空母舰的一员。听说您需要战斗人员，所以我来了。希望还不算太晚。",
+    "source": "wsg_line_296_Get"
+  },
+  {
+    "id": "wsg_GeorgiosAverof",
+    "name": "乔治·埃夫洛夫",
+    "nation": "其他",
+    "hull": "重巡",
+    "quote": "看来这次又遇到了一位好心人，感谢您的付出，将军。奥林匹克的圣火依然在熊熊燃烧，我还能继续战斗。对了，爱丽呢？如果有她在的话，我会安心许多…无论是自称飞鸿的，还是自称欧根亲王的那个。",
+    "source": "wsg_line_297_Get"
+  },
+  {
+    "id": "wsg_Sukhbaatar",
+    "name": "苏赫巴托尔",
+    "nation": "其他",
+    "hull": "补给",
+    "quote": "见识下我的厉害吧！哈哈！",
+    "source": "wsg_line_298_Get"
+  },
+  {
+    "id": "wsg_JeanBart",
+    "name": "让巴尔",
+    "nation": "法国",
+    "hull": "导战",
+    "quote": "我们早就见过了，不是吗？虽然已经过去许久，但此时相见亦不失为一件幸运的事。",
+    "source": "wsg_line_299_Get"
+  },
+  {
+    "id": "wsg_Malta",
+    "name": "马耳他",
+    "nation": "英国",
+    "hull": "航母",
+    "quote": "真可笑，只有小孩子会被人海战术吓到。在我马耳他面前，再多的人也不够看！",
+    "source": "wsg_line_300_Get"
+  },
+  {
+    "id": "wsg_Mahan",
+    "name": "马汉",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "我是DD-364马汉号。无尽的大海中蕴含着无尽的梦想！守护大海的职责就交给我吧！",
+    "source": "wsg_line_301_Get"
+  },
+  {
+    "id": "wsg_StLouis",
+    "name": "圣路易斯",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "U国布鲁克林级八号舰圣路易斯前来报到，我可不会比姐姐们弱小，司令官就请看好吧。",
+    "source": "wsg_line_302_Get"
+  },
+  {
+    "id": "wsg_Odin",
+    "name": "奥丁",
+    "nation": "其他",
+    "hull": "补给",
+    "quote": "北欧最强之盾，冰岛海军的骄傲，奥丁号闪亮登场！为鳕鱼而战！",
+    "source": "wsg_line_303_Get"
+  },
+  {
+    "id": "wsg_JeannedArc",
+    "name": "圣女贞德",
+    "nation": "法国",
+    "hull": "轻巡",
+    "quote": "吾主，请与我一同，让温暖之光洒遍大地，延伸到世界的最尽头。",
+    "source": "wsg_line_304_Get"
+  },
+  {
+    "id": "wsg_KingGeorgeV",
+    "name": "英王乔治五世",
+    "nation": "英国",
+    "hull": "战列",
+    "quote": "太阳终将再次升起，勇士们，吾——乔治五世将与各位共进退！不必多礼，指挥官阁下，吾向您保证：您的付出必将得到回报，就像阳光终会驱散黑夜。",
+    "source": "wsg_line_305_Get"
+  },
+  {
+    "id": "wsg_Barfleur",
+    "name": "巴夫勒尔",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": "E国皇家海军巴夫勒尔小姐驾到，指挥官，就让敌人屈服在我这高平炮的火力之下吧！",
+    "source": "wsg_line_306_Get"
+  },
+  {
+    "id": "wsg_Vestal",
+    "name": "女灶神",
+    "nation": "美国",
+    "hull": "补给",
+    "quote": "女灶神号在此，只要有我在的地方，就不会有人受到伤害！……司令官，请离我远一些，您离我的距离有些太近了。",
+    "source": "wsg_line_307_Get"
+  },
+  {
+    "id": "wsg_Gotland",
+    "name": "哥特兰",
+    "nation": "其他",
+    "hull": "航巡",
+    "quote": "嘘……小声点，别被敌人发现了。我是航空巡洋舰哥特兰啦，指挥官是不是还在追击敌人，嘻嘻，交给我吧，她们跑不掉的。",
+    "source": "wsg_line_308_Get"
+  },
+  {
+    "id": "wsg_Novgorod",
+    "name": "诺夫哥罗德",
+    "nation": "苏联",
+    "hull": "重炮",
+    "quote": "喔嚯嚯，被我诺夫哥罗德优雅的舞姿迷住了吗，真是卑微的灰色庶民。（摔倒）哎唷，不用扶我起来，我没摔跤，这也是舞蹈里的舞步。",
+    "source": "wsg_line_309_Get"
+  },
+  {
+    "id": "wsg_Cushing",
+    "name": "库欣",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "啊！发现目标！库库库库库——欣大王全力开动！哈哈，司令官，有没有被我强大的气场吓一跳呢？只要你我合作无间，就没有什么好怕的了！嘿嘿~",
+    "source": "wsg_line_310_Get"
+  },
+  {
+    "id": "wsg_Guadalcanal",
+    "name": "瓜达卡纳尔",
+    "nation": "美国",
+    "hull": "轻母",
+    "quote": "没想到这么快就见面了，司令官。虽然还没有准备好，但相信在您的港区里，我可以更好地锻炼我自己…啊，忘记说了，卡萨布兰卡级六号舰，瓜达卡纳尔，正式报到！虽然只是一个新人，但是我是不会输给任何前辈们的，Can do！",
+    "source": "wsg_line_311_Get"
+  },
+  {
+    "id": "wsg_Nurnberg",
+    "name": "纽伦堡",
+    "nation": "德国",
+    "hull": "轻巡",
+    "quote": "秩序是和平的先兆，您的体内正蕴育着名为“秩序”的火苗。轻巡洋舰——纽伦堡。我将协助您，让那火苗成长为足以照耀整个世界的“希望之光”。",
+    "source": "wsg_line_312_Get"
+  },
+  {
+    "id": "wsg_Ajax",
+    "name": "阿贾克斯",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "利安得级轻巡洋舰阿贾克斯来也——！无论是商旅还是游客，诸位的安全都会由我来负责，请放心吧！",
+    "source": "wsg_line_313_Get"
+  },
+  {
+    "id": "wsg_GotaLejon",
+    "name": "哥特雄狮",
+    "nation": "其他",
+    "hull": "轻巡",
+    "quote": "生命的诞生与凋零，亡灵也在向我招手！无数灵魂在尖叫，你听到这美丽的哀嚎了吗？哥特雄狮的演奏即将开始，抛开规则的束缚，让我们听听这地狱的歌声。",
+    "source": "wsg_line_314_Get"
+  },
+  {
+    "id": "wsg_Yoizuki",
+    "name": "宵月",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "乙型驱逐舰——宵月。对不起……这个状态战斗起来会有些力不从心，不过我会努力的。希望您能够谅解，提督大人。",
+    "source": "wsg_line_315_Get"
+  },
+  {
+    "id": "wsg_Minsk",
+    "name": "明斯克",
+    "nation": "苏联",
+    "hull": "驱逐",
+    "quote": "我们是海上的骑兵，嘿，全体冲锋前进！同志，你看见明斯克的矫健身姿了吗？",
+    "source": "wsg_line_316_Get"
+  },
+  {
+    "id": "wsg_M2",
+    "name": "M2",
+    "nation": "英国",
+    "hull": "炮潜",
+    "quote": "当当当当~！重炮潜艇M2华丽登场！指挥官，鱼鱼，我们走！",
+    "source": "wsg_line_317_Get"
+  },
+  {
+    "id": "wsg_Moltke",
+    "name": "毛奇",
+    "nation": "德国",
+    "hull": "战巡",
+    "quote": "G国希佩尔战列巡洋舰分队代旗舰，毛奇，向您致敬。感谢长官对我的信任，这个英明的选择定会让您彪炳史册。",
+    "source": "wsg_line_318_Get"
+  },
+  {
+    "id": "wsg_Indomitable",
+    "name": "不挠(装甲航母)",
+    "nation": "英国",
+    "hull": "装母",
+    "quote": "贵安。妾身为皇家海军精心研制的装甲航空母舰不挠。不要心急，先让小精灵去看看情况。您嘛，先和我一起喝杯红茶如何？",
+    "source": "wsg_line_319_Get"
+  },
+  {
+    "id": "wsg_Sparviero",
+    "name": "鹞鹰",
+    "nation": "意大利",
+    "hull": "轻母",
+    "quote": "这里是我的后花园，还没建成，想必您看得出来。我是这片海域的奥古斯塔，遇到困难就交给我和……嗯？姐姐呢？又不见了。算啦，我是鹞鹰，希望能帮上您。",
+    "source": "wsg_line_320_Get"
+  },
+  {
+    "id": "wsg_EdgardoFerrati",
+    "name": "费拉迪D",
+    "nation": "意大利",
+    "hull": "战列",
+    "quote": "遵循涅普顿的旨意，我为回应信徒的祈祷而来。向伟大的海神求助的人就是你吗？",
+    "alias": "勒班陀",
+    "source": "wsg_line_321_Get"
+  },
+  {
+    "id": "wsg_Heermann",
+    "name": "希尔曼",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "Aloha~你就是这里的指挥官吗？弗莱彻级DD532——希尔曼，向您报道~有了我的帮助，你的港区一定会变得更加耀眼夺目，就像海平面上初升的朝阳一样~",
+    "source": "wsg_line_322_Get"
+  },
+  {
+    "id": "wsg_Kiev",
+    "name": "基辅",
+    "nation": "苏联",
+    "hull": "驱逐",
+    "quote": "指挥官同志，驱逐舰基辅向您报到（敬礼）。咳咳……不好意思，我，应该没有迟到吧？",
+    "source": "wsg_line_323_Get"
+  },
+  {
+    "id": "wsg_Tuscaloosa",
+    "name": "塔斯卡卢萨",
+    "nation": "美国",
+    "hull": "重巡",
+    "quote": "尊敬的司令官阁下，在下正是担任此次护航任务的新奥尔良级四号舰，塔斯卡卢萨号。有我在，一定不会有任何意外。请放心。",
+    "source": "wsg_line_324_Get"
+  },
+  {
+    "id": "wsg_newLexington",
+    "name": "列克星敦(CV-16)",
+    "nation": "美国",
+    "hull": "航母",
+    "quote": "…指令已确认，从现在开始，将您识别为司令官。埃塞克斯级CV-16，正式入驻您的港区。无论面对怎样的困境，我都不会退缩。因为，“蓝色幽灵”——是不会再次“死亡”的。",
+    "source": "wsg_line_325_Get"
+  },
+  {
+    "id": "wsg_Norfolk",
+    "name": "诺福克(78)",
+    "nation": "英国",
+    "hull": "重巡",
+    "quote": "陌生的环境，陌生的事物，看来要花费不少时间来熟悉这一切呢。嗯……您就是指挥官吧？我是诺福克，希望能帮到您。",
+    "source": "wsg_line_326_Get"
+  },
+  {
+    "id": "wsg_Sterett",
+    "name": "斯特雷特",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "偶尔有不同的声音是一件好事，就像我一样。高速重雷装驱逐舰，斯特雷特。让我们在这片大海上掀起风暴吧！",
+    "source": "wsg_line_327_Get"
+  },
+  {
+    "id": "wsg_Myoukou",
+    "name": "妙高",
+    "nation": "日本",
+    "hull": "重巡",
+    "quote": "第五战队所属，妙高型重巡洋舰一番舰——妙高。您好，您就是掌管这片区域的提督吗？能来到这里，真是我的荣幸。今后的日子，就全仰仗您的照顾了。",
+    "source": "wsg_line_328_Get"
+  },
+  {
+    "id": "wsg_Augusta",
+    "name": "奥古斯塔",
+    "nation": "美国",
+    "hull": "重巡",
+    "quote": "咳咳——司令官，下一次行动的作战会议就要开始了，我们可要快点赶过去才行。嗯？我忘记自我介绍了吗？叫我奥古斯塔就可以啦~！",
+    "source": "wsg_line_329_Get"
+  },
+  {
+    "id": "wsg_Defender",
+    "name": "卫士",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": "嘿！哈！呼！尊敬的指挥官阁下，听说这里有很多奇怪的东西在肆虐？我就是皇家海军的勇者，果敢级三号舰——卫士，奉命前来击退敌人，这里就请交给我好了。",
+    "source": "wsg_line_330_Get"
+  },
+  {
+    "id": "wsg_Incomparable",
+    "name": "无比",
+    "nation": "英国",
+    "hull": "战巡",
+    "quote": "无与伦比的速度，无可比拟的火力，还有精美绝伦的线条。日不落帝国海军的战舰，在海洋上永远是最强的。无论过去，现在，还是未来。",
+    "source": "wsg_line_331_Get"
+  },
+  {
+    "id": "wsg_Shinyou",
+    "name": "神鹰",
+    "nation": "日本",
+    "hull": "轻母",
+    "quote": "呣，这边的海域也不太平呀。提督大人，有必要来一次大扫除了。轻型航空母舰——神鹰，让我们把海里的“铁罐头”们清理一番吧。",
+    "source": "wsg_line_332_Get"
+  },
+  {
+    "id": "wsg_DeGrasse",
+    "name": "德格拉斯",
+    "nation": "法国",
+    "hull": "轻巡",
+    "quote": "终于，终于等到您了，我的将军…我至今仍旧记得曾经的誓言。即便身陷囹圄，也绝不能屈服于邪恶。德格拉斯。这是我的名字，希望我没有让这光荣的称号蒙羞。",
+    "source": "wsg_line_333_Get"
+  },
+  {
+    "id": "wsg_Neustrashimy",
+    "name": "不惧(驱逐舰)",
+    "nation": "苏联",
+    "hull": "驱逐",
+    "quote": "向您致敬，同志~我是从41型工程中脱颖而出的新一代驱逐舰——不惧。让我们高举胜利的旗帜，团结一心，共渡难关~",
+    "source": "wsg_line_334_Get"
+  },
+  {
+    "id": "wsg_Volta",
+    "name": "伏尔塔",
+    "nation": "法国",
+    "hull": "驱逐",
+    "quote": "莫加多尔级超级驱逐舰2号舰，伏尔塔。听说有人想把地中海当成自己的内海？先问问看我手中的138毫米双联炮同不同意！",
+    "source": "wsg_line_335_Get"
+  },
+  {
+    "id": "wsg_Take",
+    "name": "竹",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "松型驱逐舰二番舰——竹，参上！等等，人家可不是杂鱼。吾主！作为一方之主，您的话也太刻薄了点吧！",
+    "source": "wsg_line_336_Get"
+  },
+  {
+    "id": "wsg_Pompeo",
+    "name": "伟大的庞贝",
+    "nation": "意大利",
+    "hull": "轻巡",
+    "quote": "吾为罗马之后裔，罗马级战列…（轻笑，掩口）轻巡洋舰，名为伟大的庞贝，称我为庞贝即可！请问执政府在何处…可以带我去吗？（伸手）",
+    "source": "wsg_line_337_Get"
+  },
+  {
+    "id": "wsg_Aquila",
+    "name": "天鹰",
+    "nation": "意大利",
+    "hull": "装母",
+    "quote": "我没迟到吧？长官。意大利海军所属，曾名为罗马…嘻嘻，那边的姐妹不用紧张，我现在名为天鹰，即将成为您舰队的中坚力量，不知道您是否看到过我妹妹？就是那位自称奥古斯塔的小家伙。",
+    "source": "wsg_line_338_Get"
+  },
+  {
+    "id": "wsg_Impero",
+    "name": "帝国",
+    "nation": "意大利",
+    "hull": "航母",
+    "quote": "维内托级四号舰——帝国~作为维内托级最小的妹妹，在各个方面上都要不输给姐姐们才行。话虽这么说，但总感觉很麻烦。抱歉~刚才的话，您能当做没听见吗？",
+    "source": "wsg_line_339_Get"
+  },
+  {
+    "id": "wsg_Bolzano",
+    "name": "波尔扎诺",
+    "nation": "意大利",
+    "hull": "航巡",
+    "quote": "I国海军，波尔扎诺前来觐见。我身负阿尔卑斯山巅的罗马荣光，以吾之名起誓，必将这光芒传播至世界的每一个角落。",
+    "source": "wsg_line_340_Get"
+  },
+  {
+    "id": "wsg_Dragon",
+    "name": "龙骑兵",
+    "nation": "其他",
+    "hull": "轻巡",
+    "quote": "请记住，我是波兰（着重）海军轻巡洋舰龙骑兵，只要一息尚存，信仰是永不灭亡的。",
+    "source": "wsg_line_341_Get"
+  },
+  {
+    "id": "wsg_KangWon",
+    "name": "江原",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "这身衣服好看吗？我名为江原号，身躯虽小，但我会为你带来胜利。",
+    "source": "wsg_line_342_Get"
+  },
+  {
+    "id": "wsg_Ulsan",
+    "name": "蔚山",
+    "nation": "其他",
+    "hull": "导驱",
+    "quote": "山之侧，海之畔，人来人往，吾国之荣光——我以此地为名，亦来于此地，以蔚山之名宣誓——我必将保护每一位同伴，为和平而战。",
+    "source": "wsg_line_343_Get"
+  },
+  {
+    "id": "wsg_ChungMu",
+    "name": "忠武",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "您、您好，不好意思，我有点怕生，希望我可以帮到您。弗莱彻级驱逐舰，现为韩国海军忠武号，既然继承了先贤名号，我定努力不辱使命。",
+    "source": "wsg_line_344_Get"
+  },
+  {
+    "id": "wsg_Wisconsin",
+    "name": "威斯康星",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "又把我叫回来了？看来休息的日子结束了，就知道你们这群人离不开我…那就在此宣告：我，威斯康星重新回到战场，等候司令官的命令。至于接下来该做什么？要看看我给您写的计划吗？",
+    "source": "wsg_line_345_Get"
+  },
+  {
+    "id": "wsg_Sheffield",
+    "name": "谢菲尔德",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "荣耀的皇家海军H舰队所属——轻巡洋舰，谢菲尔德~非常荣幸能够加入您的麾下。愿胜利的天平庇佑我等，于海上闪耀永恒的光辉。",
+    "source": "wsg_line_346_Get"
+  },
+  {
+    "id": "wsg_Montpelier",
+    "name": "蒙彼利埃",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "啧，还要让人干等多久啊？司令官，别磨磨蹭蹭了！CL-57，蒙彼利埃——是我啦是我。快点回港区去吧，一直站在这里吹海风可不是骑士的作风啊！",
+    "source": "wsg_line_347_Get"
+  },
+  {
+    "id": "wsg_Denver",
+    "name": "丹佛",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "克利夫兰级所属，CL-58——丹佛。向您致以崇高的敬意，司令官。请允许我成为您的骑士，解救身处苦难中的人们。",
+    "source": "wsg_line_348_Get"
+  },
+  {
+    "id": "wsg_Hatsuzuki",
+    "name": "初月",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "哇哦~似乎抽到了上上签呢！您好呀，提督大人。我是秋月型驱逐舰四番舰——初月~看上去，是因缘让我们相遇了呢~嘻嘻~",
+    "source": "wsg_line_349_Get"
+  },
+  {
+    "id": "wsg_Phelps",
+    "name": "菲尔普斯",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "您是在找我？…我是菲尔普斯，波特级驱逐舰，做个朋友吧！…海上风有点大，可以带我回到您的港区吗？",
+    "source": "wsg_line_350_Get"
+  },
+  {
+    "id": "wsg_U1405",
+    "name": "U-1405",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "新型潜艇，U系列1405号。长官您怎么才找到我，太慢了太慢了！来一口过氧化氢加加速吧！…别怕，来，张嘴，啊——",
+    "source": "wsg_line_351_Get"
+  },
+  {
+    "id": "wsg_Moskva",
+    "name": "莫斯科",
+    "nation": "苏联",
+    "hull": "重巡",
+    "quote": "听说这里有很多猎物？没骗我吧？…算了，不管那么多了，同志您好，我叫莫斯科，怎么称呼我是您的权利，不过…我有权先问你一下，猎物…在哪里？",
+    "source": "wsg_line_352_Get"
+  },
+  {
+    "id": "wsg_Sverdlov",
+    "name": "斯维尔德洛夫",
+    "nation": "苏联",
+    "hull": "轻巡",
+    "quote": "斯维尔德洛夫号巡洋舰，响应您的号召，加入您的麾下。同志，请不要吝啬您的命令——既然回到了阔别已久的战场，我自然要好好的表现一番。",
+    "source": "wsg_line_353_Get"
+  },
+  {
+    "id": "wsg_AlbertodiGiussano",
+    "name": "阿尔贝托·迪·朱桑诺",
+    "nation": "意大利",
+    "hull": "轻巡",
+    "quote": "雇佣我的就是您吗？那从今天起，您就是我的主人啦！我的名字是朱桑诺，地中海里令人闻风丧胆的大型驱逐舰猎人，哎？那边是不是有个穿着华丽的小家伙跑了过去？看来，猎物自己送上门了。",
+    "source": "wsg_line_354_Get"
+  },
+  {
+    "id": "wsg_ViribusUnitis",
+    "name": "联合力量",
+    "nation": "其他",
+    "hull": "战列",
+    "quote": "怎么没有置备礼炮？作为余的迎接仪式，这场面未免也太寒酸了。罢了，余就特赦你这次的无礼。在你的脑中好好记下余之威名——“联合力量”。接着，收拾好行装，同余一道巡视余的领地吧。",
+    "source": "wsg_line_355_Get"
+  },
+  {
+    "id": "wsg_Elli",
+    "name": "爱丽",
+    "nation": "其他",
+    "hull": "轻巡",
+    "quote": "应瑞级三号舰，飞鸿！现、现在是希腊的公主…名字…名字你自己看我的资料啦！应瑞姐和肇和姐在哪里？本公主、本公主想她们了……",
+    "source": "wsg_line_356_Get"
+  },
+  {
+    "id": "wsg_Haguro",
+    "name": "羽黑",
+    "nation": "日本",
+    "hull": "重巡",
+    "quote": "我是隶属于佐世保——啊，错了，现在是第五战队……咳咳，我是第五战队所属，重巡洋舰羽黑。我会努力适应新环境的……要努力，不能给姐姐丢人……",
+    "source": "wsg_line_357_Get"
+  },
+  {
+    "id": "wsg_Amatsukaze",
+    "name": "天津风",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "天之意志指引着我来到了这里。我问你，你就是这片区域的领主吗？是嘛，那可节约了我不少时间。深渊的歼灭使——天津风，为你效劳。",
+    "source": "wsg_line_358_Get"
+  },
+  {
+    "id": "wsg_Ro34",
+    "name": "吕-34",
+    "nation": "日本",
+    "hull": "潜艇",
+    "quote": "嗯~~水面上的感觉真不错！哦~是提督！吕33型潜水舰二番舰——吕34，向您报道！请期待我的表现…诶？您为什么要笑啊？",
+    "source": "wsg_line_359_Get"
+  },
+  {
+    "id": "wsg_Tiger",
+    "name": "虎(轻巡洋舰)",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "为我的到来而感到雀跃吧，不起眼的指挥官。毕竟我可是英格兰最后的——喂！不准揉我的头发，王冠会掉下来的！无礼之徒！我要生气了！",
+    "source": "wsg_line_360_Get"
+  },
+  {
+    "id": "wsg_K1",
+    "name": "K1",
+    "nation": "英国",
+    "hull": "潜艇",
+    "quote": "锅炉检查完毕，开始排空蒸汽…啊，您就是我的指挥官对吧？我是K1号潜艇，正在准备下潜…不过您不用担心，我们还可以聊一会儿。",
+    "source": "wsg_line_361_Get"
+  },
+  {
+    "id": "wsg_Constellation",
+    "name": "星座",
+    "nation": "美国",
+    "hull": "战巡",
+    "quote": "本小姐就是列克星敦级二号舰，星座。别露出那种不解的表情，我才是正统的列克星敦二号舰…列克星敦姐姐呢？听说她改装成航空母舰了，快让我看看，一定比之前更美丽了对不对？",
+    "source": "wsg_line_362_Get"
+  },
+  {
+    "id": "wsg_Zhguchiy",
+    "name": "炽热",
+    "nation": "苏联",
+    "hull": "防驱",
+    "quote": "嗯嗯真是有趣，有了这个装备，就算是大型舰也得怕我啦，哈哈。哎唷，疼疼疼，大姐姐我错了……",
+    "source": "wsg_line_363_Get"
+  },
+  {
+    "id": "wsg_Canarias",
+    "name": "加纳里亚斯",
+    "nation": "其他",
+    "hull": "重巡",
+    "quote": "您好~唔……是叫什么来着？指…指挥官？对了，是指挥官~我的名字是加纳里亚斯，让我们一起努力吧！哎……？我……该怎么称呼您？",
+    "source": "wsg_line_364_Get"
+  },
+  {
+    "id": "wsg_MendezNunez",
+    "name": "门德斯·努涅斯",
+    "nation": "其他",
+    "hull": "轻巡",
+    "quote": "我是门德斯·努涅斯，别嫌麻烦，称呼完整是对人该有的基本尊重。那么，请向我汇报您现在的工作进度，对了，港区不会有什么内乱吧？有的话…请允许我保持中立。",
+    "source": "wsg_line_365_Get"
+  },
+  {
+    "id": "wsg_Nautilus",
+    "name": "鹦鹉螺",
+    "nation": "美国",
+    "hull": "潜艇",
+    "quote": "司令官您好，我是鹦鹉螺号潜水艇。战斗侦察是我的使命与职责，无论发生什么，我都会圆满完成任务。",
+    "source": "wsg_line_366_Get"
+  },
+  {
+    "id": "wsg_UlrichvonHutten",
+    "name": "乌尔里希·冯·胡滕",
+    "nation": "德国",
+    "hull": "战列",
+    "quote": "向您问好，长官阁下。感谢您与同僚们在我危急之时伸出援手。为此，献上我——乌尔里希·冯·胡滕，不灭的忠诚。就让我来为您记录——在未来，由您所创造的史诗。",
+    "source": "wsg_line_367_Get"
+  },
+  {
+    "id": "wsg_Seydlitz",
+    "name": "塞德利茨",
+    "nation": "德国",
+    "hull": "战巡",
+    "quote": "不沉战舰——塞德利茨向长官问好并致以诚挚的敬意。您的坚持与不屈我已经看到，接下来，我将为您展现德意志的荣光。",
+    "source": "wsg_line_368_Get"
+  },
+  {
+    "id": "wsg_LordClive",
+    "name": "克莱夫勋爵",
+    "nation": "英国",
+    "hull": "重炮",
+    "quote": "我名为克莱夫勋爵，这个简陋的地方就是港区吗？…行吧，果然是很平民化的建设，皇家海军先来的姐妹们恐怕都已经很习惯了吧？…不用给我特殊的安排，我和大家一样就可以了。",
+    "source": "wsg_line_369_Get"
+  },
+  {
+    "id": "wsg_Illustrious",
+    "name": "光辉",
+    "nation": "英国",
+    "hull": "装母",
+    "quote": "指挥官阁下辛苦了，我是光辉。虽是初次见面，但您的英名我早已知晓，与您共事是我的荣幸。您看…这世间万物，皆可散发自己的光芒，只不过…她们需要一点点催化剂而已。",
+    "source": "wsg_line_370_Get"
+  },
+  {
+    "id": "wsg_Neptune",
+    "name": "海王星",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "我的到来会不会让这里有所改变呢？…算了，不想那么多了…我是海王星，皇家海军自行研制的轻型巡洋舰。您对我似乎抱有不小的期待，很好，我也是。",
+    "source": "wsg_line_371_Get"
+  },
+  {
+    "id": "wsg_Hayaharu",
+    "name": "早春",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "风儿的细语为我指引了方向，通往我真正的归属之地——也就是这里。北风型驱逐舰七番舰，早春。愿港区的大家获得志那都比古神的加护，无论战斗或是日常，都能迎来幸福的结局。",
+    "source": "wsg_line_372_Get"
+  },
+  {
+    "id": "wsg_LeonardoDaVinci",
+    "name": "莱昂纳多·达·芬奇",
+    "nation": "意大利",
+    "hull": "潜艇",
+    "quote": "您好，我是意大利海军少校，名号为莱昂纳多·达·芬奇。接下来我将并入您的舰队，接受您的指挥，希望合作愉快。",
+    "source": "wsg_line_373_Get"
+  },
+  {
+    "id": "wsg_Hancock",
+    "name": "汉考克",
+    "nation": "美国",
+    "hull": "航母",
+    "quote": "请问…现在是什么时间？年？月？日？…我已经记不清这一切了，只有这本宣言陪着我。你是…司令官吗？那就好，看来我没走错。我将我唯一记得的信息交给您——我名叫汉考克。",
+    "source": "wsg_line_374_Get"
+  },
+  {
+    "id": "wsg_SanJacinto",
+    "name": "圣哈辛托",
+    "nation": "美国",
+    "hull": "轻母",
+    "quote": "又要开始新的战斗了吗？第58.3特遣舰队所属，轻型航空母舰——圣哈辛托。司令官，“复仇”的火焰已经燃起，随时听候您的差遣。",
+    "source": "wsg_line_375_Get"
+  },
+  {
+    "id": "wsg_EdgarQuinet",
+    "name": "埃德加·居内",
+    "nation": "法国",
+    "hull": "重巡",
+    "quote": "传奇是什么？不要总用一些小说里常见的代号来形容自己或者他人，现实里任何人都只是平凡的士兵而已。将军您好，我是埃德加·居内，隶属于法国海军，希望我们合作愉快。",
+    "source": "wsg_line_376_Get"
+  },
+  {
+    "id": "wsg_Kiso",
+    "name": "木曾",
+    "nation": "日本",
+    "hull": "雷巡",
+    "quote": "下一个对手是你吗？有意思。在我尽兴之前，你可要好好的坚持住啊。球磨型五番舰，木曾——不要客气，由你先攻吧。",
+    "source": "wsg_line_377_Get"
+  },
+  {
+    "id": "wsg_Split",
+    "name": "斯普利特",
+    "nation": "其他",
+    "hull": "驱逐",
+    "quote": "是啊，暴风雨就要来了……指挥官同志您好，游击队员斯普利特向您报道。",
+    "source": "wsg_line_378_Get"
+  },
+  {
+    "id": "wsg_Columbia",
+    "name": "哥伦比亚",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "各位前辈们辛苦了。哥伦比亚训练完毕，现已可以与各位并肩战斗。请相信我的实力，正如同我相信前辈们能保护好我们的家园一样。",
+    "source": "wsg_line_379_Get"
+  },
+  {
+    "id": "wsg_StGeogre",
+    "name": "圣乔治",
+    "nation": "英国",
+    "hull": "战列",
+    "quote": "看来无论在哪个时代，都有不同形态的恶龙在肆虐。我是英格兰的守护主神圣乔治，听到了阁下内心的请求，又岂能袖手旁观。指挥官阁下，从今天起，我的一切将与您同在，与这片港区同在。",
+    "source": "wsg_line_380_Get"
+  },
+  {
+    "id": "wsg_Indiana",
+    "name": "印第安纳",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "听大姐头说…这里的敌人都很没用，连华盛顿都打不过。 那我可要下手轻一点，免得太快结束就不好玩了。",
+    "source": "wsg_line_381_Get"
+  },
+  {
+    "id": "wsg_Cumberland",
+    "name": "坎伯兰",
+    "nation": "英国",
+    "hull": "重巡",
+    "quote": "慢一点，你们不要飞得那么快啊，要是不小心撞上——啊？到达目的地了？指挥官……？我、我是第五巡洋舰中队的坎伯兰，虽然可能帮不上大忙，但也不会拖您后腿的！",
+    "source": "wsg_line_382_Get"
+  },
+  {
+    "id": "wsg_DucadAosta",
+    "name": "奥斯塔公爵",
+    "nation": "意大利",
+    "hull": "轻巡",
+    "quote": "这次不会再把我的名字改来改去了吧？虽然作为佣兵我早就习惯了，但是如果改的次数太多，我也记不住啊…好，我在这里的名字就是奥斯塔公爵了。我将为你而战，长官。",
+    "source": "wsg_line_383_Get"
+  },
+  {
+    "id": "wsg_FaadiBruno",
+    "name": "法迪布鲁诺",
+    "nation": "意大利",
+    "hull": "重炮",
+    "quote": "哎？我也要上战场吗？…有维内托在还不够吗？…啊，真是讨厌，我不喜欢出远门……",
+    "source": "wsg_line_384_Get"
+  },
+  {
+    "id": "wsg_S113",
+    "name": "S113",
+    "nation": "德国",
+    "hull": "驱逐",
+    "quote": "……看起来没有值得在意的家伙呢。我是S113，只是个路过一下的驱逐舰，不用记住也没关系。接下来的流程……该拍张免冠照了吧？",
+    "source": "wsg_line_385_Get"
+  },
+  {
+    "id": "wsg_U2365",
+    "name": "莉安夕",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "陌生的人类…你好！嘿嘿，我没有吓到你吧？…对了，你有看到过我的妈妈吗？…我是莉安夕，来自于美丽的莉安湖，你如果愿意给我好吃的，我们就是朋友了。",
+    "source": "wsg_line_386_Get"
+  },
+  {
+    "id": "wsg_HaiChi",
+    "name": "海圻",
+    "nation": "中国",
+    "hull": "轻巡",
+    "quote": "在下乃海圻号。汝等之事，我素有耳闻。我遵照个人意志选择了右舷，选择了这里。希望汝等不要让我失望。",
+    "source": "wsg_line_387_Get"
+  },
+  {
+    "id": "wsg_NewportNews",
+    "name": "纽波特纽斯",
+    "nation": "美国",
+    "hull": "重巡",
+    "quote": "纽波特纽斯，德梅因级三号舰。我曾担任第六舰队旗舰…算了，都是过去的事情了，有什么好介绍的。传奇终究只是历史，沉浸于过去只会徒增伤悲。",
+    "source": "wsg_line_388_Get"
+  },
+  {
+    "id": "wsg_Rurik",
+    "name": "留里克",
+    "nation": "苏联",
+    "hull": "重巡",
+    "quote": "哟~小家伙是来迎接我的吗？…真是荣幸，我是留里克，不用拘泥于礼节，赶快开启作战准备吧！",
+    "source": "wsg_line_389_Get"
+  },
+  {
+    "id": "wsg_Kutuzov",
+    "name": "库图佐夫",
+    "nation": "苏联",
+    "hull": "轻巡",
+    "quote": "我的将军同志，战争可不能一味地猛冲猛打，请让我来辅佐您吧。",
+    "source": "wsg_line_390_Get"
+  },
+  {
+    "id": "wsg_CharlesFAdams",
+    "name": "查尔斯·F·亚当斯",
+    "nation": "美国",
+    "hull": "防驱",
+    "quote": "这世界的战火还没有结束，我也没有理由停下脚步。我既是后辈，也是先驱，定将为大家开辟胜利的曙光。",
+    "source": "wsg_line_391_Get"
+  },
+  {
+    "id": "wsg_Amagiri",
+    "name": "天雾",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "蔚蓝的天空被云雾所覆盖，此时此刻，正是本大人的登场之时~！特II型驱逐舰五番舰——天雾~！好了，该分配宿舍了吧。我要跟绫波大姐头在一起~！",
+    "source": "wsg_line_392_Get"
+  },
+  {
+    "id": "wsg_CharlesAusbrne",
+    "name": "查尔斯·奥斯本",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "喂喂喂？听得到吗？听得到…啊，我已经归队，前面这位好像就是司令官，不说了，我挂了…嘿嘿，司令官好，查尔斯·奥斯本归队！",
+    "source": "wsg_line_393_Get"
+  },
+  {
+    "id": "wsg_Taylor",
+    "name": "泰勒",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "嘿~！我是泰勒，海上的救生员泰勒！你需要我的帮助吗？",
+    "source": "wsg_line_394_Get"
+  },
+  {
+    "id": "wsg_Blyskawica",
+    "name": "闪电",
+    "nation": "其他",
+    "hull": "驱逐",
+    "quote": "闪电快于雷鸣，我是闪电号，隶属于雷鸣级二号舰，嗯…真想和雷鸣说说，让我当一阵子一号舰…",
+    "source": "wsg_line_395_Get"
+  },
+  {
+    "id": "wsg_NewMexico",
+    "name": "新墨西哥",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "我是新墨西哥号，现奉命加入您的舰队。虽然已经很久没有正面和敌人交手了，但是我的战斗技巧可从来没有退步，要找人和我练练吗？",
+    "source": "wsg_line_396_Get"
+  },
+  {
+    "id": "wsg_Stalingrad",
+    "name": "斯大林格勒",
+    "nation": "苏联",
+    "hull": "战巡",
+    "quote": "军号在召唤，舰队穿过广阔的大海……前进，指挥员同志，让我们一起去争取伟大的胜利！",
+    "source": "wsg_line_397_Get"
+  },
+  {
+    "id": "wsg_Delhi",
+    "name": "德里",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "就凭你们也想接近胡德小姐？先击败我再说吧。站在你们面前的，正是荣耀的皇家海军“帝国巡航”分队成员，德里。事先声明，迎接你们的——只有失败。",
+    "source": "wsg_line_398_Get"
+  },
+  {
+    "id": "wsg_DucadegliAbruzzi",
+    "name": "阿布鲁奇公爵",
+    "nation": "意大利",
+    "hull": "轻巡",
+    "quote": "真让人头疼呀，在海上迷航后竟然来到了这里……唔，看来你就是这里的骑士团长呀。我是阿布鲁奇公爵，有兴趣加入我的探险队吗？多考虑一会嘛~不要太果断地下决定哦。",
+    "source": "wsg_line_399_Get"
+  },
+  {
+    "id": "wsg_Zevenprovincien",
+    "name": "七省联盟",
+    "nation": "其他",
+    "hull": "防巡",
+    "quote": "我名叫德鲁伊特…哎？拿错了剧本吗？…行，那我叫恩德拉赫…什么，还没有我的名字？…那个、那个你再看看KH…对了！有没有个叫七省联盟的…哎，对，就是我了。",
+    "source": "wsg_line_400_Get"
+  },
+  {
+    "id": "wsg_Bravyy",
+    "name": "胆大",
+    "nation": "苏联",
+    "hull": "导驱",
+    "quote": "同志？还是敌人？…算了，告诉你也无妨，我是在附近海域执行任务的胆大，为了工作方便，就在你的港区稍作停留。同志，请协助我的工作。",
+    "source": "wsg_line_401_Get"
+  },
+  {
+    "id": "wsg_U35",
+    "name": "U-35",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "我是王牌猎手U-35，无论是伙伴还是敌人，都会为我的出现而感到高兴。",
+    "source": "wsg_line_402_Get"
+  },
+  {
+    "id": "wsg_Glamorgan",
+    "name": "格拉摩根",
+    "nation": "英国",
+    "hull": "防驱",
+    "quote": "人民的意志驱使我来到这里，我是格拉摩根号防空型导弹驱逐舰。现正式任命你为我的指挥官，但我依然会按照自己的意志去行动。",
+    "source": "wsg_line_403_Get"
+  },
+  {
+    "id": "wsg_Implacable",
+    "name": "怨仇",
+    "nation": "英国",
+    "hull": "装母",
+    "quote": "怨恨不能解决任何问题，但它可以令我身心愉悦。 我，即为复仇而生。",
+    "source": "wsg_line_404_Get"
+  },
+  {
+    "id": "wsg_GeorgesLeygues",
+    "name": "乔治·莱格",
+    "nation": "法国",
+    "hull": "轻巡",
+    "quote": "第四巡洋舰分舰队旗舰——乔治莱格，等待您的指示，将军。相信在您的指挥下，我军定能高歌猛进，粉碎敌人的阴谋！让《马赛曲》——响彻于战场之上！",
+    "source": "wsg_line_405_Get"
+  },
+  {
+    "id": "wsg_Hammann",
+    "name": "哈曼",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "司令官您好，我是哈曼。非常对不起，我迟到了。因为刚刚看到有姐妹陷入了苦战，所以…啊，如果您要惩罚我请稍微等一下，我刚刚接到了求救信号，请您批准我前去救援。",
+    "source": "wsg_line_406_Get"
+  },
+  {
+    "id": "wsg_Lutjens",
+    "name": "吕特晏斯",
+    "nation": "德国",
+    "hull": "防驱",
+    "quote": "唉，原来你们还记得我啊？…我是吕特晏斯，G国海军蒸汽动力时代最后一人。这次，我不会再错过任何战斗了。",
+    "source": "wsg_line_407_Get"
+  },
+  {
+    "id": "wsg_Barb",
+    "name": "鲃鱼",
+    "nation": "美国",
+    "hull": "潜艇",
+    "quote": "高水平的工业化是战争的保障，胜利已经是我们的囊中之物。",
+    "source": "wsg_line_408_Get"
+  },
+  {
+    "id": "wsg_NewJersey",
+    "name": "新泽西",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "好好好，我来了，姐姐大人既然如此期待我，那我也不能辜负了她。新泽西归队，希望这里的规矩不要太死板。",
+    "source": "wsg_line_409_Get"
+  },
+  {
+    "id": "wsg_Salem",
+    "name": "萨勒姆",
+    "nation": "美国",
+    "hull": "重巡",
+    "quote": "遵从主的意志，用纯净的魔法扫清真相，再赠予其“女巫糕”。我是萨勒姆，大名鼎鼎的…女巫。审判，就交给我吧。",
+    "source": "wsg_line_410_Get"
+  },
+  {
+    "id": "wsg_Dido",
+    "name": "黛朵",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "地中海舰队所属，黛朵。指挥官，你还记得吗？那一日，山上的橡木被天雷劈中，一分为二。",
+    "source": "wsg_line_411_Get"
+  },
+  {
+    "id": "wsg_Canberra",
+    "name": "堪培拉",
+    "nation": "其他",
+    "hull": "重巡",
+    "quote": "嘿，克瓦勒，来跟指挥官打个招呼吧~哎呀，你还不肯起来。抱歉咯，指挥官，它总是这样。不过，您要是有桉树叶的话——啊，我是堪培拉！大家一起加油吧！",
+    "source": "wsg_line_412_Get"
+  },
+  {
+    "id": "wsg_Garibaldi",
+    "name": "加里波第",
+    "nation": "意大利",
+    "hull": "防巡",
+    "quote": "我是加里波第，听从指挥部命令来此支援。长官，接下来要做什么？请下令吧。",
+    "source": "wsg_line_413_Get"
+  },
+  {
+    "id": "wsg_Kelly",
+    "name": "凯利",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": "魔法世界的偶像，凯利~☆让我把爱与和平带给大家！指挥官，你喜欢凯利吗？喜欢这一身蒙巴顿粉吗？",
+    "source": "wsg_line_414_Get"
+  },
+  {
+    "id": "wsg_England",
+    "name": "英格兰",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "您好呀，司令官大人。欢迎加入这令人愉悦的“捕鱼”之旅。我等不及想看到您大展身手的样子了——那一定是，非常耀眼的画面~",
+    "source": "wsg_line_415_Get"
+  },
+  {
+    "id": "wsg_Proekta47",
+    "name": "47工程",
+    "nation": "苏联",
+    "hull": "驱逐",
+    "quote": "红海军最强的驱逐舰向指挥员报道（自豪）让我们一起为舰队建设奉献热情和智慧吧！",
+    "alias": "雪暴",
+    "source": "wsg_line_416_Get"
+  },
+  {
+    "id": "wsg_LeTerrible",
+    "name": "可怖",
+    "nation": "法国",
+    "hull": "驱逐",
+    "quote": "我是可怖，空想的妹妹。你有好好照顾姐姐吗？不用害怕，我只对敌人动手。",
+    "source": "wsg_line_417_Get"
+  },
+  {
+    "id": "wsg_Agincourt",
+    "name": "阿金库尔",
+    "nation": "英国",
+    "hull": "战列",
+    "quote": "尊敬的大舰队指挥官阁下，阿金库尔，主炮塔最多的战列舰向您致意（行礼）我会让敌人感受炮弹的钢铁暴风雨。",
+    "source": "wsg_line_418_Get"
+  },
+  {
+    "id": "wsg_Santee",
+    "name": "桑提",
+    "nation": "美国",
+    "hull": "轻母",
+    "quote": "能加入这里真是荣幸，作为回报，可以让我的商队在这里自由贸易吗？当然，能给予一点点优惠就更好了。",
+    "source": "wsg_line_419_Get"
+  },
+  {
+    "id": "wsg_Argonaut",
+    "name": "亚尔古水手",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "死亡并不是一切的终结，正如同金羊毛一样，找寻它只是一切的开始。亚尔古水手，以雅典娜的英名向您宣誓效忠，我将为您而战，直至燃尽一切。",
+    "source": "wsg_line_420_Get"
+  },
+  {
+    "id": "wsg_Savannah",
+    "name": "萨凡纳",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "我是萨凡纳，如果你想取得胜利，就要乖乖听我的话，记住了吗？",
+    "source": "wsg_line_421_Get"
+  },
+  {
+    "id": "wsg_Phoneix",
+    "name": "凤凰城",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "凤凰涅槃，浴火重生。吾之名即为凤凰城。司令官，黑夜已经结束，请向太阳赞美与祷告。",
+    "source": "wsg_line_422_Get"
+  },
+  {
+    "id": "wsg_Staling",
+    "name": "燕八哥",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": "“光荣的皇家海军，战果累累的反潜专家，狼群终结者……”——直到刚才为止，都是克沃在说话。我是燕八哥，舷号U66，皇家海军的一员。我想，这样的介绍应该就足够了。",
+    "source": "wsg_line_423_Get"
+  },
+  {
+    "id": "wsg_Timmerman",
+    "name": "蒂默曼",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "我是蒂默曼，基林级中的一员。虽说我能够胜任不少工作，但如果您能让我当一名歌手的话，那就更好了。啊！找到适合当舞台的地方了～",
+    "source": "wsg_line_424_Get"
+  },
+  {
+    "id": "wsg_Smith",
+    "name": "史密斯",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "欢迎莅临第六十一特混编队指挥部，司令官！我是您的向导，DD-378——史密斯~大家都在等着您呢！对了，您能提前告诉我这次的作战任务是什么吗？——就这一次~",
+    "source": "wsg_line_425_Get"
+  },
+  {
+    "id": "wsg_PeterStrasser",
+    "name": "彼得·施特拉塞尔",
+    "nation": "德国",
+    "hull": "航母",
+    "quote": "姐姐说我这时候来是最佳的时机，看来果然没错。代号B航舰，真名为彼得·施特拉塞尔，叫我代号还是名字…随你吧。",
+    "source": "wsg_line_426_Get"
+  },
+  {
+    "id": "wsg_Saipan",
+    "name": "塞班",
+    "nation": "美国",
+    "hull": "轻母",
+    "quote": "司令官，久仰大名。我是塞班级轻型航空母舰首舰，塞班。能够与您并肩作战是我的荣幸。",
+    "source": "wsg_line_427_Get"
+  },
+  {
+    "id": "wsg_Nicholas",
+    "name": "尼古拉斯",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "麻烦事一桩接一桩，就不能让人安静的呆一会吗？不妙……这个讯号是——尼古拉斯，又得出击了。司令官，有空再聊吧。",
+    "source": "wsg_line_428_Get"
+  },
+  {
+    "id": "wsg_MailleBreze",
+    "name": "马伊·布雷泽",
+    "nation": "法国",
+    "hull": "驱逐",
+    "quote": "您好，将军。今天就是正式的入职仪式了——我是T47型驱逐舰，马伊·布雷泽。感谢将军的赏识，让我能够参与到真正的战斗当中。我已经做好了准备，为这个世界奉献自己的力量。",
+    "source": "wsg_line_429_Get"
+  },
+  {
+    "id": "wsg_Dzerzhinsky",
+    "name": "捷尔任斯基",
+    "nation": "苏联",
+    "hull": "防巡",
+    "quote": "冷酷的头脑与燃烧着的心，钢铁的捷尔任斯基，让我们一起骄傲地战斗！",
+    "source": "wsg_line_430_Get"
+  },
+  {
+    "id": "wsg_Shropshire",
+    "name": "什罗普郡",
+    "nation": "英国",
+    "hull": "重巡",
+    "quote": "早上好，指挥官大人。我是什罗普郡，很荣幸能来到府上任职。今天我带来的孩子是小苍兰，我会和这孩子一起，侍奉您左右的。愿您沐浴着花香，全身心地投入到工作之中。",
+    "source": "wsg_line_431_Get"
+  },
+  {
+    "id": "wsg_Boston",
+    "name": "波士顿",
+    "nation": "美国",
+    "hull": "重巡",
+    "quote": "我可不喜欢多愁善感、扭扭捏捏的人，打起精神来，下一个战场在等着我们…或者，你想让我在军事法庭上与你对峙？",
+    "source": "wsg_line_432_Get"
+  },
+  {
+    "id": "wsg_Ticonderoga",
+    "name": "提康德罗加",
+    "nation": "美国",
+    "hull": "航母",
+    "quote": "我是汉考克，埃塞克斯级…嗯？这里不需要隐藏我的姓名吗？总之，我是影子，英雄并不能时刻出现，而那时就是我大显身手的时候。",
+    "source": "wsg_line_433_Get"
+  },
+  {
+    "id": "wsg_Huntington",
+    "name": "亨廷顿",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "哎呀呀，我似乎来到了不得了的港区呢！到处都是可爱的孩子！连司令官也超～咳咳，您好～我是法戈级轻巡洋舰二号舰——亨廷顿～！我们一定会好好相处的！",
+    "source": "wsg_line_434_Get"
+  },
+  {
+    "id": "wsg_Kurohime",
+    "name": "B65",
+    "nation": "日本",
+    "hull": "战巡",
+    "quote": "在下跋山涉水，终于找到了这里。想必您就是此地的将军，超甲巡——黑姬，奉大小姐之命，前来驰援。在下将协助您，平定这乱世。",
+    "alias": "黑姬",
+    "source": "wsg_line_435_Get"
+  },
+  {
+    "id": "wsg_Ariake",
+    "name": "十三号战舰",
+    "nation": "日本",
+    "hull": "战巡",
+    "quote": "局势所迫，我游历世界的计划又要搁置下来了。总之，接下来的日子里请您多多关照，提督~还有，别再用敬语称呼我了，叫我“有明”吧。",
+    "alias": "有明",
+    "source": "wsg_line_436_Get"
+  },
+  {
+    "id": "wsg_Kurama",
+    "name": "鞍马",
+    "nation": "日本",
+    "hull": "重巡",
+    "quote": "伊吹级重巡洋舰鞍马，今日到任！虽然路上耽搁了行程，但还是请多指教！请问……伊吹姐姐已经到港了吗？",
+    "source": "wsg_line_437_Get"
+  },
+  {
+    "id": "wsg_Macon",
+    "name": "梅肯",
+    "nation": "美国",
+    "hull": "重巡",
+    "quote": "我们在天上的父，感谢您的恩典。今日的重逢，定是祈祷的结果。你问为什么是重逢？天父说，是这样的。",
+    "source": "wsg_line_438_Get"
+  },
+  {
+    "id": "wsg_Fuyutsuki",
+    "name": "冬月",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "可别把本大人当成一般的秋月型驱逐舰哦！本大人可是——强到没话说的冬月！所以，本大人不需要朋友——哎哎哎？！霜月！！等等我！我没说你啦！啊！也不是这个意思——",
+    "source": "wsg_line_439_Get"
+  },
+  {
+    "id": "wsg_Alvisedamosto",
+    "name": "阿尔维塞·达·摩斯托",
+    "nation": "意大利",
+    "hull": "驱逐",
+    "quote": "嘿——！长官大人好！我是阿尔维塞·达·摩斯托。保护大家的任务就交给我好了，就算女神挡在路上，我也会护送大家抵达终点。",
+    "source": "wsg_line_440_Get"
+  },
+  {
+    "id": "wsg_Togo",
+    "name": "托戈",
+    "nation": "德国",
+    "hull": "补给",
+    "quote": "怎么又把我叫出来了？还有完没完……好好好，我就答应你的请求，不过小家伙，可别让我做那些出格的事情。",
+    "source": "wsg_line_441_Get"
+  },
+  {
+    "id": "wsg_Lyon",
+    "name": "里昂",
+    "nation": "法国",
+    "hull": "战列",
+    "quote": "巍峨的高山，奔腾的河水，孕育了我与我的家乡。阿金库尔？不好意思，我要抢你的风头了。",
+    "source": "wsg_line_442_Get"
+  },
+  {
+    "id": "wsg_Agano",
+    "name": "阿贺野",
+    "nation": "日本",
+    "hull": "轻巡",
+    "quote": "第三舰队所属，第十战队新晋旗舰——阿贺野，等候您的调度。我会用战果向您证明，我称得上“旗舰”一职。",
+    "source": "wsg_line_443_Get"
+  },
+  {
+    "id": "wsg_KrasnyKavkaz",
+    "name": "红色高加索",
+    "nation": "苏联",
+    "hull": "轻巡",
+    "quote": "同志快拿好你的武器！敌人很快就会像潮水一样涌上来。",
+    "source": "wsg_line_444_Get"
+  },
+  {
+    "id": "wsg_Halford",
+    "name": "哈尔福德",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "嗯，已经轮到我上场了吗？DD-480哈尔福德，向长官报道！当然，训练我也不会松懈的。",
+    "source": "wsg_line_445_Get"
+  },
+  {
+    "id": "wsg_oldLion",
+    "name": "狮(战列巡洋舰)",
+    "nation": "英国",
+    "hull": "战巡",
+    "quote": "抱歉，我来迟了吗？……那好，就让我自此刻起成为你的助力，击溃这如海浪般汹涌的敌人。",
+    "source": "wsg_line_446_Get"
+  },
+  {
+    "id": "wsg_Duquesne",
+    "name": "迪凯纳",
+    "nation": "法国",
+    "hull": "重巡",
+    "quote": "呀吼——！让您久等了，我是迪凯纳……啊，附近有卖袜子的地方吗？跑过来太急结果袜子破了……",
+    "source": "wsg_line_447_Get"
+  },
+  {
+    "id": "wsg_Flander",
+    "name": "弗兰德尔",
+    "nation": "法国",
+    "hull": "战列",
+    "quote": "怎么是我先出场？姐姐……还没到吗？总之，黎塞留将军，阿尔萨斯级战列舰弗兰德尔前来支援，有什么棘手的任务请尽管交给我。",
+    "source": "wsg_line_448_Get"
+  },
+  {
+    "id": "wsg_Mogador",
+    "name": "莫加多尔",
+    "nation": "法国",
+    "hull": "驱逐",
+    "quote": "3、2、1——莫加多尔准时抵达港区，怎么这副表情，快点为我准备一个盛大的欢迎会啦！",
+    "source": "wsg_line_449_Get"
+  },
+  {
+    "id": "wsg_L20",
+    "name": "L20",
+    "nation": "德国",
+    "hull": "战列",
+    "quote": "是你在期待我到来吗？长官。承蒙厚爱，我将为你而战。至于名字，不过是代号而已，你取个你喜欢的即可。",
+    "alias": "东普鲁士",
+    "source": "wsg_line_450_Get"
+  },
+  {
+    "id": "wsg_Ibuki",
+    "name": "伊吹",
+    "nation": "日本",
+    "hull": "重巡",
+    "quote": "战争已经步入了新的次元，那些蓄谋已久的计划，也将正式拉开序幕。我是来协助您的特派舰——伊吹。今后，还请您不吝赐教。",
+    "source": "wsg_line_451_Get"
+  },
+  {
+    "id": "wsg_Surrey",
+    "name": "萨里",
+    "nation": "英国",
+    "hull": "重巡",
+    "quote": "未料想我这卑微的侍从也有今日抛头露面的机会。萨里，愿以身效劳主人。",
+    "source": "wsg_line_452_Get"
+  },
+  {
+    "id": "wsg_Nowaki",
+    "name": "野分",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "——抵达目的地！您好，我是阳炎型驱逐舰十五番舰野分。请问……这封信，是从这里寄来的吗？",
+    "source": "wsg_line_453_Get"
+  },
+  {
+    "id": "wsg_Conqueror",
+    "name": "征服者",
+    "nation": "英国",
+    "hull": "战列",
+    "quote": "征讨忤逆之人，以武以军降服。皇家海军的未来，自将由我书写。",
+    "source": "wsg_line_454_Get"
+  },
+  {
+    "id": "wsg_newArkRoyal",
+    "name": "皇家方舟(R09)",
+    "nation": "英国",
+    "hull": "装母",
+    "quote": "皇家海军新晋学员，大胆级装甲航空母舰皇家方舟前来报到。希望能对战局有所帮助。",
+    "source": "wsg_line_455_Get"
+  },
+  {
+    "id": "wsg_Petropavlovsk",
+    "name": "塔林",
+    "nation": "苏联",
+    "hull": "轻巡",
+    "quote": "需要火力支援？无需多说废话，告诉我坐标就行了。还有，请称呼我83型巡洋舰。",
+    "source": "wsg_line_456_Get"
+  },
+  {
+    "id": "wsg_Ushio",
+    "name": "潮",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "您好，我是特II型驱逐舰——潮。我虽然没什么特别的本领，但是我有信心成为您得力的助手。就让时间来证明我说的不是假话吧。",
+    "source": "wsg_line_457_Get"
+  },
+  {
+    "id": "wsg_U14",
+    "name": "U-14",
+    "nation": "其他",
+    "hull": "潜艇",
+    "quote": "能在此相遇一定是命中注定。相信我长官，生活总会超出我们最离谱的想象。",
+    "source": "wsg_line_458_Get"
+  },
+  {
+    "id": "wsg_Detroit",
+    "name": "底特律",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "喂喂喂，司令官能听到吗？我马上就到了，会有人来迎接我吗？有欢迎会吗？",
+    "source": "wsg_line_459_Get"
+  },
+  {
+    "id": "wsg_Pennsylvania",
+    "name": "宾夕法尼亚",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "放松，放轻松，不要那么紧张。虽说我确实光彩照人，也给了很多自以为是的蠢蛋一些下马威。但你很可爱，我是不忍心伤害到你的。",
+    "source": "wsg_line_460_Get"
+  },
+  {
+    "id": "wsg_Invincible",
+    "name": "无敌",
+    "nation": "英国",
+    "hull": "战巡",
+    "quote": "无往不利，天下无敌。请让我作为先锋，突破敌人的防线。",
+    "source": "wsg_line_461_Get"
+  },
+  {
+    "id": "wsg_Tama",
+    "name": "多摩",
+    "nation": "日本",
+    "hull": "轻巡",
+    "quote": "——又来敌人了呀。不过这种程度的很轻松就可以解决，我们还是先来交换一些情报吧。我是多摩，你呢？别着急，先来补充一点糖分吧。",
+    "source": "wsg_line_462_Get"
+  },
+  {
+    "id": "wsg_Orzel",
+    "name": "鹰(潜艇)",
+    "nation": "其他",
+    "hull": "潜艇",
+    "quote": "这里愿意收留我嘛？太好了！鹰号潜艇，从今天起就跟定长官您了。",
+    "source": "wsg_line_463_Get"
+  },
+  {
+    "id": "wsg_OldSouthDakota",
+    "name": "南达科他(BB-49)",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "虽然第一次见面就这么问有点奇怪，但我似乎在这里见到了不得了的武器。等我手续办完可以带我仔细了解一下吗？",
+    "source": "wsg_line_464_Get"
+  },
+  {
+    "id": "wsg_Java",
+    "name": "爪哇",
+    "nation": "其他",
+    "hull": "轻巡",
+    "quote": "看来这里就是本次旅途的终点站了，轻巡洋舰爪哇向港区报道！哦，顺带一提，这肤色可不是天生的。",
+    "source": "wsg_line_465_Get"
+  },
+  {
+    "id": "wsg_Anshan",
+    "name": "鞍山",
+    "nation": "中国",
+    "hull": "导驱",
+    "quote": "让您久等了，同志。那么，请先回答我一个问题：这里是我最终的归宿，还是新的起点？",
+    "source": "wsg_line_467_Get"
+  },
+  {
+    "id": "wsg_Orion",
+    "name": "猎户座",
+    "nation": "英国",
+    "hull": "战列",
+    "quote": "姐姐我名叫猎户座，看好了，接下来要让你看看什么是优秀的战斗经验。",
+    "source": "wsg_line_468_Get"
+  },
+  {
+    "id": "wsg_Bennington",
+    "name": "本宁顿",
+    "nation": "美国",
+    "hull": "航母",
+    "quote": "这里看起来还挺有趣的，我是本宁顿，让我们一起友好地合作吧。",
+    "source": "wsg_line_469_Get"
+  },
+  {
+    "id": "wsg_Gambier",
+    "name": "甘比尔湾",
+    "nation": "美国",
+    "hull": "轻母",
+    "quote": "战斗？不要着急。先来一杯红酒，然后优雅地胜利。",
+    "source": "wsg_line_470_Get"
+  },
+  {
+    "id": "wsg_Europa",
+    "name": "欧罗巴",
+    "nation": "德国",
+    "hull": "航母",
+    "quote": "就在此稍作停留，也许会更长。打扰了，长官。",
+    "source": "wsg_line_471_Get"
+  },
+  {
+    "id": "wsg_Joffre",
+    "name": "霞飞",
+    "nation": "法国",
+    "hull": "航母",
+    "quote": "为你演奏一曲，庆祝我们的相逢。",
+    "source": "wsg_line_472_Get"
+  },
+  {
+    "id": "wsg_ScipioneAfricano",
+    "name": "阿非利加征服者西庇阿",
+    "nation": "意大利",
+    "hull": "轻巡",
+    "quote": "我来也！……哎？这个登场台词难道不够有气势吗？怎么觉得没什么特别反应的样子。",
+    "source": "wsg_line_473_Get"
+  },
+  {
+    "id": "wsg_Project72",
+    "name": "72工程",
+    "nation": "苏联",
+    "hull": "航母",
+    "quote": "漂泊的时间太久，我有些累了。同志，能否让我在你的港区小憩呢？",
+    "alias": "红色乌克兰",
+    "source": "wsg_line_474_Get"
+  },
+  {
+    "id": "wsg_U2511",
+    "name": "U-2511",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "长官，U-2511号向您报道，我可是最精锐的潜艇，请随便下达命令吧！",
+    "source": "wsg_line_475_Get"
+  },
+  {
+    "id": "wsg_Kortenaer",
+    "name": "科顿艾尔",
+    "nation": "其他",
+    "hull": "驱逐",
+    "quote": "请问您就是传闻中战无不胜的将军嘛？科顿艾尔号驱逐舰向您致敬，希望可以带领伙伴们走向胜利呢！作为友谊的见证，请收下这小风车。",
+    "source": "wsg_line_476_Get"
+  },
+  {
+    "id": "wsg_Margottini",
+    "name": "马戈迪尼",
+    "nation": "意大利",
+    "hull": "驱逐",
+    "quote": "一切尽在我的计划之内，嘿嘿，收网了。",
+    "source": "wsg_line_477_Get"
+  },
+  {
+    "id": "wsg_Alfonso",
+    "name": "阿方索十三世",
+    "nation": "其他",
+    "hull": "战列",
+    "quote": "重振昔日荣光，我辈义不容辞！就让我辅佐你，在残酷的世界存活下去吧。",
+    "source": "wsg_line_478_Get"
+  },
+  {
+    "id": "wsg_Sampson",
+    "name": "桑普森",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "追逐繁星与风暴，终于让我寻找到您，DD394桑普森号今日回归舰队！",
+    "source": "wsg_line_479_Get"
+  },
+  {
+    "id": "wsg_U459",
+    "name": "U-459",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "你好，长官……怎么又有讨厌的飞机在我头顶晃，看我把它打下来！",
+    "source": "wsg_line_480_Get"
+  },
+  {
+    "id": "wsg_Niyodo",
+    "name": "仁淀",
+    "nation": "日本",
+    "hull": "轻巡",
+    "quote": "……只要忙碌起来，就不会想那么多了！不管是什么工作，都请放心的交给我——轻巡洋舰仁淀，随时待命！",
+    "source": "wsg_line_481_Get"
+  },
+  {
+    "id": "wsg_mistOyodo",
+    "name": "大淀(苍青幻影)",
+    "nation": "日本",
+    "hull": "轻巡",
+    "quote": "嗯……虽然大淀很想搞清楚这是怎么一回事，但好像超过了大淀的能力范围……！所以，就拜托您了~",
+    "source": "wsg_line_482_Get"
+  },
+  {
+    "id": "wsg_Victorious",
+    "name": "胜利",
+    "nation": "英国",
+    "hull": "装母",
+    "quote": "我是胜利号，受邀前来协助您。当然，作为一名骑士，很荣幸能与您并肩作战，指挥官阁下。",
+    "source": "wsg_line_483_Get"
+  },
+  {
+    "id": "wsg_Anson",
+    "name": "安森",
+    "nation": "英国",
+    "hull": "战巡",
+    "quote": "您迟到了，或者……来晚的是我？也罢，打断安森环球航行计划的阁下，就请展现你的才能吧！",
+    "source": "wsg_line_484_Get"
+  },
+  {
+    "id": "wsg_Ingraham",
+    "name": "英格拉姆",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "司令官的可靠助手英格拉姆，前来报到！",
+    "source": "wsg_line_485_Get"
+  },
+  {
+    "id": "wsg_G15",
+    "name": "G15",
+    "nation": "日本",
+    "hull": "装母",
+    "quote": "您竟然为我准备了这么盛大的欢迎仪式，真叫人受宠若惊。那么，事不宜迟，请您下达出击指令吧。我会用超一流的作战技巧取得战果，回报您的期待的~！",
+    "alias": "初姬",
+    "source": "wsg_line_486_Get"
+  },
+  {
+    "id": "wsg_VeinticincdeMayo",
+    "name": "五月二十五",
+    "nation": "其他",
+    "hull": "重巡",
+    "quote": "贵安，Amigo(a)~您可否与我一道，掀起大洋上的革命风暴呢？",
+    "source": "wsg_line_487_Get"
+  },
+  {
+    "id": "wsg_U556",
+    "name": "U-556",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "已经到要向我这种人求助的时刻了吗？也好，我不想再辜负他人的期待了……",
+    "source": "wsg_line_488_Get"
+  },
+  {
+    "id": "wsg_Opitniy",
+    "name": "历战",
+    "nation": "苏联",
+    "hull": "驱逐",
+    "quote": "指挥员同志，能得到你的信任实在是太好了。",
+    "source": "wsg_line_489_Get"
+  },
+  {
+    "id": "wsg_Clausewitz",
+    "name": "克劳塞维茨",
+    "nation": "德国",
+    "hull": "战巡",
+    "quote": "贵安，我的名号或许长官早有耳闻。在未来担任您参谋的时间中，我，克劳塞维茨会从战术素养与个人品德层面对您进行全面的考察。",
+    "source": "wsg_line_490_Get"
+  },
+  {
+    "id": "wsg_Chapayev",
+    "name": "夏伯阳",
+    "nation": "苏联",
+    "hull": "轻巡",
+    "quote": "同志，您看起来一脸迷茫，但切勿担心，百战百胜的夏伯阳已经加入了港区。",
+    "source": "wsg_line_491_Get"
+  },
+  {
+    "id": "wsg_Superb",
+    "name": "壮丽",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "呜呼~~就是这位小可爱在呼唤着我嘛？那事不宜迟，我们快点出击，全速前进吧！",
+    "source": "wsg_line_492_Get"
+  },
+  {
+    "id": "wsg_K21",
+    "name": "K-21",
+    "nation": "苏联",
+    "hull": "潜艇",
+    "quote": "我已做好潜行任务的所有准备，只等您喊出击命令了，指挥员！",
+    "source": "wsg_line_493_Get"
+  },
+  {
+    "id": "wsg_G6",
+    "name": "G6",
+    "nation": "日本",
+    "hull": "航母",
+    "quote": "初次见面，提督阁下。不知您是否收到了我早前寄来的书信，正如信中说的那样，小女子不才，有许多事想向您请教。今后……怕是要多叨扰您了。",
+    "alias": "翔龙",
+    "source": "wsg_line_494_Get"
+  },
+  {
+    "id": "wsg_mistGlorious",
+    "name": "光荣(轻巡洋舰)",
+    "nation": "法国",
+    "hull": "轻巡",
+    "quote": "战友告诉我，这片港区是个好地方。那么将军大人，可千万别让光荣失望了！",
+    "source": "wsg_line_495_Get"
+  },
+  {
+    "id": "wsg_dLNorfolk",
+    "name": "诺福克(DL-1)",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "司令官现在想的应该是“她能有什么战斗力”对吧？那您不妨试试看？",
+    "source": "wsg_line_496_Get"
+  },
+  {
+    "id": "wsg_U441",
+    "name": "U-441",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "哦，你也听到那烦人的飞机引擎声了？别担心，海狼的伏击开~始~了~",
+    "source": "wsg_line_497_Get"
+  },
+  {
+    "id": "wsg_Reprisal",
+    "name": "复仇",
+    "nation": "美国",
+    "hull": "航母",
+    "quote": "初次…见面，我想了个…不错的…开场白——“Reprisal…is mine.”",
+    "source": "wsg_line_498_Get"
+  },
+  {
+    "id": "wsg_Clemenceau",
+    "name": "克里蒙梭",
+    "nation": "法国",
+    "hull": "战列",
+    "quote": "既然是特殊时期，我就不计较这么穷酸的接待场面了。带路吧，将军。希望您的港区里有能让我满意的下榻场所。",
+    "source": "wsg_line_499_Get"
+  },
+  {
+    "id": "wsg_Vulcan",
+    "name": "伏尔铿",
+    "nation": "中国",
+    "hull": "驱逐",
+    "quote": "承、承蒙提督不弃，在下乃“鱼雷猎舰”伏尔铿，定当竭力为您效劳。",
+    "source": "wsg_line_500_Get"
+  },
+  {
+    "id": "wsg_Laforey",
+    "name": "拉弗雷",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": "拉弗雷，会奉献自己的力量。不过，具体要做些什么？好的，今后拉弗雷会听从您的命令，指挥官。",
+    "source": "wsg_line_501_Get"
+  },
+  {
+    "id": "wsg_JiNan",
+    "name": "济南",
+    "nation": "中国",
+    "hull": "导驱",
+    "quote": "051型首舰济南，今日回港赴任。定当助力指挥官同志，为建设强大海军而努力！",
+    "source": "wsg_line_502_Get"
+  },
+  {
+    "id": "wsg_T23",
+    "name": "T-23",
+    "nation": "德国",
+    "hull": "驱逐",
+    "quote": "哈哈，战斗也不是什么难事嘛！你们干脆一起上好了！鱼雷还是炮弹？挑一个喜欢的方式，然后升天吧！",
+    "alias": "弗朗茨·科尔豪夫",
+    "source": "wsg_line_503_Get"
+  },
+  {
+    "id": "wsg_Philadelphia",
+    "name": "费城",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "这里就是她们说的港区了。但不急，在正式入驻前请让我再研究下这份用人协议……",
+    "source": "wsg_line_504_Get"
+  },
+  {
+    "id": "wsg_Kiji",
+    "name": "留心",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "您好，同——啊不对，在这里应该是“提督”吧？您好，提督同志！让我们齐心协力，共建港区的美好未来吧~",
+    "source": "wsg_line_505_Get"
+  },
+  {
+    "id": "wsg_BB1938",
+    "name": "1938(I)",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "抱歉我来晚了，请问登记处在——哦哦原来您就是司令官呐，失礼了！",
+    "alias": "弗吉尼亚",
+    "source": "wsg_line_506_Get"
+  },
+  {
+    "id": "wsg_Eidsvold",
+    "name": "艾斯沃尔德",
+    "nation": "其他",
+    "hull": "重炮",
+    "quote": "这是对勇者的第一问：即便是强敌进犯的必败绝境，阁下也甘愿战至最后么？",
+    "source": "wsg_line_507_Get"
+  },
+  {
+    "id": "wsg_Project986",
+    "name": "安萨尔多",
+    "nation": "其他",
+    "hull": "重巡",
+    "quote": "是从未见过的新面孔吧？没关系，您很快就会忘不掉我了~",
+    "source": "wsg_line_508_Get"
+  },
+  {
+    "id": "wsg_Skromny",
+    "name": "谦逊",
+    "nation": "苏联",
+    "hull": "防驱",
+    "quote": "指挥员同志您好，舰队等待着您的检阅，让我们一起向广阔的远洋进发吧！",
+    "source": "wsg_line_509_Get"
+  },
+  {
+    "id": "wsg_G14",
+    "name": "G14",
+    "nation": "日本",
+    "hull": "装母",
+    "quote": "如今的世界让人感到陌生，让人疑惑……自己存在的意义。希望我这样的老古董，还有能派上用场的地方。提督大人，请给予我目标。",
+    "alias": "风花",
+    "source": "wsg_line_510_Get"
+  },
+  {
+    "id": "wsg_Devonshire",
+    "name": "德文郡",
+    "nation": "英国",
+    "hull": "重巡",
+    "quote": "什么都先别说了，来一个我刚烤好的点心吧！",
+    "source": "wsg_line_511_Get"
+  },
+  {
+    "id": "wsg_Colombo",
+    "name": "科伦坡",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "府上似乎有很多需要整理的地方，请交给我吧——“对待任何事物都要一丝不苟”，正是女仆的准则。科伦坡，开始工作了~",
+    "source": "wsg_line_512_Get"
+  },
+  {
+    "id": "wsg_Intrepid",
+    "name": "勇猛",
+    "nation": "美国",
+    "hull": "航母",
+    "quote": "什么“不幸”与“老弱”，都已经是过去式了。接下来，敬请见证——无畏的“战斗”。",
+    "source": "wsg_line_513_Get"
+  },
+  {
+    "id": "wsg_Omi",
+    "name": "近江",
+    "nation": "日本",
+    "hull": "战列",
+    "quote": "人多的地方一定少不了有趣的家伙！你也是这么想的吧，鬼丸。要去做个自我介绍吗？“我是近江，只跟有趣的家伙做朋友。”——哈哈，听着就好蠢！有意思，就这么办！",
+    "source": "wsg_line_514_Get"
+  },
+  {
+    "id": "wsg_Voroshilov",
+    "name": "伏罗希洛夫",
+    "nation": "苏联",
+    "hull": "轻巡",
+    "quote": "非常好，舰队指挥员同志，你看起来像是有着钢铁一般坚毅的品质。",
+    "source": "wsg_line_515_Get"
+  },
+  {
+    "id": "wsg_Zhdanov",
+    "name": "日丹诺夫",
+    "nation": "苏联",
+    "hull": "轻巡",
+    "quote": "和我设定的计划分毫不差，舰队指挥员同志你好，我一定能成为同志你最好的作战参谋。",
+    "source": "wsg_line_516_Get"
+  },
+  {
+    "id": "wsg_Lubeck",
+    "name": "吕贝克",
+    "nation": "德国",
+    "hull": "驱逐",
+    "quote": "今后就要在这里度过学园生活了啊……老师，吕贝克以后要给您添麻烦了，请多指教！",
+    "source": "wsg_line_517_Get"
+  },
+  {
+    "id": "wsg_IIIA",
+    "name": "IIIA",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "要一起来恶作剧吗？投放“危险品”的时机，就是现在哦~",
+    "source": "wsg_line_518_Get"
+  },
+  {
+    "id": "wsg_T995",
+    "name": "T.995",
+    "nation": "中国",
+    "hull": "驱逐",
+    "quote": "工作马上就来了啊，真是个好兆头。这次是长期合同？那么还是老样子，薪水日结，没什么问题吧？好了，请在这里签字。",
+    "source": "wsg_line_519_Get"
+  },
+  {
+    "id": "wsg_Montana",
+    "name": "蒙大拿",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "苍穹之上，晨曦初降。由我宣告，合众国伟力之最后拼图业已寻得。从今起，你我皆为争名逐利之辈。",
+    "source": "wsg_line_520_Get"
+  },
+  {
+    "id": "wsg_BC1913",
+    "name": "1913战巡",
+    "nation": "中国",
+    "hull": "战巡",
+    "quote": "此般威仪，此等战力……是否如提督所愿？吾乃C国首艘战列巡洋舰，即日起将效力于您。",
+    "alias": "共和",
+    "source": "wsg_line_521_Get"
+  },
+  {
+    "id": "wsg_Fargo",
+    "name": "法戈",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "所以说，要与我合作的投资人就是您了？欢迎欢迎，把个人理财交给法戈处理也没问题哦。",
+    "source": "wsg_line_522_Get"
+  },
+  {
+    "id": "wsg_Alabama",
+    "name": "亚拉巴马",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "畅想未来？那可太没出息了。不如和我一起，脚踏实地的成为历史的缔造者——亚拉巴马，暂且听候您的差遣。",
+    "source": "wsg_line_523_Get"
+  },
+  {
+    "id": "wsg_Hawaii",
+    "name": "夏威夷",
+    "nation": "美国",
+    "hull": "战巡",
+    "quote": "ALOHA~难得的好天气，不来海边玩耍就太可惜了。您愿与我一道冲浪么？",
+    "source": "wsg_line_524_Get"
+  },
+  {
+    "id": "wsg_Naganami",
+    "name": "长波",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "哎呀哎呀，提督好，我没迟到吧？",
+    "source": "wsg_line_525_Get"
+  },
+  {
+    "id": "wsg_Juneau119",
+    "name": "朱诺(CL-119)",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "总之，以后就在这里干活了是吧？个人信息填写还有登记注册……真麻烦啊。没有其他事的话，朱诺就失陪了。",
+    "source": "wsg_line_526_Get"
+  },
+  {
+    "id": "wsg_CNT",
+    "name": "CNT巡洋舰",
+    "nation": "中国",
+    "hull": "轻巡",
+    "quote": "蒙法尔科内旋起的新风，是否吹得游人微醺呢？CNT巡洋舰今日归港。提督，没让您久等吧？~",
+    "alias": "海瑶",
+    "source": "wsg_line_527_Get"
+  },
+  {
+    "id": "wsg_Chicago",
+    "name": "芝加哥(CA-136)",
+    "nation": "美国",
+    "hull": "防巡",
+    "quote": "老姐说来这里就有打不完的架了，Cool~今后的日子可别让咱失望咯，司令官？",
+    "source": "wsg_line_528_Get"
+  },
+  {
+    "id": "wsg_Kashinfu",
+    "name": "花信风",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "下一棒是你吗？我是花信风，请多指教！时间还有一会儿，让我教你快速上手的秘诀吧～然后一起拿到优胜！",
+    "source": "wsg_line_529_Get"
+  },
+  {
+    "id": "wsg_M296",
+    "name": "M-296",
+    "nation": "苏联",
+    "hull": "潜艇",
+    "quote": "嘘……同志，我们一起给敌人来一波惊喜。",
+    "source": "wsg_line_530_Get"
+  },
+  {
+    "id": "wsg_Melpomene",
+    "name": "墨尔波墨涅",
+    "nation": "法国",
+    "hull": "驱逐",
+    "quote": "Bonjour~欢迎来到墨尔波墨涅的频道！墨尔波墨涅今天也会努力让大家跟烦恼说拜拜哦~！那个，照片还没拍好吗？真慢——！",
+    "source": "wsg_line_531_Get"
+  },
+  {
+    "id": "wsg_DanteAlighieri",
+    "name": "但丁",
+    "nation": "意大利",
+    "hull": "战列",
+    "quote": "有幸与您相遇，指挥官阁下。但丁，愿为您献上绵薄之力。",
+    "source": "wsg_line_532_Get"
+  },
+  {
+    "id": "wsg_Grozny",
+    "name": "格罗兹尼",
+    "nation": "苏联",
+    "hull": "导巡",
+    "quote": "指挥官同志，新的时代在召唤！为了红海军的荣誉和威严，请与我一道远航吧！拔刀！",
+    "source": "wsg_line_533_Get"
+  },
+  {
+    "id": "wsg_Project24",
+    "name": "24工程",
+    "nation": "苏联",
+    "hull": "战列",
+    "quote": "——语音模型加载完毕。互联网状态…离线。无法确认唤醒者的身份，24型即将再次进入休眠状态。如果需要中止休眠进程，请在五秒内输入安全密钥。五、四、三——",
+    "alias": "苏维埃乌拉尔",
+    "source": "wsg_line_534_Get"
+  },
+  {
+    "id": "wsg_Z32",
+    "name": "Z32",
+    "nation": "德国",
+    "hull": "驱逐",
+    "quote": "长官好，我是1936AM型的Z32。姐姐在家信中对您有着极高的评价，希望您不要让我失望。",
+    "alias": "古斯塔夫-尤里乌斯·梅克尔",
+    "source": "wsg_line_535_Get"
+  },
+  {
+    "id": "wsg_Cabot",
+    "name": "卡伯特",
+    "nation": "美国",
+    "hull": "轻母",
+    "quote": "从现在开始，将您识别为司令官。独立级CVL-28，正式入驻您的港区……哎，似乎跟那个人还是不像啊？",
+    "source": "wsg_line_536_Get"
+  },
+  {
+    "id": "wsg_Pola",
+    "name": "波拉",
+    "nation": "意大利",
+    "hull": "重巡",
+    "quote": "您好，长官。我是波拉，很荣幸加入您的港区。这里气派非凡，实在是个好地方。对了，我可以胜任很多位置，尤其是旗舰——不如说，我就是为成为旗舰而生的。",
+    "source": "wsg_line_537_Get"
+  },
+  {
+    "id": "wsg_I25",
+    "name": "伊-25",
+    "nation": "日本",
+    "hull": "潜艇",
+    "quote": "嘿嘿，咱又想到个好点子！这一次绝对不会失手啦——提督！？你什么时候来这里的！？",
+    "source": "wsg_line_538_Get"
+  },
+  {
+    "id": "wsg_SKR6",
+    "name": "SKR-6",
+    "nation": "苏联",
+    "hull": "驱逐",
+    "quote": "这里的房子都好大呀——呜哇！不要突然停下来呀同志！撞到鼻子了！好痛好痛——嘻嘻，开玩笑的~去下一个地方吧！",
+    "source": "wsg_line_539_Get"
+  },
+  {
+    "id": "wsg_Izmail",
+    "name": "伊兹梅尔",
+    "nation": "苏联",
+    "hull": "战巡",
+    "quote": "火力是战舰最重要的性能，集中全部侧舷主炮火力！进攻！",
+    "source": "wsg_line_540_Get"
+  },
+  {
+    "id": "wsg_Fire",
+    "name": "火力",
+    "nation": "苏联",
+    "hull": "驱逐",
+    "quote": "指挥员同志可不要小看了驱逐舰，大舰队建设计划她们可是重要的舰队成员。",
+    "source": "wsg_line_541_Get"
+  },
+  {
+    "id": "wsg_Charybdis",
+    "name": "卡律布狄斯",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "轻巡洋舰，卡律布迪斯。离我太近的话，当心被旋涡拖入深渊哦。",
+    "source": "wsg_line_542_Get"
+  },
+  {
+    "id": "wsg_Z2",
+    "name": "Z2",
+    "nation": "德国",
+    "hull": "驱逐",
+    "quote": "哟吼~顺利解决~没什么可以难倒勇猛的蒂勒！还有没有那种超难的任务？全都交给蒂勒来处理吧！当然啦，长官，您得给我配上僚舰才行~",
+    "alias": "乔姬娅",
+    "source": "wsg_line_543_Get"
+  },
+  {
+    "id": "wsg_Murakumo",
+    "name": "丛云",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "感谢您的赏识，提督大人。像我这样痊愈没多久的病号，很难说能帮到您什么。尽管如此，您依旧选择了我。特型驱逐舰五番舰——丛云，我会找到自己的定位，报答您的恩情。",
+    "source": "wsg_line_544_Get"
+  },
+  {
+    "id": "wsg_Weser",
+    "name": "威悉河",
+    "nation": "德国",
+    "hull": "轻母",
+    "quote": "不是重巡洋舰，而是航空母舰！威悉河号来报道了！",
+    "source": "wsg_line_545_Get"
+  },
+  {
+    "id": "wsg_ClDeutschland",
+    "name": "德意志(训练巡洋舰)",
+    "nation": "德国",
+    "hull": "轻巡",
+    "quote": "您好，我是新来的代课老师，德意志。我还是第一次来港区执教，希望不会…啊，没事的。我是在自言自语，您不用担心。",
+    "source": "wsg_line_546_Get"
+  },
+  {
+    "id": "wsg_Bourgogne",
+    "name": "勃艮第",
+    "nation": "法国",
+    "hull": "战列",
+    "quote": "我是伟大的阿尔萨斯级战列舰四号舰——勃艮第。瞧你们孱弱的模样，让人提不起半点兴趣。想成为我的对手，再练上两百万年吧。",
+    "source": "wsg_line_547_Get"
+  },
+  {
+    "id": "wsg_Ryuho",
+    "name": "龙凤",
+    "nation": "日本",
+    "hull": "轻母",
+    "quote": "天之涯，海之角，岁月蹉跎，半生零落。承蒙您的厚爱，才让我有了安身之所。龙凤，愿成为您的羽翼，为您退厄伏魔。",
+    "source": "wsg_line_548_Get"
+  },
+  {
+    "id": "wsg_oldShimakaze",
+    "name": "岛风(峰风型驱逐舰)",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "您好，欢迎搭乘MZ线观光列车——不对，咳…很高兴见到您，提督。我是峰风型驱逐舰四番舰——岛风，祝您旅途…啊，我是说，让我们一起努力吧。",
+    "source": "wsg_line_549_Get"
+  },
+  {
+    "id": "wsg_Herr",
+    "name": "赫尔",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "DD-945号驱逐舰，赫尔。服从人员调动申请，来到您的港区。请下达指令，司令官。",
+    "source": "wsg_line_550_Get"
+  },
+  {
+    "id": "wsg_Honmyo",
+    "name": "本明",
+    "nation": "日本",
+    "hull": "轻巡",
+    "quote": "以“取材对象”的标准来衡量你的表现，可以打个九分~是个难得的高分。我很期待哦，这里的故事线会以怎样的形式延展下去～",
+    "source": "wsg_line_551_Get"
+  },
+  {
+    "id": "wsg_Suffren",
+    "name": "絮弗伦",
+    "nation": "法国",
+    "hull": "防驱",
+    "quote": "将军好，我是D-602絮弗伦。如果记不住名字的话，记住这个帽子就行。",
+    "source": "wsg_line_552_Get"
+  },
+  {
+    "id": "wsg_Nagata",
+    "name": "长田",
+    "nation": "日本",
+    "hull": "轻巡",
+    "quote": "顶尖猎…啊，不对，重新来过——防空巡洋舰，长田。这回没错了。在战斗方面我还是完全的新人，请您多多担待。",
+    "source": "wsg_line_553_Get"
+  },
+  {
+    "id": "wsg_Gorizia",
+    "name": "戈里齐亚",
+    "nation": "意大利",
+    "hull": "重巡",
+    "quote": "长官好，我是戈里齐亚，请放心的将作战任务交给我来处理。",
+    "source": "wsg_line_554_Get"
+  },
+  {
+    "id": "wsg_QueenMary",
+    "name": "玛丽女王",
+    "nation": "英国",
+    "hull": "战巡",
+    "quote": "这些没有实际意义的仪式和礼节都撤了吧。我是玛丽女王，叫我梅就好。",
+    "source": "wsg_line_555_Get"
+  },
+  {
+    "id": "wsg_Wakatsuki",
+    "name": "若月",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "您好！我是秋月型驱逐舰，若月！哇，您的印章真好看，能帮我在手账本里也印一个吗？拜托啦~！",
+    "source": "wsg_line_556_Get"
+  },
+  {
+    "id": "wsg_Hatsuharu",
+    "name": "初春",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "深海舰怎么长得都这么没品…害我都没心情战斗了。呜哇，别靠过来！不要弄脏我的新衣服——可恶！看我怎么教训你们！",
+    "source": "wsg_line_557_Get"
+  },
+  {
+    "id": "wsg_oldChicago",
+    "name": "芝加哥(CA-29)",
+    "nation": "美国",
+    "hull": "重巡",
+    "quote": "北安普顿级重巡洋舰四号舰~芝加哥！哎呀，怎么连您也开这种玩笑~我哪里像轻巡了？不要刚见面就欺负人呀~司令官。",
+    "source": "wsg_line_558_Get"
+  },
+  {
+    "id": "wsg_Impavido",
+    "name": "不惧(防空导弹驱逐舰)",
+    "nation": "意大利",
+    "hull": "防驱",
+    "quote": "自由在召唤我们，长官。你准备好了吗？",
+    "source": "wsg_line_559_Get"
+  },
+  {
+    "id": "wsg_SchleswigHolstein",
+    "name": "石勒苏益格-荷尔施泰因",
+    "nation": "德国",
+    "hull": "重炮",
+    "quote": "哎？又要我上一线吗……好吧好吧，这次又是什么任务？",
+    "source": "wsg_line_560_Get"
+  },
+  {
+    "id": "wsg_GiulioGermanico",
+    "name": "朱利奥·格马尼库斯",
+    "nation": "意大利",
+    "hull": "轻巡",
+    "quote": "轻巡洋舰，朱利奥·格马尼库斯报道，请不要用驱逐舰来称呼我。",
+    "source": "wsg_line_561_Get"
+  },
+  {
+    "id": "wsg_Inflexible",
+    "name": "不屈",
+    "nation": "英国",
+    "hull": "战巡",
+    "quote": "不屈号，听候您的差遣。但愿这具老旧的身躯，还能为您提供助力。不……我会竭尽全力的。这一回，一定要在战场上……",
+    "source": "wsg_line_562_Get"
+  },
+  {
+    "id": "wsg_Cornwall",
+    "name": "康沃尔",
+    "nation": "英国",
+    "hull": "重巡",
+    "quote": "为帝国服务，或者被帝国碾碎。你只有一次机会，做出选择吧。",
+    "source": "wsg_line_563_Get"
+  },
+  {
+    "id": "wsg_Z60",
+    "name": "Z60",
+    "nation": "德国",
+    "hull": "驱逐",
+    "quote": "唷咻——感到庆幸吧！您现在拥有Z舰队最强大的成员了，没有之一！我Z60的实力，可是您想破脑袋都猜不到的程度哦！",
+    "alias": "菲利克斯·舒尔茨",
+    "source": "wsg_line_564_Get"
+  },
+  {
+    "id": "wsg_newSevastopol",
+    "name": "塞瓦斯托波尔(战列巡洋舰)",
+    "nation": "苏联",
+    "hull": "战巡",
+    "quote": "继承钢铁的意志，击碎一切反抗者！",
+    "source": "wsg_line_565_Get"
+  },
+  {
+    "id": "wsg_Wicher",
+    "name": "风暴",
+    "nation": "其他",
+    "hull": "驱逐",
+    "quote": "我是风暴号驱逐舰，非常荣幸能够加入您的港区。现在就下达出击指示也没问题，让我成为您的力量吧。",
+    "source": "wsg_line_566_Get"
+  },
+  {
+    "id": "wsg_CommencementBay",
+    "name": "科芒斯曼特湾",
+    "nation": "美国",
+    "hull": "轻母",
+    "quote": "没想到有朝一日我也有机会亲临一线。那么，请您吩咐吧。",
+    "source": "wsg_line_567_Get"
+  },
+  {
+    "id": "wsg_MarshalSoult",
+    "name": "苏尔特元帅",
+    "nation": "英国",
+    "hull": "重炮",
+    "quote": "首先是自报家门环节，我是苏尔特元帅号浅水重炮舰。需要我给你的舰队提一些小小的建议吗？呵呵，说笑的，我怎么敢呢~对了，大部分时间我都很闲，有需要的时候记得叫我~",
+    "source": "wsg_line_568_Get"
+  },
+  {
+    "id": "wsg_BubnovProjectGUKBattleship",
+    "name": "布勃诺夫方案",
+    "nation": "苏联",
+    "hull": "战列",
+    "quote": "既然需要我出场，那就已经没有时间可以浪费了，接下来请您全力配合我。",
+    "source": "wsg_line_569_Get"
+  },
+  {
+    "id": "wsg_Chitose",
+    "name": "千岁",
+    "nation": "日本",
+    "hull": "轻母",
+    "quote": "战斗靠的是实力，而不是喋喋不休的污言秽语。你们现在的样子，我光靠气势就能轻易获胜。害虫们，准备好迎接失败吧。",
+    "source": "wsg_line_570_Get"
+  },
+  {
+    "id": "wsg_Vincennes",
+    "name": "文森斯",
+    "nation": "美国",
+    "hull": "重巡",
+    "quote": "长官好，请问有什么要我做的？",
+    "source": "wsg_line_571_Get"
+  },
+  {
+    "id": "wsg_Suruga",
+    "name": "骏河",
+    "nation": "日本",
+    "hull": "战列",
+    "quote": "我既已入了港区，自当听您发号施令。或许在这里，我能短暂地抛去宗族的桎梏……私事就此打住，您有何吩咐吗？我得知道接下来该做些什么，该去往何处…这，很重要。",
+    "source": "wsg_line_572_Get"
+  },
+  {
+    "id": "wsg_Project71",
+    "name": "71工程",
+    "nation": "苏联",
+    "hull": "轻母",
+    "quote": "我已经准备好战斗了。请您下令吧，同志。",
+    "alias": "伏龙芝",
+    "source": "wsg_line_573_Get"
+  },
+  {
+    "id": "wsg_Texas",
+    "name": "德克萨斯",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "Howdy，年轻人，听说这里有人需要帮助？",
+    "source": "wsg_line_574_Get"
+  },
+  {
+    "id": "wsg_ddBravyy",
+    "name": "威武",
+    "nation": "苏联",
+    "hull": "防驱",
+    "quote": "56-ПЛО型驱逐舰，威武号向您报道。同志，该出发了。还有很多事等着我们去处理，不是吗？",
+    "source": "wsg_line_575_Get"
+  },
+  {
+    "id": "wsg_Midway",
+    "name": "中途岛",
+    "nation": "美国",
+    "hull": "装母",
+    "quote": "自由的象征屹立不倒，荣耀的旗帜永远飘扬！",
+    "source": "wsg_line_576_Get"
+  },
+  {
+    "id": "wsg_Naiad",
+    "name": "水中仙女",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "没想到在如今的年代还有人向我求助。既然如此，我就姑且帮你一回。",
+    "source": "wsg_line_577_Get"
+  },
+  {
+    "id": "wsg_Reeves",
+    "name": "里维斯",
+    "nation": "美国",
+    "hull": "防驱",
+    "quote": "真正的英雄无需介绍，这件披风就是最好的名片。",
+    "source": "wsg_line_578_Get"
+  },
+  {
+    "id": "wsg_I201",
+    "name": "伊-201",
+    "nation": "日本",
+    "hull": "潜艇",
+    "quote": "看似美丽的生物背后，可能潜藏着足以致命的危机哦。现在，你已经落入了陷阱。欢迎来到我的世界——现在，该说晚安了。",
+    "source": "wsg_line_579_Get"
+  },
+  {
+    "id": "wsg_Trento",
+    "name": "特伦托",
+    "nation": "意大利",
+    "hull": "重巡",
+    "quote": "希望这次出港的时候能够一切顺利。我是特伦托，又有什么任务要交给我？",
+    "source": "wsg_line_580_Get"
+  },
+  {
+    "id": "wsg_KPSevastopol",
+    "name": "塞瓦斯托波尔(导弹巡洋舰)",
+    "nation": "苏联",
+    "hull": "导巡",
+    "quote": "你听到了吗，这涡喷引擎的咆哮声，正是新时代的序曲。",
+    "source": "wsg_line_581_Get"
+  },
+  {
+    "id": "wsg_H43",
+    "name": "H43",
+    "nation": "德国",
+    "hull": "战列",
+    "quote": "看到了吗？这就是德意志科技的结晶！还有谁想要挑战本小姐的，你们一起上吧！",
+    "alias": "格茨·冯·伯利欣根",
+    "source": "wsg_line_582_Get"
+  },
+  {
+    "id": "wsg_Caracciolo",
+    "name": "卡拉乔洛",
+    "nation": "意大利",
+    "hull": "战列",
+    "quote": "无论走到哪里，总缺不了喜欢装腔作势的家伙。正如“罗马不是一日建成的”，首先要脚踏实地，打稳根基。历经考验，才能成为传奇。而在那之前，让我——“高洁的卡拉乔洛”，评断你是否拥有那样的资格。",
+    "source": "wsg_line_583_Get"
+  },
+  {
+    "id": "wsg_IvS177",
+    "name": "IVS轻巡洋舰",
+    "nation": "中国",
+    "hull": "轻巡",
+    "quote": "贫道自西天而归，不知提督有何见教？",
+    "source": "wsg_line_584_Get"
+  },
+  {
+    "id": "wsg_Triggerfish",
+    "name": "鳞鲀",
+    "nation": "美国",
+    "hull": "潜艇",
+    "quote": "我的巡航永不停止，我的猎杀永无止境！",
+    "source": "wsg_line_585_Get"
+  },
+  {
+    "id": "wsg_A3",
+    "name": "AIII",
+    "nation": "德国",
+    "hull": "航战",
+    "quote": "撕裂无星之夜，破开虚妄之海，将毁灭与创生的权能，系于吾身。迷途的羔羊啊，勿听、勿视、勿念，只需等待——审判的代行者，AⅢ。吾降临之时，即是汝的审判之刻。",
+    "alias": "冯·里希特霍芬",
+    "source": "wsg_line_586_Get"
+  },
+  {
+    "id": "wsg_Cowpens",
+    "name": "考彭斯",
+    "nation": "美国",
+    "hull": "轻母",
+    "quote": "不要太心急，我们的胜利终将到来。",
+    "source": "wsg_line_587_Get"
+  },
+  {
+    "id": "wsg_PLAN422",
+    "name": "422",
+    "nation": "中国",
+    "hull": "潜艇",
+    "quote": "敬礼！422号潜艇向您报道！请问还有什么流程吗？没有的话，该去找点事情做了，出发~",
+    "alias": "新中国12",
+    "source": "wsg_line_588_Get"
+  },
+  {
+    "id": "wsg_Hadley",
+    "name": "休·W·哈德利",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "哪里还有嗡嗡叫的苍蝇，看我把它们全部打下来！",
+    "source": "wsg_line_589_Get"
+  },
+  {
+    "id": "wsg_Kinburn",
+    "name": "金伯恩",
+    "nation": "苏联",
+    "hull": "战巡",
+    "quote": "同志——！我老远就看见您伟岸的身姿，没想到像您这样的大人物还会亲自来接我，真让我感动到思绪乱成一团了！对的！我是金伯恩～为您革命道路添砖加瓦的小帮手！",
+    "source": "wsg_line_590_Get"
+  },
+  {
+    "id": "wsg_Calcutta",
+    "name": "加尔各答",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": "听说有人需要大扫除？交给我来就行了。",
+    "source": "wsg_line_591_Get"
+  },
+  {
+    "id": "wsg_Leopard",
+    "name": "豹",
+    "nation": "德国",
+    "hull": "驱逐",
+    "quote": "嘘——别太大声！你看，“猎物”已经上钩了，接下来该我们出动了！",
+    "source": "wsg_line_592_Get"
+  },
+  {
+    "id": "wsg_Yugiri",
+    "name": "夕雾",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "也许你会想，“一直倒霉的话，总会有转运的那一天”——很可惜，不是今天。看吧，纠缠在你身后的那个家伙也这么说。需要我帮忙的话，请扫二维码。收款人自然是我——夕雾。千万别搞错了。",
+    "source": "wsg_line_593_Get"
+  },
+  {
+    "id": "wsg_NewWasp",
+    "name": "黄蜂(CV-18)",
+    "nation": "美国",
+    "hull": "航母",
+    "quote": "准备好面对黄蜂的第二蛰了吗？",
+    "source": "wsg_line_594_Get"
+  },
+  {
+    "id": "wsg_Eastwind",
+    "name": "东风",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "接下来是要清障还是打仗？只要不是常规巡逻，让我干什么都行。",
+    "source": "wsg_line_595_Get"
+  },
+  {
+    "id": "wsg_JiuJiang",
+    "name": "九江",
+    "nation": "中国",
+    "hull": "导驱",
+    "quote": "你来啦，快坐下，这可是我为你预留的特等座。那么，主角落座了，也该开始我们的故事了。第一幕：九江出世，敌寇高呼不可战胜！",
+    "source": "wsg_line_596_Get"
+  },
+  {
+    "id": "wsg_Ocean",
+    "name": "海洋",
+    "nation": "英国",
+    "hull": "轻母",
+    "quote": "顺应您的召唤，海洋，于此现身。我会运用魔……丰富的知识，打败那些挑战您权威的敌人。这是我的承诺，也是我和您签订的契约。",
+    "source": "wsg_line_597_Get"
+  },
+  {
+    "id": "wsg_AnsaldoModifie",
+    "name": "1939战列舰",
+    "nation": "其他",
+    "hull": "战列",
+    "quote": "敬请见证，帝国海军之军势！",
+    "alias": "伊莎贝拉一世",
+    "source": "wsg_line_466_Get"
+  },
+  {
+    "id": "wsg_Meredith",
+    "name": "梅雷迪斯",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "啊，你是怎么找过来的……那么，我是梅雷迪斯，这是我的请假条。",
+    "source": "wsg_line_598_Get"
+  },
+  {
+    "id": "wsg_PLAN303",
+    "name": "303",
+    "nation": "中国",
+    "hull": "潜艇",
+    "quote": "追随时代的发展，踏上全新的征程。",
+    "source": "wsg_line_599_Get"
+  },
+  {
+    "id": "wsg_U4501",
+    "name": "U-4501",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "我感受到了一股很熟悉的气息，在彼岸呼唤着我的人就是你吗？",
+    "source": "wsg_line_600_Get"
+  },
+  {
+    "id": "wsg_PLAN351",
+    "name": "351",
+    "nation": "中国",
+    "hull": "导潜",
+    "quote": "我是033G型潜艇351号！跟常见的那些潜艇不一样，我这可是有反舰导弹的。具体细节？过于机密，不便演示！",
+    "source": "wsg_line_601_Get"
+  },
+  {
+    "id": "wsg_Mississippi",
+    "name": "密西西比",
+    "nation": "美国",
+    "hull": "防战",
+    "quote": "我好像又闻到了战争的芬芳，这股硝烟味真是妙不可言。",
+    "source": "wsg_line_602_Get"
+  },
+  {
+    "id": "wsg_Kersaint",
+    "name": "凯尔森",
+    "nation": "法国",
+    "hull": "驱逐",
+    "quote": "让我看看这回又是谁在想我……啊，原来是你啊。",
+    "source": "wsg_line_603_Get"
+  },
+  {
+    "id": "wsg_Audacity",
+    "name": "大胆",
+    "nation": "英国",
+    "hull": "轻母",
+    "quote": "我是大胆号轻型航母！嗯哼~准备了这么久，终于轮到我上场了。要拿个好成绩~加油！哎等等？我听说是演习吖？怎么出港了——我还没做好心理准备！",
+    "source": "wsg_line_604_Get"
+  },
+  {
+    "id": "wsg_FerdinandoCassonesBattleship",
+    "name": "卡萨诺方案",
+    "nation": "意大利",
+    "hull": "战巡",
+    "quote": "伟大的方案，有时就隐藏在纸张的一角。不需要用过多的言语来赞颂传奇，俯下身，用自己的双眼去见证，如何？那么，这位传奇的第一场战斗，就由你来指挥。让我看看与传奇同行的人，究竟蕴藏着怎样的能量！",
+    "alias": "鲁杰罗·劳里亚",
+    "source": "wsg_line_605_Get"
+  },
+  {
+    "id": "wsg_Hamburg",
+    "name": "汉堡",
+    "nation": "德国",
+    "hull": "导驱",
+    "quote": "虽然能做的不多，但我会尽量做到最好。",
+    "source": "wsg_line_606_Get"
+  },
+  {
+    "id": "wsg_Nicholson",
+    "name": "航空兵",
+    "nation": "意大利",
+    "hull": "驱逐",
+    "quote": "D554航空兵号驱逐舰向您……哇！刚才飞过去的是什么！您看您看，就是那个！这片海域有好多稀奇的东西哦，完全无法集中……哎，刚才说到哪了？",
+    "source": "wsg_line_607_Get"
+  },
+  {
+    "id": "wsg_Upholder",
+    "name": "支持者",
+    "nation": "英国",
+    "hull": "潜艇",
+    "quote": "我是U级的支持者，不许把我的名字简写成U艇！",
+    "source": "wsg_line_608_Get"
+  },
+  {
+    "id": "wsg_Shangrila",
+    "name": "香格里拉",
+    "nation": "美国",
+    "hull": "航母",
+    "quote": "埃塞克斯级航空母舰，CV-38——香格里拉。这一锤定音的关键时刻，怎么少得了我呢！水手们，该给我们的敌人送去精致的“睡眠”了！展开机翼，掌控大局吧！",
+    "source": "wsg_line_609_Get"
+  },
+  {
+    "id": "wsg_Turbulent",
+    "name": "激流",
+    "nation": "英国",
+    "hull": "潜艇",
+    "quote": "悄悄地靠近~新鲜的战果，让我一口吃掉你们——嗷，都忘了自我介绍。我是T级潜水艇激流号～喂～还听得见吗～？",
+    "source": "wsg_line_610_Get"
+  },
+  {
+    "id": "wsg_DuguayTrouin",
+    "name": "迪盖·特鲁安",
+    "nation": "法国",
+    "hull": "轻巡",
+    "quote": "航行中记得保持队形，不要掉队！",
+    "source": "wsg_line_611_Get"
+  },
+  {
+    "id": "wsg_Bagley",
+    "name": "巴格利",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": "放烟花的时间到了？终于能点个大烟花了！",
+    "source": "wsg_line_612_Get"
+  },
+  {
+    "id": "wsg_Musashi",
+    "name": "武藏",
+    "nation": "日本",
+    "hull": "战列",
+    "quote": "看您神采奕奕，想必自上次一别后，您又立下了赫赫战功。不知我这绵薄之力，是否还能伴您左右，为您分忧。武藏，随时听您差遣。不过此时此刻，请让我用这支舞，抒怀心中意，再续尘世缘。",
+    "source": "wsg_line_613_Get"
+  },
+  {
+    "id": "wsg_Bretagne",
+    "name": "布列塔尼",
+    "nation": "法国",
+    "hull": "战列",
+    "quote": "终于有了个旗鼓相当的对手，来跟我光荣的一战吧！",
+    "source": "wsg_line_614_Get"
+  },
+  {
+    "id": "wsg_Impetuoso",
+    "name": "冲锋",
+    "nation": "意大利",
+    "hull": "驱逐",
+    "quote": "我看到猎物了，上上上！",
+    "source": "wsg_line_615_Get"
+  },
+  {
+    "id": "wsg_Sagiri",
+    "name": "狭雾",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": "我是狭雾~自我介绍部分到此结束！快点带我去宿舍，我有好多行李要安置。不用帮忙！我自己来就行。谢谢你的好意，再见！",
+    "source": "wsg_line_616_Get"
+  },
+  {
+    "id": "wsg_Nanjing",
+    "name": "南京",
+    "nation": "中国",
+    "hull": "导驱",
+    "quote": "051型导弹驱逐舰，舷号131——南京舰，向您报道。“海鹰”说，附近有需要帮助的人。事不宜迟，让我们马上动身吧！",
+    "source": "wsg_line_617_Get"
+  },
+  {
+    "id": "wsg_Mitscher",
+    "name": "米切尔",
+    "nation": "美国",
+    "hull": "防驱",
+    "quote": "新时代的大幕已经拉开，谁想与我一起见证？",
+    "source": "wsg_line_618_Get"
+  },
+  {
+    "id": "wsg_FranklinDRoosevelt",
+    "name": "罗斯福(装母)",
+    "nation": "美国",
+    "hull": "装母",
+    "quote": "我见过战争，见过伤者流出的鲜血，见过被埋葬的逝者。现在，是时候终结战争，终结所有战争的起源了。",
+    "source": "wsg_line_619_Get"
+  },
+  {
+    "id": "wsg_IronDuke",
+    "name": "铁公爵",
+    "nation": "英国",
+    "hull": "战列",
+    "quote": "刚赢下一场大战，就要来参与另一场吗？也好，就让我来看看新时代的战争是什么样的吧。",
+    "source": "wsg_line_620_Get"
+  },
+  {
+    "id": "wsg_Lance",
+    "name": "长矛",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": "新的冒险在哪里？我已经迫不及待了。",
+    "source": "wsg_line_621_Get"
+  },
+  {
+    "id": "wsg_Dupleix",
+    "name": "杜布雷",
+    "nation": "法国",
+    "hull": "重巡",
+    "quote": "捉迷藏的时间到此为止，接下来的事情就由我这个专业人士接手了。",
+    "source": "wsg_line_622_Get"
+  },
+  {
+    "id": "wsg_Temeraire",
+    "name": "鲁莽",
+    "nation": "英国",
+    "hull": "战列",
+    "quote": "狂妄自大的家伙，只有在被象征着绝对实力的长矛洞穿前，才懂得谦恭。狮级战列舰二号舰，鲁莽。很荣幸能够与您并肩作战，有您作为导师，我们必将战无不胜。",
+    "source": "wsg_line_623_Get"
+  },
+  {
+    "id": "wsg_Bulwark",
+    "name": "堡垒",
+    "nation": "英国",
+    "hull": "轻母",
+    "quote": "挑战皇家海军，就是自寻死路！",
+    "source": "wsg_line_624_Get"
+  },
+  {
+    "id": "wsg_Cassard",
+    "name": "卡萨尔",
+    "nation": "法国",
+    "hull": "驱逐",
+    "quote": "对于听不懂人话的家伙，就要用火炮好好招待！",
+    "source": "wsg_line_625_Get"
+  },
+  {
+    "id": "wsg_I17",
+    "name": "伊-17",
+    "nation": "日本",
+    "hull": "潜艇",
+    "quote": "视野良好！今天倒霉的会是谁~嘘！小声一点，待会再做自我介绍。我是伊17，先走一步~",
+    "source": "wsg_line_626_Get"
+  },
+  {
+    "id": "wsg_Oriskany",
+    "name": "奥里斯坎尼",
+    "nation": "美国",
+    "hull": "航母",
+    "quote": "我来晚了吗？应该没有吧？总之，我是奥里斯坎尼，这是我的名片。",
+    "source": "wsg_line_627_Get"
+  },
+  {
+    "id": "wsg_LongIsland",
+    "name": "长岛",
+    "nation": "美国",
+    "hull": "轻母",
+    "quote": "让我回忆一下……哎，我是AVG-1…这个好像弃用了。那么，CVE-1长岛，这回没错了。我们刚才说要做什么来着？",
+    "source": "wsg_line_628_Get"
+  },
+  {
+    "id": "wsg_Sangamon",
+    "name": "桑加蒙",
+    "nation": "美国",
+    "hull": "轻母",
+    "quote": "我听到有人在求救了，是哪个小可爱需要帮助啊？",
+    "source": "wsg_line_629_Get"
+  },
+  {
+    "id": "wsg_U3008",
+    "name": "U-3008",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "U-3008报到，请指示。",
+    "source": "wsg_line_630_Get"
+  },
+  {
+    "id": "wsg_KW45",
+    "name": "Kw45",
+    "nation": "德国",
+    "hull": "战巡",
+    "quote": "根据调令，Kw45前来报到，请指示。",
+    "alias": "施里芬",
+    "source": "wsg_line_631_Get"
+  },
+  {
+    "id": "wsg_Jaime1",
+    "name": "海梅一世",
+    "nation": "其他",
+    "hull": "战列",
+    "quote": "我闻到了泥土的清香，下一片需要被征服的土地在哪里？",
+    "source": "wsg_line_632_Get"
+  },
+  {
+    "id": "wsg_S49",
+    "name": "S-49",
+    "nation": "苏联",
+    "hull": "潜艇",
+    "quote": "咦，你是怎么找到我的……那，要来一起玩吗？",
+    "source": "wsg_line_633_Get"
+  },
+  {
+    "id": "wsg_Gordy",
+    "name": "自豪",
+    "nation": "苏联",
+    "hull": "导驱",
+    "quote": "给我打电话的就是你吗？那，需要我来修什么？",
+    "source": "wsg_line_634_Get"
+  },
+  {
+    "id": "wsg_Project10581",
+    "name": "10581工程",
+    "nation": "苏联",
+    "hull": "航战",
+    "quote": "你好……啊不对，Здравствуйте，应该是这么念没错吧？",
+    "alias": "萨拉托夫",
+    "source": "wsg_line_635_Get"
+  },
+  {
+    "id": "wsg_Boykiy",
+    "name": "活泼(导弹驱逐舰)",
+    "nation": "苏联",
+    "hull": "导驱",
+    "quote": "呼，又是一片全新的战场吗？我准备好了，什么时候出发？",
+    "source": "wsg_line_636_Get"
+  },
+  {
+    "id": "wsg_I400",
+    "name": "伊-400",
+    "nation": "日本",
+    "hull": "潜艇",
+    "quote": "今天的运势是大吉，看样子能捞到大宝贝。我的名字嘛，会写在请款清单上，请注意查收。接下来，该上工了。",
+    "source": "wsg_line_637_Get"
+  },
+  {
+    "id": "wsg_TigreDD",
+    "name": "虎(驱逐舰)",
+    "nation": "意大利",
+    "hull": "驱逐",
+    "quote": "（嗅嗅）有一股很好闻的味道……是从你那边传来的？！",
+    "source": "wsg_line_638_Get"
+  },
+  {
+    "id": "wsg_Argo",
+    "name": "阿尔戈",
+    "nation": "法国",
+    "hull": "潜艇",
+    "quote": "接下来开始划重点，注意认真听！",
+    "source": "wsg_line_639_Get"
+  },
+  {
+    "id": "wsg_Coventry",
+    "name": "考文垂",
+    "nation": "英国",
+    "hull": "防驱",
+    "quote": "向您问好，指挥官。我是42型导弹驱逐舰，考文垂。有没有任务可以让我先热热身？我想验证在课堂上学到的知识。那么，请下令~",
+    "source": "wsg_line_640_Get"
+  },
+  {
+    "id": "wsg_Project21",
+    "name": "21工程",
+    "nation": "苏联",
+    "hull": "战列",
+    "quote": "终于有机会实践课堂上学到的东西了吗？那么，请向我指明战场的方向。",
+    "alias": "列宁",
+    "source": "wsg_line_641_Get"
+  },
+  {
+    "id": "wsg_StLo",
+    "name": "圣洛",
+    "nation": "美国",
+    "hull": "轻母",
+    "quote": "没任务的话，我就回去休息了……好吧，用战斗来打发无聊的时间也是可行的。圣洛，原地待命。",
+    "source": "wsg_line_642_Get"
+  },
+  {
+    "id": "wsg_Lively",
+    "name": "活泼(驱逐舰)",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": "我是活泼，有防空方面的任务就放心地交给我吧！怎么？你不相信吗？那就下命令，就现在。等我漂亮的凯旋，我要你请我喝芝士蛋糕。",
+    "source": "wsg_line_643_Get"
+  },
+  {
+    "id": "wsg_CVAQueenElizabeth",
+    "name": "伊丽莎白女王(CVA-01)",
+    "nation": "英国",
+    "hull": "航母",
+    "quote": "听，胜利乐章已然奏响。无敌的舰队，为余送来了重拾荣光的贺礼。此情此景，怎叫人不为之动容？指挥官，余为你留了一个绝佳的座席——上前来，这份殊荣，可是过时不候的哦。",
+    "source": "wsg_line_644_Get"
+  },
+  {
+    "id": "wsg_U103",
+    "name": "U-103",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "这次任务结束就能回去休息了对吧？那我姑且再信你一次。",
+    "source": "wsg_line_645_Get"
+  },
+  {
+    "id": "wsg_AttilioRegolo",
+    "name": "阿蒂利奥·雷戈洛",
+    "nation": "意大利",
+    "hull": "轻巡",
+    "quote": "呀吼，我来啦，哪里需要我帮忙？",
+    "source": "wsg_line_646_Get"
+  },
+  {
+    "id": "wsg_Yahagi",
+    "name": "矢矧",
+    "nation": "日本",
+    "hull": "轻巡",
+    "quote": "哟，这里还挺热闹的嘛！不介意让我来掺和一脚吧？我是矢矧~尽管放马过来，任你技术再高，我也会让你“三振出局”！",
+    "source": "wsg_line_647_Get"
+  },
+  {
+    "id": "wsg_Arkhangelsk",
+    "name": "阿尔汉格尔斯克",
+    "nation": "苏联",
+    "hull": "战列",
+    "quote": "哟，Привет！我的任务终于结束了吗？",
+    "source": "wsg_line_648_Get"
+  },
+  {
+    "id": "wsg_U177",
+    "name": "U-177",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "天气真好~是出门来个长途旅行的好时机！当然了，路上也要帮忙做好事。FA-330，瞪大眼睛！要是看到坏蛋了，我们就一起上！好了，U-177号，正式起航！",
+    "source": "wsg_line_649_Get"
+  },
+  {
+    "id": "wsg_Martin",
+    "name": "马丁",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": "早上好啊，崭新的一天又开始了。",
+    "source": "wsg_line_650_Get"
+  },
+  {
+    "id": "wsg_Casabianca",
+    "name": "卡萨比安卡",
+    "nation": "法国",
+    "hull": "潜艇",
+    "quote": "你好呀，我代表大海欢迎你。",
+    "source": "wsg_line_651_Get"
+  },
+  {
+    "id": "wsg_Ohio",
+    "name": "俄亥俄",
+    "nation": "美国",
+    "hull": "战列",
+    "quote": "我还以为钓上了大鱼，结果却是一群小虾米。不过，以“战利品”的基准来判断，你们还算有点价值。我是俄亥俄号战列舰，你们要是想反抗，就趁现在吧。还是说，你们已经吓破了胆？",
+    "source": "wsg_line_652_Get"
+  },
+  {
+    "id": "wsg_LeCorse",
+    "name": "科西嘉人",
+    "nation": "法国",
+    "hull": "驱逐",
+    "quote": "至高无上的科西嘉人于今日抵达她忠诚的港区！……咦，怎么没人来迎接啊？",
+    "source": "wsg_line_653_Get"
+  },
+  {
+    "id": "wsg_S189",
+    "name": "S-189",
+    "nation": "苏联",
+    "hull": "潜艇",
+    "quote": "613型潜艇S-189号，向您……水面好像有动静！？那么，跳过自我介绍环节~让您见识一下我的实力吧！准备下潜——等我的好消息！",
+    "source": "wsg_line_654_Get"
+  },
+  {
+    "id": "wsg_Vesikko",
+    "name": "水貂",
+    "nation": "其他",
+    "hull": "潜艇",
+    "quote": "任务准备完毕，请讲。",
+    "source": "wsg_line_655_Get"
+  },
+  {
+    "id": "wsg_Bristol",
+    "name": "布里斯托尔",
+    "nation": "英国",
+    "hull": "防驱",
+    "quote": "哎呀呀，是谁在哭啼啼？没家教的孩子，统统要被我——布里斯托尔抓走哦~快看！有东西飞过来咯~要大姐姐帮忙的话，就先擦干净眼泪吧。",
+    "source": "wsg_line_656_Get"
+  },
+  {
+    "id": "wsg_NewCoralsea",
+    "name": "珊瑚海(装母)",
+    "nation": "美国",
+    "hull": "装母",
+    "quote": "继承前辈们的意志，塑造不朽的传奇！",
+    "source": "wsg_line_657_Get"
+  },
+  {
+    "id": "wsg_Melbourne",
+    "name": "墨尔本",
+    "nation": "其他",
+    "hull": "轻母",
+    "quote": "那个……为了安全起见，拜托你们和我保持距离……啊，是的！我是墨尔本，我会跟在大家身后的，请不用担心我。",
+    "source": "wsg_line_658_Get"
+  },
+  {
+    "id": "wsg_Visby",
+    "name": "维斯比",
+    "nation": "其他",
+    "hull": "驱逐",
+    "quote": "哎，是哪个小可爱在寻求帮助呀？啊~原来是你啊。",
+    "source": "wsg_line_659_Get"
+  },
+  {
+    "id": "wsg_U10",
+    "name": "U-10",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "是，我收到了，请讲。",
+    "source": "wsg_line_660_Get"
+  },
+  {
+    "id": "wsg_Incomparable1915",
+    "name": "无比(1915)",
+    "nation": "英国",
+    "hull": "战巡",
+    "quote": "新时代的浪潮把我这个“老古董”也给推到前台来了，像是睡得正香突然被人叫醒一样，稍微有点不愉快呢。也就是说，得找些个倒霉蛋来承受我的“起床气”。正好也让你瞧瞧“最后的无比”火力全开的姿态~",
+    "source": "wsg_line_661_Get"
+  },
+  {
+    "id": "wsg_KarelDoorman",
+    "name": "卡雷尔·多尔曼",
+    "nation": "其他",
+    "hull": "轻母",
+    "quote": "战斗，直到最后一刻的到来。",
+    "source": "wsg_line_662_Get"
+  },
+  {
+    "id": "wsg_U1308",
+    "name": "U-1308",
+    "nation": "德国",
+    "hull": "潜艇",
+    "quote": "7C/41型潜艇，U-1308号。非“狩猎”期间，我会保持安静，请您见谅。没其他事的话……我就待在这里，等候命令。",
+    "source": "wsg_line_663_Get"
+  },
+  {
+    "id": "wsg_Roanoke",
+    "name": "罗阿诺克",
+    "nation": "美国",
+    "hull": "轻巡",
+    "quote": "这片天空，由我掌控！",
+    "source": "wsg_line_664_Get"
+  },
+  {
+    "id": "wsg_Albany",
+    "name": "奥尔巴尼",
+    "nation": "美国",
+    "hull": "重巡",
+    "quote": ""
+  },
+  {
+    "id": "wsg_Alsatian",
+    "name": "阿尔萨斯",
+    "nation": "法国",
+    "hull": "战列",
+    "quote": ""
+  },
+  {
+    "id": "wsg_Cambria",
+    "name": "寒武纪",
+    "nation": "英国",
+    "hull": "驱逐",
+    "quote": ""
+  },
+  {
+    "id": "wsg_Cleopatra",
+    "name": "克利奥帕特拉",
+    "nation": "英国",
+    "hull": "轻巡",
+    "quote": ""
+  },
+  {
+    "id": "wsg_Coralsea",
+    "name": "珊瑚海(航母)",
+    "nation": "美国",
+    "hull": "航母",
+    "quote": ""
+  },
+  {
+    "id": "wsg_Dorest",
+    "name": "多塞特郡",
+    "nation": "英国",
+    "hull": "重巡",
+    "quote": ""
+  },
+  {
+    "id": "wsg_Eagle",
+    "name": "鹰(航母)",
+    "nation": "英国",
+    "hull": "航母",
+    "quote": ""
+  },
+  {
+    "id": "wsg_Hovve",
+    "name": "何奥",
+    "nation": "英国",
+    "hull": "战列",
+    "quote": ""
+  },
+  {
+    "id": "wsg_Malin",
+    "name": "恶毒",
+    "nation": "法国",
+    "hull": "驱逐",
+    "quote": ""
+  },
+  {
+    "id": "wsg_Natsugiri",
+    "name": "夏雾",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": ""
+  },
+  {
+    "id": "wsg_Roosevelt",
+    "name": "罗斯福(航母)",
+    "nation": "美国",
+    "hull": "航母",
+    "quote": ""
+  },
+  {
+    "id": "wsg_Saufley",
+    "name": "索芙蕾",
+    "nation": "美国",
+    "hull": "驱逐",
+    "quote": ""
+  },
+  {
+    "id": "wsg_Sevastopol",
+    "name": "塞瓦斯托波尔(苍青幻影)",
+    "nation": "苏联",
+    "hull": "战巡",
+    "quote": ""
+  },
+  {
+    "id": "wsg_mistShangrila",
+    "name": "香格里拉(苍青幻影)",
+    "nation": "美国",
+    "hull": "航母",
+    "quote": ""
+  },
+  {
+    "id": "wsg_Tanfeng",
+    "name": "滩风",
+    "nation": "日本",
+    "hull": "驱逐",
+    "quote": ""
+  },
+  {
+    "id": "wsg_Z59",
+    "name": "Z59",
+    "nation": "德国",
+    "hull": "驱逐",
+    "quote": "",
+    "alias": "莉赛尔"
+  }
+]

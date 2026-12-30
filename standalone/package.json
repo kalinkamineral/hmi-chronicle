@@ -1,0 +1,12 @@
+{
+  "name": "hmi-standalone-backend",
+  "private": true,
+  "type": "commonjs",
+  "engines": { "node": ">=24.14.0" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.cjs",
+    "saves": "node --env-file-if-exists=.env saves.cjs",
+    "build": "node build.cjs",
+    "test": "node --test tests/*.test.cjs"
+  }
+}
