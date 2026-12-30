@@ -31,7 +31,7 @@ test('867 开局舰娘实控的所有城市与城镇均默认实行港区制，o
   const shipgirlUrban = sh.filter(
     (s) => ['城市', '城镇'].includes(s.据点类型) && String(s.直属领主).includes('〔hm_')
   );
-  assert.equal(shipgirlUrban.length, 15);
+  assert.equal(shipgirlUrban.length, 23);
   for (const s of shipgirlUrban) {
     assert.equal(s.地产改建, '港区', s.据点名称 + ' 应为港区地产');
     assert.equal(commerce.system(s), '港区制', s.据点名称 + ' 应实行港区制');

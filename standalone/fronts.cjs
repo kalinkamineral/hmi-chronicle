@@ -29,6 +29,7 @@ for (let i = 0; i < (roadsData.roads || []).length; i++) {
 
 const atlasByLord = new Map();
 for (const s of catalog.sites) {
+  if (s.shipOrigin) atlasByLord.set(s.shipOrigin.rawLord, s);
   if (s.rawLord && !atlasByLord.has(s.rawLord)) atlasByLord.set(s.rawLord, s);
 }
 

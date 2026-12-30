@@ -50,6 +50,35 @@ const catalog = {
   },
   tables: specs.map(({ key, name, columns }) => ({ key, name, columns })),
 };
+// 原图上只有史载坐标、没有行旅据点的领主。张赤城随张长春，不参加分城。
+const seats = [
+  ['c_gilan', '吉兰', '奥丁', 'wsg_Odin', 901, 447],
+  ['c_ardabil', '阿尔达比勒', '大淀', 'wsg_mistOyodo', 888, 429],
+  ['c_brandenburg', '勃兰登堡', '毛奇', 'wsg_Moltke', 410, 186],
+  ['c_kerch', '刻赤', '莫斯科', 'wsg_Moskva', 714, 309],
+  ['c_algeciras', '阿尔赫西拉斯', '寒武纪', 'wsg_Cambria', 195, 461],
+  ['c_nicopolis', '尼科波利斯', '基辅', 'wsg_Kiev', 530, 412],
+  ['c_sanaa', '萨那', '絮库夫', 'wsg_Surcouf', 873, 824],
+  ['c_chikugo', '筑后', '秋月', 'wsg_Akizuki', 1986, 517],
+];
+// 全图最近的一对先落位，撞城者顺延。只改直属领主，不改国家或可选剧本。
+function assignSeats({sites, lords}) {
+  const towns = sites.filter(s => ['城市','城镇'].includes(s.kind) && !s.shipgirl && !s.rawLord.includes('〔hm_') && !lords[s.code]);
+  const pairs = seats.flatMap(([code,name,shipgirl,id,x,y]) => towns.map(site => ({
+    site, shipgirl, id, code,name,x,y,
+    distance: (site.xy[0]-x)**2 + (site.xy[1]-y)**2,
+  })));
+  const assigned = new Set();
+  pairs.sort((a,b) => a.distance-b.distance || a.id.localeCompare(b.id,'en') || a.site.code.localeCompare(b.site.code,'en'));
+  for (const {site,shipgirl,id,code,name,x,y} of pairs) {
+    if (assigned.has(id) || site.shipgirl) continue;
+    const shipOrigin = {code, name, xy:[x,y], rawLord:site.rawLord};
+    Object.assign(site, {shipgirl, shipId:id, shipOrigin, rawLord:`${shipgirl}〔hm_${id}〕`});
+    assigned.add(id);
+  }
+  if (assigned.size !== seats.length) throw Error('867 年舰娘分城失败：可分配城镇不足或原型重复');
+}
+assignSeats(catalog);
 // 舆图增补点不参与开局。只有权属已核的德令哈在首次抵达后入正式据点表。
 const locations = new Map(catalog.sites.map(s => [s.code,s]));
 catalog.waypoints = require('./content/roads.json').cities.filter(c => !locations.has(c.siteId))
@@ -103,7 +132,7 @@ function addChangchunRetinue(tables, st, role) {
         角色类型: '重要角色',
         性别: '女',
         年龄: '',
-        一句话介绍: '张议潮嫡女、张长春堂姐，领凉州刺史兼河西防御使虚衔，暂过瓜州共议河西局势。',
+        一句话介绍: '张议潮嫡女、张长春堂姐，领凉州刺史兼河西防御使虚衔，在瓜州加入张长春麾下，随队筹划河西防务。',
         外貌特征: '乌黑长直发垂过腰际，齐刘海平贴眉上，头顶一对尖耳，赤褐双瞳，神情沉静。',
         穿着打扮: '黑红交领上衣配深灰宽袖，黑色拼接暗红长裙，白足袋红绊木屐，随身携长弓。',
         所在地点: locTitle,
@@ -113,7 +142,7 @@ function addChangchunRetinue(tables, st, role) {
           : '张长春:堂妹; ' + heroName + ':瓜州协理提督; 张议潮:父亲',
         当下想法: '长安只给虚衔不拨兵粮，先在瓜州同长春核清驿路风声与家书，再图凉州。',
         过往经历:
-          '张议潮嫡女。曾随父入长安为质，凭机敏周旋神策诸军脱困；867年元日领凉州刺史兼河西防御使虚衔、暂领白山，岁首轻骑过瓜州与张长春共议河西防务。【原型：wsg_Akagi】',
+          '张议潮嫡女。曾随父入长安为质，凭机敏周旋神策诸军脱困；867年元日领凉州刺史兼河西防御使虚衔，自白山赴瓜州加入张长春的队伍。【原型：wsg_Akagi】',
         已知秘密: '',
         未知秘密: '',
         交互选项: '',
@@ -136,7 +165,7 @@ function addChangchunRetinue(tables, st, role) {
         立场: '亲近',
         存在状态: '存续',
         关联角色: isLord ? '张长春; 张赤城' : heroName + '; 张长春; 张赤城',
-        关系说明: '张赤城为张议潮嫡女、张长春堂姐，虽受唐廷授凉州刺史虚衔暂领白山，岁首仍亲赴瓜州行营共商河西进退。',
+        关系说明: '张赤城为张议潮嫡女、张长春堂姐，仅有唐廷所授凉州刺史虚衔，现随张长春共理河西军务。',
       },
     },
     {

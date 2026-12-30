@@ -64,6 +64,34 @@ test('原版目录、三种身份、三池与世界书',async()=>{
   for(const name of ['ship','griffin','arknights']) assert.ok((await get('/pools/'+name)).length > 100);
 });
 
+test('八位领主写入网页新档与世界推演；长春及提督带赤城同行，不替冒险者招募', async()=>{
+  const {dispatch,start,create,get,action,post} = await game();
+  const {sites} = await dispatch('GET','/catalog');
+  const seats = sites.filter(s=>s.shipOrigin);
+  assert.equal(new Set(seats.map(s=>s.shipId)).size,8);
+  const admiral = await create({role:'admiral',siteCode:'s_jinchang'});
+  const traveler = await create({role:'adventurer',siteCode:'s_rayy'});
+  for (const save of [start,admiral,traveler]) {
+    for (const site of seats) {
+      const city = save.tables.strongholds.find(s=>s.据点编号===site.code);
+      assert.equal(city.直属领主,site.rawLord);
+      assert.equal(city.实行政体,'港区制');
+      assert.equal(city.地产改建,'港区');
+      assert.ok(!save.tables.domains.some(d=>d.据点编号===site.code));
+    }
+    assert.ok(!save.tables.strongholds.some(s=>s.直属领主.includes('赤城')));
+    const akagi = save.tables.characters.filter(c=>c.过往经历.includes('【原型：wsg_Akagi】'));
+    assert.deepEqual(akagi.map(c=>[c.姓名,c.在场状态]),save===traveler ? [] : [['张赤城','在场']]);
+  }
+  await action('travel',{siteCode:'s_changle',companions:['张赤城']});
+  const after = await get();
+  assert.equal(after.tables.characters.find(c=>c.姓名==='张赤城').所在地点,after.tables.global[0].当前位置);
+  assert.equal(after.tables.characters.find(c=>c.姓名==='曹海圻').在场状态,'离场');
+  const draft = await post('/drafts',{kind:'world',input:'各地守军换防',base:after.revision});
+  const context = await get('/drafts/'+draft.id+'/context');
+  for (const site of seats) assert.equal(context.sites.find(row=>row[0]===site.code)[2],site.rawLord);
+});
+
 test('跨月收支、封臣、改制商路、幂等请求、分支及备份',async()=>{
   const {dispatch,get,post,action,start} = await game();
   const before = await get('/options');

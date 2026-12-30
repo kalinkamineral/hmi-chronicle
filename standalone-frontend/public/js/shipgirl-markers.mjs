@@ -100,21 +100,6 @@ export function installShipgirlMarkers(view, inspect) {
         layer.append(badge);
         badges.push([place, badge]);
       }
-      // 白山等没有行旅城点的直持县：领主离开后只留地名，不复制人像。
-      for (const place of data.places.values()) {
-        if (!place.historical || place.holder.location === place) continue;
-        const badge = doc.createElement('button');
-        badge.type = 'button';
-        badge.className = 'ship-estate';
-        badge.dataset.estate = place.code;
-        badge.textContent = place.name;
-        badge.title = `${place.name} · 领主：${place.holder.name}`;
-        badge.onpointerdown = (e) => e.stopPropagation();
-        badge.onclick = () => inspect({ place, members: [place.holder] });
-        layer.append(badge);
-        badge.classList.toggle('has-visitors', data.groups.has(place.code));
-        badges.push([place, badge]);
-      }
       position();
     }
 

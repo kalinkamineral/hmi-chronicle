@@ -29,6 +29,8 @@ function convert(s, target) {
 }
 function founding(tables) {
   for (const s of tables.strongholds) {
+    const site = atlas.get(s.据点编号);
+    if (site.shipOrigin && s.直属领主 === site.shipOrigin.rawLord) s.直属领主 = site.rawLord;
     if (urban(s) && identities.has(s.直属领主)) convert(s, '港区制');
   }
 }

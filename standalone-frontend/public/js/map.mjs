@@ -344,7 +344,13 @@ export class WorldMapView {
     let changedCount = 0;
     const optDomainMap = new Map((this.options?.domains || []).map((d) => [d.rowId, d]));
 
-    if (this.save) {
+    if (!this.save) {
+      for (const site of this.siteByCode.values()) {
+        if (!site.shipOrigin) continue;
+        const live = resolveLiveSiteStatus(site, null, this.catalog);
+        sitesPayload[site.code] = {rawOwner:live.liveLord, owner:live.cleanLord, gov:live.gov};
+      }
+    } else {
       for (const site of this.siteByCode.values()) {
         if (site.kind === '聚落') continue;
         const live = resolveLiveSiteStatus(site, this.save, this.catalog);

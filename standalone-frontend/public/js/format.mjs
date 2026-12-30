@@ -237,7 +237,7 @@ export function resolveLiveSiteStatus(site, save, catalog) {
   const domain = save?.tables?.domains?.find((r) => r.据点编号 === site.code);
   const vassal = (save?.vassals || []).find((v) => v.code === site.code) || null;
   const liveLord = stronghold?.直属领主 || site.rawLord || '待核';
-  const rawChanged = Boolean(stronghold && site.rawLord && liveLord !== site.rawLord);
+  const rawChanged = Boolean(stronghold && site.rawLord && liveLord !== site.rawLord && liveLord !== site.shipOrigin?.rawLord);
 
   let realm = site.realm || '未定';
   let color = site.color || NEUTRAL_REALM_COLOR;
@@ -260,7 +260,7 @@ export function resolveLiveSiteStatus(site, save, catalog) {
     }
     changed = Boolean(site.realm && realm !== site.realm);
   } else if (rawChanged) {
-    const sameLordSite = catalog?.sites?.find((s) => s.rawLord === liveLord);
+    const sameLordSite = catalog?.sites?.find((s) => s.rawLord === liveLord || s.shipOrigin?.rawLord === liveLord);
     if (sameLordSite) {
       realm = sameLordSite.realm;
       color = sameLordSite.color || NEUTRAL_REALM_COLOR;
@@ -300,7 +300,7 @@ export function resolveLiveSiteStatus(site, save, catalog) {
     realm,
     color,
     isUnknownFaction,
-    gov: stronghold?.实行政体 || site.gov || '未核',
+    gov: stronghold?.实行政体 || (site.shipOrigin ? '港区制' : site.gov) || '未核',
     culture: stronghold?.文化 || site.culture || '未核',
     faith: stronghold?.宗教 || site.faith || '未核',
     pros: stronghold?.繁荣度 ?? site.pros ?? 0,

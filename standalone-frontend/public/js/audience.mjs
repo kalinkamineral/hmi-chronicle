@@ -11,14 +11,14 @@ export function showAudience(view, group, ui, selected = group.members[0]) {
   const options = save ? interactionOptions(p,contact) : [];
   const live = Boolean(store.activeSaveId && store.mode === 'live');
   const locked = Boolean(save?.battle || store.activeDraft || store.busy);
-  const who = m => m.self ? '本人' : m.present ? '在场' : m.row ? '离场' : m.lands.length ? '领主' : '宫廷';
+  const who = m => m.self ? '本人' : m.present ? '在场' : m.row ? '离场' : m.lands.length ? '领主' : m.retinue ? '随员' : m.seat ? '宫廷' : '旅人';
   const placeText = p.self ? hero.所在地点 : p.row?.所在地点 || p.location?.name || '未明';
   const title = p.row?.一句话介绍 || p.title || (p.lands.length ? p.lands[0].name+'领主' : '舰娘');
   const portrait = resolveCharacterPortraitUri(p.name,view.catalog,view.art,{id:p.id,w:300}) || p.avatar;
   const tab = m => `<button type="button" data-member="${members.indexOf(m)}" ${m.lands.length?'data-landed':' '} aria-pressed="${p===m}">
     ${m.avatar?`<img src="${esc(m.avatar)}" alt="">`:''}<span>${esc(m.name)}<small>${who(m)}</small></span></button>`;
   const pair = (key,value) => value != null && value !== '' ? `<dt>${key}</dt><dd>${value}</dd>` : '';
-  const lands = p.lands.map((s,i)=>`<button type="button" class="aud-land" data-land="${i}">${esc(s.name)}${s.historical?' · 史载':''}</button>`).join('');
+  const lands = p.lands.map((s,i)=>`<button type="button" class="aud-land" data-land="${i}">${esc(s.name)}</button>`).join('');
   const relationship = p.row?.人际关系?.split(/[;；]/).map(s=>s.trim()).find(s=>s.split(/[:：]/)[0]===hero.姓名);
   const relation = relationship ? `${esc(p.name)}称你为${esc(relationship.slice(hero.姓名.length+1))}` : contact ? '已结识' : p.row ? '已建档' : '尚未结识';
   const realms = [...new Set(p.lands.filter(s=>s.realm).map(s=>resolveLiveSiteStatus(s,save,view.catalog)).filter(s=>!s.isUnknownFaction).map(s=>s.realm))];

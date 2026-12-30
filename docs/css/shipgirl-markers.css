@@ -1,4 +1,4 @@
-#pinLayer > .ship-badge, #pinLayer > .ship-estate {
+#pinLayer > .ship-badge {
   position:absolute; left:-13px; top:-32px; z-index:30; padding:0; overflow:visible;
   pointer-events:auto; cursor:pointer; color:#ffe4a3; font:600 13px/1.6 serif; text-align:center;
 }
@@ -23,7 +23,3 @@
   font:600 12px/1.6 serif; padding:1px 6px; background:#261e19ed; border:1px solid #ad8c55; border-radius:4px; pointer-events:none;
 }
 .vp[data-level="local"] #pinLayer > [data-ship-label]:not(:hover,:focus-visible)::before { content:attr(data-ship-label); left:calc(100% + 5px); top:50%; bottom:auto; transform:translateY(-50%); }
-#pinLayer > .ship-estate { top:-10px;left:-20px; padding:0 6px; background:#332820de; border:1px dashed #e2c789; border-radius:3px; white-space:nowrap; }
-.vp:not([data-level="local"]) .ship-estate,.vp[data-show-rulers="0"] .ship-estate { display:none; }
-#pinLayer > .ship-estate.has-visitors { top:6px; }
-#pinLayer > .ship-estate:hover { background:#55442c; }
