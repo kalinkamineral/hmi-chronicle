@@ -1,17 +1,20 @@
 // 主菜单与全局通用：本地模型与 API Key 配置弹窗
 // 支持一键拉取 /models 列表下拉选择、打开自动预拉取、基址自动补全 /chat/completions 与一键测通热重载
 
-import { openPresets } from './presets.mjs';
+import { openPresets, readPresetSummary, selectActivePreset, importPresetFiles } from './presets.mjs';
 import { escapeHtml } from './format.mjs';
 
 const STAGE_DEFS = [
-  { id: 'lore', label: '世界书 Agent（lore）', hint: '开局和每回合成文前，从目录选取相关人物与背景。留空沿用默认模型。' },
-  { id: 'plan', label: '剧情推进（plan）', hint: '开场与回合前梳理人物见闻与场景方向' },
-  { id: 'write', label: '正文执笔（write）', hint: '流式生成主小说正文（最影响文风）' },
-  { id: 'extract', label: '事实提取（extract）', hint: '从正文提取好感、任务、易主等结构化提案，可用更快更省模型' },
-  { id: 'world', label: '场外推演（world）', hint: '玩家主动触发四方政局推演时使用' },
-  { id: 'mail', label: '星海书信（mail）', hint: 'NEOFORCE 舰娘实时通信与主动来信；留空沿用默认模型。' },
+  { id: 'lore', label: '世界书选书', hint: '开局和每回合成文前，从目录选取相关人物与背景，留空沿用默认模型' },
+  { id: 'plan', label: '剧情推进', hint: '开场与回合前梳理人物见闻与场景方向' },
+  { id: 'write', label: '正文执笔', hint: '流式生成主小说正文，最影响成文质感' },
+  { id: 'extract', label: '事实提取', hint: '从正文提取好感、任务、易主等变动提案，可选用更快更省的模型' },
+  { id: 'world', label: '场外推演', hint: '主动触发四方政局推演时使用' },
+  { id: 'mail', label: '星海书信', hint: '舰娘实时通信与主动来信，留空沿用默认模型' },
 ];
+
+const stageLabel = (stage) =>
+  stage === 'default' ? '默认模型' : STAGE_DEFS.find((s) => s.id === stage)?.label || stage;
 
 const PROVIDER_PRESETS = [
   {
@@ -69,8 +72,8 @@ export async function openApiSettingsModal({ openModal, closeModal, toast, onSav
     `
     <div class="settings-head">
       <div>
-        <h3>模型与 API Key 设置</h3>
-        <p>正在读取本机 standalone/.env 配置与 18670 后端状态…</p>
+        <h3>正文预设与模型设置</h3>
+        <p>正在读取本机配置与本地后端状态…</p>
       </div>
       <button type="button" class="action-pill-btn" data-close-modal>关闭</button>
     </div>
@@ -88,12 +91,12 @@ export async function openApiSettingsModal({ openModal, closeModal, toast, onSav
         sheet.innerHTML = `
           <div class="settings-head">
             <div>
-              <h3>模型与 API Key 设置</h3>
+              <h3>正文预设与模型设置</h3>
               <p>无法访问本地配置接口</p>
             </div>
             <button type="button" class="action-pill-btn" data-close-modal>关闭</button>
           </div>
-          <div class="settings-test-result is-err">${escapeHtml(err.message ? err.message : '请确认通过新版 serve.mjs 启动本前端。')}</div>
+          <div class="settings-test-result is-err">${escapeHtml(err.message ? err.message : '请确认通过新版启动脚本运行本前端。')}</div>
         `;
         const btn = sheet.querySelector('[data-close-modal]');
         if (btn) btn.onclick = closeModal;
@@ -132,6 +135,10 @@ function populateSelectOptions(selectEl, models, currentValue, { allowInherit = 
 }
 
 function renderSettingsSheet(sheet, payload, { closeModal, toast, onSaved }) {
+  if (sheet._presetSyncHandler) {
+    window.removeEventListener('hmi:presets', sheet._presetSyncHandler);
+    sheet._presetSyncHandler = null;
+  }
   const cfg = payload.config;
   const backend = payload.backend;
   const def = cfg.default;
@@ -143,48 +150,74 @@ function renderSettingsSheet(sheet, payload, { closeModal, toast, onSaved }) {
   const modelsReady = backend?.models?.length ? backend.models.length : 0;
 
   // 记录默认与各阶段已拉取的模型列表及手填模式
-  const pulledModels = {
-    default: [],
-    plan: [],
-    write: [],
-    lore: [],
-    extract: [],
-    world: [],
-  };
-  const manualMode = {
-    default: false,
-    plan: false,
-    write: false,
-    lore: false,
-    extract: false,
-    world: false,
-  };
+  const pulledModels = { default: [] };
+  const manualMode = { default: false };
+  for (const st of STAGE_DEFS) {
+    pulledModels[st.id] = [];
+    manualMode[st.id] = false;
+  }
 
   sheet.innerHTML = `
     <div class="settings-head">
       <div>
-        <h3>模型与 API Key 设置</h3>
-        <p>保存至本机 <code>standalone/.env</code>（仅本机读取，不会外泄），支持直接拉取模型列表选择并自动热重载 18670 后端。</p>
+        <h3>正文预设与模型设置</h3>
+        <p>配置仅保存在本机，不会外泄，支持一键拉取模型列表并自动重载本地后端。</p>
       </div>
       <button type="button" class="action-pill-btn" data-close-modal>关闭</button>
     </div>
 
-    <div class="preset-links">
-      <button class="action-pill-btn" data-preset-stage="write">正文预设 · 酒馆 JSON</button>
-      <button class="action-pill-btn" data-preset-stage="plan">剧情推进预设</button>
-      <button class="action-pill-btn" data-plan-api>配置剧情推进 API</button>
-    </div>
+    <section class="settings-preset-hero" aria-label="配置正文预设">
+      <div class="settings-preset-hero-head">
+        <div class="settings-preset-title-wrap">
+          <span class="settings-step-tag">第一步 · 推荐必选</span>
+          <strong>配置正文文风与剧情预设</strong>
+        </div>
+        <div class="settings-preset-actions">
+          <button type="button" class="strat-btn is-seal" id="btn-import-preset-json" style="min-height:28px;padding:4px 12px;font-size:12px">导入酒馆预设文件</button>
+          <input hidden type="file" id="cfg-preset-file" accept=".json,application/json" multiple>
+          <button type="button" class="action-pill-btn" data-preset-stage="write" style="min-height:28px;padding:3px 10px;font-size:12px">细调条目与美化</button>
+        </div>
+      </div>
+      <div class="settings-preset-desc">
+        <span class="hmi-badge gold" id="cfg-preset-badge" style="margin-right:6px;vertical-align:1px"></span>
+        <span>正文预设直接决定小说的叙事笔触、行文节奏与排版美化，也可同时选入剧情推进文件自动归类。</span>
+      </div>
+      <div class="settings-preset-grid">
+        <div class="settings-preset-slot is-primary-slot">
+          <div class="settings-preset-slot-head">
+            <label for="cfg-active-write-preset">正文执笔预设（决定主文风）</label>
+            <div class="settings-preset-slot-links">
+              <button type="button" class="settings-link-btn" data-preset-stage="write">打开控制台</button>
+            </div>
+          </div>
+          <select id="cfg-active-write-preset" class="field-input"></select>
+          <div class="settings-preset-slot-note" id="cfg-write-preset-note"></div>
+        </div>
+        <div class="settings-preset-slot">
+          <div class="settings-preset-slot-head">
+            <label for="cfg-active-plan-preset">剧情推进预设（可选）</label>
+            <div class="settings-preset-slot-links">
+              <button type="button" class="settings-link-btn" data-preset-stage="plan">管理预设</button>
+              <button type="button" class="settings-link-btn" data-plan-api>独立配模型</button>
+            </div>
+          </div>
+          <select id="cfg-active-plan-preset" class="field-input"></select>
+          <div class="settings-preset-slot-note" id="cfg-plan-preset-note"></div>
+        </div>
+      </div>
+      <div id="cfg-preset-feedback" class="settings-test-result settings-preset-feedback" style="display:none"></div>
+    </section>
     <div class="settings-status-bar">
       <div>
         <span class="hmi-badge ${backendOnline ? (modelsReady ? 'good' : 'gold') : 'dang'}">
-          ${backendOnline ? (modelsReady ? `后端在线 · ${modelsReady} 阶段模型就绪` : '后端在线 · 未配置模型') : '18670 后端未启动'}
+          ${backendOnline ? (modelsReady ? `后端在线 · ${modelsReady} 阶段模型就绪` : '后端在线 · 未配置模型') : '本地后端未启动'}
         </span>
         <span style="margin-left:8px;color:var(--text-sub)">
-          ${cfg.envExists ? '已存在 standalone/.env' : '尚未创建 standalone/.env'}
+          ${cfg.envExists ? '已保存本机模型配置' : '尚未保存本机模型配置'}
         </span>
       </div>
       <button type="button" class="action-pill-btn" id="btn-restart-backend">
-        ${backendOnline ? '重启并重载 18670 后端' : '一键启动 18670 后端'}
+        ${backendOnline ? '重启并重载本地后端' : '一键启动本地后端'}
       </button>
     </div>
 
@@ -198,7 +231,10 @@ function renderSettingsSheet(sheet, payload, { closeModal, toast, onSaved }) {
 
     <div class="settings-section">
       <div class="settings-section-head">
-        <strong>默认模型接口（全阶段通用）</strong>
+        <div class="settings-preset-title-wrap">
+          <span class="settings-step-tag">第二步</span>
+          <strong>默认模型接口（全流程通用）</strong>
+        </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button type="button" class="action-pill-btn" id="btn-fetch-default" style="min-height:26px;padding:2px 10px;font-size:11.5px">拉取模型</button>
           <button type="button" class="strat-btn is-primary" id="btn-test-default" style="min-height:26px;padding:3px 10px;font-size:11.5px">测试连接</button>
@@ -206,25 +242,25 @@ function renderSettingsSheet(sheet, payload, { closeModal, toast, onSaved }) {
       </div>
 
       <div class="field-group" style="margin-bottom:8px">
-        <label for="cfg-def-endpoint">接口地址（支持 <code>.../v1</code> 基址或完整 <code>/chat/completions</code>，保存时自动补全）</label>
+        <label for="cfg-def-endpoint">接口地址（填写服务商接口地址即可，请求路径会自动补全）</label>
         <input id="cfg-def-endpoint" class="field-input" placeholder="https://api.deepseek.com/v1 或 http://127.0.0.1:8787/v1" value="${escapeHtml(def.endpoint)}">
       </div>
 
       <div class="form-row" style="margin-bottom:8px">
         <div class="field-group">
           <div class="settings-label-row">
-            <label for="cfg-def-model-select">模型选择（HMI_MODEL）</label>
+            <label for="cfg-def-model-select">模型选择</label>
             <button type="button" class="settings-link-btn" data-toggle-manual="default">手填</button>
           </div>
           <div class="settings-model-picker" data-picker="default">
             <select id="cfg-def-model-select" class="field-input"></select>
-            <input id="cfg-def-model" class="field-input hidden" placeholder="输入模型 ID，如 deepseek-chat" value="${escapeHtml(def.model)}">
+            <input id="cfg-def-model" class="field-input hidden" placeholder="输入模型名称，如 deepseek-chat" value="${escapeHtml(def.model)}">
           </div>
           <input id="cfg-def-model-filter" class="field-input settings-filter-input hidden" placeholder="筛选已拉取的模型…">
           <div class="settings-model-meta" id="cfg-def-model-meta"></div>
         </div>
         <div class="field-group">
-          <label for="cfg-def-key">API Key（HMI_KEY）</label>
+          <label for="cfg-def-key">接口密钥（API Key）</label>
           <div class="settings-key-row">
             <input id="cfg-def-key" type="password" autocomplete="off" class="field-input" placeholder="${escapeHtml(def.hasKey ? `已保存：${def.keyPreview}（留空保持不变）` : 'sk-...')}">
             <button type="button" class="action-pill-btn" data-toggle-vis="cfg-def-key" style="min-height:28px;padding:2px 8px;font-size:11px">显隐</button>
@@ -236,18 +272,18 @@ function renderSettingsSheet(sheet, payload, { closeModal, toast, onSaved }) {
         def.hasKey
           ? `<label class="quill-check" style="font-size:11.5px;color:var(--text-sub)">
               <input type="checkbox" id="cfg-def-clearkey">
-              <span>清除已保存的默认 API Key</span>
+              <span>清除已保存的默认密钥</span>
             </label>`
           : ''
       }
-      <div class="settings-hint">填好接口地址与 API Key 后点「拉取模型」即可直接下拉挑选模型，无需手打模型名；远程接口须使用 HTTPS，本机反代允许 <code>http://127.0.0.1</code>。</div>
+      <div class="settings-hint">填好接口地址与密钥后点「拉取模型」即可直接下拉挑选模型，无需手打模型名。远程接口须使用加密连接，本机反代可使用本地回环地址。</div>
       <div id="cfg-test-result" class="settings-test-result" style="display:none"></div>
     </div>
 
     <details class="settings-stages-details" ${configuredStageCount > 0 ? 'open' : ''}>
       <summary>
-        <span>分阶段模型覆写（可选 · 已配置 ${configuredStageCount} /${STAGE_DEFS.length} 项）</span>
-        <span style="font-size:11px;color:var(--text-muted);font-weight:400">展开为选书/剧情推进/正文/提取/场外/书信单独选模型或换接口 ▾</span>
+        <span>分阶段独立模型（按需选填 · 已单独指定 ${configuredStageCount} / ${STAGE_DEFS.length} 项）</span>
+        <span style="font-size:11px;color:var(--text-muted);font-weight:400">展开可为选书、剧情推进、正文执笔等环节单独换模型 ▾</span>
       </summary>
       <div class="settings-stages-body">
         <div class="settings-hint" style="margin:0 0 2px">
@@ -258,7 +294,7 @@ function renderSettingsSheet(sheet, payload, { closeModal, toast, onSaved }) {
           return `
             <div class="settings-stage-card" data-stage-box="${st.id}">
               <div class="settings-stage-title">
-                <div>${escapeHtml(st.label)} <span>·${escapeHtml(st.hint)}</span></div>
+                <div>${escapeHtml(st.label)} <span>· ${escapeHtml(st.hint)}</span></div>
                 <div style="display:flex;gap:5px">
                   <button type="button" class="action-pill-btn" data-fetch-stage="${st.id}" style="min-height:24px;padding:1px 8px;font-size:11px">拉取模型</button>
                   <button type="button" class="action-pill-btn" data-test-stage="${st.id}" style="min-height:24px;padding:1px 8px;font-size:11px">测通</button>
@@ -280,7 +316,7 @@ function renderSettingsSheet(sheet, payload, { closeModal, toast, onSaved }) {
                   </div>
                 </div>
                 <div class="field-group">
-                  <label for="cfg-${st.id}-key">独立 API Key</label>
+                  <label for="cfg-${st.id}-key">独立密钥</label>
                   <div class="settings-key-row">
                     <input id="cfg-${st.id}-key" type="password" autocomplete="off" class="field-input" placeholder="${escapeHtml(item.hasKey ? `已存：${item.keyPreview}` : '留空不修改')}">
                     <button type="button" class="action-pill-btn" data-toggle-vis="cfg-${st.id}-key" style="min-height:28px;padding:2px 7px;font-size:11px">显隐</button>
@@ -291,7 +327,7 @@ function renderSettingsSheet(sheet, payload, { closeModal, toast, onSaved }) {
                 item.hasKey
                   ? `<label class="quill-check" style="font-size:11px;color:var(--text-sub);margin-top:5px">
                       <input type="checkbox" id="cfg-${st.id}-clearkey">
-                      <span>清除此阶段独立 Key</span>
+                      <span>清除此阶段独立密钥</span>
                     </label>`
                   : ''
               }
@@ -300,7 +336,7 @@ function renderSettingsSheet(sheet, payload, { closeModal, toast, onSaved }) {
 
         <div class="settings-stage-card">
           <div class="field-group">
-            <label for="cfg-saves-dir">自定义存档目录（HMI_SAVES，可选，留空默认 standalone/saves）</label>
+            <label for="cfg-saves-dir">自定义存档目录（可选，留空使用默认存档目录）</label>
             <input id="cfg-saves-dir" class="field-input" placeholder="例如：D:\HMI\saves" value="${escapeHtml(cfg.savesDir)}">
           </div>
         </div>
@@ -310,7 +346,7 @@ function renderSettingsSheet(sheet, payload, { closeModal, toast, onSaved }) {
     <div class="settings-footer">
       <label class="quill-check" style="font-size:12px;color:var(--text-sub)">
         <input type="checkbox" id="cfg-auto-restart" checked>
-        <span>保存后自动重载 18670 独立后端使新 Key 立即生效</span>
+        <span>保存后自动重载本地后端使新密钥立即生效</span>
       </label>
       <div style="display:flex;gap:8px">
         <button type="button" class="action-pill-btn" data-close-modal>取消</button>
@@ -325,6 +361,102 @@ function renderSettingsSheet(sheet, payload, { closeModal, toast, onSaved }) {
     sheet.querySelector('[data-stage-box="plan"]').scrollIntoView({block:'center'});
     sheet.querySelector('#cfg-plan-endpoint').focus({preventScroll:true});
   };
+
+  const writePresetSelect = sheet.querySelector('#cfg-active-write-preset');
+  const planPresetSelect = sheet.querySelector('#cfg-active-plan-preset');
+  const presetBadgeEl = sheet.querySelector('#cfg-preset-badge');
+  const writeNoteEl = sheet.querySelector('#cfg-write-preset-note');
+  const planNoteEl = sheet.querySelector('#cfg-plan-preset-note');
+  const presetFeedbackEl = sheet.querySelector('#cfg-preset-feedback');
+  const showPresetFeedback = (msg, ok) => {
+    if (!presetFeedbackEl) return;
+    presetFeedbackEl.style.display = 'block';
+    presetFeedbackEl.className = `settings-test-result settings-preset-feedback ${ok ? 'is-ok' : 'is-err'}`;
+    presetFeedbackEl.textContent = msg;
+  };
+  const refreshPresetHero = () => {
+    if (!sheet.isConnected) {
+      if (sheet._presetSyncHandler) {
+        window.removeEventListener('hmi:presets', sheet._presetSyncHandler);
+        sheet._presetSyncHandler = null;
+      }
+      return;
+    }
+    const summary = readPresetSummary();
+    if (presetBadgeEl) {
+      presetBadgeEl.className = `hmi-badge ${summary.activeWrite ? 'good' : 'gold'}`;
+      presetBadgeEl.textContent = summary.activeWrite
+        ? `已启用预设：${summary.activeWrite}`
+        : '当前为内置基础文风 · 建议选择预设';
+    }
+    if (writePresetSelect) {
+      writePresetSelect.innerHTML = [
+        `<option value="" ${!summary.activeWrite ? 'selected' : ''}>内置默认正文（建议导入自定义预设）</option>`,
+        ...summary.writeList.map(
+          (name) =>
+            `<option value="${escapeHtml(name)}" ${name === summary.activeWrite ? 'selected' : ''}>${escapeHtml(name)}</option>`
+        ),
+      ].join('');
+      writePresetSelect.value = summary.activeWrite;
+    }
+    if (planPresetSelect) {
+      planPresetSelect.innerHTML = [
+        `<option value="" ${!summary.activePlan ? 'selected' : ''}>内置剧情梳理</option>`,
+        ...summary.planList.map(
+          (name) =>
+            `<option value="${escapeHtml(name)}" ${name === summary.activePlan ? 'selected' : ''}>${escapeHtml(name)}</option>`
+        ),
+      ].join('');
+      planPresetSelect.value = summary.activePlan;
+    }
+    if (writeNoteEl) {
+      writeNoteEl.textContent = summary.writeList.length
+        ? `已导入 ${summary.writeList.length} 套正文预设，切换后无需额外保存即刻生效`
+        : '尚未导入自定义正文预设，点击上方「导入酒馆预设文件」即可载入';
+    }
+    if (planNoteEl) {
+      planNoteEl.textContent = summary.planList.length
+        ? `已导入 ${summary.planList.length} 套剧情推进预设，开启长卷底部「剧情推进」后生效`
+        : '未导入时使用内置梳理提示词，可按需导入推进预设';
+    }
+  };
+  sheet._presetSyncHandler = refreshPresetHero;
+  window.addEventListener('hmi:presets', refreshPresetHero);
+  refreshPresetHero();
+
+  if (writePresetSelect) {
+    writePresetSelect.onchange = () => {
+      selectActivePreset('write', writePresetSelect.value);
+      showPresetFeedback(
+        writePresetSelect.value ? `已切换正文预设为「${writePresetSelect.value}」` : '已切回内置默认正文',
+        true
+      );
+    };
+  }
+  if (planPresetSelect) {
+    planPresetSelect.onchange = () => {
+      selectActivePreset('plan', planPresetSelect.value);
+      showPresetFeedback(
+        planPresetSelect.value ? `已切换剧情推进预设为「${planPresetSelect.value}」` : '已切回内置剧情梳理',
+        true
+      );
+    };
+  }
+  const presetFileInput = sheet.querySelector('#cfg-preset-file');
+  const importPresetBtn = sheet.querySelector('#btn-import-preset-json');
+  if (importPresetBtn && presetFileInput) {
+    importPresetBtn.onclick = () => presetFileInput.click();
+    presetFileInput.onchange = async () => {
+      try {
+        const res = await importPresetFiles(presetFileInput.files);
+        if (res) showPresetFeedback(res.message, true);
+      } catch (err) {
+        showPresetFeedback(`导入预设失败：${err.message || err}`, false);
+      } finally {
+        presetFileInput.value = '';
+      }
+    };
+  }
   const resultEl = sheet.querySelector('#cfg-test-result');
   const showTestResult = (msg, ok) => {
     if (!resultEl) return;
@@ -424,7 +556,7 @@ function renderSettingsSheet(sheet, payload, { closeModal, toast, onSaved }) {
       btn.textContent = '拉取中…';
     }
     if (stage === 'default' && defMetaEl) {
-      defMetaEl.textContent = '正在从 /models 拉取可用模型…';
+      defMetaEl.textContent = '正在拉取可用模型列表…';
     }
     try {
       const res = await localApi('/local-api/list-models', { stage, endpoint, key });
@@ -518,7 +650,7 @@ function renderSettingsSheet(sheet, payload, { closeModal, toast, onSaved }) {
     const endpoint = (sheet.querySelector(`#cfg-${p}-endpoint`)?.value || '').trim();
     const model = getModelValue(stage);
     const key = (sheet.querySelector(`#cfg-${p}-key`)?.value || '').trim();
-    showTestResult(`正在测试 ${stage === 'default' ? '默认模型' : stage} 接口连通性…`, true);
+    showTestResult(`正在测试「${stageLabel(stage)}」接口连通性…`, true);
     try {
       const res = await localApi('/local-api/test-model', { stage, endpoint, model, key });
       if (res.ok) {

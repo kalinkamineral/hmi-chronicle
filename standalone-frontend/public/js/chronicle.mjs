@@ -521,7 +521,7 @@ ${
           draft.plotPreset || draft.writePreset ? `<div class="card-muted-text">${escapeHtml([draft.plotPreset && '推进：'+draft.plotPreset,draft.writePreset && '正文：'+draft.writePreset].filter(Boolean).join(' · '))}</div>` : ''
         }
         ${
-          draft.loreTitles ? `<div class="card-muted-text">世界书 Agent · 常驻之外：${escapeHtml(draft.loreTitles.join('、') || '无')}</div>` : ''
+          draft.loreTitles ? `<div class="card-muted-text">世界书选书 · 常驻之外：${escapeHtml(draft.loreTitles.join('、') || '无')}</div>` : ''
         }
         ${
           draft.input && draft.kind === 'turn'
@@ -760,7 +760,7 @@ ${
           </label>
           <label class="quill-check" title="开局与每轮成文前增加一次选书调用；关闭后按关键词召回">
             <input type="checkbox" id="chk-lore" ${this.useLore ? 'checked' : ''} ${disabled ? 'disabled' : ''}>
-            <span>世界书 Agent</span>
+            <span>世界书选书</span>
           </label>
         </div>
         <button type="button" class="strat-btn is-seal" id="btn-submit-turn" style="padding:6px 16px;font-size:13px" ${disabled || !modelsConfigured ? 'disabled' : ''} title="${selectedCount > 0 ? `将附带 ${selectedCount} 项行动回执提交给正文 AI` : '提交本轮行止交给正文 AI'}">

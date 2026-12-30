@@ -4,7 +4,60 @@ import { pluginSettings } from './plugin-settings.mjs';
 import { parsePresets } from './preset-import.mjs';
 const KEY = 'hmi.prompt-library';
 const labels = { write: '正文预设', plan: '剧情推进' };
+const roleLabels = { system: '系统', user: '用户', assistant: '助手' };
+const paramLabels = {
+  temperature: '随机度（温度）',
+  top_p: '核采样范围',
+  frequency_penalty: '重复词惩罚',
+  presence_penalty: '新话题倾向',
+  max_tokens: '单次最大长度',
+};
 const library = () => JSON.parse(localStorage.getItem(KEY) || '{"list":[],"active":{}}');
+export function readPresetSummary() {
+  const lib = library();
+  const writeList = lib.list.filter((x) => x.kind === 'write').map((x) => x.name);
+  const planList = lib.list.filter((x) => x.kind === 'plan').map((x) => x.name);
+  return {
+    writeList,
+    planList,
+    activeWrite: writeList.includes(lib.active?.write) ? lib.active.write : '',
+    activePlan: planList.includes(lib.active?.plan) ? lib.active.plan : '',
+  };
+}
+export function selectActivePreset(kind, name) {
+  if (!labels[kind]) return;
+  const lib = library();
+  if (name) lib.active[kind] = name;
+  else delete lib.active[kind];
+  localStorage.setItem(KEY, JSON.stringify(lib));
+  window.dispatchEvent(new Event('hmi:display'));
+  window.dispatchEvent(new Event('hmi:presets'));
+}
+export async function importPresetFiles(files) {
+  const incoming = [];
+  for (const f of files || []) {
+    if (f.size > 8 * 1024 * 1024) throw Error('单个文件超过 8 MiB');
+    incoming.push(...parsePresets(JSON.parse((await f.text()).replace(/^\uFEFF/, '')), f.name));
+  }
+  if (!incoming.length) throw Error('文件中没有可识别的预设');
+  const next = library();
+  for (const x of incoming) {
+    const i = next.list.findIndex((y) => y.kind === x.kind && y.name === x.name);
+    if (i >= 0 && !confirm(`覆盖同名预设「${x.name}」及本地调整？`)) return null;
+    if (i < 0) next.list.push(x);
+    else next.list[i] = x;
+    next.active[x.kind] = x.name;
+  }
+  localStorage.setItem(KEY, JSON.stringify(next));
+  const pluginCount = incoming.reduce((n, x) => n + (x.plugins?.length || 0), 0);
+  const message =
+    '已启用：' +
+    incoming.map((x) => labels[x.kind] + ' · ' + x.name).join(' / ') +
+    (pluginCount ? `（${pluginCount} 个附带脚本默认关闭，可在细调面板的正文助手中启用）` : '');
+  window.dispatchEvent(new Event('hmi:display'));
+  window.dispatchEvent(new Event('hmi:presets'));
+  return { incoming, pluginCount, message };
+}
 export function selectedPresets() {
   const lib = library();
   return Object.fromEntries(
@@ -52,6 +105,7 @@ export function openPresets(kind = 'write', showDisplay=false, context={user:'�
       localStorage.setItem(KEY, JSON.stringify(lib));
       status.textContent = msg;
       if(displayChanged)window.dispatchEvent(new Event('hmi:display'));
+      window.dispatchEvent(new Event('hmi:presets'));
       return true;
     } catch (e) {
       lib = library();
@@ -63,6 +117,7 @@ export function openPresets(kind = 'write', showDisplay=false, context={user:'�
     box.remove();
     window.removeEventListener('keydown', key, true);
     window.removeEventListener('resize', reset);
+    window.removeEventListener('hmi:presets', syncExternal);
   };
   const key = (e) => {
     if (e.key === 'Escape' && !document.querySelector('dialog[open]')) {
@@ -73,8 +128,15 @@ export function openPresets(kind = 'write', showDisplay=false, context={user:'�
   const reset = () => {
     box.style.left = box.style.top = '';
   };
+  let syncingInternal = false;
+  const syncExternal = () => {
+    if (syncingInternal || !box.isConnected) return;
+    lib = library();
+    draw();
+  };
   window.addEventListener('keydown', key, true);
   window.addEventListener('resize', reset);
+  window.addEventListener('hmi:presets', syncExternal);
   $('[data-close]').onclick = close;
   $('[data-fold]').onclick = () => {
     const hide = ($('.prompt-inside').hidden = !$('.prompt-inside').hidden);
@@ -104,28 +166,17 @@ export function openPresets(kind = 'write', showDisplay=false, context={user:'�
   $('[data-import]').onclick = () => file.click();
   file.onchange = async () => {
     try {
-      const incoming = [];
-      for (const f of file.files) {
-        if (f.size > 8 * 1024 * 1024) throw Error('单个文件超过 8 MiB');
-        incoming.push(...parsePresets(JSON.parse((await f.text()).replace(/^\uFEFF/, '')), f.name));
-      }
-      if (!incoming.length) throw Error('文件中没有预设');
-      const next = library();
-      for (const x of incoming) {
-        const i = next.list.findIndex((y) => y.kind === x.kind && y.name === x.name);
-        if (i >= 0 && !confirm(`覆盖同名预设「${x.name}」及本地调整？`)) return;
-        if (i < 0) next.list.push(x);
-        else next.list[i] = x;
-        next.active[x.kind] = x.name;
-      }
-      lib = next;
-      kind = incoming[0].kind;
-      const count=incoming.reduce((n,x)=>n+(x.plugins?.length||0),0);
-      if(count)showDisplay='plugins';
-      save('已启用：' + incoming.map((x) => labels[x.kind] + ' · ' + x.name).join(' / ')+
-        (count?`；${count} 个附带脚本默认关闭，可在正文助手中启用`:''),true);
+      syncingInternal = true;
+      const res = await importPresetFiles(file.files);
+      syncingInternal = false;
+      if (!res) return;
+      lib = library();
+      kind = res.incoming[0].kind;
+      if (res.pluginCount) showDisplay = 'plugins';
+      status.textContent = res.message;
       draw();
     } catch (e) {
+      syncingInternal = false;
       status.textContent = '导入失败：' + e.message;
     } finally {
       file.value = '';
@@ -141,7 +192,9 @@ export function openPresets(kind = 'write', showDisplay=false, context={user:'�
       `<div class="preset-links"><select class="field-input" aria-label="当前预设"><option value="">内置 · ${labels[kind]}</option>${pool.map((x) => `<option ${x === p ? 'selected' : ''} value="${esc(x.name)}">${esc(x.name)}</option>`).join('')}</select>${p ? '<button class="action-pill-btn" data-delete>移除</button>' : ''}</div>`;
     $('select').onchange = (e) => {
       lib.active[kind] = e.target.value;
+      syncingInternal = true;
       save('已切换，正文美化即时生效',true);
+      syncingInternal = false;
       draw();
     };
     list.scrollTop = 0;
@@ -157,8 +210,8 @@ export function openPresets(kind = 'write', showDisplay=false, context={user:'�
     if (!p) {
       list.textContent =
         kind === 'write'
-          ? '导入酒馆 Chat Completion JSON。可同时选择剧情推进文件，自动分类。仅保存在当前浏览器，附带脚本默认关闭。'
-          : '导入数据库剧情推进 JSON。使用 API 设置中的「剧情推进」模型，需勾选长卷下方的「剧情推进」。';
+          ? '导入酒馆正文预设文件（JSON），也可同时选入剧情推进预设文件自动分类。预设仅保存在当前浏览器，附带脚本默认关闭。'
+          : '导入剧情推进预设文件（JSON）。使用设置中的「剧情推进」模型，勾选长卷下方的「剧情推进」后生效。';
       addDisplay();
       return;
     }
@@ -166,7 +219,9 @@ export function openPresets(kind = 'write', showDisplay=false, context={user:'�
       if (confirm(`移除本地预设「${p.name}」？`)) {
         lib.list = lib.list.filter((x) => x !== p);
         delete lib.active[kind];
+        syncingInternal = true;
         save('已恢复内置',true);
+        syncingInternal = false;
         draw();
       }
     };
@@ -175,7 +230,7 @@ export function openPresets(kind = 'write', showDisplay=false, context={user:'�
       const x = p.items[i];
       if (x.marker && x.id !== 'chatHistory')
         return `<div class="prompt-item">${esc(x.name)}<small>${['worldInfoBefore', 'worldInfoAfter', 'personaDescription', 'charDescription', 'scenario', 'agentResults'].includes(x.id) ? '游戏资料 · 固定保留' : '无对应资料'}</small></div>`;
-      return `<div class="prompt-item"><label><input type="checkbox" data-item="${i}" ${x.enabled ? 'checked' : ''}>${esc(x.name)}</label>${x.marker ? '<small>动态资料</small>' : `<button class="action-pill-btn" data-edit="${i}">${esc(x.role)} · 编辑</button>`}</div>`;
+      return `<div class="prompt-item"><label><input type="checkbox" data-item="${i}" ${x.enabled ? 'checked' : ''}>${esc(x.name)}</label>${x.marker ? '<small>动态资料</small>' : `<button class="action-pill-btn" data-edit="${i}">${esc(roleLabels[x.role] || x.role)} · 编辑</button>`}</div>`;
     }
     const used = new Set();
     const groups = (p.groups || [])
@@ -187,7 +242,7 @@ export function openPresets(kind = 'write', showDisplay=false, context={user:'�
       .join('');
     const rest = p.items.map((x, i) => (used.has(x.id) ? '' : control(i))).join('');
     list.innerHTML = `<p>${kind === 'plan' ? `${esc(p.task)} · ${p.items.length} 条消息 · 最近 ${p.turns} 轮<br>提取：${esc(p.tags.join(' / ') || '完整回复')}。开启长卷的「剧情推进」后生效。` : `${p.groups ? '潮汐控制台 · ' : ''}${p.items.length} 条 · <span data-count></span> 启用。提示词按原顺序发送，美化规则只在本地显示。`}</p>
-      ${kind === 'write' ? `<details><summary>生成参数与正文提取</summary><label><input type="checkbox" data-content ${p.contentOnly ? 'checked' : ''}>只取 &lt;content&gt; 正文（无标签时用纯文本）</label>${['temperature', 'top_p', 'frequency_penalty', 'presence_penalty', 'max_tokens'].map((k) => `<label class="prompt-item">${k}<input class="field-input" type="number" step="any" data-param="${k}" value="${esc(p.sampling[k])}" placeholder="${k === 'max_tokens' && p.suggestedMax ? '原值 ' + esc(p.suggestedMax) : '接口默认'}"></label>`).join('')}<small>输出上限默认交给模型，避免超过接口限制。</small></details>` : ''}
+      ${kind === 'write' ? `<details><summary>生成参数与正文提取</summary><label><input type="checkbox" data-content ${p.contentOnly ? 'checked' : ''}>只提取正文标签内容（无标签时保留全文）</label>${['temperature', 'top_p', 'frequency_penalty', 'presence_penalty', 'max_tokens'].map((k) => `<label class="prompt-item">${esc(paramLabels[k] || k)}<input class="field-input" type="number" step="any" data-param="${k}" value="${esc(p.sampling[k])}" placeholder="${k === 'max_tokens' && p.suggestedMax ? '预设建议 ' + esc(p.suggestedMax) : '沿用接口默认'}"></label>`).join('')}<small>单次最大长度默认交给接口控制，避免超过服务商上限。</small></details>` : ''}
       ${groups}<details ${groups ? '' : 'open'}><summary>${groups ? '其他条目与资料占位' : '消息顺序'}</summary>${rest}</details>`;
     addDisplay();
     const update = () => {
@@ -205,7 +260,9 @@ export function openPresets(kind = 'write', showDisplay=false, context={user:'�
         for (const other of list.querySelectorAll('[data-item]'))
           other.checked = p.items[other.dataset.item].enabled;
         update();
+        syncingInternal = true;
         save('已保存 · 下次生成生效');
+        syncingInternal = false;
       };
     for (const el of list.querySelectorAll('[data-edit]'))
       el.onclick = () => {
@@ -223,7 +280,9 @@ export function openPresets(kind = 'write', showDisplay=false, context={user:'�
         editor.querySelector('button').onclick = () => {
           x.content = ta.value;
           editor.remove();
+          syncingInternal = true;
           save('条目已保存');
+          syncingInternal = false;
         };
         parent.after(editor);
         ta.focus();
@@ -231,14 +290,18 @@ export function openPresets(kind = 'write', showDisplay=false, context={user:'�
     if ($('[data-content]'))
       $('[data-content]').onchange = (e) => {
         p.contentOnly = e.target.checked;
+        syncingInternal = true;
         save('正文提取方式已保存',true);
+        syncingInternal = false;
       };
     for (const el of list.querySelectorAll('[data-param]'))
       el.onchange = () => {
         const k = el.dataset.param;
         if (el.value === '') delete p.sampling[k];
         else p.sampling[k] = Number(el.value);
+        syncingInternal = true;
         save('参数已保存');
+        syncingInternal = false;
       };
   }
   draw();

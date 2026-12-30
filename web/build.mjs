@@ -33,6 +33,7 @@ const index = read(`${frontend}/index.html`)
   .replace('正在探测后端', '正在读取浏览器存档');
 emit('index.html', atSite(index));
 emit('.nojekyll', '');
+emit('version.json', read(`${frontend}/version.json`));
 emit('backup.html', read('web/backup.html'));
 emit('export.mjs', read('web/export.mjs'));
 emit('map-only/showcase.html', travelAtlas());

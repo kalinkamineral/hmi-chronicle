@@ -22,19 +22,19 @@ export const MENU_SLIDES = [
     pos: 'center 20%',
   },
   {
-    src: '/hmi-chronicle/assets/menu/06-persia.webp',
-    title: '波斯烽火 · 初夏临阵',
-    pos: 'center 22%',
+    src: '/hmi-chronicle/assets/menu/oath-changchun.webp',
+    title: '长春 · 月夜凭栏',
+    pos: 'center 20%',
   },
   {
-    src: '/hmi-chronicle/assets/menu/07-levant.webp',
-    title: '黎凡特岸 · 伦道夫守城',
-    pos: 'center 24%',
+    src: '/hmi-chronicle/assets/menu/oath-akagi.webp',
+    title: '赤城 · 心正弓直',
+    pos: 'center 18%',
   },
   {
-    src: '/hmi-chronicle/assets/menu/pick-060.webp',
-    title: '长春 · 河西欢声',
-    pos: 'center 26%',
+    src: '/hmi-chronicle/assets/menu/oath-anshan.webp',
+    title: '鞍山 · 夜市灯火',
+    pos: 'center 20%',
   },
   {
     src: '/hmi-chronicle/assets/menu/pick-100.webp',
@@ -76,7 +76,31 @@ export const MENU_SLIDES = [
     title: 'Z1 · 亚得里亚的航迹',
     pos: 'center 26%',
   },
-  ...ESTATE_SLIDES,
+  {
+    src: '/hmi-chronicle/assets/menu/oath-z1.webp',
+    title: 'Z1 · 圣堂烛祷',
+    pos: 'center 24%',
+  },
+  {
+    src: '/hmi-chronicle/assets/menu/oath-lexington.webp',
+    title: '列克星敦 · 夜绽花火',
+    pos: 'center 18%',
+  },
+  {
+    src: '/hmi-chronicle/assets/menu/oath-hatsunatsu.webp',
+    title: '初夏 · 圣火流纱',
+    pos: 'center 16%',
+  },
+  {
+    src: '/hmi-chronicle/assets/menu/oath-vulcan.webp',
+    title: '青霞 · 广府晴昼',
+    pos: 'center 18%',
+  },
+  {
+    src: '/hmi-chronicle/assets/menu/oath-sanfrancisco.webp',
+    title: '三藩 · 市舶观澜',
+    pos: 'center 18%',
+  },
 ];
 
 const INTERVAL_MS = 7500;
@@ -90,12 +114,14 @@ export class MenuController {
     onOpenSaves,
     onOpenSettings,
     onCycleTheme,
+    onOpenAbout,
   }) {
     this.onNewGame = onNewGame;
     this.onContinue = onContinue;
     this.onOpenSaves = onOpenSaves;
     this.onOpenSettings = onOpenSettings;
     this.onCycleTheme = onCycleTheme;
+    this.onOpenAbout = onOpenAbout;
 
     this.screenEl = document.getElementById('screen-menu');
     this.backdropEl = document.getElementById('menu-backdrop');
@@ -183,6 +209,9 @@ export class MenuController {
 
     const btnGallery = document.getElementById('btn-menu-gallery');
     if (btnGallery) btnGallery.onclick = () => this.setGallery(true);
+
+    const btnAbout = document.getElementById('btn-menu-about');
+    if (btnAbout) btnAbout.onclick = () => this.onOpenAbout?.();
 
     if (this.galleryExitBtn) {
       this.galleryExitBtn.onclick = () => this.setGallery(false);

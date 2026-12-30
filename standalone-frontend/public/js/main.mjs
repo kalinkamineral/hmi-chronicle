@@ -20,6 +20,7 @@ import { WorldMapView } from './map.mjs';
 import { showAudience } from './audience.mjs';
 import { installShipgirlMarkers } from './shipgirl-markers.mjs';
 import { MenuController } from './menu.mjs';
+import { openAboutModal } from './about.mjs';
 import { openWorldbook } from './worldbook.mjs';
 import { selectedPresets, openPresets } from './presets.mjs';
 import { openApiSettingsModal } from './settings.mjs';
@@ -1191,7 +1192,7 @@ async function startNarrativeTurn({ input, receiptRevisions, plan = true, lore =
     if (!isOpening) chronicleView.clearInput();
 
     if (lore && !draft.loreIds && !draft.plan) {
-      toast('世界书 Agent 正在选取本轮资料…');
+      toast('正在从世界书选取本轮资料…');
       draft = await store.api.post(`/saves/${saveId}/drafts/${draft.id}/stage`, { version: draft.version, stage: 'lore' });
       if (store.activeSaveId !== saveId) return;
       store.activeDraft = draft;
@@ -1693,6 +1694,7 @@ async function initApp() {
       onOpenSaves: () => openSavesModal(),
       onOpenSettings: () => openSettingsDialog(),
       onCycleTheme: () => cycleTheme(),
+      onOpenAbout: () => openAboutModal({ openModal, closeModal, toast }),
     });
 
     applyTheme(params.get('theme') || savedTheme);
