@@ -1,4 +1,4 @@
-import {escapeHtml as esc, formatGameDate as date, getProtagonistInfo, monthlySummary} from './format.mjs';
+import {escapeHtml as esc, formatGameDate as date, getProtagonistInfo, monthlySummary} from './format.mjs?v=f9ec0a55';
 
 const cancel = '<button type="button" class="action-pill-btn" data-close>关闭</button>';
 function routeText(q) {

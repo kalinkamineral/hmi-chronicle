@@ -1,4 +1,4 @@
-import { roadGraph } from './route.mjs';
+import { roadGraph } from './route.mjs?v=f9ec0a55';
 // Reuse the atlas camera transform and the existing road visibility switch.
 export function installRoads(win, roads, details = null) {
   const doc = win.document;

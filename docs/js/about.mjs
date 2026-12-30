@@ -1,5 +1,5 @@
 // 主菜单关于页与 GitHub 版本更新检查模块
-import { escapeHtml, formatRealTime } from './format.mjs';
+import { escapeHtml, formatRealTime } from './format.mjs?v=f9ec0a55';
 
 export const APP_VERSION = '0.3';
 export const GITHUB_REPO = 'kalinkamineral/hmi-chronicle';

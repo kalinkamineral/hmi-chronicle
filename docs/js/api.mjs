@@ -1,6 +1,6 @@
 // 浏览器独立运行引擎客户端适配器：零 HTTP 后端依赖，直接调度 browser-engine.mjs 与浏览器 localStorage 模型配置
-import { showSaveBook } from './save-book.mjs';
-import { createBrowserEngine } from './browser-engine.mjs';
+import { showSaveBook } from './save-book.mjs?v=f9ec0a55';
+import { createBrowserEngine } from './browser-engine.mjs?v=f9ec0a55';
 
 const CONFIG_STORAGE_KEY = 'hmi.web.model-config.v1';
 export const MODEL_STAGES = ['lore', 'plan', 'write', 'extract', 'world', 'mail'];
@@ -112,7 +112,7 @@ export function getBrowserEngine() {
   return enginePromise;
 }
 
-export { loadHistory } from './history.mjs';
+export { loadHistory } from './history.mjs?v=f9ec0a55';
 
 export function connect() {
   async function request(path, data, { signal, onDelta } = {}) {

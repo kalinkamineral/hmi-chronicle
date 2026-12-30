@@ -8,7 +8,7 @@ import {
   renderSafeParagraphs,
   resolveCharacterPortraitUri,
   getProtagonistInfo,
-} from './format.mjs';
+} from './format.mjs?v=f9ec0a55';
 
 /**
  * 免后端预览模式：基于样例存档构造本地只读星海信箱

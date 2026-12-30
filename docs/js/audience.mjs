@@ -1,5 +1,5 @@
-import { escapeHtml as esc, resolveLiveSiteStatus, resolveCharacterPortraitUri } from './format.mjs';
-import { interactionOptions } from './map-people.mjs';
+import { escapeHtml as esc, resolveLiveSiteStatus, resolveCharacterPortraitUri } from './format.mjs?v=f9ec0a55';
+import { interactionOptions } from './map-people.mjs?v=f9ec0a55';
 
 export function showAudience(view, group, ui, selected = group.members[0]) {
   const {members,place} = group, p = selected;

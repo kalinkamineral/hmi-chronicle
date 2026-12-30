@@ -1,4 +1,4 @@
-import { isShipRow } from './map-people.mjs';
+import { isShipRow } from './map-people.mjs?v=f9ec0a55';
 // 原卡状态栏 UI 基底司署卷册：
 // 1) 人物与圣建（10 格六维刻度卡 + 三池圣建 + 结识人物）
 // 2) 领地与税账（城市风评条 + 控制/民心双进度条 + 治理/升阶）
@@ -6,12 +6,12 @@ import { isShipRow } from './map-people.mjs';
 // 4) 行营与庄园（CK3 像素全景画布 + 10 菱形槽位 + 右侧深漆建筑详情与开工抽屉）
 // 5) 任务与委托（已知人物任务 + 佣兵布告栏）
 
-import { mountStoryTree } from './story-tree.mjs';
-import { capitalPlots } from './capital-estate.mjs';
-import { drawEstate } from './inland-estate.mjs';
-import { courtText } from './court-text.mjs';
-import { scenery } from './residence.mjs';
-import { BattleStageController } from './battle-stage.mjs';
+import { mountStoryTree } from './story-tree.mjs?v=f9ec0a55';
+import { capitalPlots } from './capital-estate.mjs?v=f9ec0a55';
+import { drawEstate } from './inland-estate.mjs?v=f9ec0a55';
+import { courtText } from './court-text.mjs?v=f9ec0a55';
+import { scenery } from './residence.mjs?v=f9ec0a55';
+import { BattleStageController } from './battle-stage.mjs?v=f9ec0a55';
 import {
   escapeHtml,
   formatGameDate,
@@ -31,7 +31,7 @@ import {
   signedGold,
   ICONS,
   SIX_STAT_ICONS,
-} from './format.mjs';
+} from './format.mjs?v=f9ec0a55';
 
 const TABS = [
   { id: 'overview', label: '人物与圣建', icon: ICONS.navHero },

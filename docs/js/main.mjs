@@ -1,8 +1,8 @@
-import { showStrategy, showTravel, showDiplomacy } from './expedition.mjs';
-import { openRecruitment, showArrival } from './recruitment.mjs';
+import { showStrategy, showTravel, showDiplomacy } from './expedition.mjs?v=f9ec0a55';
+import { openRecruitment, showArrival } from './recruitment.mjs?v=f9ec0a55';
 // 独立游戏前端主控：单点持有当前存档 ID 与 revision；协调原画轮播主菜单、开局舆图、编年长卷与原卡状态栏五司
 
-import { bootstrapDataSources, loadHistory } from './api.mjs';
+import { bootstrapDataSources, loadHistory } from './api.mjs?v=f9ec0a55';
 import {
   escapeHtml,
   formatGameDate,
@@ -15,21 +15,21 @@ import {
   ICONS,
   THEME_ORDER,
   THEME_META,
-} from './format.mjs';
-import { WorldMapView } from './map.mjs';
-import { showAudience } from './audience.mjs';
-import { installShipgirlMarkers } from './shipgirl-markers.mjs';
-import { MenuController } from './menu.mjs';
-import { openAboutModal } from './about.mjs';
-import { openWorldbook } from './worldbook.mjs';
-import { selectedPresets, openPresets } from './presets.mjs';
-import { openApiSettingsModal } from './settings.mjs';
-import { openCgLightbox, openCharacterGalleryModal, openModGalleryModal } from './gallery.mjs';
-import { OpeningController } from './opening.mjs';
-import { ChronicleView, markDraftReceipts, RECEIPT_BLOCK_HEADER } from './chronicle.mjs';
-import { LedgerView } from './ledger.mjs';
-import { MailView, buildPreviewMailbox } from './mail.mjs';
-import { simulatePreviewRound } from './battle-stage.mjs';
+} from './format.mjs?v=f9ec0a55';
+import { WorldMapView } from './map.mjs?v=f9ec0a55';
+import { showAudience } from './audience.mjs?v=f9ec0a55';
+import { installShipgirlMarkers } from './shipgirl-markers.mjs?v=f9ec0a55';
+import { MenuController } from './menu.mjs?v=f9ec0a55';
+import { openAboutModal } from './about.mjs?v=f9ec0a55';
+import { openWorldbook } from './worldbook.mjs?v=f9ec0a55';
+import { selectedPresets, openPresets } from './presets.mjs?v=f9ec0a55';
+import { openApiSettingsModal } from './settings.mjs?v=f9ec0a55';
+import { openCgLightbox, openCharacterGalleryModal, openModGalleryModal } from './gallery.mjs?v=f9ec0a55';
+import { OpeningController } from './opening.mjs?v=f9ec0a55';
+import { ChronicleView, markDraftReceipts, RECEIPT_BLOCK_HEADER } from './chronicle.mjs?v=f9ec0a55';
+import { LedgerView } from './ledger.mjs?v=f9ec0a55';
+import { MailView, buildPreviewMailbox } from './mail.mjs?v=f9ec0a55';
+import { simulatePreviewRound } from './battle-stage.mjs?v=f9ec0a55';
 
 const THEME_STORAGE_KEY = 'hmi_standalone_theme_v1';
 

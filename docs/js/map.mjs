@@ -2,8 +2,8 @@
 // 零修改原地图源文件：通过 hmi:atlas 协议同步 115 据点实时领地、势力与易主光环，
 // 并通过同源 DOM 桥接实现选点回传、当前驻地高亮与详卡快捷行动条。
 
-import { installDuchies } from './duchies.mjs';
-import { resolveLiveSiteStatus } from './format.mjs';
+import { installDuchies } from './duchies.mjs?v=f9ec0a55';
+import { resolveLiveSiteStatus } from './format.mjs?v=f9ec0a55';
 
 const ATLAS_URL = '/hmi-chronicle/map-only/showcase.html?travel=1';
 

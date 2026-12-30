@@ -1,4 +1,4 @@
-import { escapeHtml as esc, getProtagonistInfo, resolveCharacterPortraitUri } from './format.mjs';
+import { escapeHtml as esc, getProtagonistInfo, resolveCharacterPortraitUri } from './format.mjs?v=f9ec0a55';
 
 const pools = { ship: '舰娘圣建', griffin: '格里芬支援', arknights: '罗德岛寻访' };
 const pageSize = 12;

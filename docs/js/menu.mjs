@@ -1,8 +1,8 @@
 // 全屏原画轮播主菜单控制器：展示《幻萌入侵》模组精选原画，联动存档续玩、主题与模型状态
 
-import { escapeHtml, ICONS, THEME_META } from './format.mjs';
+import { escapeHtml, ICONS, THEME_META } from './format.mjs?v=f9ec0a55';
 
-import { drawEstate } from './inland-estate.mjs';
+import { drawEstate } from './inland-estate.mjs?v=f9ec0a55';
 
 export const ESTATE_SLIDES = [
   {landscape:'market',title:'长安 · 月下提督府'},

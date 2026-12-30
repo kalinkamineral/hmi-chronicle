@@ -1,5 +1,5 @@
-import { escapeHtml as esc } from './format.mjs';
-import { readWorldbook } from './api.mjs';
+import { escapeHtml as esc } from './format.mjs?v=f9ec0a55';
+import { readWorldbook } from './api.mjs?v=f9ec0a55';
 
 // 只做阅读索引，不推算注入结果。保留原题名下的分栏，大区和分卷按同名关联。
 const sections = {
