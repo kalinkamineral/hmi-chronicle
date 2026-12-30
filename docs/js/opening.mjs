@@ -28,13 +28,12 @@ function renderCgThumbnail(cg) {
 }
 
 export class OpeningController {
-  constructor({ catalog, art, mapView, mode, onConfirmStart, onOpenSample, onInspectCharacter, onOpenCg }) {
+  constructor({ catalog, art, mapView, mode, onConfirmStart, onInspectCharacter, onOpenCg }) {
     this.catalog = catalog;
     this.art = art;
     this.mapView = mapView;
     this.mode = mode;
     this.onConfirmStart = onConfirmStart;
-    this.onOpenSample = onOpenSample;
     this.onInspectCharacter = onInspectCharacter;
     this.onOpenCg = onOpenCg;
 
@@ -299,12 +298,7 @@ export class OpeningController {
 
     const manor = this.role !== 'adventurer' && !!lord?.lands?.[site.code];
     const dwelling = scenery(site.name, manor, manor && ['城市','城镇'].includes(site.kind));
-    const primaryLabel =
-      this.mode === 'live'
-        ? this.busy
-          ? '正在建档启程…'
-          : '确认建档 · 启程 867'
-        : '进入该身份样例预览';
+    const primaryLabel = this.busy ? '正在建档启程…' : '确认建档 · 启程 867';
 
     this.charterEl.innerHTML = `
       <div class="charter-header">
@@ -323,16 +317,6 @@ export class OpeningController {
         <button type="button" class="strat-btn is-seal" style="width:100%;padding:8px 12px;font-size:13.5px" id="btn-confirm-start" ${this.busy || !validation.ok ? 'disabled' : ''}>
           ${escapeHtml(primaryLabel)}
         </button>
-${
-          this.mode === 'preview'
-            ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-                <button type="button" class="action-pill-btn" data-sample-jump="lord">瓜州领主样例</button>
-                <button type="button" class="action-pill-btn" data-sample-jump="admiral">女提督样例</button>
-                <button type="button" class="action-pill-btn" data-sample-jump="adventurer">长安行商样例</button>
-                <button type="button" class="action-pill-btn" data-sample-jump="battle">战阵演武样例</button>
-              </div>`
-            : ''
-        }
       </div>
     `;
 
@@ -739,9 +723,6 @@ ${
         this.onConfirmStart?.(latest.payload);
       };
     }
-    this.charterEl.querySelectorAll('[data-sample-jump]').forEach((btn) => {
-      btn.onclick = () => this.onOpenSample?.(btn.dataset.sampleJump);
-    });
     this.charterEl.querySelectorAll('[data-inspect-char]').forEach((btn) => {
       btn.onclick = () => this.onInspectCharacter({ name: btn.dataset.inspectChar, id: lookupModCharacter(btn.dataset.inspectChar, this.art).id });
     });

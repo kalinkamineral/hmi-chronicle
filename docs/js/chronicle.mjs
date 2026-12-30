@@ -250,7 +250,7 @@ export class ChronicleView {
         ${
           mode === 'live'
             ? `<button type="button" class="action-pill-btn" id="btn-world-turn" ${busy || inBattle || activeDraft ? 'disabled' : ''} title="发起主动场外政局推演">场外推演</button>`
-            : '<span class="hmi-badge gold">网页试读</span>'
+            : '<span class="hmi-badge gold">未载入存档</span>'
         }
         <button type="button" class="action-pill-btn" id="btn-display" title="正文助手、预设美化与试渲染">美化</button>
         <div class="ck-win-controls">
@@ -345,13 +345,13 @@ ${
                   ? pendingReceipts.length
                     ? `已记录 ${pendingReceipts.length} 项开局整备回执，可直接依局势启笔，或在下方点击「落笔推进」由正文 AI 承接演绎。`
                     : '可即刻依当前局势生成开场正文，或直接在下方落笔写下你的首步行动。'
-                  : '本地后端已就绪，战略指令与圣建均已可用；配置 .env 模型后即可流式生成小说正文。'
-                : '当前展示交接包真实存档快照。启动本地后端（端口 18670）并配置模型后，即可在此流式生成小说正文、逐项审核世界变动。'
+                  : '浏览器引擎在线，战略指令与圣建均已可用；在设置中配置模型后即可流式生成小说正文。'
+                : '请先载入存档。'
           }</p>
           ${
             mode === 'live' && !inBattle
               ? `<button type="button" class="strat-btn is-seal" style="padding:7px 16px;font-size:13.5px" id="btn-write-opening" ${busy || !modelsConfigured ? 'disabled' : ''}>
-                  ${modelsConfigured ? '启笔 · 生成开场正文' : '尚未在后端 .env 配置叙事模型'}
+                  ${modelsConfigured ? '启笔 · 生成开场正文' : '请在设置中配置叙事模型'}
                 </button>`
               : ''
           }
@@ -689,8 +689,7 @@ ${
   _getQuillPlaceholder({ inBattle, activeDraft, mode, modelsConfigured, selectedCount }) {
     if (inBattle) return '当前正处战阵之中，请先在右侧完成战斗回合……';
     if (activeDraft) return '当前尚有一份未落档的草稿，请先完成上方审阅或暂收草稿……';
-    if (mode !== 'live') return '网页试读不连接模型。点「美化」试渲染自己的片段，或点「笺」翻阅摘句。';
-    if (!modelsConfigured) return '后端尚未配置模型，暂可先在右侧执行抽卡、治理、行军、演武等战略行动……';
+    if (!modelsConfigured) return '尚未配置模型，暂可先在右侧执行抽卡、治理、行军、演武等战略行动……';
     if (selectedCount > 0) {
       return `已附 ${selectedCount} 项行动回执，可直接点击「落笔推进」交给正文 AI，或补充你的言行指令（Ctrl+Enter）……`;
     }

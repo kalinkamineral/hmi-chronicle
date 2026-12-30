@@ -4710,3 +4710,27 @@
   .envoy-orders button { flex:auto; }
   .expedition .strat-btn { white-space:normal; min-height:36px; }
 }
+
+.save-book .save-rows { max-height: 48dvh; overflow-y: auto; }
+.save-book article, .save-book .save-actions, .save-book .settings-footer {
+  display:flex; flex-wrap:wrap; align-items:center; gap: .5rem;
+}
+.save-book article { justify-content:space-between; margin-block: .5rem; overflow-wrap:anywhere; }
+.save-book [data-delete], .save-book [role=alert] { color:var(--accent-seal); }
+.save-book [role=alert]:empty { display:none; }
+
+/* 网格的自动最小列宽会把确认按钮推出手机屏幕。 */
+.modal-backdrop { grid-template-columns:minmax(0,1fr); }
+.modal-backdrop > .modal-sheet { min-width:0; max-width:100%; }
+.army-tile-art, .mini-army-row img { image-rendering:pixelated; }
+@media (max-width:760px) {
+  .opening-topbar .bookmark-strip { min-width:0; max-width:100%; }
+  .opening-topbar-right .mode-badge { display:none; }
+  .opening-topbar-right { min-width:0; gap:4px; }
+  .opening-topbar-right .action-pill-btn { padding-inline:6px; }
+  .modal-backdrop .form-row { grid-template-columns:minmax(0,1fr); }
+  .modal-sheet :is(.settings-footer,.settings-section-head,.settings-stage-title,.settings-status-bar) { flex-wrap:wrap; }
+  .modal-sheet :is(.settings-head,.settings-stages-details summary) { overflow-wrap:anywhere; }
+  .modal-sheet .settings-head > button { flex-shrink:0; }
+  .settings-stages-details summary > span + span { display:none; }
+}

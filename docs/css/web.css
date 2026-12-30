@@ -1,3 +1,0 @@
-.edition{font-size:clamp(14px,1.3vw,20px);color:#ffdc95;letter-spacing:.18em;margin:0 0 .7em}
-.menu-bottom{color:#f5dcad;font-size:14px}.menu-bottom a{text-decoration:none}
-@media(max-width:700px){.menu-bottom{justify-content:center}.menu-title{font-size:7vw}.edition{text-align:center}.menu-footer-row{flex-wrap:wrap;justify-content:center}.menu-mini-btn{padding:7px 9px}}

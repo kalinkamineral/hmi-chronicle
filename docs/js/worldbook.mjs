@@ -1,3 +1,4 @@
+import { connect } from './api.mjs';
 import { escapeHtml as esc } from './format.mjs';
 
 // 只做阅读索引，不推算注入结果。保留原题名下的分栏，大区和分卷按同名关联。
@@ -28,16 +29,7 @@ export async function openWorldbook(draft) {
   const $ = sel => box.querySelector(sel);
   let entries;
   try {
-    const response = await fetch('./data/worldbook.json');
-    if (response.status === 404) {
-      throw Error(`世界书文件缺失（404），请向项目反馈。`);
-    }
-    if (!response.ok) {
-      const details = response.headers.get('content-type')?.includes('application/json')
-        ? (await response.json()).error : response.statusText;
-      throw Error(`世界书读取失败（${response.status}）：${details}`);
-    }
-    entries = await response.json();
+    entries = await connect().get('/worldbook');
   } catch (error) {
     if (!box.open) return;
     $('[role=status]').textContent = error.message;

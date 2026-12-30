@@ -58,7 +58,7 @@ export function openRecruitment({ pool, store, openModal, closeModal, executeAct
     function render() {
       const term = search.value.trim().toLowerCase();
       const matches = rows.filter(c => [c.name,c.id,c.nation,c.hull].join(' ').toLowerCase().includes(term));
-      const reason = !live ? '样例仅供浏览，建档后可召集' : save.battle ? '交战中不可召集' : store.busy ? '正在处理行动' : gold < cost ? '金币不足' : '';
+      const reason = save.battle ? '交战中不可召集' : store.busy ? '正在处理行动' : gold < cost ? '金币不足' : '';
       random.disabled = !!reason || !rows.length;
       random.textContent = `全池随机 · ${cost} 金`;
       status.textContent = `${reason || `持有 ${gold} 金`} · 每次 ${cost} 金 · ${matches.length} / ${rows.length} 人`;
@@ -85,8 +85,7 @@ export function openRecruitment({ pool, store, openModal, closeModal, executeAct
       search.disabled = random.disabled = prev.disabled = next.disabled = true;
       status.textContent = '正在读取名单…';
       try {
-        const data = live ? await store.api.get(`/saves/${save.id}/pools/${key}`)
-          : await previewPool(key);
+        const data = await store.api.get(`/saves/${save.id}/pools/${key}`);
         if (token !== request || !root.isConnected) return;
         rows = data;
         search.disabled = false;
@@ -117,8 +116,3 @@ export function openRecruitment({ pool, store, openModal, closeModal, executeAct
   });
 }
 
-async function previewPool(key) {
-  const response = await fetch(`./data/${key}.json`);
-  if (!response.ok) throw Error(`名单接口 HTTP ${response.status}`);
-  return response.json();
-}

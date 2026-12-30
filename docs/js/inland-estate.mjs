@@ -3,6 +3,7 @@ import { heianGarden, lanternQuay } from './capital-estate.mjs';
 import { brushes, ink, cream, gold, jade, slate, ivory, marble } from './estate-pixels.mjs';
 
 // 地景与主楼合成一次，切换外位只更新面板。
+import { harbor, ornaments } from './harbor.mjs';
 const scenes = new Map();
 export async function drawEstate(canvas, landscape, port) {
   const key=`${landscape}-${port}`;
@@ -10,14 +11,13 @@ export async function drawEstate(canvas, landscape, port) {
   canvas.getContext('2d').drawImage(await scenes.get(key),0,0);
 }
 async function makePlate(landscape,port) {
-  const art={};
-  // 试玩版仅使用手绘场景，树木和花圃用像素笔刷绘制。
   const plate=document.createElement('canvas');
   plate.width=560;plate.height=350;
   const ctx=plate.getContext('2d');
-  const p=brushes(ctx,art,port);
-  const draw={desert:silkRoad,market:lanternQuay,heian:heianGarden,valley:lakeStation}[landscape];
-  draw({...p,prop:(name,x,y)=>{p.r(x-1,y-12,3,12,'#713e34');p.oval(x,y-14,9,5,'#32634c');p.oval(x-3,y-17,6,3,'#82a847');}},port);
+  const p=brushes(ctx,{},port);
+  p.prop=ornaments(p);
+  const draw={coast:harbor,desert:silkRoad,market:lanternQuay,heian:heianGarden,valley:lakeStation}[landscape];
+  draw(p,port);
   return plate;
 }
 

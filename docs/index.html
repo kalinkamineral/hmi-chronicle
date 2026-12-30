@@ -12,7 +12,6 @@
   <link rel="stylesheet" href="./css/hexi-tree.css">
   <link rel="stylesheet" href="./css/audience.css">
   <link rel="stylesheet" href="./css/reading.css">
-  <link rel="stylesheet" href="./css/web.css">
 </head>
 <body>
   <div class="app-root" id="app-root" data-theme="light">
@@ -22,16 +21,16 @@
       <div class="menu-vignette" aria-hidden="true"></div>
 
       <div class="menu-chrome" id="menu-chrome">
-    <header><p class="edition">公元 867 年　／　网页试玩版</p><h1 class="menu-title">十字军之王 · 幻萌入侵</h1></header>
-    <nav class="menu-actions">
-      <button class="menu-btn is-primary" id="btn-menu-read" disabled>试读长卷</button>
-      <button class="menu-btn" id="btn-menu-saves" disabled>选择样例</button>
-      <button class="menu-btn" id="btn-menu-new" disabled>开局沙盘</button>
-      <button class="menu-btn" id="btn-menu-worldbook">世界书</button>
-    </nav>
+        <h1 class="menu-title">十字军之王 · 幻萌入侵</h1>
+        <nav class="menu-actions" aria-label="主菜单导航">
+          <button type="button" class="menu-btn is-primary" id="btn-menu-new">开始游戏</button>
+          <button type="button" class="menu-btn" id="btn-menu-continue" disabled>继续游戏</button>
+          <button type="button" class="menu-btn" id="btn-menu-settings">设置</button>
+        </nav>
         <div class="menu-bottom">
           <div class="menu-footer-row">
-            <button class="menu-mini-btn" id="btn-menu-settings">试玩说明</button><a class="menu-mini-btn" href="https://github.com/kalinkamineral/hmi-chronicle/issues" target="_blank" rel="noopener noreferrer">反馈问题 ↗</a>
+            <button type="button" class="menu-mini-btn" id="btn-menu-saves" title="管理存档与备份">存档</button>
+            <button type="button" class="menu-mini-btn" id="btn-menu-worldbook">世界书</button>
             <button type="button" class="menu-mini-btn" id="btn-menu-theme" title="切换四套状态栏主题">
               <span id="menu-theme-icon"></span>
               <span id="menu-theme-label">羊皮史志</span>
@@ -72,9 +71,9 @@
           <div class="opening-topbar-right">
             <span class="mode-badge" id="opening-mode-badge" data-mode="preview">
               <span class="mode-dot"></span>
-              <span class="mode-text">正在探测后端…</span>
+              <span class="mode-text">正在读取存档…</span>
             </span>
-            <button type="button" class="action-pill-btn" id="btn-settings-opening" title="网页版说明">试玩说明</button>
+            <button type="button" class="action-pill-btn" id="btn-settings-opening" title="配置 AI 模型与 API Key">API设置</button>
             <button type="button" class="hmi-tool-btn" id="btn-theme-opening" title="切换状态栏主题（羊皮史志 / 暗夜玄金 / 羊脂奶茶 / 海盐青瓷）" aria-label="切换主题"></button>
             <button type="button" class="action-pill-btn" id="btn-open-saves-from-opening">读档续玩</button>
             <button type="button" class="action-pill-btn" id="btn-back-menu-opening">主菜单</button>

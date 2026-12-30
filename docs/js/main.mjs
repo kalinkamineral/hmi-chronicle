@@ -1,8 +1,9 @@
+import { showSaveBook } from './save-book.mjs';
 import { showStrategy, showTravel, showDiplomacy } from './expedition.mjs';
 import { openRecruitment, showArrival } from './recruitment.mjs';
 // 独立游戏前端主控：单点持有当前存档 ID 与 revision；协调原画轮播主菜单、开局舆图、编年长卷与原卡状态栏五司
 
-import { bootstrapDataSources, showGuide, sampleHistory } from './web.mjs';
+import { bootstrapDataSources, loadHistory } from './api.mjs';
 import {
   escapeHtml,
   formatGameDate,
@@ -22,22 +23,21 @@ import { installShipgirlMarkers } from './shipgirl-markers.mjs';
 import { MenuController } from './menu.mjs';
 import { openWorldbook } from './worldbook.mjs';
 import { selectedPresets, openPresets } from './presets.mjs';
+import { openApiSettingsModal } from './settings.mjs';
 import { openCgLightbox, openCharacterGalleryModal } from './gallery.mjs';
 import { OpeningController } from './opening.mjs';
 import { ChronicleView, markDraftReceipts, RECEIPT_BLOCK_HEADER } from './chronicle.mjs';
 import { LedgerView } from './ledger.mjs';
-import { MailView, buildPreviewMailbox } from './mail.mjs';
-import { simulatePreviewRound } from './battle-stage.mjs';
+import { MailView } from './mail.mjs';
 
 const THEME_STORAGE_KEY = 'hmi_standalone_theme_v1';
 
 const store = {
-  mode: 'preview', // 'live' | 'preview'
+  mode: 'live',
   api: null,
   health: null,
   catalog: null,
   art: null,
-  examples: null,
   savesList: [],
 
   // 唯一权威存档状态
@@ -64,9 +64,7 @@ const store = {
   },
   theme: 'light', // 'light' | 'dark' | 'milk-tea' | 'sea-salt'
   busy: false,
-  sampleKey: 'lord',
   battlePlayback: null,
-  previewBaseBattle: null,
 };
 
 let menuCtrl = null;
@@ -136,37 +134,6 @@ function buildBattleRoundEvent(beforeBattle, resResult, afterBattle, fallbackSta
 function dismissBattlePlayback() {
   store.battlePlayback = null;
   ledgerView?.resetBattleStage?.();
-  renderMainScreen();
-}
-
-function runPreviewBattleRound(stance) {
-  if (!store.save?.battle || store.busy) return;
-  const sim = simulatePreviewRound(store.save.battle, stance);
-  const ev = buildBattleRoundEvent(sim.beforeBattle, sim, sim.afterBattle, stance);
-  const finished = sim.status !== 'fighting';
-  store.save = {
-    ...store.save,
-    battle: finished ? null : structuredClone(sim.afterBattle),
-  };
-  store.battlePlayback = {
-    event: ev,
-    battle: structuredClone(sim.afterBattle),
-    finished,
-    message: sim.message,
-  };
-  toast(sim.message);
-  renderMainScreen();
-}
-
-function resetPreviewBattle() {
-  if (store.activeSaveId || !store.previewBaseBattle) return;
-  store.save = {
-    ...store.save,
-    battle: structuredClone(store.previewBaseBattle),
-  };
-  store.battlePlayback = null;
-  ledgerView?.resetBattleStage?.();
-  toast('已重置校场演武战局。');
   renderMainScreen();
 }
 
@@ -407,13 +374,12 @@ function openLedgerWindow(tabId = null, { toggle = false } = {}) {
   syncWindowClasses();
   if (store.save) {
     ledgerView.render({
-      mode: store.activeSaveId ? store.mode : 'preview',
+      mode: store.mode,
       save: store.save,
       options: store.options,
       busy: store.busy,
       battlePlayback: store.battlePlayback,
-      canResetPreviewBattle: Boolean(!store.activeSaveId && store.previewBaseBattle),
-      saveKey: store.activeSaveId || ('sample:' + store.sampleKey),
+      saveKey: store.activeSaveId,
     });
   }
   renderRibbon();
@@ -542,10 +508,6 @@ window.addEventListener('resize', () => {
 
 function setScreen(name) {
   store.screen = name;
-  const url = new URL(location.href);
-  if(name==='main'){url.searchParams.set('view','main');url.searchParams.set('sample',store.sampleKey);}
-  else {url.search='';if(name==='opening')url.searchParams.set('view','opening');}
-  history.replaceState(null,'',url);
   screenMenu.classList.toggle('hidden', name !== 'menu');
   screenOpening.classList.toggle('hidden', name !== 'opening');
   screenMain.classList.toggle('hidden', name !== 'main');
@@ -574,12 +536,8 @@ function updateModeBadge() {
   if (badge) {
     badge.dataset.mode = store.mode;
     const txt = badge.querySelector('.mode-text');
-    if (store.mode === 'live') {
-      const mCount = store.health?.models?.length || 0;
-      txt.textContent = mCount ? `已连本地后端 · ${mCount} 阶段模型就绪` : '已连本地后端 · 仅战略模式';
-    } else {
-      txt.textContent = '网页样例预览 · 只读';
-    }
+    const n = store.health.models.length;
+    txt.textContent = n ? '浏览器引擎在线 · ' + n + ' 阶段模型就绪' : '浏览器引擎在线 · 仅战略模式';
   }
   menuCtrl?.updateStatus({
     mode: store.mode,
@@ -588,7 +546,23 @@ function updateModeBadge() {
   });
 }
 
-function openSettingsDialog(){ showGuide(openModal,closeModal); }
+async function refreshBackendConnection() {
+  store.health = await store.api.get('/health');
+  store.savesList = await store.api.get('/saves');
+  updateModeBadge();
+  if (store.screen === 'main' && store.save) renderMainScreen();
+}
+
+function openSettingsDialog() {
+  openApiSettingsModal({
+    openModal,
+    closeModal,
+    toast,
+    onSaved: async () => {
+      await refreshBackendConnection();
+    },
+  });
+}
 
 function renderRightDock() {
   if (!rightDockEl || !store.save) return;
@@ -708,7 +682,7 @@ function renderRibbon() {
           <span class="strip-value">${escapeHtml(hero.location || '待定')}</span>
         </button>
 
-        <button type="button" class="strip-item strip-item-btn" data-ribbon-open="domains" title="${finance ? monthlySummary(finance) : '请重启后端启用月度财政'}${store.options?.domainLimit?.overLimit ? ` · 直辖超限 ${store.options.domainLimit.current}/${store.options.domainLimit.limit}（直辖税 -${store.options.domainLimit.penaltyPct}%）` : ''} · 查看领地与封臣明细">
+        <button type="button" class="strip-item strip-item-btn" data-ribbon-open="domains" title="${finance ? monthlySummary(finance) : '未读到月度财政'}${store.options?.domainLimit?.overLimit ? ` · 直辖超限 ${store.options.domainLimit.current}/${store.options.domainLimit.limit}（直辖税 -${store.options.domainLimit.penaltyPct}%）` : ''} · 查看领地与封臣明细">
           <span class="strip-label">${hero.gold < 0 ? '欠款' : '库银'}</span>
           <span class="strip-value is-gold num">${hero.gold} 金</span>
           ${finance ? `<span class="strip-badge ${finance.net < 0 ? 'is-deficit' : 'is-income'} num">${signedGold(finance.net)}/月</span>` : ''}
@@ -731,19 +705,10 @@ function renderRibbon() {
       <details class="hud-more">
         <summary class="action-pill-btn" id="btn-more-menu">更多</summary>
         <div class="hud-menu">
-      ${
-        store.mode === 'preview' || !store.activeSaveId
-          ? `<select id="sample-switcher" class="field-input" style="width:auto;min-height:29px;padding:3px 8px;font-size:12px" aria-label="切换网页样例">
-              <option value="lord" ${store.sampleKey === 'lord' ? 'selected' : ''}>样例 · 瓜州张长春</option>
-              <option value="admiral" ${store.sampleKey === 'admiral' ? 'selected' : ''}>样例 · 女提督沈砚</option>
-              <option value="adventurer" ${store.sampleKey === 'adventurer' ? 'selected' : ''}>样例 · 长安行商陆衡</option>
-              <option value="battle" ${store.sampleKey === 'battle' ? 'selected' : ''}>样例 · 瓜州校场演武</option>
-            </select>`
-          : `<button type="button" class="action-pill-btn" id="btn-open-saves">存档/分支</button>`
-      }
+      <button type="button" class="action-pill-btn" id="btn-open-saves">存档/分支</button>
       <button type="button" class="action-pill-btn" id="btn-worldbook">世界书</button>
       <button type="button" class="action-pill-btn" id="btn-prompt-presets">预设</button>
-      <button type="button" class="action-pill-btn" id="btn-settings-main" title="网页版说明">试玩说明</button>
+      <button type="button" class="action-pill-btn" id="btn-settings-main" title="配置 AI 模型与 API Key">API设置</button>
       <button type="button" class="action-pill-btn" id="btn-theme-main" aria-label="切换主题"></button>
       <button type="button" class="action-pill-btn" id="btn-clear-windows">全图</button>
       <button type="button" class="action-pill-btn" id="btn-back-opening">开局</button>
@@ -794,16 +759,13 @@ function renderRibbon() {
   if (backBtn) backBtn.onclick = () => setScreen('opening');
   const menuBtn = ribbonEl.querySelector('#btn-back-menu-main');
   if (menuBtn) menuBtn.onclick = () => setScreen('menu');
-  const sampleSel = ribbonEl.querySelector('#sample-switcher');
-  if (sampleSel) {
-    sampleSel.onchange = () => loadPreviewSample(sampleSel.value);
-  }
+
 }
 
 function renderMailWindow() {
   if (!mailView || !store.save) return;
-  const effectiveMode = store.activeSaveId ? store.mode : 'preview';
-  const modelsConfigured = Boolean(store.health?.models?.length);
+  const effectiveMode = store.mode;
+  const modelsConfigured = store.health.models.includes('mail');
   mailView.render({
     mode: effectiveMode,
     mailbox: store.mailbox,
@@ -823,15 +785,15 @@ function renderMainScreen() {
   }
   renderRibbon();
   if (!mainMap) initMainMap();
-  // 读档或切换样例会替换快照；仅忙碌状态改变时只更新地点操作按钮。
+  // 读档会替换快照；仅忙碌状态改变时只更新地点操作按钮。
   if (mainMap.save !== store.save || mainMap.options !== store.options) {
     mainMap.setSave(store.save, store.options);
   } else {
     mainMap.refreshActions();
   }
 
-  const modelsConfigured = Boolean(store.health?.models?.length);
-  const effectiveMode = store.activeSaveId ? store.mode : 'preview';
+  const modelsConfigured = store.health.models.includes('write');
+  const effectiveMode = store.mode;
   chronicleView.render({
     mode: effectiveMode,
     save: store.save,
@@ -849,43 +811,67 @@ function renderMainScreen() {
     options: store.options,
     busy: store.busy,
     battlePlayback: store.battlePlayback,
-    canResetPreviewBattle: Boolean(!store.activeSaveId && store.previewBaseBattle),
-    saveKey: store.activeSaveId || ('sample:' + store.sampleKey),
+    saveKey: store.activeSaveId,
   });
   else ledgerView?.pauseBattleStage?.();
   if (store.windows.mailOpen) renderMailWindow();
   syncWindowClasses();
 }
 
-function refreshLiveSave(){throw Error('网页版不读取本机存档');}
-
 /**
- * 免后端网页样例预览（绝不拿样例 UUID 请求真实后端）
+ * 重新从后端加载当前存档、options、历史与未提交草稿（保持单一权威 revision）
  */
-function loadPreviewSample(key = 'lord') {
-  const sampleSave = store.examples?.saves?.[key];
-  if (!sampleSave) return;
-  store.streamState.controller?.abort();
-  store.sampleKey = key;
-  store.activeSaveId = null;
-  store.battlePlayback = null;
-  store.previewBaseBattle = sampleSave.battle ? structuredClone(sampleSave.battle) : null;
-  ledgerView?.resetBattleStage?.();
-  store.save = structuredClone(sampleSave);
-  store.options = store.examples.options[key];
-  store.history = sampleHistory(key,sampleSave);
-  store.activeDraft = null;
-  store.submittedReceiptRevs = new Set();
-  store.mailBackendUnavailable = false;
-  store.mailbox = buildPreviewMailbox(sampleSave, store.catalog);
-  setScreen('main');
+async function refreshLiveSave(saveId, { focusMap = false } = {}) {
+  const S = `/saves/${saveId}`;
+  let mailUnavailable = false;
+  const [save, options, drafts, mailbox] = await Promise.all([
+    store.api.get(S),
+    store.api.get(`${S}/options`),
+    store.api.get(`${S}/drafts`),
+    store.api.get(`${S}/mail`),
+  ]);
+  const previous = store.activeSaveId === save.id ? store.history : [];
+  const open = drafts.find(d => d.committed === null && d.base === save.revision);
+  const [history, activeDraft] = await Promise.all([
+    loadHistory(store.api, save, previous),
+    open ? store.api.get(`${S}/drafts/${open.id}`) : null,
+  ]);
+  const lastTurn = history.findLast(e => e.type === 'turn')?.revision ?? -1;
+  const submitted = new Set();
+  for (const meta of drafts) {
+    if (meta.committed !== null || meta.base <= lastTurn || meta.base > save.revision) continue;
+    let draft = meta === open ? activeDraft : meta;
+    // 已运行的旧后端列表没有正文标志，仅对可能含回执的草稿补查详情。
+    if (draft === meta && meta.hasBody === undefined && meta.input.includes(RECEIPT_BLOCK_HEADER)) {
+      draft = await store.api.get(`${S}/drafts/${meta.id}`);
+    }
+    markDraftReceipts(submitted, history, draft, save.opening);
+  }
+  const prevSaveId = store.activeSaveId;
+  if (prevSaveId !== save.id) store.streamState.controller?.abort();
+  store.activeSaveId = save.id;
+  if (prevSaveId !== save.id) {
+    mailView?.selectContact?.(null);
+    store.battlePlayback = null;
+    ledgerView?.resetBattleStage?.();
+  }
+  store.save = save;
+  store.savesList = await store.api.get('/saves');
+  updateModeBadge();
+  store.options = options;
+  store.history = history;
+  store.mailBackendUnavailable = mailUnavailable;
+  store.mailbox = mailbox;
+
+  store.submittedReceiptRevs = submitted;
+  store.activeDraft = activeDraft;
+
   renderMainScreen();
-  mainMap.focusSite(sampleSave.siteCode, { openCard: false, instant: true });
+  if (focusMap && save.siteCode) {
+    mainMap.focusSite(save.siteCode, { openCard: false });
+  }
 }
 
-/**
- * 统一战略动作执行（遵循幂等 key 与 409 重读不自动重放原则）
- */
 async function sendMailMessage(contactId, body) {
   if (store.mode !== 'live' || !store.activeSaveId || store.mailBusy) return false;
   const saveId = store.activeSaveId;
@@ -901,7 +887,7 @@ async function sendMailMessage(contactId, body) {
   } catch (err) {
     if (err?.status === 404) {
       store.mailBackendUnavailable = true;
-      toast('当前后端未启用书信接口，请重启独立后端后重试。', { error: true });
+      toast('未找到该存档的书信，请刷新页面。', { error: true });
     } else if (err?.status === 503) {
       toast(err.message || '尚未配置 AI 模型，请先前往 API 设置配置模型后再发实时书信。', { error: true });
     } else {
@@ -942,7 +928,7 @@ async function pullProactiveMail({ reason = 'auto', contactId = undefined, force
   } catch (err) {
     if (err?.status === 404) {
       store.mailBackendUnavailable = true;
-      if (!silent) toast('当前后端未启用书信接口，请重启独立后端。', { error: true });
+      if (!silent) toast('未找到该存档的书信，请刷新页面。', { error: true });
     } else if (!silent) {
       toast(err.message || '接收远方来信失败', { error: true });
     }
@@ -1076,7 +1062,7 @@ async function startNarrativeTurn({ input, receiptRevisions, plan = true, lore =
   try {
     const presets = selectedPresets();
     if ((presets.write || (plan && presets.plan)) && !(await store.api.get('/health')).promptPresets)
-      throw Error('当前后端尚未加载预设功能，请先重启独立后端。');
+      throw Error('未加载预设功能，请刷新页面。');
     draft ??= await store.api.post(`/saves/${saveId}/drafts`, {
       base: store.save.revision, kind: 'turn', input, receiptRevisions,
     });
@@ -1212,7 +1198,7 @@ function openDrawModal(pool) {
 }
 
 function openAdvanceModal() {
-  if (!store.options.finance) return toast('请先重启独立后端以启用月度财政',{error:true});
+  if (!store.options.finance) return toast('未读到月度财政，请重新读档',{error:true});
   openModal(
     `
     <h3 style="margin:0 0 8px;color:var(--text-main)">推进游戏时日</h3>
@@ -1297,120 +1283,18 @@ function openBattleModal(kind) {
   );
 }
 
-async function openSavesModal() {
-  const sampleGridHtml = store.examples
-    ? `
-      <div style="padding-top:10px;margin-top:8px;border-top:1px solid var(--border-light)">
-        <div style="font-size:12px;font-weight:700;color:var(--text-sub);margin-bottom:7px">网页样例快捷试玩（只读快照，不改动本机存档）</div>
-        <div class="grid-2">
-          <button type="button" class="action-pill-btn" data-pick-sample="lord">瓜州 · 张长春（领主）</button>
-          <button type="button" class="action-pill-btn" data-pick-sample="admiral">瓜州 · 沈砚（女提督）</button>
-          <button type="button" class="action-pill-btn" data-pick-sample="adventurer">长安 · 陆衡（无地行商）</button>
-          <button type="button" class="action-pill-btn" data-pick-sample="battle">瓜州 · 校场演武战局</button>
-        </div>
-      </div>`
-    : '';
-
-  if (store.mode !== 'live') {
-    openModal(
-      `
-      <h3 style="margin:0 0 8px;color:var(--text-main)">选择试玩样例</h3>
-      <p class="fangsong" style="margin:0 0 10px;font-size:13px;color:var(--text-sub)">
-        每个样例都有两篇试读正文。校场可逐回合演武，切换样例会重置战局。
-      </p>
-      ${sampleGridHtml}
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
-        <button type="button" class="strat-btn is-primary" id="btn-saves-open-settings">试玩说明</button>
-        <button type="button" class="action-pill-btn" data-close-modal>关闭</button>
-      </div>
-    `,
-      (sheet) => {
-        sheet.querySelector('[data-close-modal]').onclick = closeModal;
-        const setBtn = sheet.querySelector('#btn-saves-open-settings');
-        if (setBtn) setBtn.onclick = () => openSettingsDialog();
-        sheet.querySelectorAll('[data-pick-sample]').forEach((b) => {
-          b.onclick = () => {
-            closeModal();
-            loadPreviewSample(b.dataset.pickSample);
-          };
-        });
-      }
-    );
-    return;
-  }
-
-  try {
-    const saves = await store.api.get('/saves');
-    store.savesList = saves;
-    updateModeBadge();
-    openModal(
-      `
-      <h3 style="margin:0 0 8px;color:var(--text-main)">世界线存档簿</h3>
-      <div style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;margin-bottom:8px">
-        ${
-          saves.length
-            ? saves
-                .map(
-                  (s) => `
-                  <div class="data-card ${s.id === store.activeSaveId ? 'accent-left' : ''}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px">
-                    <div>
-                      <strong>${escapeHtml(s.hero || '未命名')}</strong>
-                      <span class="num" style="font-size:12px;color:var(--accent-gold);margin-left:8px;font-weight:700">${escapeHtml(formatGameDate(s.date))}</span>
-                      <div style="font-size:11px;color:var(--text-muted)">版本 r${s.revision} · 更新于 ${escapeHtml(formatRealTime(s.updated))}</div>
-                    </div>
-                    <button type="button" class="strat-btn ${s.id === store.activeSaveId ? 'is-gold' : 'is-primary'}" data-load-save="${escapeHtml(s.id)}">${s.id === store.activeSaveId ? '当前档' : '载入'}</button>
-                  </div>`
-                )
-                .join('')
-            : '<div class="empty-state">本机尚未建立存档，请前往开局沙盘确认启程，或先打开下方样例试玩。</div>'
-        }
-      </div>
-      ${
-        store.activeSaveId && store.save && store.save.revision > 0
-          ? `<div style="padding:9px 0;border-top:1px solid var(--border-light);display:flex;align-items:center;justify-content:space-between;gap:8px">
-              <span style="font-size:12px;color:var(--text-sub)">保留原档，从初始版本开启平行世界线分支</span>
-              <button type="button" class="action-pill-btn" id="btn-fork-zero">从第 0 版分支</button>
-            </div>`
-          : ''
-      }
-      ${sampleGridHtml}
-      <div style="display:flex;justify-content:flex-end;margin-top:10px">
-        <button type="button" class="action-pill-btn" data-close-modal>关闭</button>
-      </div>
-    `,
-      (sheet) => {
-        sheet.querySelector('[data-close-modal]').onclick = closeModal;
-        sheet.querySelectorAll('[data-load-save]').forEach((b) => {
-          b.onclick = async () => {
-            closeModal();
-            await refreshLiveSave(b.dataset.loadSave, { focusMap: true });
-            setScreen('main');
-          };
-        });
-        sheet.querySelectorAll('[data-pick-sample]').forEach((b) => {
-          b.onclick = () => {
-            closeModal();
-            loadPreviewSample(b.dataset.pickSample);
-          };
-        });
-        const forkBtn = sheet.querySelector('#btn-fork-zero');
-        if (forkBtn) {
-          forkBtn.onclick = async () => {
-            closeModal();
-            try {
-              const forked = await store.api.post(`/saves/${store.save.id}/fork`, { revision: 0 });
-              toast('已开辟新世界线分支（原档保留）');
-              await refreshLiveSave(forked.id, { focusMap: true });
-            } catch (err) {
-              toast(err.message || '分支失败', { error: true });
-            }
-          };
-        }
-      }
-    );
-  } catch (err) {
-    toast(err.message || '读取存档列表失败', { error: true });
-  }
+function openSavesModal() {
+  return showSaveBook({ store, openModal, closeModal, toast, updateModeBadge,
+    async load(id) {
+      await refreshLiveSave(id, {focusMap:true});
+      setScreen('main');
+    },
+    onDelete() {
+      store.activeSaveId = store.save = store.activeDraft = store.options = store.mailbox = null;
+      store.history = [];
+      setScreen('menu');
+    },
+  });
 }
 
 function inspectPeople(view, group, selected) {
@@ -1454,13 +1338,19 @@ function initOpeningMap() {
     mapView: openingMap,
     mode: store.mode,
     onConfirmStart: async (payload) => {
-      if (store.mode === 'preview') {
-        const key = payload.role === 'admiral' ? 'admiral' : payload.role === 'adventurer' ? 'adventurer' : 'lord';
-        loadPreviewSample(key);
-        return;
+      openingCtrl.setBusy(true);
+      try {
+        const created = await store.api.post('/saves', payload);
+        await refreshLiveSave(created.id, { focusMap: true });
+        setScreen('main');
+        toast('建档完成，欢迎踏入公元867年旧大陆。');
+        refreshBackendConnection();
+      } catch (err) {
+        toast(err.message || '建档失败', { error: true });
+      } finally {
+        openingCtrl.setBusy(false);
       }
     },
-    onOpenSample: (sampleKey) => loadPreviewSample(sampleKey),
   });
   openingCtrl.init();
   attachCharacterMarkers(openingMap);
@@ -1539,7 +1429,14 @@ async function initApp() {
       visible: viewParam !== 'main' && viewParam !== 'opening',
       initialSlide: Number.isInteger(slide) ? slide : 0,
       onNewGame: () => setScreen('opening'),
-      onRead: () => {store.windows.chronicleOpen=true;store.windows.ledgerOpen=false;store.windows.mailOpen=false;loadPreviewSample('lord');},
+      onContinue: async (saveId) => {
+        try {
+          await refreshLiveSave(saveId, { focusMap: true });
+          setScreen('main');
+        } catch (err) {
+          toast(err.message || '载入最近存档失败', { error: true });
+        }
+      },
       onOpenSaves: () => openSavesModal(),
       onOpenSettings: () => openSettingsDialog(),
       onCycleTheme: () => cycleTheme(),
@@ -1567,7 +1464,6 @@ async function initApp() {
     store.health = boot.health;
     store.catalog = boot.catalog;
     store.art = boot.art;
-    store.examples = boot.examples;
     store.savesList = boot.saves;
     newButton.disabled = savesButton.disabled = false;
 
@@ -1656,7 +1552,7 @@ async function initApp() {
       onDraftDiscard: () => {
         store.activeDraft = null;
         renderMainScreen();
-        toast('已暂收草稿（后端仍保留记录，随时可续审）');
+        toast('已暂收草稿（存档中仍保留记录，随时可续审）');
       },
       onToggleWide: () => toggleChronicleWide(),
       onCloseWindow: () => setChronicleOpen(false),
@@ -1693,8 +1589,6 @@ async function initApp() {
         syncWindowClasses();
       },
       onDismissBattle: () => dismissBattlePlayback(),
-      onPreviewRound: (stance) => runPreviewBattleRound(stance),
-      onResetPreviewBattle: () => resetPreviewBattle(),
       openModal,
       closeModal,
     });
@@ -1742,8 +1636,18 @@ async function initApp() {
     }
 
     if (viewParam === 'main') {
-      const sample = Object.hasOwn(store.examples.saves,params.get('sample')) ? params.get('sample') : 'lord';
-      loadPreviewSample(sample);
+      if (store.savesList.length) {
+        const id = params.get('save') || store.savesList[0].id;
+        if (!store.savesList.some(s => s.id === id)) throw Error('未找到指定存档');
+        await refreshLiveSave(id, { focusMap: true });
+        setScreen('main');
+        if (!store.save.battle) {
+          if (params.get('orders') === '1') showStrategy(expeditionUI);
+          if (params.get('orders') === 'diplomacy') showDiplomacy(expeditionUI);
+        }
+      } else {
+        setScreen('opening');
+      }
     } else if (viewParam === 'opening') {
       setScreen('opening');
     } else {

@@ -727,7 +727,7 @@ export class LedgerView {
     const optDomains = options?.domains || [];
     const hero = getProtagonistInfo(save, this.catalog);
     const f = options?.finance, last = save.lastSettlement;
-    if (!f) return '<div class="empty-state">请先重启独立后端以启用月度财政。</div>';
+    if (!f) return '<div class="empty-state">未读到月度财政，请重新读档。</div>';
     const dl = options?.domainLimit || null;
     const vassals = options?.vassals || [];
     const vs = options?.vassalSummary || null;
@@ -1733,7 +1733,7 @@ export class LedgerView {
       } else if (i > stage) {
         action = `<button type="button" class="strat-btn" data-court-preview="${stage}">须按顺序营造 · 查看${escapeHtml(list[stage].name)}</button>`;
       } else if (mode !== 'live') {
-        action = '<div class="manor-status-banner">样例仅供预览，载入存档后可营造。</div>';
+        action = '<div class="manor-status-banner">请载入存档后营造。</div>';
       } else if (due) {
         const left = diffGameDays(curIsoDate, due);
         action = `<button type="button" class="manor-primary-btn is-accept" data-manor-submit="court-accept" ${!canAct || left > 0 ? 'disabled' : ''}>
@@ -1985,7 +1985,7 @@ export class LedgerView {
                         <span>预计工期</span>
                         <b class="num">${buildDur.days} 天建成${buildDur.pct ? `（已提速 ${buildDur.pct}%）` : ''}</b>
                       </div>
-                      <button type="button" class="manor-primary-btn" data-manor-submit="build" data-facility-id="${escapeHtml(activeDef.id)}" data-days="${buildDur.baseDays}" data-target-slot="${slotNo}" ${canAct && canAffordBuild ? '' : 'disabled'}>${mode === 'live' ? (!canAffordBuild ? `金币不足（需 ${buildCost} 金）` : `开工建造 ${escapeHtml(activeDef.name)}（${buildDur.days} 天完工）`) : '连接后端后可开工建造'}</button>
+                      <button type="button" class="manor-primary-btn" data-manor-submit="build" data-facility-id="${escapeHtml(activeDef.id)}" data-days="${buildDur.baseDays}" data-target-slot="${slotNo}" ${canAct && canAffordBuild ? '' : 'disabled'}>${mode === 'live' ? (!canAffordBuild ? `金币不足（需 ${buildCost} 金）` : `开工建造 ${escapeHtml(activeDef.name)}（${buildDur.days} 天完工）`) : '载入存档后可建造'}</button>
                     </div>`
               }`
                 : ''

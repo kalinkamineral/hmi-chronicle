@@ -1,10 +1,11 @@
-// 全屏原画轮播主菜单控制器：展示《幻萌入侵》模组精选原画，联动存档续玩、主题与模型状态
+// 全屏原画轮播主菜单控制器：展示像素庄园，联动存档续玩、主题与模型状态
 
 import { escapeHtml, ICONS, THEME_META } from './format.mjs';
 
 import { drawEstate } from './inland-estate.mjs';
 
 export const ESTATE_SLIDES = [
+  {landscape:'coast',title:'巴里 · 海湾提督府'},
   {landscape:'market',title:'长安 · 月下提督府'},
   {landscape:'desert',title:'瓜州 · 大漠落日'},
   {landscape:'heian',title:'平安京 · 庭院春色'},
@@ -19,7 +20,6 @@ export class MenuController {
     visible,
     initialSlide,
     onNewGame,
-    onRead,
     onContinue,
     onOpenSaves,
     onOpenSettings,
@@ -50,37 +50,10 @@ export class MenuController {
     this.slideEls = [];
     this.latestSaveId = null;
 
-    this.music = document.getElementById('menu-music');
-    if(this.music)this._bindMusic();
-    const read=document.getElementById('btn-menu-read');
-    if(read)read.onclick=onRead;
     this._buildSlides();
     this._bindEvents();
     this.goTo(initialSlide);
     this._resetTimer();
-  }
-
-  _bindMusic() {
-    this.music.volume = 0.35;
-    this.musicEnabled = true;
-    const musicBtn = document.getElementById('btn-menu-music');
-    this.music.onplaying = () => { musicBtn.textContent = '暂停音乐'; };
-    this.music.onpause = () => { musicBtn.textContent = '播放音乐'; };
-    this.music.onerror = () => {
-      musicBtn.textContent = '音乐不可用';
-      musicBtn.disabled = true;
-    };
-    musicBtn.onclick = () => {
-      this.musicEnabled = this.music.paused;
-      if (this.musicEnabled) this._playMusic();
-      else this.music.pause();
-    };
-    // 浏览器拦截有声自动播放时，在菜单首次交互中重试。
-    const unlock = (event) => {
-      if (this.visible && this.musicEnabled && this.music.paused && !musicBtn.contains(event.target)) this._playMusic();
-    };
-    this.screenEl.addEventListener('click', unlock, true);
-    this.screenEl.addEventListener('keydown', unlock, true);
   }
 
   _buildSlides() {
@@ -202,18 +175,9 @@ export class MenuController {
     }
   }
 
-  async _playMusic() {
-    try {
-      await this.music.play();
-    } catch (error) {
-      if (!['NotAllowedError', 'AbortError'].includes(error.name)) console.error('主菜单音乐播放失败', error);
-    }
-  }
-
   setVisible(flag) {
     this.visible = Boolean(flag);
     if (!this.visible) {
-      this.music?.pause();
       this.setGallery(false);
       if (this.timer) {
         clearInterval(this.timer);
@@ -221,7 +185,6 @@ export class MenuController {
       }
     } else {
       this.goTo(this.index);
-      if (this.musicEnabled) this._playMusic();
       this._resetTimer();
     }
   }
@@ -244,13 +207,11 @@ export class MenuController {
   }
 
   updateStatus({ mode, saves = [] }) {
-    const read=document.getElementById('btn-menu-read');
-    if(read)read.disabled=false;
     if(!this.continueBtn)return;
     const latest = mode === 'live' ? saves[0] : null;
     this.latestSaveId = latest?.id;
     this.continueBtn.disabled = !this.latestSaveId;
     this.continueBtn.title = latest ? `继续最近的存档 · ${latest.hero || '无名旅人'}`
-      : mode === 'live' ? '暂无存档，请先开始游戏' : '未连接后端，可从存档打开样例';
+      : '暂无存档，请先开始游戏';
   }
 }

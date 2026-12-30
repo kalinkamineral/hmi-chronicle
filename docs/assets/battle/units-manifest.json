@@ -1,1 +1,34 @@
-{"cellWidth":64,"cellHeight":56,"groundY":51,"poses":["idle","march","attack","hurt","down"],"rows":{"heavy_cav:player":0,"heavy_cav:enemy":1,"light_cav:player":2,"light_cav:enemy":3,"horse_archer:player":4,"horse_archer:enemy":5,"pikeman:player":6,"pikeman:enemy":7,"heavy_inf:player":8,"heavy_inf:enemy":9,"archer:player":10,"archer:enemy":11,"skirmisher:player":12,"skirmisher:enemy":13,"gunner:player":14,"gunner:enemy":15,"siege:player":16,"siege:enemy":17,"flamer:player":18,"flamer:enemy":19}}
+{
+  "cellWidth": 64,
+  "cellHeight": 56,
+  "groundY": 51,
+  "poses": [
+    "idle",
+    "march",
+    "attack",
+    "hurt",
+    "down"
+  ],
+  "rows": {
+    "heavy_cav:player": 0,
+    "heavy_cav:enemy": 1,
+    "light_cav:player": 2,
+    "light_cav:enemy": 3,
+    "horse_archer:player": 4,
+    "horse_archer:enemy": 5,
+    "pikeman:player": 6,
+    "pikeman:enemy": 7,
+    "heavy_inf:player": 8,
+    "heavy_inf:enemy": 9,
+    "archer:player": 10,
+    "archer:enemy": 11,
+    "skirmisher:player": 12,
+    "skirmisher:enemy": 13,
+    "gunner:player": 14,
+    "gunner:enemy": 15,
+    "siege:player": 16,
+    "siege:enemy": 17,
+    "flamer:player": 18,
+    "flamer:enemy": 19
+  }
+}
