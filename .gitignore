@@ -16,3 +16,7 @@ node_modules/
 /output/*
 !/output/map-only/
 /output/map-only/.backup*/
+
+/.wrangler/
+/art-worker/.wrangler/
+/art-worker/.dev.vars*

@@ -3,6 +3,7 @@
 // 建立 100% 匹配的三池角色与 12 领主立绘索引 + 全量事件/奇观/地标/宫廷/誓约/情书 CG 索引，
 // 并通过常驻 Pillow worker 按需将 .dds 解码为本地缓存 .webp。
 
+import { createArtQueries, normalizeLookupName } from './art-queries.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -244,14 +245,6 @@ function parseParadoxLocNames(filePath, prefixRegex) {
     // ignore malformed loc
   }
   return out;
-}
-
-function normalizeLookupName(name) {
-  return String(name || '')
-    .trim()
-    .replace(/[（(][^）)]*[）)]/g, '')
-    .replace(/[·•\s]/g, '')
-    .toLowerCase();
 }
 
 function prettifyFilename(stem) {
@@ -727,95 +720,7 @@ export function createModArtService({ contentDir, steamAppsOverride = '' }) {
     };
   }
 
-  function getCharacterDetail({ id = '', name = '' }) {
-    const s = ensureScanned();
-    let targetKey = String(id || '').trim().toLowerCase();
-    if (!targetKey || !s.serializedChars.has(targetKey)) {
-      const rawName = String(name || '').trim();
-      const hit =
-        s.lookupByName[rawName.toLowerCase()] ||
-        s.lookupByName[normalizeLookupName(rawName)] ||
-        s.lookupById[rawName.toLowerCase()];
-      if (hit) targetKey = hit.id.toLowerCase();
-    }
-    const rec = s.serializedChars.get(targetKey);
-    if (!rec) return null;
-    return {
-      ...rec,
-      skins: rec.skins.map((sk) => ({
-        ...sk,
-        normalUrl: sk.normal ? imgUrl(sk.mod, sk.normal, 'full', 1024) : '',
-        normalPortraitUrl: sk.normal ? imgUrl(sk.mod, sk.normal, 'portrait', 380) : '',
-        damagedUrl: sk.damaged ? imgUrl(sk.mod, sk.damaged, 'full', 1024) : '',
-        damagedPortraitUrl: sk.damaged ? imgUrl(sk.mod, sk.damaged, 'portrait', 380) : '',
-      })),
-      oathCgs: rec.oathCgs.map((cg) => ({
-        ...cg,
-        thumbUrl: imgUrl(cg.mod, cg.path, 'cg', 640),
-        fullUrl: imgUrl(cg.mod, cg.path, 'cg', 1600),
-      })),
-      letterCgs: rec.letterCgs.map((cg) => ({
-        ...cg,
-        thumbUrl: imgUrl(cg.mod, cg.path, 'cg', 640),
-        fullUrl: imgUrl(cg.mod, cg.path, 'cg', 1600),
-      })),
-    };
-  }
-
-  function queryGallery({ category = 'loading_screens', q = '', offset = 0, limit = 36 }) {
-    const s = ensureScanned();
-    const kw = String(q || '').trim().toLowerCase();
-    const safeOffset = Math.max(0, Number(offset) || 0);
-    const safeLimit = Math.max(1, Math.min(80, Number(limit) || 36));
-
-    if (category.startsWith('portraits_')) {
-      const pool = category.slice('portraits_'.length);
-      let list = [...s.serializedChars.values()].filter((c) => pool === 'all' || c.pool === pool);
-      if (kw) {
-        list = list.filter(
-          (c) =>
-            c.name.toLowerCase().includes(kw) ||
-            c.id.toLowerCase().includes(kw) ||
-            (c.nation && c.nation.toLowerCase().includes(kw)) ||
-            (c.hull && c.hull.toLowerCase().includes(kw))
-        );
-      }
-      const total = list.length;
-      const items = list.slice(safeOffset, safeOffset + safeLimit).map((c) => ({
-        type: 'character',
-        id: c.id,
-        name: c.name,
-        pool: c.pool,
-        nation: c.nation,
-        hull: c.hull,
-        skinCount: c.skinCount,
-        oathCount: c.oathCount,
-        letterCount: c.letterCount,
-        thumbUrl: imgUrl(c.defaultMod, c.defaultPath, 'portrait', 340),
-        fullUrl: imgUrl(c.defaultMod, c.defaultPath, 'full', 1024),
-      }));
-      return { category, total, offset: safeOffset, limit: safeLimit, items };
-    }
-
-    let list = s.gallery[category] || [];
-    if (kw) {
-      list = list.filter(
-        (item) => item.title.toLowerCase().includes(kw) || item.path.toLowerCase().includes(kw)
-      );
-    }
-    const total = list.length;
-    const items = list.slice(safeOffset, safeOffset + safeLimit).map((item) => ({
-      type: 'cg',
-      id: item.id,
-      mod: item.mod,
-      path: item.path,
-      title: item.title,
-      charId: item.charId || '',
-      thumbUrl: imgUrl(item.mod, item.path, 'cg', 600),
-      fullUrl: imgUrl(item.mod, item.path, 'cg', 1600),
-    }));
-    return { category, total, offset: safeOffset, limit: safeLimit, items };
-  }
+  const { getCharacterDetail, queryGallery } = createArtQueries(ensureScanned, imgUrl);
 
   async function resolveImageFile({ mod, relPath, mode = 'cg', w = 0 }) {
     const s = ensureScanned();

@@ -23,9 +23,10 @@ function emit(name, data) {
 }
 
 // 只改站点根路径。舆图的 CSS 和行旅精灵是在 iframe 中加载的，不能相对宿主页定位。
-const atSite = text => text.replace(/(["'`])\/(css|js|assets|map-only)\//g, '$1/hmi-chronicle/$2/');
+const artOrigin = 'https://hmi-chronicle-art.fnv-workshop.workers.dev';
+const atSite = text => text.replace(/\/mod-art\/(?=bootstrap|character|gallery|img)/g, artOrigin + '/mod-art/').replace(/(["'`])\/(css|js|assets|map-only)\//g, '$1/hmi-chronicle/$2/');
 const index = read(`${frontend}/index.html`)
-  .replace(/^.*id="(?:menu-music|btn-menu-music)".*\n/gm, '')
+  .replace(/^.*id="(?:menu-music|btn-menu-music)".*\r?\n/gm, '')
   .replace('<body>', '<body data-save-backup="./backup.html">')
   .replace('</head>', '  <link rel="stylesheet" href="./css/save-book.css">\n</head>')
   .replace('管理存档与样例预览', '管理存档和备份')
@@ -51,7 +52,7 @@ for (const dir of ['js', 'css']) {
 }
 emit('js/browser-engine.mjs', buildBrowserEngineSource());
 emit('js/browser-storage.mjs', read('web/browser-storage.mjs'));
-emit('js/api.mjs', read('web/browser-api.mjs'));
+emit('js/api.mjs', atSite(read('web/browser-api.mjs')));
 emit('js/settings.mjs', read('web/browser-settings.mjs'));
 emit('js/save-book.mjs', read('web/save-book.mjs'));
 emit('css/save-book.css', read('web/save-book.css'));

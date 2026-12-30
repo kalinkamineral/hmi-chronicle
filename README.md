@@ -1,6 +1,6 @@
 # 十字军之王 · 幻萌入侵 867
 
-**[在线游玩](https://kalinkamineral.github.io/hmi-chronicle/)** · [只读备份存档](https://kalinkamineral.github.io/hmi-chronicle/backup.html) · [下载本机版 ZIP](https://github.com/kalinkamineral/hmi-chronicle/archive/refs/heads/main.zip)
+**[在线游玩](https://kalinkamineral.github.io/hm-invasion/)** · [原入口](https://kalinkamineral.github.io/hmi-chronicle/) · [只读备份存档](https://kalinkamineral.github.io/hmi-chronicle/backup.html) · [下载本机版 ZIP](https://github.com/kalinkamineral/hmi-chronicle/archive/refs/heads/main.zip)
 
 网页版是主版本。打开网址，点「开始游戏」，在舆图选择特殊领主、受召提督或无地冒险者，确认建档即可启程。玩家不需要下载程序、安装 Node.js 或启动服务器。
 
@@ -28,11 +28,11 @@
 ```sh
 node web/build.mjs
 node web/build.mjs --check
-node --test "standalone-frontend/tests/*.test.mjs" "standalone-frontend/tools/*.test.mjs" "standalone/tests/*.test.cjs" "web/*.test.mjs"
+node --test "standalone-frontend/tests/*.test.mjs" "standalone-frontend/tools/*.test.mjs" "standalone/tests/*.test.cjs" "web/*.test.mjs" "art-worker/*.test.mjs"
 node web/preview.mjs
 ```
 
-预览地址为 <http://127.0.0.1:19682/hmi-chronicle/>。这是静态文件服务，不连接本机游戏后端。将源码和生成的 `docs/` 一起提交到 `main`，GitHub Pages 从 `main/docs` 发布，站点子路径为 `/hmi-chronicle/`。
+预览地址为 <http://127.0.0.1:19682/hmi-chronicle/>。这是静态文件服务，不连接本机游戏后端。将源码和生成的 `docs/` 一起提交到 `main`，GitHub Pages 从 `main/docs` 发布，站点子路径为 `/hmi-chronicle/`。`/hm-invasion/` 是同域快捷入口，直接加载这份发布内容，两者共用存档和换装偏好。
 
 ## 可选：本机独立版
 
@@ -53,7 +53,9 @@ node standalone-frontend/serve.mjs 18671
 ## 美术
 
 - `standalone-frontend/public/assets/`：菜单轮播、战阵、庄园、行旅、地图图层；`output/map-only/assets/`：底图、地点、头像、兵种、城池与船只；`standalone/content/art.json` 和 `assets.json`：军籍、营造、地形与开局图片。请保留这些路径。
-- 网页版使用仓库随附的基础美术，不连接私有 R2 图库。额外模组图鉴、换装及 CG 仅在本机版挂载后可用。需安装 Python 和 Pillow，必要时将 `HMI_PYTHON` 指向安装了 Pillow 的 Python 程序，将 `CK3_STEAMAPPS` 指向自己的 `steamapps` 文件夹，再启动前端。程序读取 `workshop/content/1158310` 下已有的模组，按需生成本机缓存。
+- 网页版在主菜单「图鉴」、局内「更多 → 图鉴」或开局「立绘 / 换装」查看角色、誓约和情书 CG。选中装扮及常态或大破后，点击「设为游戏内立绘」。偏好按角色保存在当前浏览器中，跨存档生效，不随存档 JSON 迁移。在线索引不可用时仍可使用基础头像游玩。
+- 在线图库由 `art-worker/` 只读提供，R2 桶保持私有。更新图包时，维护者使用与桶内分卷配套的索引执行 `node art-worker/prepare.mjs <catalog.json.gz 的路径>`，再运行 `wrangler deploy --config art-worker/wrangler.toml`。索引只在本机生成并随 Worker 部署，不提交图包、生成索引或凭据。普通网页构建不依赖 Wrangler。
+- 本机版读取本地模组，需安装 Python 和 Pillow，必要时将 `HMI_PYTHON` 指向安装了 Pillow 的 Python 程序，将 `CK3_STEAMAPPS` 指向自己的 `steamapps` 文件夹，再启动前端。程序读取 `workshop/content/1158310` 下已有的模组，按需生成本机缓存。
 - 对应模组编号：2973143830（主扩展）、2224124758（角色包）、3009113176（婚舰）、3818986521（誓约场景）、2824455388（少女前线）、2839796643（明日方舟）。本仓库不包含 Steam 模组库、转换缓存或商业菜单配乐。未提供配乐时菜单音乐不可用。字体仍按原页面从外部加载。
 - 已配置私有 Cloudflare R2 图库的维护者，可将 `HMI_R2_PROJECT` 设为解压后的仓库根目录，再从私有工具目录运行 `node start-r2.mjs`，访问 <http://127.0.0.1:19671/>。这只替换本次启动的模组取图方式。私有启动器、图库与访问凭据不随 ZIP 分发，普通启动不需要 Cloudflare 账号。
 

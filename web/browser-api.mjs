@@ -140,21 +140,36 @@ export function connect() {
   };
 }
 
+async function loadGallery() {
+  try {
+    const response = await fetch('/mod-art/bootstrap', { signal: AbortSignal.timeout(6000), credentials: 'omit' });
+    if (!response.ok) throw Error('HTTP ' + response.status);
+    const data = await response.json();
+    if (!data.available || !data.lookupByName || !data.lookupById || !data.counts?.characters) throw Error('图库索引不完整');
+    return data;
+  } catch (error) {
+    console.warn('在线图库连接失败', error);
+    return { available: false, error: '在线图库暂不可用，已使用基础头像。请刷新重试。' };
+  }
+}
+
 export async function bootstrapDataSources() {
   const api = connect();
-  const [health, catalog, art, saves] = await Promise.all([
+  const [health, catalog, art, saves, modArt] = await Promise.all([
     api.get('/health'),
     api.get('/catalog'),
     api.get('/art'),
     api.get('/saves'),
+    loadGallery(),
   ]);
+  art.modArt = modArt;
   return {
     mode: 'live',
     api,
     health,
     catalog,
     art,
-    modArt: null,
+    modArt,
     saves,
   };
 }

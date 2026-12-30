@@ -9,7 +9,7 @@ import {
   formatClock,
   formatRealTime,
   getProtagonistInfo,
-  resolveHeroPortraitKey,
+  resolveHeroPortraitUri,
   sumTotalSquads,
   signedGold, monthlySummary,
   ICONS,
@@ -23,7 +23,7 @@ import { MenuController } from './menu.mjs';
 import { openWorldbook } from './worldbook.mjs';
 import { selectedPresets, openPresets } from './presets.mjs';
 import { openApiSettingsModal } from './settings.mjs';
-import { openCgLightbox, openCharacterGalleryModal } from './gallery.mjs';
+import { openCgLightbox, openCharacterGalleryModal, openModGalleryModal } from './gallery.mjs';
 import { OpeningController } from './opening.mjs';
 import { ChronicleView, markDraftReceipts, RECEIPT_BLOCK_HEADER } from './chronicle.mjs';
 import { LedgerView } from './ledger.mjs';
@@ -706,8 +706,7 @@ function renderRightDock() {
 function renderRibbon() {
   if (!store.save) return;
   const hero = getProtagonistInfo(store.save, store.catalog);
-  const portraitKey = resolveHeroPortraitKey(store.save, store.catalog, store.art);
-  const portraitUri = portraitKey ? store.art.portraits[portraitKey] : '';
+  const portraitUri = resolveHeroPortraitUri(store.save, store.catalog, store.art, { mode: 'avatar', w: 112 });
   const globalRow = store.save.tables?.global?.[0] || {};
   const dateStr = formatGameDate(globalRow.当前时间);
   const clockStr = formatClock(globalRow.当前时间);
@@ -778,6 +777,7 @@ function renderRibbon() {
             </select>`
           : `<button type="button" class="action-pill-btn" id="btn-open-saves">存档/分支</button>`
       }
+      <button type="button" class="action-pill-btn" id="btn-art">图鉴</button>
       <button type="button" class="action-pill-btn" id="btn-worldbook">世界书</button>
       <button type="button" class="action-pill-btn" id="btn-prompt-presets">预设</button>
       <button type="button" class="action-pill-btn" id="btn-settings-main" title="配置 AI 模型与 API Key">API设置</button>
@@ -821,6 +821,7 @@ function renderRibbon() {
   if (advBtn) advBtn.onclick = () => openAdvanceModal();
   const savesBtn = ribbonEl.querySelector('#btn-open-saves');
   if (savesBtn) savesBtn.onclick = () => openSavesModal();
+  ribbonEl.querySelector('#btn-art').onclick = showGallery;
   ribbonEl.querySelector('#btn-worldbook').onclick = () => openWorldbook(store.activeDraft);
   ribbonEl.querySelector('#btn-prompt-presets').onclick = () => openPresets('write',false,chronicleView.displayContext);
   const settingsBtn = ribbonEl.querySelector('#btn-settings-main');
@@ -1532,13 +1533,24 @@ async function openSavesModal() {
   }
 }
 
+function onSkinChanged() {
+  openingCtrl?.refreshPortrait();
+  openingMap?.refreshPeople?.();
+  mainMap?.refreshPeople?.();
+  if (store.screen === 'main') renderMainScreen();
+}
+
+function showGallery() {
+  openModGalleryModal({ art: store.art, openModal, closeModal, toast, onSkinChanged, initialCategory: 'portraits_wsg' });
+}
+
 function inspectPeople(view, group, selected) {
   showAudience(view,group,{
     store, openModal, closeModal, toast, clearWindows:closeAllFloatingWindows,
     profile: () => openLedgerWindow('overview'),
     mail: contactId => openMailWindow({contactId}),
     gallery: p => openCharacterGalleryModal({id:p.gallery, name:p.name, art:store.art, openModal, closeModal, toast,
-      onSkinChanged: () => { view.refreshPeople(); if (view === openingMap) openingCtrl.refreshPortrait(); }}),
+      onSkinChanged}),
     write: text => {
       setChronicleOpen(true);
       chronicleView.fillPrompt(text, {append:true});
@@ -1566,7 +1578,7 @@ function initOpeningMap() {
     onOpenCg: openCgLightbox,
     onInspectCharacter: ({ id, name }) => openCharacterGalleryModal({
       id, name, art: store.art, openModal, closeModal, toast,
-      onSkinChanged: () => { openingCtrl.refreshPortrait(); openingMap?.refreshPeople?.(); },
+      onSkinChanged,
     }),
     catalog: store.catalog,
     art: store.art,
@@ -1707,6 +1719,10 @@ async function initApp() {
     store.art = boot.art;
     store.examples = boot.examples;
     store.savesList = boot.saves;
+    const artButton = document.getElementById('btn-menu-art');
+    artButton.onclick = showGallery;
+    artButton.disabled = false;
+    if (store.art.modArt?.error) artButton.textContent = '图鉴 · 离线';
     newButton.disabled = savesButton.disabled = false;
 
     updateModeBadge();

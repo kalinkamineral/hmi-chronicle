@@ -128,7 +128,7 @@ export function buildModImgUrl(mod, relPath, mode = 'portrait', w = 360) {
   if (!mod || !relPath) return '';
   const params = new URLSearchParams({ mod, path: relPath, mode });
   if (w) params.set('w', String(w));
-  return `/mod-art/img?${params.toString()}`;
+  return `https://hmi-chronicle-art.fnv-workshop.workers.dev/mod-art/img?${params.toString()}`;
 }
 
 function normalizeCharLookup(name) {

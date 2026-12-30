@@ -219,7 +219,6 @@ export async function createBrowserEngine({ getModels, storageMode } = {}) {
     terrain: assetsData.terrain,
     portraits: assetsData.portraits,
     images: req('./content/art.json'),
-    modArt: null,
   };
 
   const worldbookEntries = (worldData.lore || []).map(({ uid, comment, keys, constant, content }) => ({

@@ -30,6 +30,8 @@ const GALLERY_CATEGORIES = [
   { id: 'portraits_gf', label: '少前立绘' },
   { id: 'portraits_ark', label: '方舟立绘' },
   { id: 'portraits_misc', label: '杂项立绘' },
+  { id: 'portraits_deepsea', label: '深海栖舰' },
+  { id: 'portraits_ct', label: '异界来客' },
 ];
 
 const BACKDROP_KEYS = [
@@ -128,7 +130,7 @@ export async function openCharacterGalleryModal({
   onSkinChanged,
 }) {
   if (!art?.modArt?.available) {
-    toast?.('当前未挂载本机 CK3 模组美术目录，仅显示基础立绘。', { error: true });
+    toast?.(art?.modArt?.error || '尚未挂载模组美术库，仅显示基础立绘。', { error: true });
     return;
   }
   openModal(
@@ -136,11 +138,11 @@ export async function openCharacterGalleryModal({
     <div class="settings-head">
       <div>
         <h3>${escapeHtml(name || id || '角色立绘')} · CK3 模组图鉴</h3>
-        <p>正在从本机 CK3 模组读取全套立绘、换装与誓约 CG…</p>
+        <p>正在读取全套立绘、换装与誓约 CG…</p>
       </div>
       <button type="button" class="action-pill-btn" data-close-modal>关闭</button>
     </div>
-    <div class="empty-state">正在解码立绘资源…</div>
+    <div class="empty-state">正在加载立绘…</div>
     `,
     async (sheet) => {
       sheet.classList.add('is-wide', 'is-gallery-sheet');
@@ -338,7 +340,7 @@ function renderCharacterDetailSheet(sheet, detail, { art, closeModal, toast, onS
           items: cgList.map((c) => ({
             src: c.fullUrl,
             title: `${detail.name} · ${c.label}`,
-            subtitle: 'CK3 模组 · 幻萌入侵誓约场景包 (3818986521)',
+            subtitle: activeSubTab === 'oath' ? '誓约 CG' : '情书约会',
           })),
           startIndex: idx,
         });
@@ -380,6 +382,7 @@ export async function openModGalleryModal({
   initialCategory = 'loading_screens',
 }) {
   const modArt = art?.modArt;
+  if (modArt?.error) return toast(modArt.error, { error: true });
   if (!modArt) {
     toast?.('未获取到 CK3 模组索引接口，请确认由最新版 serve.mjs 启动。', { error: true });
     return;
@@ -389,14 +392,14 @@ export async function openModGalleryModal({
   let queryText = '';
   let offset = 0;
   const limit = 24;
-  let lastData = null;
+  let pageRequest = 0;
 
   openModal(
     `
     <div class="settings-head">
       <div>
         <h3>CK3 模组立绘与 CG 鉴赏阁</h3>
-        <p>正在读取本机 CK3 创意工坊模组美术库…</p>
+        <p>正在读取模组美术库…</p>
       </div>
       <button type="button" class="action-pill-btn" data-close-modal>关闭</button>
     </div>
@@ -420,7 +423,7 @@ export async function openModGalleryModal({
           <div class="settings-head" style="margin-bottom:8px">
             <div>
               <h3>CK3 模组立绘与 CG 鉴赏阁</h3>
-              <p>已直连 ${mountedMods.length}/${(modArt.mods || []).length} 个本机 CK3 模组 · ${counts.characters || 0} 位角色立绘 · ${counts.cgs || 0} 张原画/CG（按需 DDS→WebP 实时解码缓存）</p>
+              <p>已收录 ${mountedMods.length}/${(modArt.mods || []).length} 个模组 · ${counts.characters || 0} 位角色立绘 · ${counts.cgs || 0} 张原画/CG</p>
             </div>
             <button type="button" class="action-pill-btn" data-close-modal>关闭</button>
           </div>
@@ -443,12 +446,12 @@ export async function openModGalleryModal({
               }).join('')}
             </div>
             <div class="gallery-search-row">
-              <input id="gallery-search-input" class="field-input" value="${escapeHtml(queryText)}" placeholder="按角色名、舰种、地标或文件名检索…">
+              <input id="gallery-search-input" class="field-input" placeholder="按角色名、舰种、地标或文件名检索…">
               <button type="button" class="strat-btn is-primary" id="btn-gallery-search">检索</button>
             </div>
           </div>
 
-          <div id="gallery-body" class="gallery-body"><div class="empty-state">正在解码预览图…</div></div>
+          <div id="gallery-body" class="gallery-body"><div class="empty-state">正在加载预览图…</div></div>
           <div id="gallery-pager" class="gallery-pager"></div>
         `;
 
@@ -462,6 +465,7 @@ export async function openModGalleryModal({
           };
         });
         const searchInp = sheet.querySelector('#gallery-search-input');
+        searchInp.value = queryText;
         const doSearch = () => {
           queryText = (searchInp?.value || '').trim();
           offset = 0;
@@ -474,15 +478,17 @@ export async function openModGalleryModal({
       };
 
       const loadPage = async () => {
+        const request = ++pageRequest;
         const bodyEl = sheet.querySelector('#gallery-body');
         const pagerEl = sheet.querySelector('#gallery-pager');
         if (!bodyEl) return;
-        bodyEl.innerHTML = '<div class="empty-state">正在读取本机 CK3 模组图像…</div>';
+        bodyEl.innerHTML = '<div class="empty-state">正在读取图像…</div>';
         try {
           const qs = new URLSearchParams({ category: activeCat, q: queryText, offset: String(offset), limit: String(limit) });
           const res = await fetch(`/mod-art/gallery?${qs.toString()}`);
           if (!res.ok) throw new Error('读取图鉴失败');
-          lastData = await res.json();
+          const lastData = await res.json();
+          if (pageRequest !== request || !bodyEl.isConnected) return;
           const items = lastData.items || [];
           if (!items.length) {
             bodyEl.innerHTML = '<div class="empty-state">当前分类或检索词下未找到匹配图像。</div>';
@@ -567,6 +573,7 @@ export async function openModGalleryModal({
             }
           };
         } catch (err) {
+          if (pageRequest !== request || !bodyEl.isConnected) return;
           bodyEl.innerHTML = `<div class="empty-state">${escapeHtml(err.message || '加载失败')}</div>`;
         }
       };
