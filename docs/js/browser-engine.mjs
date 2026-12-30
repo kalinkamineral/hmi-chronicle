@@ -10684,6 +10684,12 @@ function normalizeModuleId(fromDir, req, FACTORIES, DATA_JSON) {
   return joined;
 }
 
+// 只在挂载立绘时读取已内置三池的角色资料，不依赖存档或召集条件。
+export function artPeople() {
+  return [['warshipgirls','wsg'],['griffin','gf'],['arknights','ark']].flatMap(([name,pool])=>
+    DATA_JSON['./content/'+name+'.json'].map(({id,name,nation,hull,quote})=>({id,name,nation,hull,quote,pool})));
+}
+
 export async function createBrowserEngine({ getModels, storageMode } = {}) {
   const cache = new Map();
   cache.set('node:crypto', { exports: { randomUUID: makeRandomUUID } });

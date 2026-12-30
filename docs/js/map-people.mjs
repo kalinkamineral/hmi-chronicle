@@ -36,7 +36,7 @@ export function mapPeople(catalog, cities, save) {
     if (!city.portrait) continue;
     const p = person(city.portrait.name);
     p.title = city.portrait.title;
-    p.img = city.portrait.img;
+    p.imgKey = city.portrait.key;
     if (city.siteId === 's_fuzhou') p.lands.push(places.get(city.siteId));
   }
   for (const site of catalog.sites) {

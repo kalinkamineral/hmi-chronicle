@@ -26,6 +26,7 @@ const GALLERY_CATEGORIES = [
   { id: 'thronerooms', label: '宫廷王座' },
   { id: 'oath_scenes', label: '誓约 CG' },
   { id: 'letter_scenes', label: '情书约会' },
+  { id: 'portraits_all', label:'全部立绘' },
   { id: 'portraits_wsg', label: '舰娘立绘' },
   { id: 'portraits_gf', label: '少前立绘' },
   { id: 'portraits_ark', label: '方舟立绘' },
@@ -147,15 +148,8 @@ export async function openCharacterGalleryModal({
       const loadingClose = sheet.querySelector('[data-close-modal]');
       loadingClose.onclick = closeModal;
       try {
-        const qs = new URLSearchParams();
-        if (id) qs.set('id', id);
-        if (name) qs.set('name', name);
-        const res = await fetch(`/mod-art/character?${qs.toString()}`);
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          throw new Error(err.error || '未在模组中找到该角色立绘');
-        }
-        const detail = await res.json();
+        const detail=art.modArt.getCharacterDetail({id,name});
+        if(!detail)throw Error('已挂载目录中没有该角色的立绘');
         if (!loadingClose.isConnected) return;
         renderCharacterDetailSheet(sheet, detail, { art, closeModal, toast, onSkinChanged, displayName: name || detail.name });
       } catch (err) {
@@ -224,7 +218,7 @@ function renderCharacterDetailSheet(sheet, detail, { art, closeModal, toast, onS
         activeSubTab === 'skins'
           ? `
         <div class="char-art-layout">
-          <div class="char-art-stage" ${backdropCg ? `style="background-image:url('${escapeHtml(backdropCg.url)}')"` : ''}>
+          <div class="char-art-stage" data-art-bg="${escapeHtml(backdropCg?.url || '')}">
             <div class="char-art-stage-scrim"></div>
             <img class="char-art-stand" src="${escapeHtml(buildModImgUrl(skin.mod, activeRel, 'full', 640))}" alt="${escapeHtml(displayName)}" data-open-stand-lb>
             <div class="char-art-stage-bar">
@@ -265,7 +259,7 @@ function renderCharacterDetailSheet(sheet, detail, { art, closeModal, toast, onS
             <div class="char-art-block">
               <div class="char-art-block-hd">鉴赏背景（CK3 宫廷原画）</div>
               <div class="badge-row">
-                ${BACKDROP_KEYS.map(
+                ${BACKDROP_KEYS.filter(b=>b.id==='none'||resolveEventCg(b.id,art)).map(
                   (b) => `
                   <button type="button" class="action-pill-btn ${backdropId === b.id ? 'is-active' : ''}" data-backdrop="${b.id}" style="min-height:24px;padding:2px 8px;font-size:11.5px">${escapeHtml(b.label)}</button>`
                 ).join('')}
@@ -381,7 +375,7 @@ export async function openModGalleryModal({
 }) {
   const modArt = art?.modArt;
   if (!modArt) {
-    toast?.('未获取到 CK3 模组索引接口，请确认由最新版 serve.mjs 启动。', { error: true });
+    toast?.('请在主菜单「美术」中选择模组目录。', { error: true });
     return;
   }
 
@@ -411,6 +405,7 @@ export async function openModGalleryModal({
         const gCounts = counts.gallery || {};
         const pCounts = counts.pools || {};
         const catCount = (id) => {
+          if(id==='portraits_all')return counts.characters;
           if (id.startsWith('portraits_')) return pCounts[id.slice('portraits_'.length)] || 0;
           return gCounts[id] || 0;
         };
@@ -479,10 +474,7 @@ export async function openModGalleryModal({
         if (!bodyEl) return;
         bodyEl.innerHTML = '<div class="empty-state">正在读取本机 CK3 模组图像…</div>';
         try {
-          const qs = new URLSearchParams({ category: activeCat, q: queryText, offset: String(offset), limit: String(limit) });
-          const res = await fetch(`/mod-art/gallery?${qs.toString()}`);
-          if (!res.ok) throw new Error('读取图鉴失败');
-          lastData = await res.json();
+          lastData = modArt.queryGallery({category:activeCat,q:queryText,offset,limit});
           const items = lastData.items || [];
           if (!items.length) {
             bodyEl.innerHTML = '<div class="empty-state">当前分类或检索词下未找到匹配图像。</div>';

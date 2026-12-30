@@ -20,7 +20,7 @@ const DEFAULT_ADMIRAL_STATS = { 外交: 13, 军事: 14, 管理: 12, 谋略: 11, 
 
 function renderCgThumbnail(cg) {
   if (!cg) return '';
-  const thumb = buildModImgUrl(cg.mod, cg.path, 'cg', 288);
+  const thumb = cg.mod ? buildModImgUrl(cg.mod, cg.path, 'cg', 288) : cg.url;
   return `<button type="button" class="lord-cg-banner" data-open-cg-src="${escapeHtml(cg.url)}" data-open-cg-title="${escapeHtml(cg.title)}" aria-haspopup="dialog">
     <img src="${escapeHtml(thumb)}" alt="" loading="lazy">
     <span class="lord-cg-cap">${escapeHtml(cg.title)}<small>点击查看大图</small></span>
@@ -277,7 +277,7 @@ export class OpeningController {
 
   refreshPortrait() {
     const img = this.charterEl.querySelector('.lord-portrait-frame');
-    if (img) img.src = resolveLordPortraitUri(null, this.catalog.lords[this.siteCode], this.art, { mode: 'full', w: 224 });
+    if (img) img.src = resolveLordPortraitUri(this.catalog.sites.find(s=>s.code===this.siteCode), this.catalog.lords[this.siteCode], this.art, { mode: 'full', w: 224 });
   }
 
   renderCharter() {
@@ -351,7 +351,7 @@ export class OpeningController {
     const armyEntries = Object.entries(lord.army || {});
     const totalSquads = armyEntries.reduce((a, [, n]) => a + Number(n || 0), 0);
     const modChar = lookupModCharacter(lord.name, this.art);
-    const lordCg = resolveEventCg(`lord_${lord.key}`, this.art);
+    const lordCg = resolveEventCg(`lord_${lord.key}`, this.art) || resolveSiteCg(site, this.art);
 
     return `
       ${this._renderLordQuickStrip(lordCodes)}
@@ -365,7 +365,7 @@ export class OpeningController {
                 <img class="lord-portrait-frame" src="${portraitUri}" alt="${escapeHtml(lord.name)}">
                 ${modChar && modChar.sc > 1 ? `<span class="portrait-skin-pill num">${modChar.sc}装</span>` : ''}
               </button>`
-            : ''
+            : `<button type="button" class="action-pill-btn" data-mount-art aria-haspopup="dialog">载入立绘</button>`
         }
         <div class="lord-identity">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
@@ -471,7 +471,7 @@ ${
     const sum = Object.values(f.stats).reduce((a, b) => a + Number(b || 0), 0);
     const totalCap = this.catalog.creation?.total || 72;
     const modChar = lookupModCharacter(lord.name, this.art);
-    const lordCg = resolveEventCg(`lord_${lord.key}`, this.art);
+    const lordCg = resolveEventCg(`lord_${lord.key}`, this.art) || resolveSiteCg(site, this.art);
 
     return `
       ${this._renderLordQuickStrip(lordCodes)}
@@ -485,7 +485,7 @@ ${
                 <img class="lord-portrait-frame" src="${portraitUri}" alt="${escapeHtml(lord.name)}">
                 ${modChar && modChar.sc > 1 ? `<span class="portrait-skin-pill num">${modChar.sc}装</span>` : ''}
               </button>`
-            : ''
+            : `<button type="button" class="action-pill-btn" data-mount-art aria-haspopup="dialog">载入立绘</button>`
         }
         <div class="lord-identity">
           <div style="font-size:11px;font-weight:700;color:var(--accent-port);letter-spacing:0.06em">召唤者仍在原职 · 委以协理军政</div>
@@ -723,6 +723,8 @@ ${
         this.onConfirmStart?.(latest.payload);
       };
     }
+    const mountArt=this.charterEl.querySelector('[data-mount-art]');
+    if(mountArt)mountArt.onclick=this.art.openPictures;
     this.charterEl.querySelectorAll('[data-inspect-char]').forEach((btn) => {
       btn.onclick = () => this.onInspectCharacter({ name: btn.dataset.inspectChar, id: lookupModCharacter(btn.dataset.inspectChar, this.art).id });
     });

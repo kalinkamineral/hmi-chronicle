@@ -1,3 +1,4 @@
+import { localImage } from './pictures.mjs';
 import { cities, hexi, routes, suye, nodes, cityState } from './hexi-story.mjs';
 
 const STORAGE_PREFIX = 'hmi_hexi_confirmed_v1:';
@@ -33,8 +34,7 @@ function saveConfirmed(saveKey, set) {
 function buildCgUrl(cg, art) {
   if (!cg?.mod || !cg?.path) return '';
   if (!art?.modArt?.available) return '';
-  const params = new URLSearchParams({ mod: cg.mod, path: cg.path, mode: 'cg', w: '1280' });
-  return '/mod-art/img?' + params.toString();
+  return localImage(cg.mod,cg.path,'cg',1280);
 }
 
 function buildEventHtml(node, art) {

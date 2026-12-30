@@ -1,3 +1,4 @@
+import { localImage } from './pictures.mjs';
 // 纯格式化、原卡状态栏图标集与领域派生辅助函数（只读后端契约，不改规则）
 
 export const NEUTRAL_REALM_COLOR = '#6c675d';
@@ -126,9 +127,7 @@ export function setCharSkinPref(charId, pref) {
 
 export function buildModImgUrl(mod, relPath, mode = 'portrait', w = 360) {
   if (!mod || !relPath) return '';
-  const params = new URLSearchParams({ mod, path: relPath, mode });
-  if (w) params.set('w', String(w));
-  return `/mod-art/img?${params.toString()}`;
+  return localImage(mod,relPath,mode,w);
 }
 
 function normalizeCharLookup(name) {
@@ -167,7 +166,7 @@ export function resolveModCharPortraitUri(rec, { mode = 'portrait', w = 360 } = 
   const pref = getCharSkinPref(rec.id);
   const mod = pref?.mod || rec.m;
   const relPath = pref?.path || rec.f;
-  return buildModImgUrl(mod, relPath, mode, w);
+  return buildModImgUrl(mod, relPath, mode, w) || buildModImgUrl(rec.m,rec.f,mode,w);
 }
 
 export function resolveHeroPortraitKey(save, catalog, art) {
@@ -222,8 +221,11 @@ export function resolveLordPortraitUri(site, lord, art, { mode = 'portrait', w =
 
 export function resolveSiteCg(site, art) {
   const modArt = art?.modArt;
-  if (!modArt?.available || !site) return null;
-  return modArt.siteCgs?.[site.code] || modArt.regionCgs?.[site.majorRegion] || null;
+  if (!site) return null;
+  const cg=modArt?.siteCgs[site.code] || modArt?.regionCgs[site.majorRegion];
+  if(cg)return cg;
+  const url=art.siteImage(site.code);
+  return url?{url,title:site.name+' · 城郭风物'}:null;
 }
 
 export function resolveEventCg(key, art) {

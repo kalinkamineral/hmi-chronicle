@@ -16,7 +16,7 @@ import {
   escapeHtml,
   formatGameDate,
   getProtagonistInfo,
-  resolveHeroPortraitKey,
+  resolveHeroPortraitUri,
   resolveCharacterPortraitUri,
   findRegimentDef,
   findFacilityDef,
@@ -563,8 +563,7 @@ export class LedgerView {
      ===================================================================== */
   _renderOverview({ mode, save, options, busy, inBattle }) {
     const hero = getProtagonistInfo(save, this.catalog);
-    const portraitKey = resolveHeroPortraitKey(save, this.catalog, this.art);
-    const portraitUri = portraitKey ? this.art.portraits[portraitKey] : '';
+    const portraitUri = resolveHeroPortraitUri(save, this.catalog, this.art);
     const sixNames = this.catalog.stats || ['外交', '军事', '管理', '谋略', '学识', '勇武'];
     const effects = options?.effects || {};
     const holyCost = effects.holyBuildCost ?? 100;

@@ -1,3 +1,5 @@
+import { setupPictures } from './pictures.mjs';
+import { openModGalleryModal } from './gallery.mjs';
 import { showSaveBook } from './save-book.mjs';
 import { showStrategy, showTravel, showDiplomacy } from './expedition.mjs';
 import { openRecruitment, showArrival } from './recruitment.mjs';
@@ -10,7 +12,7 @@ import {
   formatClock,
   formatRealTime,
   getProtagonistInfo,
-  resolveHeroPortraitKey,
+  resolveHeroPortraitUri,
   sumTotalSquads,
   signedGold, monthlySummary,
   ICONS,
@@ -643,8 +645,7 @@ function renderRightDock() {
 function renderRibbon() {
   if (!store.save) return;
   const hero = getProtagonistInfo(store.save, store.catalog);
-  const portraitKey = resolveHeroPortraitKey(store.save, store.catalog, store.art);
-  const portraitUri = portraitKey ? store.art.portraits[portraitKey] : '';
+  const portraitUri = resolveHeroPortraitUri(store.save, store.catalog, store.art);
   const globalRow = store.save.tables?.global?.[0] || {};
   const dateStr = formatGameDate(globalRow.当前时间);
   const clockStr = formatClock(globalRow.当前时间);
@@ -1464,6 +1465,16 @@ async function initApp() {
     store.health = boot.health;
     store.catalog = boot.catalog;
     store.art = boot.art;
+    const refreshArt=()=>{
+      openingCtrl?.renderCharter();
+      for(const view of [openingMap,mainMap])if(view?.loaded){
+        view.refreshPeople();view.frame.contentWindow.__atlas.refreshCard();
+      }
+    };
+    await setupPictures({art:store.art,openModal,closeModal,toast,
+      refresh(slides){menuCtrl.setCovers(slides);refreshArt();},
+      gallery:initialCategory=>openModGalleryModal({art:store.art,openModal,closeModal,toast,initialCategory,onSkinChanged:refreshArt}),
+    });
     store.savesList = boot.saves;
     newButton.disabled = savesButton.disabled = false;
 

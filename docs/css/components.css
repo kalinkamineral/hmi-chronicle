@@ -4734,3 +4734,13 @@
   .modal-sheet .settings-head > button { flex-shrink:0; }
   .settings-stages-details summary > span + span { display:none; }
 }
+.local-art .data-card { margin:12px 0; padding:14px; }
+.local-art p,.local-art .settings-footer { line-height:1.75; font-size:14px; margin-block:8px; overflow-wrap:anywhere; }
+.local-art button { margin:3px 4px 3px 0; }
+.local-art summary { cursor:pointer; color:var(--accent-port); font-size:14px; margin-bottom:8px; }
+.lord-showcase [data-mount-art] { align-self:center; flex-shrink:0; }
+.local-art [role=status] { color:var(--accent-seal); }
+.local-art .settings-footer { gap:8px;flex-wrap:wrap; }
+.local-art .settings-footer span { flex:1 1 240px; color:var(--text-muted); }
+.lord-cg-banner img[src^="data:image/png"] { image-rendering:pixelated; }
+.army-tile-art[src^="blob:"], .army-tile-art[src^="data:image/webp"] { image-rendering:auto; }

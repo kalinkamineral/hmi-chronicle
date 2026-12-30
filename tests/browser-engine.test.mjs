@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createBrowserEngine } from '../docs/js/browser-engine.mjs';
+import { createBrowserEngine, artPeople } from '../docs/js/browser-engine.mjs';
+import { artFolders, indexArt } from '../docs/js/art-index.mjs';
+import { sitePaintings } from '../docs/js/landmarks.mjs';
 import { parsePresets } from '../docs/js/preset-import.mjs';
 import { resolveModelsForEngine, profileKey, deriveModelsUrl, normalizeChatEndpoint, loadHistory } from '../docs/js/api.mjs';
 
@@ -37,10 +39,33 @@ test('损坏备份不得写入存档簿，也不得阻断新开局或原档读�
   assert.deepEqual(await get(),start);
 });
 
+test('本机图片索引：三池、别名、初始装扮、大破与模组事件',()=>{
+  const files=new Map();
+  for(const [folder,names] of Object.entries({
+    WSG:['wsg_Changchun_101_diffuse','wsg_Changchun_100_diffuse'],
+    GF:['tactics_M200_1_break_diffuse','tactics_M200_0_diffuse','tactics_M200_1_diffuse'],
+    ARK:['ark_Exusiai_1_diffuse'],decisions:['change_lexingtond'],
+  })){
+    const dir=artFolders.find(s=>s.endsWith('/'+folder));assert.ok(dir);
+    for(const n of names)files.set(`${dir}/${n}.dds`,true);
+  }
+  const idx=indexArt(files,artPeople(),(mod,path)=>{assert.ok(files.has(mod+'/'+path));return path;});
+  assert.equal(idx.queryGallery({category:'portraits_all'}).total,3);
+  assert.equal(idx.queryGallery({category:'portraits_ark',q:'能天使'}).items[0].id,'ark_Exusiai');
+  assert.equal(idx.getCharacterDetail({name:'张长春'}).skins[0].code,'100');
+  const gf=idx.getCharacterDetail({name:'M200'});
+  assert.equal(gf.id,'tactics_M200');assert.equal(gf.skins.length,2);
+  assert.match(gf.defaultPath,/_0_diffuse/);assert.match(gf.skins[1].damagedUrl,/_1_break_diffuse/);
+  assert.equal(idx.getCharacterDetail({name:'声望'}),null);
+  assert.match(idx.eventCgs.lord_lexington.url,/change_lexingtond/);
+});
+
 test('原版目录、三种身份、三池与世界书',async()=>{
   const {dispatch,create,start,get} = await game();
   const catalog = await dispatch('GET','/catalog');
   assert.deepEqual([catalog.sites.length,catalog.waypoints.length,Object.keys(catalog.lords).length],[115,161,12]);
+  assert.deepEqual(Object.keys(sitePaintings).sort(),[...catalog.sites,...catalog.waypoints].map(s=>s.code).sort());
+  assert.equal(new Set(Object.values(sitePaintings).map(p=>p.art)).size,40);
   const lore = await dispatch('GET','/worldbook');
   assert.equal(lore.length,99);
   assert.equal(lore.filter(e=>e.constant).length,2);

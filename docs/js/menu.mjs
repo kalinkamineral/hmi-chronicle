@@ -11,7 +11,7 @@ export const ESTATE_SLIDES = [
   {landscape:'heian',title:'平安京 · 庭院春色'},
   {landscape:'valley',title:'大理 · 湖畔晴岚'},
 ];
-export const MENU_SLIDES = ESTATE_SLIDES;
+export const MENU_SLIDES = [...ESTATE_SLIDES];
 
 const INTERVAL_MS = 7500;
 
@@ -56,6 +56,11 @@ export class MenuController {
     this._resetTimer();
   }
 
+  setCovers(slides) {
+    if(!slides.length && MENU_SLIDES.length===ESTATE_SLIDES.length)return;
+    MENU_SLIDES.splice(0,MENU_SLIDES.length,...slides,...ESTATE_SLIDES);
+    this._buildSlides();this.goTo(0);this._resetTimer();
+  }
   _buildSlides() {
     this.backdropEl.innerHTML = MENU_SLIDES.map(
       (s, i) => `

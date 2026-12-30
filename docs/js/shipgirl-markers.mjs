@@ -56,8 +56,8 @@ export function installShipgirlMarkers(view, inspect) {
         const skinPref = mod ? getCharSkinPref(mod.id) : null;
         p.avatar = skinPref
           ? resolveModCharPortraitUri(mod, { mode: 'avatar', w: 112 })
-          : p.img
-            ? new URL(p.img, doc.baseURI).href
+          : art.portraits[p.imgKey]
+            ? art.portraits[p.imgKey]
             : resolveModCharPortraitUri(mod, { mode: 'avatar', w: 112 });
       }
       for (const group of data.groups.values()) {

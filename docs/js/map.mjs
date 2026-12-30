@@ -1,3 +1,4 @@
+import { observePictures } from './pictures.mjs';
 // 原卡 867 旧大陆地图系统（output/map-only/showcase.html）同源宿主适配器
 // 零修改原地图源文件：通过 hmi:atlas 协议同步 115 据点实时领地、势力与易主光环，
 // 并通过同源 DOM 桥接实现选点回传、当前驻地高亮与详卡快捷行动条。
@@ -65,6 +66,9 @@ export class WorldMapView {
 
   _onFrameLoad() {
     this.loaded = true;
+    this.frame.contentWindow.siteArt=this.art;
+    observePictures(this.frame.contentDocument);
+    this.frame.contentWindow.__atlas.refreshCard();
     this._injectHostBridge();
     installDuchies(this.frame, { surface: this.surface });
     this._syncAtlas();
