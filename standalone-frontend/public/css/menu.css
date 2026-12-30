@@ -177,7 +177,7 @@
    ===================================================================== */
 .modal-sheet.is-wide {
   width: 680px;
-  max-width: calc(100vw - 24px);
+  max-width: 100%;
 }
 
 .settings-head {
@@ -419,4 +419,11 @@
   .menu-btn { min-height: 40px; font-size:18px; }
   .menu-bottom { flex-direction:row; gap:6px; }
   .menu-slide-dots { display:none; }
+}
+
+@media (max-width: 760px) {
+  .modal-sheet .form-row { grid-template-columns: minmax(0, 1fr); }
+  .modal-sheet :is(.settings-footer, .settings-section-head, .settings-stage-title) { flex-wrap: wrap; }
+  .settings-head > button { flex-shrink: 0; }
+  .settings-stages-details summary { flex-wrap: wrap; }
 }

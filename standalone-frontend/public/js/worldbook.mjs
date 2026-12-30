@@ -1,4 +1,5 @@
 import { escapeHtml as esc } from './format.mjs';
+import { readWorldbook } from './api.mjs';
 
 // 只做阅读索引，不推算注入结果。保留原题名下的分栏，大区和分卷按同名关联。
 const sections = {
@@ -28,16 +29,7 @@ export async function openWorldbook(draft) {
   const $ = sel => box.querySelector(sel);
   let entries;
   try {
-    const response = await fetch('/preview-api/worldbook');
-    if (response.status === 404) {
-      throw Error(`当前前端缺少世界书接口（404）。请重启 ${location.host} 的独立前端服务后重试。`);
-    }
-    if (!response.ok) {
-      const details = response.headers.get('content-type')?.includes('application/json')
-        ? (await response.json()).error : response.statusText;
-      throw Error(`世界书读取失败（${response.status}）：${details}`);
-    }
-    entries = await response.json();
+    entries = await readWorldbook();
   } catch (error) {
     if (!box.open) return;
     $('[role=status]').textContent = error.message;

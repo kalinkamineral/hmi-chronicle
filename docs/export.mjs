@@ -2,8 +2,8 @@
 const status = document.querySelector('#status');
 const list = document.querySelector('#saves');
 const read = document.querySelector('#read');
-const noSaves = '当前浏览器没有旧网页版存档。';
-function fail(error) { status.textContent = `无法读取旧档：${error.message}`; }
+const noSaves = '当前浏览器没有网页版存档。';
+function fail(error) { status.textContent = `无法读取存档：${error.message}`; }
 function download({id, data}) {
   const strip = ({_rowid, ...row}) => row;
   const history = data.log.toSorted((a,b) => a.revision - b.revision);

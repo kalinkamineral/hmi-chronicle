@@ -573,7 +573,8 @@ function updateModeBadge() {
     const txt = badge.querySelector('.mode-text');
     if (store.mode === 'live') {
       const mCount = store.health?.models?.length || 0;
-      txt.textContent = mCount ? `已连本地后端 · ${mCount} 阶段模型就绪` : '已连本地后端 · 仅战略模式';
+      const runtime = store.health.runtime === 'browser' ? '浏览器存档' : '已连本地后端';
+      txt.textContent = `${runtime} · ${mCount ? `${mCount} 阶段模型就绪` : '仅战略模式'}`;
     } else {
       txt.textContent = '交接包样例预览（未检测到 18670 后端）';
     }
@@ -589,6 +590,13 @@ function updateModeBadge() {
  * 在主菜单或局内修改 API Key / 重启 18670 后端后，无缝刷新连接状态与模型就绪度
  */
 async function refreshBackendConnection() {
+  if (store.health?.runtime === 'browser') {
+    store.health = await store.api.get('/health');
+    store.savesList = await store.api.get('/saves');
+    updateModeBadge();
+    if (store.screen === 'main' && store.save) renderMainScreen();
+    return;
+  }
   try {
     const boot = await bootstrapDataSources();
     store.mode = boot.mode;
@@ -832,7 +840,7 @@ function renderRibbon() {
 function renderMailWindow() {
   if (!mailView || !store.save) return;
   const effectiveMode = store.activeSaveId ? store.mode : 'preview';
-  const modelsConfigured = Boolean(store.health?.models?.length);
+  const modelsConfigured = store.health.models.includes('mail');
   mailView.render({
     mode: effectiveMode,
     mailbox: store.mailbox,
@@ -859,7 +867,7 @@ function renderMainScreen() {
     mainMap.refreshActions();
   }
 
-  const modelsConfigured = Boolean(store.health?.models?.length);
+  const modelsConfigured = store.health.models.includes('write');
   const effectiveMode = store.activeSaveId ? store.mode : 'preview';
   chronicleView.render({
     mode: effectiveMode,
@@ -897,6 +905,7 @@ async function refreshLiveSave(saveId, { focusMap = false } = {}) {
     store.api.get(`${S}/options`),
     store.api.get(`${S}/drafts`),
     store.api.get(`${S}/mail`).catch((err) => {
+      if (store.health.runtime === 'browser') throw err;
       if (err?.status === 404) {
         mailUnavailable = true;
         return null;
@@ -931,6 +940,10 @@ async function refreshLiveSave(saveId, { focusMap = false } = {}) {
     ledgerView?.resetBattleStage?.();
   }
   store.save = save;
+  if (store.health.runtime === 'browser') {
+    store.savesList = await store.api.get('/saves');
+    updateModeBadge();
+  }
   store.options = options;
   store.history = history;
   store.mailBackendUnavailable = mailUnavailable;
@@ -1390,6 +1403,20 @@ function openBattleModal(kind) {
 }
 
 async function openSavesModal() {
+  if (store.api.showSaveBook) {
+    return store.api.showSaveBook({
+      store, openModal, closeModal, toast, updateModeBadge,
+      async load(id) {
+        await refreshLiveSave(id, { focusMap: true });
+        setScreen('main');
+      },
+      onDelete() {
+        store.activeSaveId = store.save = store.activeDraft = store.options = store.mailbox = null;
+        store.history = [];
+        setScreen('menu');
+      },
+    });
+  }
   const sampleGridHtml = store.examples
     ? `
       <div style="padding-top:10px;margin-top:8px;border-top:1px solid var(--border-light)">
@@ -1854,7 +1881,7 @@ async function initApp() {
 
     if (viewParam === 'main') {
       const sample = params.get('sample') || 'lord';
-      if (store.mode === 'preview' || params.has('sample')) {
+      if (store.examples && (store.mode === 'preview' || params.has('sample'))) {
         loadPreviewSample(sample);
       } else if (store.savesList.length) {
         const id = params.get('save') || store.savesList[0].id;
@@ -1865,8 +1892,10 @@ async function initApp() {
           if (params.get('orders') === '1') showStrategy(expeditionUI);
           if (params.get('orders') === 'diplomacy') showDiplomacy(expeditionUI);
         }
-      } else {
+      } else if (store.examples) {
         loadPreviewSample(sample);
+      } else {
+        setScreen('opening');
       }
     } else if (viewParam === 'opening') {
       setScreen('opening');
@@ -1881,6 +1910,7 @@ async function initApp() {
     document.body.innerHTML = `<div style="padding:40px;max-width:640px;margin:auto;color:#2f261c">
       <h2>启动失败</h2>
       <p>${escapeHtml(err.message || String(err))}</p>
+      ${document.body.dataset.saveBackup ? `<a href="${escapeHtml(document.body.dataset.saveBackup)}">只读导出浏览器存档</a>` : ''}
     </div>`;
   }
 }

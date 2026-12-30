@@ -1,0 +1,674 @@
+.app-root {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-page-accent), var(--bg-page);
+  color: var(--text-main);
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.screen.hidden {
+  display: none;
+}
+
+/* =====================================================================
+   开局选择全屏沙盘布局（沿用状态栏羊皮/玄金毛玻璃顶栏与敕令面板）
+   ===================================================================== */
+.opening-stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.opening-topbar {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  z-index: var(--z-ribbon);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-container);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-table);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.brand-crest {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-right: 12px;
+  border-right: 1px solid var(--border-light);
+  flex-shrink: 0;
+}
+
+.brand-seal {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--accent-gold);
+  background: var(--accent-gold-grad);
+  color: #fffdf8;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(130, 86, 16, 0.25);
+}
+
+.app-root[data-theme="dark"] .brand-seal {
+  color: #18120c;
+}
+
+.brand-title {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.brand-title strong {
+  font-size: 14.5px;
+  letter-spacing: 0.08em;
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.brand-title span {
+  font-size: 11px;
+  color: var(--text-sub);
+}
+
+.bookmark-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 1px 0;
+}
+.bookmark-strip::-webkit-scrollbar { display: none; }
+
+.opening-topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.opening-epigraph {
+  position: absolute;
+  top: 72px;
+  left: 12px;
+  z-index: var(--z-map-ui);
+  max-width: min(368px, calc(100vw - 880px));
+  background: var(--bg-glass);
+  border: 1px solid var(--strip-border);
+  border-left: 3px solid var(--accent-gold);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 9px 13px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+}
+
+.opening-charter {
+  position: absolute;
+  top: 72px;
+  right: 12px;
+  bottom: 12px;
+  width: 406px;
+  max-width: calc(100vw - 24px);
+  z-index: var(--z-drawer);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-container);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-table);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  overflow: hidden;
+}
+
+/* =====================================================================
+   主界面：CK3 式全屏大地图底图 + 顶部悬浮 HUD + 右侧司署栏 + 悬浮窗口系统
+   ===================================================================== */
+.main-stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  --ck-hud-bottom: 66px;
+}
+
+.main-map-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-map);
+  overflow: hidden;
+}
+
+.hmi-top-bar.ck-top-hud {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  z-index: var(--z-ribbon);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-container);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-table);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* 右侧 CK3 经典竖向司署图标栏 */
+.ck-right-dock {
+  position: absolute;
+  top: var(--ck-hud-bottom, 66px);
+  right: 12px;
+  z-index: calc(var(--z-ribbon) - 4);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 5px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-container);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-table);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.ck-dock-btn {
+  position: relative;
+  width: 54px;
+  min-height: 50px;
+  padding: 5px 3px 4px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-light);
+  background: var(--bg-elevated);
+  color: var(--text-sub);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.1;
+  transition: all 0.16s ease;
+}
+
+.ck-dock-btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.ck-dock-btn:hover {
+  border-color: var(--accent-gold);
+  color: var(--accent-gold);
+  background: var(--accent-gold-soft);
+  transform: translateX(-2px);
+}
+
+.ck-dock-btn.is-active {
+  background: var(--accent-gold-grad);
+  border-color: var(--accent-gold);
+  color: #fffdf8;
+  box-shadow: 0 3px 10px rgba(154, 108, 22, 0.34);
+}
+
+.app-root[data-theme="dark"] .ck-dock-btn.is-active {
+  color: #18120c;
+}
+
+.ck-dock-btn.is-battle {
+  border-color: var(--accent-seal);
+  background: linear-gradient(135deg, var(--accent-seal-hi), var(--accent-seal));
+  color: #fffdf8;
+  animation: ckPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes ckPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(184, 56, 57, 0.45); }
+  50% { box-shadow: 0 0 0 5px rgba(184, 56, 57, 0); }
+}
+
+.ck-dock-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-container);
+  color: var(--text-main);
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+}
+
+.ck-dock-btn.is-active .ck-dock-badge {
+  background: #22180e;
+  color: #f8e2a6;
+  border-color: #f0ca72;
+}
+
+.ck-dock-badge.is-unread {
+  background: var(--accent-seal);
+  color: #fffdf8;
+  border-color: var(--accent-seal-hi);
+}
+
+.ck-dock-btn.is-battle .ck-dock-badge {
+  background: #fff4df;
+  color: #8f1d1f;
+  border-color: #f6c78c;
+}
+
+.ck-dock-sep {
+  height: 1px;
+  margin: 1px 6px;
+  background: var(--border-light);
+}
+
+/* 悬浮窗口承载层（空白处穿透给底层地图） */
+.ck-overlay-layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-drawer);
+  pointer-events: none;
+}
+
+.ck-window {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 18px 46px rgba(20, 14, 8, 0.34), 0 0 0 1px rgba(214, 170, 74, 0.18);
+  transition: opacity 0.2s ease, transform 0.2s ease, width 0.22s ease, left 0.22s ease, right 0.22s ease;
+}
+
+.ck-window.is-dragging {
+  transition: none !important;
+  user-select: none;
+  box-shadow: 0 24px 60px rgba(14, 10, 5, 0.48), 0 0 0 1.5px var(--accent-gold);
+}
+
+.ck-window.is-closed {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px) scale(0.985);
+  visibility: hidden;
+}
+
+.ck-window.is-focused {
+  z-index: 5;
+}
+
+/* 浮窗一：左侧宣纸编年长卷 */
+.ck-win-chronicle {
+  top: var(--ck-hud-bottom, 66px);
+  left: 12px;
+  bottom: 14px;
+  width: min(492px, calc(100vw - 104px));
+  z-index: 3;
+}
+
+.ck-win-chronicle.is-wide {
+  width: min(820px, calc(100vw - 104px));
+}
+
+/* 浮窗二：右侧司署面板（领地/人物/军籍/任务） */
+.ck-win-ledger {
+  top: var(--ck-hud-bottom, 66px);
+  right: 84px;
+  bottom: 14px;
+  width: min(560px, calc(100vw - 108px));
+  z-index: 4;
+}
+
+.ck-win-ledger.is-wide {
+  width: min(860px, calc(100vw - 108px));
+}
+
+/* 浮窗三：NEOFORCE 星海书信（舰娘实时通信与主动来信） */
+.ck-win-mail {
+  top: var(--ck-hud-bottom, 66px);
+  right: 84px;
+  bottom: 14px;
+  width: min(760px, calc(100vw - 108px));
+  z-index: 4;
+}
+
+.ck-win-mail.is-wide {
+  width: min(980px, calc(100vw - 108px));
+}
+
+.mail-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-glass);
+  color: var(--text-main);
+  border: 1px solid var(--border-container);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  overflow: hidden;
+}
+
+/* 庄园 / 大图居中模态浮窗形态（如 CK3 庄园与王室宫廷界面） */
+.ck-win-ledger.is-center-stage {
+  top: var(--ck-hud-bottom, 66px);
+  bottom: auto;
+  max-height: calc(100vh - var(--ck-hud-bottom, 66px) - 20px);
+  left: 50%;
+  right: auto;
+  width: min(1120px, calc(100vw - 168px));
+  transform: translateX(-50%);
+}
+
+.ck-win-ledger.is-center-stage.is-closed {
+  transform: translateX(-50%) translateY(10px) scale(0.985);
+}
+
+.ck-win-ledger.is-center-stage.is-custom-pos {
+  transform: none;
+}
+
+.ck-drag-handle {
+  cursor: grab;
+}
+
+.ck-drag-handle:active {
+  cursor: grabbing;
+}
+
+.ck-win-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ck-win-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-light);
+  background: var(--bg-elevated);
+  color: var(--text-sub);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+  transition: all 0.14s ease;
+  flex-shrink: 0;
+}
+
+.ck-win-btn:hover {
+  border-color: var(--accent-gold);
+  color: var(--accent-gold);
+  background: var(--accent-gold-soft);
+}
+
+.ck-win-btn.is-active {
+  background: var(--accent-gold-grad);
+  border-color: var(--accent-gold);
+  color: #fffdf8;
+}
+
+.ck-win-btn.is-close:hover {
+  border-color: var(--accent-seal);
+  color: #fffdf8;
+  background: var(--accent-seal);
+}
+
+.chronicle-folio {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-folio);
+  color: var(--text-main);
+  border: 1px solid var(--border-container);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  position: relative;
+}
+
+.ledger-dock {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-container);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  overflow: hidden;
+}
+
+/* 司署左侧推出的二级详情抽屉（CK3 风格：紧贴司署窗左缘滑出） */
+.ledger-subdrawer {
+  position: absolute;
+  top: 0;
+  max-height: 100%;
+  right: calc(100% + 10px);
+  width: min(380px, calc(100vw - 120px));
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-container);
+  border-right: 2px solid var(--accent-gold);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 18px 46px rgba(18, 12, 6, 0.38), 0 0 0 1px rgba(214, 170, 74, 0.2);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(24px);
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.2s ease;
+  z-index: 6;
+}
+
+.ledger-subdrawer.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+/* 当司署窗左侧空间不足时，自动转为窗内左侧叠层抽屉避免裁切出屏 */
+.ledger-subdrawer.is-overlay {
+  top: var(--ledger-nav-h, 48px);
+  max-height: calc(100% - var(--ledger-nav-h, 48px));
+  left: 0;
+  right: auto;
+  width: min(376px, 92%);
+  border-top-left-radius: 0;
+  border-right: 2px solid var(--accent-gold);
+  transform: translateX(-20px);
+  box-shadow: 14px 0 40px rgba(14, 10, 5, 0.52), 0 0 0 1px rgba(214, 170, 74, 0.24);
+}
+
+.ledger-subdrawer.is-overlay.is-open {
+  transform: translateX(0);
+}
+
+.ck-win-ledger.is-closed .ledger-subdrawer {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* =====================================================================
+   窄屏与移动端响应（<= 980px 浮窗自适应，右侧栏转底部悬浮坞）
+   ===================================================================== */
+@media (max-width: 1120px) {
+  .opening-epigraph {
+    display: none;
+  }
+  .opening-charter {
+    width: 360px;
+  }
+  .ck-win-chronicle {
+    width: min(440px, calc(100vw - 92px));
+  }
+  .ck-win-ledger {
+    width: min(500px, calc(100vw - 92px));
+  }
+  .ck-win-mail {
+    width: min(640px, calc(100vw - 92px));
+  }
+  .ck-win-ledger.is-center-stage {
+    width: calc(100vw - 96px);
+    left: 12px;
+    right: 84px;
+    transform: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .hmi-top-bar.ck-top-hud {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    flex-wrap: wrap;
+    padding: 5px 8px;
+    gap: 5px;
+  }
+  .opening-topbar {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    flex-wrap: wrap;
+    padding: 7px 9px;
+    gap: 6px;
+  }
+  .opening-topbar .brand-crest { display: none; }
+  .opening-topbar .bookmark-strip { max-width: 100%; }
+  @media (max-width: 520px) {
+    .opening-topbar-right .mode-badge { display: none; }
+    .opening-topbar-right .action-pill-btn { padding-inline: 6px; }
+  }
+  .opening-topbar-right {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .brand-crest {
+    border-right: none;
+    padding-right: 0;
+  }
+  .opening-charter {
+    top: auto;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    width: auto;
+    max-width: none;
+    max-height: 55vh;
+  }
+  .ck-right-dock {
+    top: auto;
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+    flex-direction: row;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding: 4px 6px;
+    gap: 5px;
+  }
+  .ck-dock-btn {
+    flex: 0 0 auto;
+    min-width: 48px;
+    width: auto;
+    min-height: 44px;
+    padding: 4px 6px;
+    font-size: 10.5px;
+  }
+  .ck-dock-btn:hover {
+    transform: none;
+  }
+  .ck-dock-sep {
+    display: none;
+  }
+  .ck-win-chronicle,
+  .ck-win-ledger,
+  .ck-win-ledger.is-wide,
+  .ck-win-ledger.is-center-stage,
+  .ck-win-mail,
+  .ck-win-mail.is-wide {
+    top: var(--ck-hud-bottom, 108px);
+    left: 8px !important;
+    right: 8px !important;
+    bottom: 66px;
+    max-height: none;
+    width: auto !important;
+    transform: none !important;
+  }
+  .ledger-subdrawer,
+  .ledger-subdrawer.is-overlay {
+    top: var(--ledger-nav-h, 48px);
+    max-height: calc(100% - var(--ledger-nav-h, 48px));
+    left: 0;
+    right: 0;
+    width: auto;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-right: 1px solid var(--border-container);
+    transform: translateY(16px);
+  }
+  .ledger-subdrawer.is-open,
+  .ledger-subdrawer.is-overlay.is-open {
+    transform: translateY(0);
+  }
+  .ck-top-hud .hmi-top-tools {
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: flex-start;
+    gap: 5px;
+  }
+}

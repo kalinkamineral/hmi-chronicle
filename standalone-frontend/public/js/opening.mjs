@@ -377,7 +377,7 @@ ${
       <div class="lord-showcase">
         ${
           portraitUri
-            ? `<button type="button" class="portrait-btn" data-inspect-char="${escapeHtml(lord.name)}" ${modChar ? '' : 'disabled'} title="点击欣赏全幅立绘、切换装扮与誓约 CG">
+            ? `<button type="button" class="portrait-btn" data-inspect-char="${escapeHtml(lord.name)}" ${modChar ? 'title="点击欣赏全幅立绘、切换装扮与誓约 CG"' : 'disabled'}>
                 <img class="lord-portrait-frame" src="${portraitUri}" alt="${escapeHtml(lord.name)}">
                 ${modChar && modChar.sc > 1 ? `<span class="portrait-skin-pill num">${modChar.sc}装</span>` : ''}
               </button>`
@@ -497,7 +497,7 @@ ${
       <div class="lord-showcase">
         ${
           portraitUri
-            ? `<button type="button" class="portrait-btn" data-inspect-char="${escapeHtml(lord.name)}" ${modChar ? '' : 'disabled'} title="点击欣赏召唤者全幅立绘与换装">
+            ? `<button type="button" class="portrait-btn" data-inspect-char="${escapeHtml(lord.name)}" ${modChar ? 'title="点击欣赏召唤者全幅立绘与换装"' : 'disabled'}>
                 <img class="lord-portrait-frame" src="${portraitUri}" alt="${escapeHtml(lord.name)}">
                 ${modChar && modChar.sc > 1 ? `<span class="portrait-skin-pill num">${modChar.sc}装</span>` : ''}
               </button>`

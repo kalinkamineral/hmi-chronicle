@@ -586,6 +586,12 @@
     padding: 7px 9px;
     gap: 6px;
   }
+  .opening-topbar .brand-crest { display: none; }
+  .opening-topbar .bookmark-strip { max-width: 100%; }
+  @media (max-width: 520px) {
+    .opening-topbar-right .mode-badge { display: none; }
+    .opening-topbar-right .action-pill-btn { padding-inline: 6px; }
+  }
   .opening-topbar-right {
     margin-left: 0;
     width: 100%;

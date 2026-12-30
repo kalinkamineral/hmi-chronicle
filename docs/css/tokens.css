@@ -1,0 +1,291 @@
+/* =====================================================================
+   以原卡状态栏 UI 为基底的四套主题令牌系统
+   默认：羊皮史志 (light) | 暗夜玄金 (dark) | 羊脂奶茶 (milk-tea) | 海盐青瓷 (sea-salt)
+   ===================================================================== */
+:root,
+.app-root,
+.app-root[data-theme="light"] {
+  --font-main: "KingHwaOldSong", "KingHwa_OldSong", "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --font-fangsong: "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", "Noto Serif SC", serif;
+
+  --bg-page: #ede3cf;
+  --bg-page-accent: radial-gradient(ellipse at 50% 0%, rgba(176, 125, 28, 0.12), transparent 60%);
+  --bg-glass: rgba(253, 250, 243, 0.94);
+  --bg-card: rgba(255, 252, 246, 0.97);
+  --bg-elevated: #fffdf9;
+  --bg-subtle: rgba(110, 84, 48, 0.055);
+  --bg-subtle-2: rgba(110, 84, 48, 0.10);
+  --bg-inset: rgba(110, 84, 48, 0.08);
+  --bg-folio: linear-gradient(180deg, #faf5ea 0%, #f4ecdc 55%, #efe4ce 100%);
+  --bg-quill: linear-gradient(180deg, #f2e8d4 0%, #e9dcbf 100%);
+
+  --text-main: #2f261c;
+  --text-sub: #6c5b45;
+  --text-muted: #73624d;
+  --border-light: rgba(120, 92, 54, 0.19);
+  --border-dashed: rgba(120, 92, 54, 0.30);
+  --border-container: rgba(154, 118, 62, 0.36);
+  --shadow-soft: 0 4px 16px rgba(56, 38, 18, 0.09);
+  --shadow-hover: 0 8px 24px rgba(56, 38, 18, 0.14);
+  --shadow-inset: inset 0 1px 2px rgba(110, 84, 48, 0.09);
+  --shadow-table: 0 12px 32px rgba(42, 28, 12, 0.22);
+
+  --accent-gold: #b07d1c;
+  --accent-gold-soft: rgba(176, 125, 28, 0.13);
+  --accent-gold-grad: linear-gradient(135deg, #c9962c, #946512);
+  --accent-seal: #9e2a2b;
+  --accent-seal-hi: #b83839;
+  --accent-seal-soft: rgba(158, 42, 43, 0.11);
+  --accent-port: #2b5b84;
+  --accent-port-soft: rgba(43, 91, 132, 0.12);
+  --color-accent: #b07d1c;
+
+  --status-exc: rgba(46, 125, 50, 0.14);   --status-exc-text: #27672a;
+  --status-good: rgba(88, 140, 62, 0.15);  --status-good-text: #396520;
+  --status-norm: rgba(196, 148, 38, 0.17); --status-norm-text: #8c6008;
+  --status-warn: rgba(196, 108, 46, 0.17); --status-warn-text: #a84d12;
+  --status-dang: rgba(158, 42, 43, 0.14);  --status-dang-text: #942224;
+  --status-info: rgba(43, 91, 132, 0.14);  --status-info-text: #255075;
+
+  --progress-default: linear-gradient(90deg, #b07d1c, #7e5710);
+  --fill-positive: linear-gradient(90deg, #5c9a42, #366924);
+  --fill-port: linear-gradient(90deg, #3c78ab, #255075);
+  --fill-warn: linear-gradient(90deg, #d9822b, #a84d12);
+  --fill-danger: linear-gradient(90deg, #c94648, #8c2022);
+
+  --strip-bg: linear-gradient(135deg, rgba(176, 125, 28, 0.11), rgba(43, 91, 132, 0.09));
+  --strip-border: rgba(176, 125, 28, 0.30);
+  --strip-label: rgba(132, 92, 18, 0.92);
+  --strip-value: var(--text-main);
+
+  --nav-btn-bg: var(--bg-elevated);
+  --nav-btn-border: var(--border-light);
+  --nav-btn-text: var(--text-sub);
+  --nav-btn-active-bg: var(--accent-gold-grad);
+  --nav-btn-active-text: #fffdf8;
+  --nav-btn-active-border: var(--accent-gold);
+  --nav-btn-hover-bg: var(--bg-subtle-2);
+  --nav-btn-hover-border: var(--accent-gold);
+
+  --tab-sub-active-bg: var(--text-main);
+  --tab-sub-active-text: #fffdf8;
+
+  --hover-accent-soft: rgba(176, 125, 28, 0.14);
+  --hover-accent-border: rgba(176, 125, 28, 0.44);
+
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+
+  --z-map: 1;
+  --z-map-ui: 20;
+  --z-drawer: 40;
+  --z-ribbon: 60;
+  --z-modal: 90;
+  --z-toast: 110;
+}
+
+/* ===== 暗夜玄金主题 ===== */
+.app-root[data-theme="dark"] {
+  --bg-page: #13100d;
+  --bg-page-accent: radial-gradient(ellipse at 50% 0%, rgba(214, 170, 74, 0.08), transparent 58%);
+  --bg-glass: rgba(24, 21, 17, 0.95);
+  --bg-card: rgba(33, 28, 23, 0.97);
+  --bg-elevated: #28221c;
+  --bg-subtle: rgba(255, 255, 255, 0.045);
+  --bg-subtle-2: rgba(255, 255, 255, 0.085);
+  --bg-inset: rgba(255, 255, 255, 0.07);
+  --bg-folio: linear-gradient(180deg, #221d17 0%, #1c1712 55%, #181410 100%);
+  --bg-quill: linear-gradient(180deg, #251f19 0%, #1d1813 100%);
+
+  --text-main: #ede2cb;
+  --text-sub: #c2ae8c;
+  --text-muted: #ab987a;
+  --border-light: rgba(206, 168, 88, 0.21);
+  --border-dashed: rgba(206, 168, 88, 0.34);
+  --border-container: rgba(206, 168, 88, 0.28);
+  --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.45);
+  --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.56);
+  --shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-table: 0 14px 38px rgba(0, 0, 0, 0.62);
+
+  --accent-gold: #d6aa4a;
+  --accent-gold-soft: rgba(214, 170, 74, 0.16);
+  --accent-gold-grad: linear-gradient(135deg, #dfba62, #b1842a);
+  --accent-seal: #df6c65;
+  --accent-seal-hi: #eb7e77;
+  --accent-seal-soft: rgba(223, 108, 101, 0.17);
+  --accent-port: #6aa4d6;
+  --accent-port-soft: rgba(106, 164, 214, 0.16);
+  --color-accent: #d6aa4a;
+
+  --status-exc: rgba(102, 187, 106, 0.18); --status-exc-text: #95d698;
+  --status-good: rgba(141, 178, 106, 0.20); --status-good-text: #b4d489;
+  --status-norm: rgba(214, 170, 74, 0.20);  --status-norm-text: #e7c97c;
+  --status-warn: rgba(220, 134, 78, 0.22);  --status-warn-text: #eca476;
+  --status-dang: rgba(214, 96, 92, 0.22);   --status-dang-text: #f09c98;
+  --status-info: rgba(106, 164, 214, 0.20); --status-info-text: #93c2eb;
+
+  --strip-bg: linear-gradient(135deg, rgba(214, 170, 74, 0.13), rgba(106, 164, 214, 0.10));
+  --strip-border: rgba(214, 170, 74, 0.30);
+  --strip-label: rgba(226, 188, 102, 0.92);
+
+  --nav-btn-bg: rgba(255, 255, 255, 0.03);
+  --nav-btn-active-bg: var(--accent-gold-grad);
+  --nav-btn-active-text: #18120c;
+  --nav-btn-active-border: var(--accent-gold);
+  --nav-btn-hover-bg: rgba(255, 255, 255, 0.07);
+
+  --tab-sub-active-bg: rgba(214, 170, 74, 0.22);
+  --tab-sub-active-text: #f3dfb0;
+}
+
+/* ===== 羊脂奶茶主题 ===== */
+.app-root[data-theme="milk-tea"] {
+  --bg-page: #ebd8c8;
+  --bg-glass: rgba(248, 237, 227, 0.95);
+  --bg-card: rgba(252, 245, 236, 0.97);
+  --bg-elevated: #fbf4ec;
+  --bg-subtle: rgba(186, 152, 126, 0.13);
+  --bg-subtle-2: rgba(186, 152, 126, 0.22);
+  --bg-inset: rgba(186, 152, 126, 0.16);
+  --bg-folio: linear-gradient(180deg, #fbf4ec 0%, #f5e9dc 55%, #efdfd0 100%);
+  --bg-quill: linear-gradient(180deg, #f2e2d4 0%, #e9d4c2 100%);
+
+  --text-main: #4e3b31;
+  --text-sub: #7e5f52;
+  --text-muted: #7b6054;
+  --border-light: rgba(186, 152, 126, 0.36);
+  --border-dashed: rgba(186, 152, 126, 0.52);
+  --border-container: rgba(184, 102, 82, 0.34);
+
+  --accent-gold: #b86652;
+  --accent-gold-soft: rgba(184, 102, 82, 0.14);
+  --accent-gold-grad: linear-gradient(135deg, #c5705d, #9d4f3e);
+  --accent-seal: #993e33;
+  --accent-seal-hi: #b54b3e;
+  --accent-seal-soft: rgba(153, 62, 51, 0.14);
+  --accent-port: #547677;
+  --accent-port-soft: rgba(84, 118, 119, 0.15);
+  --color-accent: #b86652;
+
+  --strip-bg: linear-gradient(135deg, rgba(197, 112, 93, 0.13), rgba(110, 139, 138, 0.11));
+  --strip-border: rgba(197, 112, 93, 0.30);
+  --strip-label: rgba(160, 80, 62, 0.90);
+
+  --nav-btn-active-bg: var(--accent-gold-grad);
+  --nav-btn-active-text: #fbf4ec;
+  --nav-btn-active-border: #b86652;
+  --tab-sub-active-bg: #b86652;
+  --tab-sub-active-text: #fbf4ec;
+}
+
+/* ===== 海盐青瓷主题 ===== */
+.app-root[data-theme="sea-salt"] {
+  --bg-page: #dce7ef;
+  --bg-glass: rgba(240, 245, 248, 0.95);
+  --bg-card: rgba(247, 250, 252, 0.97);
+  --bg-elevated: #f5f9fb;
+  --bg-subtle: rgba(118, 146, 172, 0.11);
+  --bg-subtle-2: rgba(118, 146, 172, 0.19);
+  --bg-inset: rgba(118, 146, 172, 0.14);
+  --bg-folio: linear-gradient(180deg, #f7fafc 0%, #eff5f8 55%, #e7f0f5 100%);
+  --bg-quill: linear-gradient(180deg, #e8f0f5 0%, #dde8ef 100%);
+
+  --text-main: #2e4255;
+  --text-sub: #567089;
+  --text-muted: #566e85;
+  --border-light: rgba(118, 146, 172, 0.30);
+  --border-dashed: rgba(118, 146, 172, 0.48);
+  --border-container: rgba(78, 115, 150, 0.34);
+
+  --accent-gold: #4e7396;
+  --accent-gold-soft: rgba(78, 115, 150, 0.14);
+  --accent-gold-grad: linear-gradient(135deg, #6289ad, #446686);
+  --accent-seal: #b0564d;
+  --accent-seal-hi: #c4655c;
+  --accent-seal-soft: rgba(176, 86, 77, 0.14);
+  --accent-port: #3a6a91;
+  --accent-port-soft: rgba(58, 106, 145, 0.15);
+  --color-accent: #4e7396;
+
+  --strip-bg: linear-gradient(135deg, rgba(78, 115, 150, 0.13), rgba(180, 140, 74, 0.09));
+  --strip-border: rgba(78, 115, 150, 0.28);
+  --strip-label: rgba(62, 98, 132, 0.92);
+
+  --nav-btn-active-bg: var(--accent-gold-grad);
+  --nav-btn-active-text: #f5f9fb;
+  --nav-btn-active-border: #4e7396;
+  --tab-sub-active-bg: #4e7396;
+  --tab-sub-active-text: #f5f9fb;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-page);
+  color: var(--text-main);
+  font-family: var(--font-main);
+  font-size: 13.5px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.fangsong {
+  font-family: var(--font-fangsong);
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-subtle);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-dashed);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

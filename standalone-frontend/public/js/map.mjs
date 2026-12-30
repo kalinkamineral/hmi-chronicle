@@ -135,8 +135,9 @@ export class WorldMapView {
           .layer-btn, .layer-menu, .legend-box, .minimap-wrap.with-card { right: 382px !important; }
         }
         @media (max-width: 760px) {
-          .preset-bar { top: 108px !important; left: 8px !important; right: 8px !important; transform: none !important; }
-          .layer-btn, .layer-menu { top: 108px !important; right: 8px !important; }
+          .preset-bar { top: 96px !important; left: 8px !important; right: 88px !important; transform: none !important; }
+          .layer-btn { top: 96px !important; right: 8px !important; }
+          .layer-menu { top: 134px !important; right: 8px !important; max-height: calc(44vh - 138px) !important; overflow-y: auto; }
           .legend-box, .minimap-wrap { display: none !important; }
           .site-card { bottom: 56vh !important; max-height: 35vh !important; }
         }

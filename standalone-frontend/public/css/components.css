@@ -3559,6 +3559,7 @@
   background: rgba(14, 10, 6, 0.62);
   backdrop-filter: blur(4px);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: 16px;
 }
@@ -3678,7 +3679,7 @@
   position: relative; flex: none; padding: 0; border: 0; background: var(--bg-subtle);
   border-radius: var(--radius-sm); cursor: zoom-in; color: var(--text-main);
 }
-.lord-showcase .portrait-btn:disabled { cursor: default; }
+.lord-showcase .portrait-btn:disabled { cursor: default; opacity: 1; }
 .lord-showcase .lord-portrait-frame { display: block; object-fit: contain; object-position: center; }
 .portrait-skin-pill {
   position: absolute; bottom: 2px; right: 2px; padding: 1px 5px;

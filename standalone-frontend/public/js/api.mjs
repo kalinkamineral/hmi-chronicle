@@ -1,20 +1,19 @@
 // 独立后端 HTTP / SSE 客户端封装 + 交接包样例引导适配器
 // 严格遵守 API.md：写操作带 X-HMI: 1；SSE 无 done 丢弃片段不提交；不将样例 UUID 发往真实后端
 
-// 同一存档的日志只追加。读到本次快照的 revision 为止，不混入别处刚下的新指令。
-export async function loadHistory(api, save, previous) {
-  const history = previous.slice();
-  let after = history.at(-1)?.revision ?? -1;
-  while (after < save.revision) {
-    const limit = Math.min(200, save.revision - after);
-    const page = await api.get(`/saves/${save.id}/history?after=${after}&limit=${limit}`);
-    if (page.length !== limit || page.some((row, i) => row.revision !== after + i + 1)) {
-      throw Error(`编年长卷缺少记录，请重新读取存档（版本 ${after + 1}–${after + limit}）`);
-    }
-    history.push(...page);
-    after += limit;
+export { loadHistory } from './history.mjs';
+
+export async function readWorldbook() {
+  const response = await fetch('/preview-api/worldbook');
+  if (response.status === 404) {
+    throw Error(`当前前端缺少世界书接口（404）。请重启 ${location.host} 的独立前端服务后重试。`);
   }
-  return history;
+  if (!response.ok) {
+    const details = response.headers.get('content-type')?.includes('application/json')
+      ? (await response.json()).error : response.statusText;
+    throw Error(`世界书读取失败（${response.status}）：${details}`);
+  }
+  return response.json();
 }
 
 export function connect(base = '/api') {

@@ -1,0 +1,7 @@
+.save-book .save-rows { max-height: 48dvh; overflow-y: auto; }
+.save-book article, .save-book .save-actions, .save-book .settings-footer {
+  display:flex; flex-wrap:wrap; align-items:center; gap: .5rem;
+}
+.save-book article { justify-content:space-between; margin-block: .5rem; overflow-wrap:anywhere; }
+.save-book [data-delete], .save-book [role=alert] { color:var(--accent-seal); }
+.save-book [role=alert]:empty { display:none; }

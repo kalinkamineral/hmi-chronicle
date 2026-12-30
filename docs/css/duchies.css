@@ -1,0 +1,844 @@
+#root {
+  --dk-paper: #eee3c9;
+  --dk-gold: #e6c68c;
+  --dk-ink: #1d292c;
+  --dk-font: KingHwaOldSong, 'STSong', SimSun, serif;
+}
+#dkPlate,
+#dkLabels,
+#dkPins,
+#dkKey {
+  display: none;
+}
+.duchies :is(#dkPlate, #dkLabels, #dkPins) {
+  display: block;
+}
+.duchies :is(#terrainImg, #kingdomImg, #roadsSvg, #decorLayer, #pinLayer, #travelPosts, #travelTraffic, #playerParty, #marchSummary, #legendBox, #minimapBox, .vignette),
+.duchies .lm-item:has(:is(#chkRulers, #chkHoly, #chkPotential, #chkRoads, #chkTraffic, #chkDecor)) {
+  display: none !important;
+}
+.duchies #vp {
+  background: #35586a;
+}
+#dkPlate,
+#dkLabels,
+#dkPins {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#dkPlate svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#dkPlate path[data-n] {
+  pointer-events: visiblePainted;
+  cursor: pointer;
+  stroke: #796d5d;
+  stroke-width: calc(var(--border) * 0.5);
+  vector-effect: non-scaling-stroke;
+}
+#root.duchies:not(.dk-kingdom) #dkPlate .king-local path {
+  pointer-events: none;
+  fill: none;
+  stroke: #433e37;
+  stroke-width: var(--border);
+  vector-effect: non-scaling-stroke;
+}
+.ink-only #dkPlate path[data-n] {
+  fill: var(--dk-paper);
+}
+#root #dkPlate path.over {
+  fill: #f4d18e;
+}
+#root #dkPlate path.chosen {
+  fill: #f0b666;
+  stroke: #9b451f;
+  stroke-width: 3;
+}
+#dkLabels {
+  z-index: 4;
+}
+#dkPins {
+  z-index: 6;
+}
+#dkPins button {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  left: -10px;
+  top: -10px;
+  height: 20px;
+  min-width: 20px;
+  padding: 0;
+  border: none;
+  background: none;
+  pointer-events: auto;
+  color: #fff4d7;
+}
+#dkPins i {
+  width: 10px;
+  height: 10px;
+  margin: 0 5px;
+  border: 1.5px solid #fff4d7;
+  box-shadow: 0 0 0 1.4px #34312a;
+  border-radius: 50%;
+  background: var(--fc);
+}
+#dkPins .capital i {
+  width: 11px;
+  height: 11px;
+  margin: 0 4.5px;
+  transform: rotate(45deg);
+  border-radius: 1px;
+}
+#dkPins :is(.picked, .current, :hover) i {
+  outline: 2px solid #8e3f24;
+  outline-offset: 3px;
+}
+#dkPins .dimmed:not(.picked, :hover) {
+  opacity: 0.45;
+}
+#dkPins span {
+  display: none;
+  background: var(--dk-ink);
+  padding: 2px 6px 3px;
+  white-space: nowrap;
+  font: 600 12px/1.2 var(--dk-font);
+  border-radius: 2px;
+  border-left: 3px solid var(--fc);
+}
+#dkPins :is(.titled, :hover, :focus-visible) span {
+  display: block;
+}
+#dkPins .left span {
+  position: absolute;
+  right: 20px;
+}
+#dkPins button:hover {
+  z-index: 2;
+}
+#duchyCard,
+#dTip,
+#dLoading,
+#dkKey,
+.duchies .zoom-pill {
+  position: absolute;
+  z-index: 21;
+  color: #f5e9d1;
+  background: var(--dk-ink);
+  border: 1px solid #aa9266;
+  border-radius: 3px;
+  box-shadow: 0 4px 16px #211a1426;
+  font-family: var(--dk-font);
+}
+.duchies .zoom-pill {
+  position: relative;
+}
+#duchyCard {
+  left: var(--hmi-left, 16px);
+  bottom: calc(var(--hmi-bottom, 14px) + 52px);
+  width: min(310px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - var(--hmi-top, 72px) - var(--hmi-bottom, 14px) - 116px);
+  padding: 17px 19px 11px;
+  border-top: 3px solid var(--dk-gold);
+}
+#duchyCard button,
+#dkModes button {
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+#dClose {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font: 22px/32px Georgia;
+  width: 32px;
+  color: #dac498 !important;
+}
+.dk-kicker {
+  color: var(--dk-gold);
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+.dk-kicker span {
+  opacity: 0.6;
+}
+.dk-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #c9ab72aa;
+}
+.dk-title strong {
+  font-size: 27px;
+  letter-spacing: 3px;
+  line-height: 1.2;
+}
+#dLocate {
+  font: 23px/1 'Segoe UI Symbol';
+  color: var(--dk-gold) !important;
+}
+.dk-title small {
+  margin-left: auto;
+  font-size: 13px;
+  white-space: nowrap;
+  color: #e0d1b3;
+}
+.dk-list {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ad976e transparent;
+}
+.dk-county {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  align-items: center;
+  min-height: 37px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.dk-county + .dk-county {
+  border-top: 1px solid #faf2d41f;
+}
+.dk-county > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  font-size: 14px;
+  color: #b9bdb3;
+}
+.dk-county button {
+  color: #fff3d4 !important;
+  min-height: 30px;
+}
+.dk-county button:before,
+#dkKey em {
+  content: '';
+  display: inline-block;
+  background: var(--swatch, #d49d3e);
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  border: 1px solid #fff3d4;
+  margin-right: 5px;
+}
+#duchyCard button:hover {
+  color: #ffdc91 !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#dTip,
+#dLoading {
+  padding: 8px 13px;
+  font-size: 14px;
+  z-index: 30;
+  pointer-events: none;
+}
+#dLoading {
+  top: 45%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.duchies #dkKey {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  right: 16px;
+  bottom: 14px;
+  padding: 9px 14px;
+  font-size: 13px;
+}
+#dkKey i,
+#dkKey b {
+  width: 23px;
+  background: #d7cdb5;
+  height: 1px;
+}
+#dkKey b {
+  height: 3px;
+}
+#dkKey em {
+  margin: 0;
+}
+/* The standalone atlas preview keeps the original camera controls in one narrow rail. */
+.dk-demo #vp {
+  top: 62px;
+}
+.dk-demo:before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 62px;
+  background: var(--dk-ink);
+  border-bottom: 2px solid #bca577;
+  pointer-events: auto;
+  z-index: 19;
+}
+.dk-demo #brand {
+  top: 10px;
+  left: 20px;
+  text-shadow: none;
+  font-family: var(--dk-font);
+}
+.dk-demo h1 {
+  font-family: var(--dk-font);
+  font-size: 18px;
+}
+.dk-seal {
+  font-size: 25px;
+  padding: 1px 4px 3px;
+  color: #fff1cf;
+  background: #a44331;
+  outline: 1px solid #f1c29c;
+  outline-offset: -3px;
+}
+.dk-demo #presetBar,
+.dk-demo #layerBtn,
+#dkModes {
+  box-shadow: none;
+  background: none;
+  backdrop-filter: none;
+  border: 0;
+  border-radius: 0;
+  white-space: nowrap;
+  top: 12px;
+  font: 14px var(--dk-font);
+}
+.dk-demo #presetBar {
+  left: 46%;
+  gap: 3px;
+}
+.dk-demo #presetBar button,
+#dkModes button {
+  border-radius: 2px;
+  font: inherit;
+  padding: 7px 12px;
+  color: #efdfc3;
+  letter-spacing: 1px;
+}
+.dk-demo #presetBar button.active {
+  box-shadow: none;
+  background: none;
+  color: #f5ce86;
+  text-decoration: underline;
+  text-underline-offset: 7px;
+}
+#dkModes {
+  position: absolute;
+  right: 94px;
+  top: 14px;
+  display: flex;
+  z-index: 20;
+  border: 1px solid #bfa87980;
+  border-radius: 2px;
+}
+#dkModes [aria-pressed='true'] {
+  background: #dec18b;
+  color: #222b2e;
+  font-weight: bold;
+}
+#dkModes button:hover,
+.dk-demo #presetBar button:hover,
+.dk-demo #layerBtn:hover {
+  color: #fce6b8;
+  background: #504d40;
+}
+.dk-demo #layerBtn {
+  top: 15px;
+  right: 10px;
+}
+.dk-demo #layerMenu {
+  top: 60px;
+  background: var(--dk-ink);
+}
+#dInkRow {
+  padding-left: 22px;
+}
+@media (max-width: 1070px) {
+  .dk-demo #vp {
+    top: 93px;
+  }
+  .dk-demo:before {
+    height: 93px;
+  }
+  .dk-demo #presetBar {
+    top: 52px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 100%;
+    overflow: auto;
+  }
+  .dk-demo #presetBar button {
+    font-size: 13px;
+    padding: 6px 9px;
+  }
+  .dk-demo #brand {
+    top: 8px;
+    left: 12px;
+  }
+  .dk-demo #layerBtn {
+    top: 11px;
+  }
+  #dkModes {
+    top: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .dk-demo #brand p,
+  .dk-demo #dkKey {
+    display: none;
+  }
+  .dk-demo #presetBar button {
+    font-size: 12px;
+    padding: 6px clamp(4px, 1.8vw, 9px);
+    letter-spacing: 0;
+  }
+  .dk-demo h1 {
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+  .dk-demo #brand {
+    gap: 6px;
+  }
+  .dk-demo #layerBtn {
+    right: 4px;
+    padding: 6px;
+  }
+  #dkModes {
+    right: 65px;
+    font-size: 13px;
+  }
+  #dkModes button {
+    padding: 6px 8px;
+  }
+  #duchyCard {
+    left: 12px;
+    bottom: 12px;
+    width: calc(100% - 24px);
+    max-height: 36vh;
+    padding: 12px 15px 6px;
+  }
+  .dk-title {
+    margin-top: 5px;
+    padding-bottom: 7px;
+  }
+  .dk-title strong {
+    font-size: 21px;
+  }
+  .dk-county {
+    min-height: 32px;
+  }
+  .duchy-detail #minimapWrap {
+    display: none !important;
+  }
+  #root[data-surface='opening'] #duchyCard {
+    bottom: 56vh;
+    max-height: calc(44vh - 150px);
+  }
+  #root[data-surface='opening'] #layerMenu {
+    top: 146px !important;
+  }
+  #root[data-surface='main'] #duchyCard {
+    bottom: var(--hmi-bottom);
+  }
+}
+@media (max-width: 415px) {
+  .dk-demo h1 {
+    display: none;
+  }
+}
+.duchies #minimapWrap.with-card ~ #dkKey {
+  right: 130px;
+}
+#layerMenu:has(#chkDuchies) {
+  max-height: calc(100vh - var(--hmi-top, 80px) - 74px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+/* The wide kingdom silhouettes extend the palette across unassigned land only. */
+.dk-kingdom.dk-wide #dkPlate .king-local,
+#dkPlate .king-wide,
+.dk-kingdom #dkPlate svg > g:first-of-type {
+  display: none;
+}
+.dk-kingdom:not(.dk-wide) #dkPlate .king-local,
+.dk-kingdom.dk-wide #dkPlate .king-wide {
+  display: inline;
+}
+#dkPlate path[data-k] {
+  cursor: pointer;
+  pointer-events: visiblePainted;
+  stroke: #393634;
+  stroke-width: var(--border);
+  vector-effect: non-scaling-stroke;
+}
+#root.dk-kingdom #dkPlate path.chosen {
+  fill: #f4c46c;
+  stroke: #663a26;
+  stroke-width: 3;
+}
+#dkPins .town {
+  --fc: #34444c;
+}
+#dkPins .town i,
+.key-town {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 0 6px;
+  background: #fff2ce;
+  border-radius: 1px;
+  border: 1.6px solid #27333b;
+  box-shadow: 0 0 0 1px #fff3d4;
+}
+.key-town {
+  margin: 0;
+}
+#duchyCard .dk-town {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  background: #ffffff0b;
+  padding: 0 8px;
+  color: #edcf94;
+  border-bottom: 1px solid #c9ab7266;
+}
+.dk-town strong {
+  font-size: 16px;
+}
+.dk-town span {
+  margin-left: auto;
+  color: #f4ebd2;
+  font-size: 13px;
+}
+.dk-town b {
+  font: 20px 'Segoe UI Symbol';
+}
+#duchyCard .dk-visit {
+  padding: 9px 14px;
+  background: #473121;
+  color: #f8dfab;
+  border-bottom: 1px solid #aa8555;
+  font: 15px var(--dk-font);
+}
+#duchyCard .dk-visit:hover {
+  background: #695032;
+  color: #fff4d2;
+}
+.dk-kingdom .dk-county {
+  grid-template-columns: 45% 1fr;
+  gap: 6px;
+}
+.dk-kingdom .dk-member {
+  text-align: left;
+}
+.dk-member::before {
+  display: none !important;
+}
+.dk-member::after {
+  content: ' ›';
+  color: var(--dk-gold);
+}
+.dk-kingdom .dk-title strong {
+  font-size: clamp(18px, 2vw, 24px);
+  overflow-wrap: anywhere;
+}
+.dk-kingdom .dk-title small {
+  flex-shrink: 0;
+}
+/* Political fill is behind a transparent kingdom keyline, never a new action target. */
+.realm-plate {display:none}
+.dk-realms .realm-plate {display:inline}
+#root.dk-realms #dkPlate .king-wide path {fill:transparent;stroke:#37292166;stroke-width:.7;pointer-events:none}
+#root.dk-realms #dkPlate .king-wide path.chosen {stroke:#fff2be;stroke-width:3;fill:#fff6d22b}
+.realm-plate path {vector-effect:non-scaling-stroke;stroke-width:1;pointer-events:visiblePainted;cursor:pointer}
+.realm-plate .realm-frontier {fill:none;stroke:#322723;stroke-width:calc(var(--border) * 1.45);pointer-events:none;stroke-linecap:round}
+#root.dk-realms #dkPlate .realm-plate path.over {fill:#fff3cb;fill-opacity:.35}
+.dk-unresolved,.dk-allegiance:before {display:inline-block;width:11px;height:11px;background:var(--swatch,#b9b6a7);border:1px solid #fff3d4aa}
+.dk-allegiance {display:flex;align-items:center;gap:7px;width:100%;color:#e6d9ba;font-size:13px}
+.dk-allegiance:before {content:'';flex-shrink:0}
+.dk-realms .dk-county{padding:5px 0}
+@media (min-width:1071px) and (max-width:1180px){.dk-demo #presetBar {left:42%}}
+@media (max-width:510px){.dk-demo h1{display:none}}
+@media (max-width:360px){#dkModes button{padding:6px 5px}}
+
+/* Travel roads: separate the ochre carriageways, thinner earth tracks and ferries. */
+#travelRoads {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#travelRoads .track { transition: opacity .16s ease; }
+#travelRoads .main.edge { stroke: #58371fe0; stroke-width: 4.3; }
+#travelRoads .main.core { stroke: #efc780; stroke-width: 2.45; }
+#travelRoads .branch.edge { stroke: #533722b8; stroke-width: 2.8; }
+#travelRoads .branch.core { stroke: #edd4a1; stroke-width: 1.35; }
+#travelRoads .sea { stroke-dasharray: 4 6; }
+#travelRoads .sea.edge { stroke: #174155b0; stroke-width: 3.6; }
+#travelRoads .sea.core { stroke: #d3f0ee; stroke-width: 1.8; }
+#travelRoads.has-route .track { opacity: .46; }
+#travelRoads .traced.edge { stroke: #63331e; stroke-width: 6; }
+#travelRoads .traced.core { stroke: #ffe193; stroke-width: 3.4; }
+#travelRoads .traced.sea { stroke-dasharray: 6 8; }
+#travelRoads .traced.sea.edge { stroke: #193e47; }
+#vp[data-level='world'] #travelRoads .track.branch { display: none; }
+#vp[data-level='world'] #travelRoads .track.main.edge { stroke-width: 2.35; }
+#vp[data-level='world'] #travelRoads .track.main.core { stroke-width: 1.25; }
+#vp[data-level='world'] #travelRoads .track.sea { opacity: .45; stroke-dasharray: 2 6; }
+#vp[data-level='region'] #travelRoads .track.branch.edge { stroke-width: 2; }
+#vp[data-level='region'] #travelRoads .track.branch.core { stroke-width: 1; }
+.show-routes .road-neighbor .label { color: #fff1bd; border-color: #efca7c; }
+.show-routes .road-neighbor .ring, .show-routes .city-dot.road-neighbor {
+  box-shadow: 0 0 0 1.5px #ffe295, 0 0 0 3px #64341fa8;
+}
+#legendBox .lg-road, #legendBox .lg-branch {
+  width: 16px;
+  border-top: 3px solid #efc780;
+  box-shadow: 0 0 0 1px #58371f;
+}
+#legendBox .lg-branch { border-top: 1px solid #edd4a1; }
+
+/* Regional biome road differentiation */
+#travelRoads .main.biome-desert.edge { stroke: #785223cc; }
+#travelRoads .main.biome-desert.core { stroke: #f5df9e; }
+#travelRoads .branch.biome-desert.edge { stroke: #7c592cb0; }
+#travelRoads .branch.biome-desert.core { stroke: #f2dda4; stroke-dasharray: 7 3.5; }
+#travelRoads .main.biome-mountain.edge { stroke: #3c3539d8; }
+#travelRoads .main.biome-mountain.core { stroke: #d5cabf; }
+#travelRoads .branch.biome-mountain.edge { stroke: #3f393db8; }
+#travelRoads .branch.biome-mountain.core { stroke: #cabfb4; stroke-dasharray: 5 3; }
+
+/* Inland river crossing bridges */
+#roadBridges { pointer-events: none; }
+#vp[data-level='world'] #roadBridges { display: none; }
+#roadBridges .br-deck { fill: #cfa269; stroke: #472a18; stroke-width: 1.05; }
+#roadBridges .br-rail { fill: none; stroke: #4a2b17; stroke-width: 1.45; stroke-linecap: round; }
+#roadBridges .br-abut { fill: none; stroke: #6e4e35; stroke-width: 1.7; stroke-linecap: round; }
+
+/* Multi-hop visual march route preview */
+#travelRoads.has-march .track { opacity: .34; }
+#travelRoads.has-march .traced { opacity: .52; }
+#travelRoads .march.edge { stroke: #5a1f16e8; stroke-width: 6.4; }
+#travelRoads .march.core {
+  stroke: #ff9f56;
+  stroke-width: 3.1;
+  stroke-dasharray: 9 6;
+  animation: marchFlow 1.35s linear infinite;
+}
+#travelRoads .march.sea.edge { stroke: #173d4ee6; stroke-width: 6; }
+#travelRoads .march.sea.core {
+  stroke: #7ee8db;
+  stroke-width: 2.9;
+  stroke-dasharray: 7 7;
+  animation: marchFlow 1.55s linear infinite;
+}
+@keyframes marchFlow {
+  from { stroke-dashoffset: 30; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Waystations, moving caravans/ships, and player party sprite */
+#travelPosts,
+#travelTraffic,
+#playerParty {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+#travelPosts { z-index: 4; }
+#travelTraffic { z-index: 5; }
+#playerParty { z-index: 9; }
+
+.travel-post,
+.travel-mover,
+.party-token {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.travel-post img,
+.travel-mover img,
+.party-token img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  image-rendering: pixelated;
+}
+.travel-post img {
+  transform: translate(-50%, -78%);
+  filter: drop-shadow(0 1.5px 2px rgba(14, 10, 7, 0.72));
+}
+#vp[data-level='region'] .travel-post img { width: 15px; height: auto; opacity: 0.92; }
+#vp[data-level='local'] .travel-post img { width: 20px; height: auto; }
+
+.travel-mover img {
+  transform: translate(-50%, -75%);
+  filter: drop-shadow(0 2px 2.5px rgba(12, 9, 6, 0.78));
+}
+.travel-mover.is-flipped img { transform: translate(-50%, -75%) scaleX(-1); }
+#vp[data-level='region'] .travel-mover.is-caravan img { width: 19px; height: auto; }
+#vp[data-level='local'] .travel-mover.is-caravan img { width: 25px; height: auto; }
+#vp[data-level='region'] .travel-mover.is-ship img { width: 20px; height: auto; }
+#vp[data-level='local'] .travel-mover.is-ship img { width: 26px; height: auto; }
+
+.party-token img {
+  transform: translate(-50%, -84%);
+  filter: drop-shadow(0 2px 4px rgba(10, 7, 5, 0.88));
+}
+.party-token.is-flipped img { transform: translate(-50%, -84%) scaleX(-1); }
+#vp[data-level='world'] .party-token img { width: 20px; height: auto; }
+#vp[data-level='region'] .party-token img { width: 25px; height: auto; }
+#vp[data-level='local'] .party-token img { width: 31px; height: auto; }
+
+.party-aura {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 22px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.5px solid #ffd87d;
+  background: radial-gradient(circle, rgba(255, 224, 136, 0.34) 0%, rgba(255, 210, 110, 0) 72%);
+  box-shadow: 0 0 9px rgba(255, 214, 114, 0.65);
+  animation: partyPulse 2.2s ease-in-out infinite;
+}
+#vp[data-level='world'] .party-aura { width: 15px; height: 7px; }
+@keyframes partyPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.72; }
+  50% { transform: translate(-50%, -50%) scale(1.16); opacity: 1; }
+}
+
+.party-tag {
+  position: absolute;
+  left: 0;
+  bottom: 29px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 1px 6px;
+  background: rgba(24, 16, 11, 0.92);
+  border: 1px solid rgba(242, 200, 114, 0.72);
+  color: #ffe7a8;
+  font-family: var(--dk-font);
+  font-size: 10px;
+  line-height: 1.35;
+  letter-spacing: 0.05em;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+#vp[data-level='region'] .party-tag { bottom: 24px; }
+#vp[data-level='world'] .party-tag { display: none; }
+
+/* Compact march route summary inside siteCard */
+#marchSummary {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border-top: 1px solid rgba(226, 188, 112, 0.28);
+  border-bottom: 1px solid rgba(226, 188, 112, 0.28);
+  background: linear-gradient(90deg, rgba(66, 38, 22, 0.88) 0%, rgba(30, 22, 16, 0.94) 100%);
+  color: #f4e3be;
+  font-family: var(--dk-font);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#marchSummary[hidden] { display: none; }
+#marchSummary .ms-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+#marchSummary .ms-badge {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  background: rgba(186, 86, 46, 0.42);
+  border: 1px solid rgba(242, 164, 108, 0.62);
+  color: #ffe2bd;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+#marchSummary .ms-top strong {
+  color: #fff0c7;
+  font-size: 12.5px;
+  font-weight: 700;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#marchSummary .ms-km {
+  margin-left: auto;
+  flex: 0 0 auto;
+  color: #d9c39a;
+  font-size: 11px;
+}
+#marchSummary .ms-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #d7c5a1;
+}
+#marchSummary .ms-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#marchSummary .ms-chips i {
+  font-style: normal;
+  padding: 0 5px;
+  font-size: 10px;
+  line-height: 1.5;
+  border: 1px solid rgba(236, 206, 138, 0.36);
+  background: rgba(255, 226, 162, 0.1);
+  color: #f6e1b2;
+}
+
+#legendBox .lg-caravan {
+  width: 11px;
+  height: 7px;
+  background: #e9b968;
+  border: 1px solid #3b2d3c;
+  box-shadow: 0 1px 0 #7b4a26, 0 0 0 1px rgba(255, 236, 184, 0.35);
+}
+
+@media (max-width: 760px) {
+  #marchSummary {
+    padding: 6px 10px;
+    gap: 3px;
+  }
+  #marchSummary .ms-top {
+    font-size: 11.5px;
+    gap: 5px;
+  }
+  #marchSummary .ms-top strong { font-size: 11.5px; }
+  #marchSummary .ms-sub { font-size: 10.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #travelRoads .march.core,
+  .party-aura {
+    animation: none;
+  }
+}
