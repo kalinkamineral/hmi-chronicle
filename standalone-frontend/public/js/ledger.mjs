@@ -6,7 +6,7 @@ import { isShipRow } from './map-people.mjs';
 // 4) 行营与庄园（CK3 像素全景画布 + 10 菱形槽位 + 右侧深漆建筑详情与开工抽屉）
 // 5) 任务与委托（已知人物任务 + 佣兵布告栏）
 
-import { mountHexi } from './hexi-tree.mjs';
+import { mountStoryTree } from './story-tree.mjs';
 import { capitalPlots } from './capital-estate.mjs';
 import { drawEstate } from './inland-estate.mjs';
 import { courtText } from './court-text.mjs';
@@ -468,6 +468,10 @@ export class LedgerView {
     this._lastState = state;
     const { mode, save, options, busy, battlePlayback = null, canResetPreviewBattle = false, saveKey = '' } = state;
     if (!save) return;
+    const resolvedSaveKey = saveKey || save.id || 'offline';
+    if (this.hexiView.saveId !== resolvedSaveKey) {
+      this.hexiView = { saveId: resolvedSaveKey, folded: Boolean(this.hexiView.folded) };
+    }
     const inBattle = Boolean(save.battle);
     if (inBattle && this.activeTab !== 'army') {
       this.activeTab = 'army';
@@ -539,12 +543,14 @@ export class LedgerView {
       if (scene) drawEstate(scene, scene.dataset.landscape, options.residence.isPortSettlement);
     } else {
       this.contentEl.innerHTML = this._renderQuests({ mode, save, options, busy, inBattle });
-      mountHexi(this.contentEl.querySelector('.hexi-tree'), save.tables.strongholds, this.hexiView, {
-        vassals: options.strategy.fronts.changchun ? save.vassals : [],
+      mountStoryTree(this.contentEl.querySelector('.hexi-tree'), save.tables.strongholds, this.hexiView, {
+        save,
+        catalog: this.catalog,
+        vassals: save.vassals || [],
         openModal: this.openModal,
         closeModal: this.closeModal,
         art: this.art,
-        saveKey: saveKey || save.id || 'offline',
+        saveKey: resolvedSaveKey,
       });
     }
 
@@ -2028,7 +2034,7 @@ export class LedgerView {
     const canAct = mode === 'live' && !busy && !inBattle;
 
     return `
-      <section class="hexi-tree" aria-label="张长春任务树"></section>
+      <section class="hexi-tree" aria-label="867 特殊舰娘任务树"></section>
       <div class="grid-2" style="margin-bottom:10px">
         <div class="data-card accent-left">
           <div class="card-head"><div class="card-title">已知人物任务</div><span class="hmi-badge gold num">${quests.length} 条</span></div>

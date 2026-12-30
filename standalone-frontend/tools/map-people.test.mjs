@@ -79,9 +79,11 @@ test('旧档中的赤城自动归并到张赤城且不凭空取得白山',()=>{
 test('原史载坐标吸附正式城镇，开局无虚构县，旧档原主及易主各自生效',()=>{
   const data = map(null), old = sample('adventurer'), before = JSON.stringify(old);
   const legacy = map(old);
-  const expected = {奥丁:'雷伊',大淀:'巴格达',毛奇:'汉堡',莫斯科:'君士坦丁堡',寒武纪:'科尔多瓦',基辅:'塞萨洛尼基',絮库夫:'亚丁',秋月:'博多'};
+  const expected = {奥丁:'雷伊',大淀:'拉卡',毛奇:'汉堡',莫斯科:'基辅',寒武纪:'科尔多瓦',基辅:'塞萨洛尼基',絮库夫:'亚丁',秋月:'博多'};
   assert.equal([...data.groups.keys()].some(code=>code.startsWith('c_')),false);
   assert.deepEqual(at(data,'s_tabriz'),['不惧']);
+  assert.equal(catalog.sites.find(s=>s.code==='s_constantinople').rawLord,'巴西尔〔1700〕');
+  assert.equal(catalog.sites.find(s=>s.code==='s_baghdad').rawLord,'穆塔兹〔34014〕');
   for (const [name,city] of Object.entries(expected)) {
     const p = person(data,name), site = p.seat;
     assert.equal(site.name,city);

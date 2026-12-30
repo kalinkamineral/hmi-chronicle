@@ -19,13 +19,24 @@ const specs = Object.entries(TABLE_SPECS).map(([key, { uid, name }]) => {
 });
 const byName = new Map(specs.map((s) => [s.name, s]));
 const rowObject = (spec, values) => Object.fromEntries(spec.columns.map((h, i) => [h, values[i]]));
+const bookmarksText = (opening.ASSETS && opening.ASSETS.bookmarks) || {};
+const lordsCatalog = Object.fromEntries(
+  Object.entries(opening.LORDS).map(([code, lord]) => [
+    code,
+    {
+      ...lord,
+      bio: bookmarksText['bookmark_hm' + (lord.key === 'Musashi' ? '' : '_') + lord.key + '_desc'] || '',
+      projectDesc: bookmarksText['game_concept_story_content_' + lord.key + '_desc'] || '',
+    },
+  ])
+);
 const catalog = {
   name: world.name,
   bookCount: world.bookCount,
   creation: opening.creation,
   mapSize: opening.mapSize,
   sites: opening.getSiteList().map((site) => ({ ...site, majorRegion: opening.getMajorRegion(site) })),
-  lords: opening.LORDS,
+  lords: lordsCatalog,
   origins: opening.ORIGINS,
   wealth: opening.WEALTH_TIERS,
   bookmarks: opening.BOOKMARKS,
@@ -61,9 +72,24 @@ const seats = [
   ['c_sanaa', '萨那', '絮库夫', 'wsg_Surcouf', 873, 824],
   ['c_chikugo', '筑后', '秋月', 'wsg_Akizuki', 1986, 517],
 ];
+// 保护 10 座核心帝都（与 map-layers.json isCapital 对齐），避免分城覆盖拜占庭皇帝巴西尔、阿巴斯哈里发穆塔兹等关键史实主君。
+const PROTECTED_CAPITALS = new Set([
+  's_alexandria',
+  's_baghdad',
+  's_changan',
+  's_constantinople',
+  's_jerusalem',
+  's_jinchang',
+  's_kyo',
+  's_lhasa',
+  's_roma',
+  's_venezia',
+]);
 // 全图最近的一对先落位，撞城者顺延。只改直属领主，不改国家或可选剧本。
 function assignSeats({sites, lords}) {
-  const towns = sites.filter(s => ['城市','城镇'].includes(s.kind) && !s.shipgirl && !s.rawLord.includes('〔hm_') && !lords[s.code]);
+  const towns = sites.filter(
+    s => ['城市','城镇'].includes(s.kind) && !s.shipgirl && !s.rawLord.includes('〔hm_') && !lords[s.code] && !PROTECTED_CAPITALS.has(s.code)
+  );
   const pairs = seats.flatMap(([code,name,shipgirl,id,x,y]) => towns.map(site => ({
     site, shipgirl, id, code,name,x,y,
     distance: (site.xy[0]-x)**2 + (site.xy[1]-y)**2,
