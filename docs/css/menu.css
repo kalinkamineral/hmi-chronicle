@@ -602,6 +602,13 @@
   color: var(--text-muted);
 }
 
+.about-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .about-update-card {
   border-color: rgba(196, 150, 62, 0.5);
   background: linear-gradient(135deg, var(--bg-elevated) 0%, var(--strip-bg) 100%);
@@ -662,9 +669,10 @@
   background: var(--bg-card);
   border: 1px solid var(--border-light);
   font-size: 12px;
+  line-height: 1.6;
   color: var(--text-sub);
   white-space: pre-wrap;
-  max-height: 120px;
+  max-height: 220px;
   overflow-y: auto;
 }
 
@@ -744,6 +752,166 @@
   color: var(--text-muted);
 }
 
+/* =====================================================================
+   版本更新公告弹窗（CK3 风格条目列表）
+   ===================================================================== */
+.modal-sheet.is-wide.is-changelog-sheet {
+  width: 760px;
+  max-width: 100%;
+}
+
+.changelog-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.changelog-head {
+  margin-bottom: 0;
+  align-items: center;
+}
+
+.changelog-title-wrap {
+  min-width: 0;
+}
+
+.changelog-head-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--accent-gold);
+  flex-shrink: 0;
+}
+
+.changelog-head-ico svg {
+  width: 20px;
+  height: 20px;
+}
+
+.changelog-lead {
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--border-light);
+  border-left: 3px solid var(--accent-gold);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--bg-elevated);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-main);
+}
+
+.changelog-update-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border: 1px solid var(--border-container);
+  border-left: 3px solid var(--accent-port);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--bg-elevated);
+}
+
+.changelog-update-banner.is-update {
+  border-color: var(--accent-gold);
+  border-left: 3px solid var(--accent-seal);
+  background: var(--accent-gold-soft);
+}
+
+.changelog-update-banner.is-ok {
+  border-color: rgba(74, 148, 86, 0.42);
+  border-left: 3px solid var(--status-good-text);
+  background: var(--status-good);
+  color: var(--status-good-text);
+}
+
+.changelog-update-copy {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.changelog-update-copy p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-sub);
+}
+
+.changelog-update-banner.is-ok .changelog-update-copy p {
+  color: inherit;
+  opacity: 0.92;
+}
+
+.changelog-update-ops {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.changelog-update-ops a,
+.changelog-footer a {
+  text-decoration: none;
+}
+
+.changelog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 46vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+}
+
+.changelog-section {
+  padding: 10px 12px;
+  border: 1px solid var(--border-light);
+  border-left: 3px solid var(--accent-gold);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--bg-elevated);
+}
+
+.changelog-section-title {
+  margin: 0 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: 0.03em;
+}
+
+.changelog-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--text-sub);
+}
+
+.changelog-list li::marker {
+  color: var(--accent-gold);
+}
+
+.changelog-footer {
+  margin-top: 2px;
+}
+
+.changelog-footer-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 @media (max-width: 820px) {
   .menu-chrome { padding: 6vh 3vw 3vh; justify-items:center; }
   .menu-title { font-size: min(8vw, 46px); white-space: nowrap; }
@@ -768,4 +936,7 @@
   .modal-sheet :is(.settings-footer, .settings-section-head, .settings-stage-title) { flex-wrap: wrap; }
   .settings-head > button { flex-shrink: 0; }
   .settings-stages-details summary { flex-wrap: wrap; }
+  .changelog-body { max-height: none; overflow: visible; padding-right: 0; }
+  .changelog-update-ops { width: 100%; }
+  .changelog-footer { gap: 10px; }
 }

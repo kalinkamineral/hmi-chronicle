@@ -1,6 +1,6 @@
 // 独立游戏前端主控：单点持有当前存档 ID 与 revision；协调原画轮播主菜单、开局舆图、编年长卷与原卡状态栏五司
 
-import { bootstrapDataSources, loadHistory } from './api.mjs?v=48ba2c5d';
+import { bootstrapDataSources, loadHistory } from './api.mjs?v=cb62723f';
 import {
   escapeHtml,
   formatGameDate,
@@ -14,15 +14,15 @@ import {
   ICONS,
   THEME_ORDER,
   THEME_META,
-} from './format.mjs?v=48ba2c5d';
-import { MenuController } from './menu.mjs?v=48ba2c5d';
-import { createUiModeController } from './ui-mode.mjs?v=48ba2c5d';
+} from './format.mjs?v=cb62723f';
+import { MenuController } from './menu.mjs?v=cb62723f';
+import { createUiModeController } from './ui-mode.mjs?v=cb62723f';
 
 // 跨界面共用的入口。保留字面量路径，Pages 构建时会为每个模块加上同一指纹。
-const showStrategy = (...args) => import('./expedition.mjs?v=48ba2c5d').then(m => m.showStrategy(...args), reportLoadFailure);
-const showDiplomacy = (...args) => import('./expedition.mjs?v=48ba2c5d').then(m => m.showDiplomacy(...args), reportLoadFailure);
-const openWorldbook = (...args) => import('./worldbook.mjs?v=48ba2c5d').then(m => m.openWorldbook(...args), reportLoadFailure);
-const openCharacterGalleryModal = options => import('./gallery.mjs?v=48ba2c5d').then(m => m.openCharacterGalleryModal(options), reportLoadFailure);
+const showStrategy = (...args) => import('./expedition.mjs?v=cb62723f').then(m => m.showStrategy(...args), reportLoadFailure);
+const showDiplomacy = (...args) => import('./expedition.mjs?v=cb62723f').then(m => m.showDiplomacy(...args), reportLoadFailure);
+const openWorldbook = (...args) => import('./worldbook.mjs?v=cb62723f').then(m => m.openWorldbook(...args), reportLoadFailure);
+const openCharacterGalleryModal = options => import('./gallery.mjs?v=cb62723f').then(m => m.openCharacterGalleryModal(options), reportLoadFailure);
 
 const THEME_STORAGE_KEY = 'hmi_standalone_theme_v1';
 
@@ -136,7 +136,7 @@ function dismissBattlePlayback() {
 }
 
 async function runPreviewBattleRound(stance) {
-  const { simulatePreviewRound } = await import('./battle-stage.mjs?v=48ba2c5d');
+  const { simulatePreviewRound } = await import('./battle-stage.mjs?v=cb62723f');
   if (!store.save?.battle || store.busy) return;
   const sim = simulatePreviewRound(store.save.battle, stance);
   const ev = buildBattleRoundEvent(sim.beforeBattle, sim, sim.afterBattle, stance);
@@ -606,7 +606,7 @@ function openModal(html, onBind) {
     modalOrigin = document.activeElement;
     for (const screen of [screenMenu, screenOpening, screenMain]) screen.inert = true;
   }
-  modalSheet.classList.remove('is-wide', 'is-gallery-sheet');
+  modalSheet.classList.remove('is-wide', 'is-gallery-sheet', 'is-changelog-sheet');
   modalSheet.innerHTML = html;
   modalBackdrop.classList.remove('hidden');
   syncMainMapPause();
@@ -618,7 +618,7 @@ function openModal(html, onBind) {
 function closeModal() {
   modalBackdrop.classList.add('hidden');
   syncMainMapPause();
-  modalSheet.classList.remove('is-wide', 'is-gallery-sheet');
+  modalSheet.classList.remove('is-wide', 'is-gallery-sheet', 'is-changelog-sheet');
   modalSheet.innerHTML = '';
   for (const screen of [screenMenu, screenOpening, screenMain]) screen.inert = false;
   // 保存设置可能重建顶栏，按原入口的 ID 找回当前按钮。
@@ -774,7 +774,7 @@ async function refreshBackendConnection() {
 }
 
 function openSettingsDialog() {
-  return import('./settings.mjs?v=48ba2c5d').then(({ openApiSettingsModal }) => openApiSettingsModal({
+  return import('./settings.mjs?v=cb62723f').then(({ openApiSettingsModal }) => openApiSettingsModal({
     openModal,
     closeModal,
     toast,
@@ -1008,7 +1008,7 @@ function renderRibbon() {
   if (savesBtn) savesBtn.onclick = () => openSavesModal();
   ribbonEl.querySelector('#btn-art').onclick = showGallery;
   ribbonEl.querySelector('#btn-worldbook').onclick = () => openWorldbook(store.activeDraft);
-  ribbonEl.querySelector('#btn-prompt-presets').onclick = () => import('./presets.mjs?v=48ba2c5d').then(m => m.openPresets('write', false, chronicleView.displayContext), reportLoadFailure);
+  ribbonEl.querySelector('#btn-prompt-presets').onclick = () => import('./presets.mjs?v=cb62723f').then(m => m.openPresets('write', false, chronicleView.displayContext), reportLoadFailure);
   const settingsBtn = ribbonEl.querySelector('#btn-settings-main');
   if (settingsBtn) settingsBtn.onclick = () => openSettingsDialog();
   const themeBtn = ribbonEl.querySelector('#btn-theme-main');
@@ -1356,10 +1356,10 @@ async function executeAction(type, fields = {}) {
       ...(res?.result?.conquestEvent ? [res.result.conquestEvent] : []),
     ];
     if (type === 'draw') {
-      const { showArrival } = await import('./recruitment.mjs?v=48ba2c5d');
+      const { showArrival } = await import('./recruitment.mjs?v=cb62723f');
       showArrival(res.result, store, openModal, closeModal);
     } else if (queuedEvents.length) {
-      const { showStoryEventQueue } = await import('./story-events.mjs?v=48ba2c5d');
+      const { showStoryEventQueue } = await import('./story-events.mjs?v=cb62723f');
       showStoryEventQueue(queuedEvents, { art: store.art, openModal, closeModal });
     }
     chronicleView.scrollToBottom();
@@ -1395,7 +1395,7 @@ async function startNarrativeTurn({ input, receiptRevisions, plan = true, lore =
 
   const saveId = store.save.id;
   try {
-    const { selectedPresets } = await import('./presets.mjs?v=48ba2c5d');
+    const { selectedPresets } = await import('./presets.mjs?v=cb62723f');
     const presets = selectedPresets();
     if ((presets.write || (plan && presets.plan)) && !(await store.api.get('/health')).promptPresets)
       throw Error('当前后端尚未加载预设功能，请先重启独立后端。');
@@ -1530,7 +1530,7 @@ async function runWorldTurnModal() {
 }
 
 function openDrawModal(pool) {
-  return import('./recruitment.mjs?v=48ba2c5d').then(({ openRecruitment }) =>
+  return import('./recruitment.mjs?v=cb62723f').then(({ openRecruitment }) =>
     openRecruitment({ pool, store, openModal, closeModal, executeAction }), reportLoadFailure);
 }
 
@@ -1779,13 +1779,13 @@ function onSkinChanged() {
 }
 
 function showGallery() {
-  return Promise.all([import('./gallery.mjs?v=48ba2c5d'), galleryReady, ensureGameData()]).then(([gallery]) => {
+  return Promise.all([import('./gallery.mjs?v=cb62723f'), galleryReady, ensureGameData()]).then(([gallery]) => {
     gallery.openModGalleryModal({ art: store.art, openModal, closeModal, toast, onSkinChanged, initialCategory: 'portraits_wsg' });
   }, reportLoadFailure);
 }
 
 function inspectPeople(view, group, selected) {
-  return import('./audience.mjs?v=48ba2c5d').then(({ showAudience }) => showAudience(view, group, {
+  return import('./audience.mjs?v=cb62723f').then(({ showAudience }) => showAudience(view, group, {
     store, openModal, closeModal, toast, galleryReady, clearWindows:closeAllFloatingWindows,
     profile: () => openLedgerWindow('overview'),
     mail: contactId => openMailWindow({contactId}),
@@ -1801,7 +1801,7 @@ function inspectPeople(view, group, selected) {
 
 async function openOpening() {
   const [{ WorldMapView }, { OpeningController }, { installShipgirlMarkers }] = await Promise.all([
-    import('./map.mjs?v=48ba2c5d'), import('./opening.mjs?v=48ba2c5d'), import('./shipgirl-markers.mjs?v=48ba2c5d'), ensureGameData(),
+    import('./map.mjs?v=cb62723f'), import('./opening.mjs?v=cb62723f'), import('./shipgirl-markers.mjs?v=cb62723f'), ensureGameData(),
   ]);
   if (openingCtrl) return;
 
@@ -1817,7 +1817,7 @@ async function openOpening() {
 
   openingMap.setUiMode(ui.mode);
   const controller = new OpeningController({
-    onOpenCg: options => import('./gallery.mjs?v=48ba2c5d').then(m => m.openCgLightbox(options), reportLoadFailure),
+    onOpenCg: options => import('./gallery.mjs?v=cb62723f').then(m => m.openCgLightbox(options), reportLoadFailure),
     onInspectCharacter: ({ id, name }) => openCharacterGalleryModal({
       id, name, art: store.art, openModal, closeModal, toast,
       onSkinChanged,
@@ -1898,7 +1898,7 @@ function initMainMap(WorldMapView, installShipgirlMarkers) {
           `<button type="button" class="hmi-ext-btn" data-travel-to="${escapeHtml(site.code)}" ${disabled}>启程前往</button>` : ''}
         ${target ? `<button type="button" class="hmi-ext-btn" data-diplomacy ${disabled}>${target.active?'交战中 · 议和':'外交 / 宣战'}</button>` : ''}
         ${c || target ? `<button type="button" class="hmi-ext-btn is-primary" data-campaign ${disabled}>${!canChoose ? '当前军令' : target && store.save.role !== 'admiral' ? '出征攻打' : '行军部署'}</button>` : ''}`;
-      container.querySelector('[data-travel-to]')?.addEventListener('click',() => import('./expedition.mjs?v=48ba2c5d').then(m => m.showTravel(expeditionUI, site.code), reportLoadFailure));
+      container.querySelector('[data-travel-to]')?.addEventListener('click',() => import('./expedition.mjs?v=cb62723f').then(m => m.showTravel(expeditionUI, site.code), reportLoadFailure));
       container.querySelector('[data-diplomacy]')?.addEventListener('click',()=>showDiplomacy(expeditionUI,site.code));
       container.querySelector('[data-campaign]')?.addEventListener('click',()=>showStrategy(expeditionUI,canChoose ? site.code : ''));
       addOwner();
@@ -1922,8 +1922,8 @@ function ensureMainViews() {
 
 async function initMainViews() {
   const [map, markers, chronicleModule, { LedgerView }, mailModule] = await Promise.all([
-    import('./map.mjs?v=48ba2c5d'), import('./shipgirl-markers.mjs?v=48ba2c5d'), import('./chronicle.mjs?v=48ba2c5d'),
-    import('./ledger.mjs?v=48ba2c5d'), import('./mail.mjs?v=48ba2c5d'), ensureGameData(),
+    import('./map.mjs?v=cb62723f'), import('./shipgirl-markers.mjs?v=cb62723f'), import('./chronicle.mjs?v=cb62723f'),
+    import('./ledger.mjs?v=cb62723f'), import('./mail.mjs?v=cb62723f'), ensureGameData(),
   ]);
   chronicle = chronicleModule;
   mail = mailModule;
@@ -2109,7 +2109,7 @@ async function initApp() {
       onOpenSaves: () => openSavesModal(),
       onOpenSettings: () => openSettingsDialog(),
       onCycleTheme: () => cycleTheme(),
-      onOpenAbout: () => import('./about.mjs?v=48ba2c5d').then(m => m.openAboutModal({ openModal, closeModal, toast }), reportLoadFailure),
+      onOpenAbout: () => import('./about.mjs?v=cb62723f').then(m => m.openAboutModal({ openModal, closeModal, toast }), reportLoadFailure),
       onCycleUiMode: () => ui.cyclePref(),
     });
 
@@ -2204,6 +2204,16 @@ async function initApp() {
 
     if (params.get('modal') === 'settings') {
       openSettingsDialog();
+    } else if (params.get('modal') === 'changelog') {
+      import('./about.mjs?v=cb62723f').then(
+        (m) => m.openReleaseNotesModal({ openModal, closeModal, toast, isFirstLaunch: false, autoCheckUpdate: false }),
+        reportLoadFailure
+      );
+    } else if (viewParam !== 'main' && viewParam !== 'opening' && !params.get('modal')) {
+      import('./about.mjs?v=cb62723f').then(
+        (m) => m.maybeOpenReleaseNotesModal({ openModal, closeModal, toast }),
+        (err) => console.error('载入更新公告失败', err)
+      );
     }
   } catch (err) {
     document.body.innerHTML = `<div style="padding:40px;max-width:640px;margin:auto;color:#2f261c">

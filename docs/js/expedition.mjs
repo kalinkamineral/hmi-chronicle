@@ -1,4 +1,4 @@
-import {escapeHtml as esc, formatGameDate as date, getProtagonistInfo, monthlySummary, ICONS} from './format.mjs?v=48ba2c5d';
+import {escapeHtml as esc, formatGameDate as date, getProtagonistInfo, monthlySummary, ICONS} from './format.mjs?v=cb62723f';
 
 const SIEGE_TACTIC_ICONS = {
   blockade: ICONS.blockade,

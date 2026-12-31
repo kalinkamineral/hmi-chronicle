@@ -1,7 +1,7 @@
 // 浏览器端完整存档存储层：替代 standalone/storage.cjs（零 SQLite 依赖）
 // 内存虚拟数据库严格实现后端全部 28 处查询语义，并通过 IndexedDB 持久化与 JSON 导入导出。
 
-import { current, readRows, idPattern, STORE_NAME, openBrowserSaves, listBrowserSaves } from './browser-save-index.mjs?v=48ba2c5d';
+import { current, readRows, idPattern, STORE_NAME, openBrowserSaves, listBrowserSaves } from './browser-save-index.mjs?v=cb62723f';
 
 const encode = JSON.stringify;
 export function createBrowserStorageModule({ specs, need, portNames, randomUUID }) {

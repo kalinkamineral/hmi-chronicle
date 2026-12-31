@@ -1,4 +1,4 @@
-import { isShipRow } from './map-people.mjs?v=48ba2c5d';
+import { isShipRow } from './map-people.mjs?v=cb62723f';
 // 原卡状态栏 UI 基底司署卷册：
 // 1) 人物与抽卡（10 格六维刻度卡 + 三池抽卡 + 结识人物）
 // 2) 领地与税账（城市风评条 + 控制/民心双进度条 + 治理/升阶）
@@ -6,9 +6,9 @@ import { isShipRow } from './map-people.mjs?v=48ba2c5d';
 // 4) 行营与庄园（CK3 像素全景画布 + 10 菱形槽位 + 右侧深漆建筑详情与开工抽屉 + 罗德岛独立栏位）
 // 5) 任务与委托（特殊舰娘任务树 + 国家与特殊决议 + 已知人物任务 + 佣兵布告栏）
 
-import { capitalPlots } from './capital-estate.mjs?v=48ba2c5d';
-import { courtText } from './court-text.mjs?v=48ba2c5d';
-import { scenery } from './residence.mjs?v=48ba2c5d';
+import { capitalPlots } from './capital-estate.mjs?v=cb62723f';
+import { courtText } from './court-text.mjs?v=cb62723f';
+import { scenery } from './residence.mjs?v=cb62723f';
 import {
   escapeHtml,
   formatGameDate,
@@ -29,7 +29,7 @@ import {
   signedGold,
   ICONS,
   SIX_STAT_ICONS,
-} from './format.mjs?v=48ba2c5d';
+} from './format.mjs?v=cb62723f';
 
 const TABS = [
   { id: 'overview', label: '人物与抽卡', short: '人物', icon: ICONS.navHero },
@@ -440,7 +440,7 @@ export class LedgerView {
   async _ensureBattleStage() {
     if (this.battleStage) return this.battleStage;
     if (!this._battleStagePromise) {
-      this._battleStagePromise = import('./battle-stage.mjs?v=48ba2c5d').then(({ BattleStageController }) => {
+      this._battleStagePromise = import('./battle-stage.mjs?v=cb62723f').then(({ BattleStageController }) => {
         this.battleStage = new BattleStageController();
         return this.battleStage;
       });
@@ -625,7 +625,7 @@ export class LedgerView {
       if (scene) {
         const landscape = scene.dataset.landscape;
         const isPort = options.residence.isPortSettlement;
-        import('./inland-estate.mjs?v=48ba2c5d').then(({ drawEstate }) => {
+        import('./inland-estate.mjs?v=cb62723f').then(({ drawEstate }) => {
           if (this._renderGen !== renderGen || !scene.isConnected) return;
           drawEstate(scene, landscape, isPort);
         }, onSceneError);
@@ -634,7 +634,7 @@ export class LedgerView {
       this.contentEl.innerHTML = this._renderQuests({ mode, save, options, busy, inBattle });
       const treeHost = this.contentEl.querySelector('.hexi-tree');
       if (treeHost) {
-        import('./story-tree.mjs?v=48ba2c5d').then(({ mountStoryTree }) => {
+        import('./story-tree.mjs?v=cb62723f').then(({ mountStoryTree }) => {
           if (this._renderGen !== renderGen || this.activeTab !== 'quests' || !treeHost.isConnected) return;
           mountStoryTree(treeHost, save.tables.strongholds, this.hexiView, {
             save,
@@ -3420,7 +3420,7 @@ export class LedgerView {
       if (replayDec) {
         const d = (this._lastState?.options?.decisions || []).find((x) => x.id === replayDec.dataset.replayDecision);
         if (d?.replayEvents?.length) {
-          import('./story-events.mjs?v=48ba2c5d').then(({ showStoryEventQueue }) => {
+          import('./story-events.mjs?v=cb62723f').then(({ showStoryEventQueue }) => {
             showStoryEventQueue(d.replayEvents, { art: this.art, openModal: this.openModal, closeModal: this.closeModal });
           }, this.onLoadError);
         }
@@ -3430,7 +3430,7 @@ export class LedgerView {
       if (replayOath) {
         const c = (this._lastState?.options?.oathCandidates || []).find((x) => x.name === replayOath.dataset.replayOath);
         if (c?.event) {
-          import('./story-events.mjs?v=48ba2c5d').then(({ showStoryEventQueue }) => {
+          import('./story-events.mjs?v=cb62723f').then(({ showStoryEventQueue }) => {
             showStoryEventQueue([c.event], { art: this.art, openModal: this.openModal, closeModal: this.closeModal });
           }, this.onLoadError);
         }

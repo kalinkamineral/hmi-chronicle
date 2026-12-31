@@ -1,8 +1,8 @@
 // 网页版通用：浏览器本地模型与 API Key 配置弹窗（仅存于本浏览器 localStorage）
 // 支持一键拉取 /models 下拉选择、基址自动补全、直接测通与分阶段模型覆写
 
-import { openPresets, readPresetSummary, selectActivePreset, importPresetFiles } from './presets.mjs?v=48ba2c5d';
-import { escapeHtml } from './format.mjs?v=48ba2c5d';
+import { openPresets, readPresetSummary, selectActivePreset, importPresetFiles } from './presets.mjs?v=cb62723f';
+import { escapeHtml } from './format.mjs?v=cb62723f';
 import {
   MODEL_STAGES,
   readBrowserModelConfig,
@@ -11,7 +11,7 @@ import {
   maskKey, clearBrowserModelConfig, profileKey,
   normalizeChatEndpoint,
   deriveModelsUrl,
-} from './api.mjs?v=48ba2c5d';
+} from './api.mjs?v=cb62723f';
 
 const STAGE_DEFS = [
   { id: 'lore', label: '世界书选书', hint: '开局和每回合成文前，从目录选取相关人物与背景，留空沿用默认模型' },

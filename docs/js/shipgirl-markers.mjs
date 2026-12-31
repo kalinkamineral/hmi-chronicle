@@ -1,5 +1,5 @@
-import { getCharSkinPref, lookupModCharacter, resolveModCharPortraitUri } from './format.mjs?v=48ba2c5d';
-import { mapPeople } from './map-people.mjs?v=48ba2c5d';
+import { getCharSkinPref, lookupModCharacter, resolveModCharPortraitUri } from './format.mjs?v=cb62723f';
+import { mapPeople } from './map-people.mjs?v=cb62723f';
 
 // 头像与城市是两个独立的点击目标。原图仍负责城市、镜头和图层开关。
 export function installShipgirlMarkers(view, inspect) {
@@ -17,10 +17,10 @@ export function installShipgirlMarkers(view, inspect) {
     installedDocs.add(doc);
 
     const $ = (id) => doc.getElementById(id);
-    if (!doc.querySelector('link[href="/hmi-chronicle/css/shipgirl-markers.css?v=48ba2c5d"]')) {
+    if (!doc.querySelector('link[href="/hmi-chronicle/css/shipgirl-markers.css?v=cb62723f"]')) {
       const css = doc.createElement('link');
       css.rel = 'stylesheet';
-      css.href = '/hmi-chronicle/css/shipgirl-markers.css?v=48ba2c5d';
+      css.href = '/hmi-chronicle/css/shipgirl-markers.css?v=cb62723f';
       doc.head.append(css);
     }
     const cities = JSON.parse(dataEl.textContent).cities;

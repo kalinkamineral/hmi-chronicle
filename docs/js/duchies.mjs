@@ -1,7 +1,7 @@
 // A read-only map lens. All camera, city selection and live realm events remain with the atlas.
-import { mountRealms } from './realm-layer.mjs?v=48ba2c5d';
-import { installRoads } from './roads.mjs?v=48ba2c5d';
-import { installTravelLife } from './travel-life.mjs?v=48ba2c5d';
+import { mountRealms } from './realm-layer.mjs?v=cb62723f';
+import { installRoads } from './roads.mjs?v=cb62723f';
+import { installTravelLife } from './travel-life.mjs?v=cb62723f';
 let dataset,realmData;
 async function readAsset(name) {
   const response = await fetch('/hmi-chronicle/assets/duchies/' + name, { cache: 'no-cache' });
@@ -31,7 +31,7 @@ export function installDuchies(frame, { preview = false, surface = 'preview' } =
     king = $('chkKingdom');
   const css = doc.createElement('link');
   css.rel = 'stylesheet';
-  css.href = '/hmi-chronicle/css/duchies.css?v=48ba2c5d';
+  css.href = '/hmi-chronicle/css/duchies.css?v=cb62723f';
   doc.head.append(css);
   root.dataset.surface = surface;
   let live;

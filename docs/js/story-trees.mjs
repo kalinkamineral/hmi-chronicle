@@ -7,7 +7,7 @@ import {
   suye,
   nodes as hexiNodes,
   cityState as hexiCityState,
-} from './hexi-story.mjs?v=48ba2c5d';
+} from './hexi-story.mjs?v=cb62723f';
 
 const MOD = '2973143830';
 const cg = (path) => ({ mod: MOD, path });

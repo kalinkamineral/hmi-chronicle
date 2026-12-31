@@ -196,6 +196,8 @@ body:has(.app-root[data-ui-mode="mobile"]) .hx-fallback-dialog::backdrop {
 .app-root[data-ui-mode="mobile"] .modal-backdrop { padding:var(--safe-t) var(--safe-r) 0 var(--safe-l); place-items:end center; }
 .app-root[data-ui-mode="mobile"] .modal-backdrop .modal-sheet { width:min(100%,700px); min-width:0; max-height:calc(96dvh - var(--safe-t)); padding:16px 14px calc(16px + var(--safe-b)); border-radius:var(--radius-lg) var(--radius-lg) 0 0; overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere; }
 .app-root[data-ui-mode="mobile"] .modal-sheet .form-row { grid-template-columns:minmax(0,1fr); }
+.app-root[data-ui-mode="mobile"] .changelog-body { max-height:none; overflow:visible; padding-right:0; }
+.app-root[data-ui-mode="mobile"] .changelog-update-ops { width:100%; }
 @media (max-width:440px) {
   .app-root[data-ui-mode="mobile"] .strip-hero-chip .hud-name { display:none; }
   .app-root[data-ui-mode="mobile"] .quill-receipts-title { flex-wrap:wrap; gap:4px; }

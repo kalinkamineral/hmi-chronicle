@@ -3,6 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   APP_VERSION,
+  APP_CODENAME,
+  RELEASE_NOTES,
+  RELEASE_NOTES_SEEN_KEY,
+  shouldShowReleaseNotes,
+  markReleaseNotesSeen,
+  formatReleaseNotesPlainText,
   parseVersion,
   compareVersions,
   checkForUpdates,
@@ -24,9 +30,45 @@ test('当前版本号在脚本、version.json 与主菜单页面中保持一致�
     readFileSync(new URL('../public/version.json', import.meta.url), 'utf8')
   );
   assert.equal(manifest.version, APP_VERSION);
+  assert.equal(manifest.codename, APP_CODENAME);
+  assert.equal(RELEASE_NOTES.version, APP_VERSION);
+  assert.equal(RELEASE_NOTES.codename, APP_CODENAME);
   const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
   assert.match(html, /id="btn-menu-about"/);
   assert.ok(html.includes(`v${APP_VERSION}`));
+});
+
+test('更新公告按版本仅在首次进入时展示一次，升级后重新展示且兼容受限存储', () => {
+  const store = new Map();
+  const storage = {
+    getItem: (key) => (store.has(key) ? store.get(key) : null),
+    setItem: (key, value) => store.set(key, String(value)),
+  };
+  assert.equal(shouldShowReleaseNotes('0.4', storage), true);
+  assert.equal(markReleaseNotesSeen('0.4', storage), true);
+  assert.equal(store.get(RELEASE_NOTES_SEEN_KEY), '0.4');
+  assert.equal(shouldShowReleaseNotes('0.4', storage), false);
+  assert.equal(shouldShowReleaseNotes('0.5', storage), true);
+
+  const throwingStorage = {
+    getItem() { throw new Error('blocked'); },
+    setItem() { throw new Error('blocked'); },
+  };
+  assert.equal(shouldShowReleaseNotes('0.4', throwingStorage), false);
+  assert.equal(markReleaseNotesSeen('0.4', throwingStorage), false);
+});
+
+test('v0.4 更新公告结构完整、覆盖核心改动且不含 Emoji', () => {
+  assert.ok(RELEASE_NOTES.sections.length >= 5);
+  const totalItems = RELEASE_NOTES.sections.reduce((sum, sec) => sum + sec.items.length, 0);
+  assert.ok(totalItems >= 20, `预期至少 20 条具体更新项，实际 ${totalItems}`);
+  const text = formatReleaseNotesPlainText();
+  assert.match(text, /v0\.4「沧海筑轨」/);
+  assert.match(text, /明日方舟起源/);
+  assert.match(text, /深海入侵/);
+  assert.match(text, /萌铁轻载铁路网/);
+  assert.match(text, /4420×2040/);
+  assert.doesNotMatch(text, /\p{Extended_Pictographic}/u);
 });
 
 test('版本号解析与比较支持两段、三段与预发布标签', () => {
@@ -75,12 +117,14 @@ test('未发布 Release 时依次回退至 Pages 版本清单、主分支版本�
     fetchImpl: async (url) => {
       calls.push(url);
       if (url.includes('/releases/latest')) return mockResponse(404, { message: 'Not Found' });
-      if (url.includes('kalinkamineral.github.io')) return mockResponse(200, { version: '0.3.2' });
+      if (url.includes('kalinkamineral.github.io')) return mockResponse(200, { version: '0.3.2', codename: '沧海筑轨', notes: '更新说明' });
       throw new Error('unexpected call: ' + url);
     },
   });
   assert.equal(pagesRes.status, 'update-available');
   assert.equal(pagesRes.remoteVersion, '0.3.2');
+  assert.equal(pagesRes.codename, '沧海筑轨');
+  assert.equal(pagesRes.notes, '更新说明');
   assert.equal(pagesRes.source, 'pages-manifest');
   assert.equal(calls.length, 2);
 

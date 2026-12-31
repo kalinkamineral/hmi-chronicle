@@ -606,7 +606,7 @@ function openModal(html, onBind) {
     modalOrigin = document.activeElement;
     for (const screen of [screenMenu, screenOpening, screenMain]) screen.inert = true;
   }
-  modalSheet.classList.remove('is-wide', 'is-gallery-sheet');
+  modalSheet.classList.remove('is-wide', 'is-gallery-sheet', 'is-changelog-sheet');
   modalSheet.innerHTML = html;
   modalBackdrop.classList.remove('hidden');
   syncMainMapPause();
@@ -618,7 +618,7 @@ function openModal(html, onBind) {
 function closeModal() {
   modalBackdrop.classList.add('hidden');
   syncMainMapPause();
-  modalSheet.classList.remove('is-wide', 'is-gallery-sheet');
+  modalSheet.classList.remove('is-wide', 'is-gallery-sheet', 'is-changelog-sheet');
   modalSheet.innerHTML = '';
   for (const screen of [screenMenu, screenOpening, screenMain]) screen.inert = false;
   // 保存设置可能重建顶栏，按原入口的 ID 找回当前按钮。
@@ -2204,6 +2204,16 @@ async function initApp() {
 
     if (params.get('modal') === 'settings') {
       openSettingsDialog();
+    } else if (params.get('modal') === 'changelog') {
+      import('./about.mjs').then(
+        (m) => m.openReleaseNotesModal({ openModal, closeModal, toast, isFirstLaunch: false, autoCheckUpdate: false }),
+        reportLoadFailure
+      );
+    } else if (viewParam !== 'main' && viewParam !== 'opening' && !params.get('modal')) {
+      import('./about.mjs').then(
+        (m) => m.maybeOpenReleaseNotesModal({ openModal, closeModal, toast }),
+        (err) => console.error('载入更新公告失败', err)
+      );
     }
   } catch (err) {
     document.body.innerHTML = `<div style="padding:40px;max-width:640px;margin:auto;color:#2f261c">
