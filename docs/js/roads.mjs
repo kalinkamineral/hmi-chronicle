@@ -1,4 +1,4 @@
-import { roadGraph } from './route.mjs?v=cb62723f';
+import { roadGraph } from './route.mjs?v=7fb4d5fa';
 
 // 后端 roads.json 保留旧档兼容节点；前端新版路网将两处干线节点替换为沿线大邑，
 // 其余被拆分或裁剪的陆路段按前端路网多段子路或相邻已知端点平滑桥接。
@@ -116,7 +116,7 @@ export function installRoads(win, roads, details, trails) {
   ink.id = 'travelRoads';
   // Build the same cost graph as the engine before projecting any geometry.
   // In particular, the five small Hexi branches are added by roadGraph itself.
-  const cities = JSON.parse(doc.getElementById('data-layers').textContent).cities;
+  const cities = win.__atlas.surveyCities;
   const { network, cityById: survey, computeRoute } = roadGraph(cities, roads, details);
   const { chartPositions, chartPath } = win.__atlas;
   const cityById = new Map(survey);
@@ -377,9 +377,6 @@ export function installRoads(win, roads, details, trails) {
   let previous = [];
   const selectionListeners = new Set();
   function paint() {
-    // The atlas rebuilds its stock paths on selection, but not during pan or zoom.
-    if (ink.parentNode === group) return;
-    group.replaceChildren(ink);
     const selected = win.__atlas.selected;
     const links = (network.get(selected) || []).filter((r) => markers.has(r.other));
     ink.classList.toggle('has-route', links.length > 0);
@@ -392,8 +389,9 @@ export function installRoads(win, roads, details, trails) {
     for (const el of previous) el.classList.add('road-neighbor');
     for (const fn of selectionListeners) fn(selected);
   }
+  group.replaceChildren(ink);
   paint();
-  new win.MutationObserver(paint).observe(group, { childList: true });
+  group.addEventListener('atlas-select', paint);
 
   const highway = doc.querySelector('.lg-road')?.parentElement;
   if (highway) {

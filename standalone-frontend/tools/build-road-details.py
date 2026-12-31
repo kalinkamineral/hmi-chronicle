@@ -62,7 +62,7 @@ def sample_svg_path(d, step=0.6):
 
 
 land = np.asarray(Image.open(TOOLS / 'land.png'), dtype=bool)
-terrain = np.asarray(Image.open(MAP / 'assets/map/terrain-original-simplified.webp').convert('RGB'))
+terrain = np.asarray(Image.open(TOOLS / 'terrain-original-simplified.webp').convert('RGB'))
 roads = load(OUT / 'roads.json')
 layers = load(MAP / 'data/map-layers.json')
 settle = load(OUT / 'settlements.json')

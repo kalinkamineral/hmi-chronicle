@@ -31,7 +31,6 @@
     "ship_west": "assets/sprites/ship_west.png",
     "ship_east": "assets/sprites/ship_east.png"
   },
-  "kingdomPlate": "assets/map/kingdom-base.webp",
   "minimap": "assets/map/minimap.webp",
   "cities": [
     {

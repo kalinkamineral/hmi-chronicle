@@ -1,6 +1,6 @@
-import { headquarters } from './admiralty.mjs?v=cb62723f';
-import { heianGarden, lanternQuay } from './capital-estate.mjs?v=cb62723f';
-import { brushes, ink, cream, gold, jade, slate, ivory, marble } from './estate-pixels.mjs?v=cb62723f';
+import { headquarters } from './admiralty.mjs?v=7fb4d5fa';
+import { heianGarden, lanternQuay } from './capital-estate.mjs?v=7fb4d5fa';
+import { brushes, ink, cream, gold, jade, slate, ivory, marble } from './estate-pixels.mjs?v=7fb4d5fa';
 
 // 地景与主楼合成一次，切换外位只更新面板。
 const scenes = new Map();

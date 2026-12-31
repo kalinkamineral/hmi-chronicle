@@ -1,5 +1,5 @@
-import { runPlugin } from './plugin-runtime.mjs?v=cb62723f';
-import { card } from './message-display.mjs?v=cb62723f';
+import { runPlugin } from './plugin-runtime.mjs?v=7fb4d5fa';
+import { card } from './message-display.mjs?v=7fb4d5fa';
 
 // The built-in reading companion uses the same event and rendering bridge as an imported script.
 function readingCompanion() {

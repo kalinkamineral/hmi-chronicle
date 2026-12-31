@@ -20,20 +20,33 @@ function clamp(v, lo, hi) {
   return v < lo ? lo : v > hi ? hi : v;
 }
 
+// Only coordinates are shared between opening and game. Never retain an iframe or SVG node.
+const samples = new Map();
 function samplePathPoints(doc, d, count) {
-  const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const key = count + ':' + d;
   const path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
   path.setAttribute('d', d);
-  svg.append(path);
-  const total = path.getTotalLength();
-  if (!Number.isFinite(total) || total <= 0) return null;
-  const pts = [];
   const steps = Math.max(8, count);
-  for (let i = 0; i <= steps; i++) {
-    const p = path.getPointAtLength((total * i) / steps);
-    pts.push([p.x, p.y]);
+  let data = samples.get(key);
+  if (!data) {
+    const total = path.getTotalLength();
+    if (!Number.isFinite(total) || total <= 0) return null;
+    data = { total, points: new Array(steps + 1) };
+    samples.set(key, data);
   }
-  return { total, pts };
+  // Interpolation needs only two neighbouring samples. Keep the SVG in the
+  // current view, while sharing just the numeric coordinates between views.
+  return {
+    total: data.total,
+    length: steps + 1,
+    at(i) {
+      if (!data.points[i]) {
+        const p = path.getPointAtLength(data.total * i / steps);
+        data.points[i] = [p.x, p.y];
+      }
+      return data.points[i];
+    },
+  };
 }
 
 function lerpPolyline(pts, u) {
@@ -42,8 +55,8 @@ function lerpPolyline(pts, u) {
   const f = clamp(u, 0, 1) * n;
   const i = Math.min(n - 1, Math.floor(f));
   const t = f - i;
-  const a = pts[i];
-  const b = pts[i + 1];
+  const a = pts.at(i);
+  const b = pts.at(i + 1);
   return {
     x: a[0] + (b[0] - a[0]) * t,
     y: a[1] + (b[1] - a[1]) * t,
@@ -62,16 +75,14 @@ function selectDistributedRoutes(candidates, maxCount, minSpacing) {
   return picked;
 }
 
-export function installTravelLife(win, { roadCtrl, preview = false, surface = 'preview', currentSite, blocked = [], railways = null } = {}) {
+export function installTravelLife(win, { roadCtrl, surface, currentSite, blocked = [], railways = null }) {
   if (!roadCtrl) return null;
   const doc = win.document;
-  const root = doc.getElementById('root');
   const vp = doc.getElementById('vp');
-  const relief = doc.getElementById('relief');
   const decorLayer = doc.getElementById('decorLayer');
   const pinLayer = doc.getElementById('pinLayer');
   const chkRoads = doc.getElementById('chkRoads');
-  if (!root || !vp || !relief || !decorLayer || !pinLayer) return null;
+  const preview = surface === 'chart';
 
   const { roads, details, cityById, computeRoute } = roadCtrl;
 
@@ -212,7 +223,7 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
       img,
       kind,
       tier: cand.type,
-      pts: sampled.pts,
+      pts: sampled,
       travelSec,
       pauseSec,
       cycleSec,
@@ -249,7 +260,7 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
       img,
       kind: 'train',
       tier: cand.type,
-      pts: sampled.pts,
+      pts: sampled,
       travelSec,
       pauseSec,
       cycleSec,
@@ -326,8 +337,7 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
   if (partyTagEl) partyTagEl.textContent = preview ? '旅团示意' : '当前旅团';
 
   const reducedMotion = Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-  let rafId = 0;
-  let lastTrafficFrame = -Infinity;
+  let rafId = 0, timer = 0;
   const startTs = win.performance.now();
 
   function setPartySite(siteId, animate = false) {
@@ -353,7 +363,8 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
           if ((d.match(/M/g) || []).length > 1) continue;
           const s = samplePathPoints(doc, d, Math.max(18, Math.ceil(details.lengths[edgeIdx] / 1.4)));
           if (!s) continue;
-          const pts = a === route.stops[i] ? s.pts : s.pts.slice().reverse();
+          const forward = a === route.stops[i];
+          const pts = Array.from(s, (_, j) => s.at(forward ? j : s.length - 1 - j));
           merged.push(...(merged.length ? pts.slice(1) : pts));
         }
         if (merged.length >= 2) {
@@ -369,13 +380,6 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
     partyPos = [target[0], target[1]];
     refreshMarchRoute(win.__atlas.selected);
     syncStatic();
-  }
-
-  let hostSite = currentSite;
-  function detectDomCurrentSite() {
-    if (preview || hostSite !== undefined) return;
-    const curPin = doc.querySelector('.city-pin.is-hmi-current[data-city]');
-    setPartySite(curPin ? curPin.dataset.city : '', Boolean(currentSiteId && curPin));
   }
 
   function refreshMarchRoute(selectedId) {
@@ -440,11 +444,7 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
   let vpW = vp.clientWidth;
   let vpH = vp.clientHeight;
   function isActiveTerrain() {
-    return (
-      !root.classList.contains('duchies') &&
-      !doc.hidden &&
-      !doc.documentElement.hasAttribute('data-hmi-paused')
-    );
+    return !doc.hidden && !doc.documentElement.hasAttribute('data-hmi-paused');
   }
 
   function syncStatic() {
@@ -567,67 +567,53 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
     return showTraffic && roadsOn && level !== 'world' && !reducedMotion;
   }
 
+  // At rest, wake for slow traffic only. Camera updates position all layers in the
+  // same frame, and the player's short march keeps the full display cadence.
   function tick(now) {
     rafId = 0;
-    if (!vp.isConnected) return;
-    // 静止镜头下商船、商队移动很慢，按时间采样；镜头变化或旅团行军仍逐帧跟随。
-    if (partyAnim || now - lastTrafficFrame >= 1000 / 60 - 0.5) {
-      lastTrafficFrame = now;
-      renderMovers(now);
-    }
-    if (shouldAnimate()) {
+    if (!shouldAnimate()) return;
+    renderMovers(now);
+    scheduleTick();
+  }
+  function scheduleTick() {
+    if (!shouldAnimate()) return;
+    if (partyAnim) rafId = win.requestAnimationFrame(tick);
+    else timer = win.setTimeout(() => {
+      timer = 0;
       rafId = win.requestAnimationFrame(tick);
-    }
+    }, 40);
   }
-
   function ensureLoop() {
-    lastTrafficFrame = -Infinity;
-    if (doc.documentElement.hasAttribute('data-hmi-paused')) {
-      if (rafId) {
-        win.cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
-      return;
-    }
-    syncStatic();
-    if (!vp.isConnected) return;
-    if (!rafId) {
-      if (shouldAnimate()) {
-        rafId = win.requestAnimationFrame(tick);
-      } else {
-        renderMovers(win.performance.now());
-      }
-    }
+    if (timer) win.clearTimeout(timer);
+    if (rafId) win.cancelAnimationFrame(rafId);
+    rafId = timer = 0;
+    if (!isActiveTerrain() || !vp.isConnected) return;
+    if (!partyAnim) syncStatic();
+    renderMovers(win.performance.now());
+    scheduleTick();
   }
 
-  // Observe camera, layers, duchy mode, and host current-site updates
-  const camObserver = new win.MutationObserver(() => {
+  vp.addEventListener('atlas-view', ({ detail }) => {
+    vpW = detail.width;
+    vpH = detail.height;
     ensureLoop();
   });
-  camObserver.observe(relief, { attributes: true, attributeFilter: ['style'] });
-  camObserver.observe(vp, { attributes: true, attributeFilter: ['data-level', 'data-show-cities'] });
-  camObserver.observe(root, { attributes: true, attributeFilter: ['class'] });
-  camObserver.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-hmi-paused'] });
-  new win.ResizeObserver(() => {
-    vpW = vp.clientWidth;
-    vpH = vp.clientHeight;
-    ensureLoop();
-  }).observe(vp);
-
+  new win.MutationObserver(ensureLoop).observe(doc.documentElement, {
+    attributes: true, attributeFilter: ['data-hmi-paused'],
+  });
+  doc.addEventListener('visibilitychange', ensureLoop);
   if (!preview) {
-    const pinObserver = new win.MutationObserver(detectDomCurrentSite);
-    pinObserver.observe(pinLayer, { attributes: true, subtree: true, attributeFilter: ['class'] });
     win.addEventListener('message', (e) => {
       if (e.source !== win.parent || e.data?.type !== 'hmi:atlas') return;
-      if (surface === 'main' && 'railways' in e.data) {
+      const inGame = doc.getElementById('root').dataset.surface === 'main';
+      if (inGame && 'railways' in e.data) {
         roadCtrl.setRailways?.(e.data.railways);
         setRailways(e.data.railways);
       }
       if (typeof e.data.currentSite === 'string') {
         blocked = e.data.blocked || [];
-        if (surface === 'main') roadCtrl.setTrade(e.data.trade);
-        hostSite = e.data.currentSite;
-        setPartySite(hostSite, Boolean(currentSiteId));
+        if (inGame) roadCtrl.setTrade(e.data.trade);
+        setPartySite(e.data.currentSite, Boolean(currentSiteId));
         refreshMarchRoute(win.__atlas.selected);
       }
     });
@@ -635,7 +621,6 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
   doc.getElementById('layerMenu')?.addEventListener('change', (e) => {
     if (e.target?.id === 'chkRail') {
       ensureLoop();
-      renderMovers(win.performance.now());
     }
   });
 
@@ -643,7 +628,6 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
     chkTraffic.addEventListener('change', () => {
       showTraffic = chkTraffic.checked;
       ensureLoop();
-      if (!showTraffic) renderMovers(win.performance.now());
     });
   }
   if (chkRoads) {
@@ -652,17 +636,8 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
       ensureLoop();
     });
   }
-  doc.addEventListener('visibilitychange', () => {
-    if (!doc.hidden) ensureLoop();
-  });
-
-  if (preview) {
-    setPartySite('s_changan', false);
-  } else if (hostSite) {
-    setPartySite(hostSite, false);
-  } else {
-    detectDomCurrentSite();
-  }
+  if (preview) setPartySite('s_changan', false);
+  else if (currentSite) setPartySite(currentSite, false);
   if (railways) setRailways(railways);
   ensureLoop();
 

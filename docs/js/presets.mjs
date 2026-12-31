@@ -1,7 +1,7 @@
-import { escapeHtml as esc } from './format.mjs?v=cb62723f';
-import { displaySettings } from './display-settings.mjs?v=cb62723f';
-import { pluginSettings } from './plugin-settings.mjs?v=cb62723f';
-import { parsePresets } from './preset-import.mjs?v=cb62723f';
+import { escapeHtml as esc } from './format.mjs?v=7fb4d5fa';
+import { displaySettings } from './display-settings.mjs?v=7fb4d5fa';
+import { pluginSettings } from './plugin-settings.mjs?v=7fb4d5fa';
+import { parsePresets } from './preset-import.mjs?v=7fb4d5fa';
 const KEY = 'hmi.prompt-library';
 const labels = { write: '正文预设', plan: '剧情推进' };
 const roleLabels = { system: '系统', user: '用户', assistant: '助手' };

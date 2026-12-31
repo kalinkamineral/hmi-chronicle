@@ -24,17 +24,14 @@ new=coast_adjust((hydro()[coarse]!=1)&(coarse!=0),(z>=128)&(z!=152)&(z!=153))
 coords=np.array([ndi.map_coordinates(v,new,order=1,mode='nearest') for v in initial])
 locations=remap(ids,coords)[250:1270,190:2400]
 plate=np.array(Image.open(ROOT/'notes/867旧大陆/分区编号.png'))[250:1270,190:2400]
-regions=json.loads((HERE.parent/'public/assets/duchies/regions.json').read_text(encoding='utf8'))
+# Refresh the districts represented in our travel gazetteer. The coverage
+# list and the original city names no longer require a generated map overlay.
+with (HERE/'kingdom-towns.csv').open(encoding='utf8') as f:
+    missing={row['王国'] for row in csv.DictReader(f)}
+layers=json.loads((ROOT/'output/map-only/data/map-layers.json').read_text(encoding='utf8'))
+recorded={c['city'] for c in layers['cities']}
 with (ROOT/'notes/867图册/按法理公爵领.csv').open(encoding='utf-8-sig') as f:
     capitals=set(re.findall(r'〔(c_[^〕]+)〕', ' '.join(t['偏好首都参考'] for t in csv.DictReader(f))))
-covered=set(); recorded=set()
-for rec in regions.values():
-    for _,_,sites in rec['counties']:
-        for p in sites:
-            if len(p)<4:continue
-            recorded.add(p[1]); x,y=p[2:4]
-            if regions.get(str(plate[y,x]),{}).get('kingdom')==rec['kingdom']:covered.add(rec['kingdom'])
-missing={r['kingdom'] for r in regions.values()}-covered
 seats=defaultdict(list)
 boxes=ndi.find_objects(locations)
 for i,t in places.items():

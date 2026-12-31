@@ -50,7 +50,7 @@ def up_mask(mask, thresh=0.5, sigma=0.75):
 
 # The source palette is also the input to build-road-details.py. Keep water,
 # river crossings and the ice line in register, even on the smallest islands.
-src1 = Image.open(DEST / 'terrain-original-simplified.webp').convert('RGB')
+src1 = Image.open(TOOLS / 'terrain-original-simplified.webp').convert('RGB')
 land1 = np.asarray(Image.open(TOOLS / 'land.png'), dtype=bool)
 h1, w1 = land1.shape
 w, h = w1 * S, h1 * S
@@ -352,6 +352,6 @@ def paint_wei():
 paint_hexi()
 paint_wei()
 atlas = Image.fromarray(result)
-atlas.save(DEST / 'terrain-atlas.webp', lossless=True, method=6)
+atlas.save(TOOLS / 'terrain-atlas.webp', lossless=True, method=6)
 atlas.resize((276, 128), Image.Resampling.LANCZOS).save(DEST / 'minimap.webp', quality=92)
-print('Atlas painted:', atlas.size, (DEST / 'terrain-atlas.webp').stat().st_size, 'bytes')
+print('Atlas painted:', atlas.size, (TOOLS / 'terrain-atlas.webp').stat().st_size, 'bytes')

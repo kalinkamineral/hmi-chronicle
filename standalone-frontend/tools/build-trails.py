@@ -27,7 +27,7 @@ console.log(JSON.stringify(roads.filter((_, i) => details.biomes[i] === 'wild')
   .map(([a, b, mode]) => [a + '/' + b, mode, point(a), point(b)])));
 """
 edges = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', query], cwd=ROOT))
-image = ROOT / 'output/map-only/assets/map/terrain-original-simplified.webp'
+image = Path(__file__).with_name('terrain-original-simplified.webp')
 r, g, b = np.asarray(Image.open(image), int).transpose(2, 0, 1)
 water = land & (b-r > 34) & (g >= 105)
 dry = land & (r > 204) & (r-g >= 15) & (g-b >= 42)

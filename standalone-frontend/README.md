@@ -6,7 +6,7 @@
 
 1. **免后端实机预览**：双击 `启动前端预览.bat`，或在仓库根目录执行：
    ```powershell
-   node projects/十字军之王·幻萌入侵/standalone-frontend/serve.mjs 18671
+   node standalone-frontend/serve.mjs 18671
    ```
    浏览器访问 `http://127.0.0.1:18671/`。未检测到 18670 后端时，将自动载入 `standalone/handoff/examples/` 中的真实接口样例与 `standalone/content/` 中的立绘、兵种、庄园像素资产。
 
@@ -39,31 +39,34 @@
 - `public/js/ledger.mjs`：人物与圣建、领地与税账、军籍与战阵（全幅大图兵种卡）、行营与庄园（CK3 像素全景+右侧抽屉）、任务与委托五司卷册
 - `public/js/main.mjs`：单点权威存档状态、四主题切换与全局交互编排
 
-## 867 王国与公爵领地图
+## 行旅图与路网
 
-启动服务后打开 `/duchies.html`，默认进入王国分区东亚视图。游戏内从开局或主地图的「图层」勾选「867 王国分区」。色块区分法理地区，并非实控国界；原城市标记继续使用宿主同步的势力色。点王国查看城市与辖区，点公爵领名进入下一级。全境缩放收起次要城标，可点区或放大查看。
+启动本机前端后，用 [行旅图](http://127.0.0.1:18671/map-only/showcase.html?travel=1) 预览城镇和交通，用 [原始地图](http://127.0.0.1:18671/map-only/showcase.html) 核对原图。也可以直接打开 [Pages 行旅图](https://kalinkamineral.github.io/hmi-chronicle/map-only/showcase.html)。独立预览在长安显示旅团示意。游戏内的旅团跟随存档驻地，城市归属和易主光环随局势更新。
 
-- 本图幅 207 个王国级分区、896 个公爵领。远景仅对陆地留白延展邻区颜色，近景还原原始边界。色块不能反推城市归属或存档所有权。
-- 146 个旧城点和 126 个地区代表点。124 个分区原本没有城点；另给原标记落在界外的夔州、淮南各增补一处。王国图内对齐奉节、安多、江都，行旅坐标不变。方标是只读地图区域城，详卡注明底册类型；苏拉威西在图幅内只有桑义赫岛，属于地名而非已建城市。新点不调用正式据点行动。
-- `tools/build-duchies.py` 读取项目图册、`tools/land.png` 与 `tools/kingdom-towns.csv`，用 Python、Pillow、numpy、scipy 生成 `public/assets/duchies/`。构建检查远近两套陆地与逐区城点覆盖。`tools/project-towns.py` 只在更新原始投影时运行，依赖原图册本机环境，普通构建不需要。
-### 行旅图补点
+手机支持单指拖动、双指缩放和抬起一指后继续拖动。电脑支持鼠标拖动和以指针为中心的滚轮缩放。建档成功时，支持 `moveBefore` 的浏览器可将已加载的开局地图转入主界面。其他浏览器会重新加载地图。切到手机编年等全屏界面或隐藏页面时，地图暂停动画和瓦片请求。
 
-`/duchies.html#travel` 直接预览行旅图。独立版通过 `/map-only/showcase.html?travel=1` 组装原图和 `public/assets/duchies/settlements.json`；不带参数仍为原图。王国图 126 个代表点中，125 个聚落加入行旅图（共 271 个标记），桑义赫仅作岛屿名。点击聚落查看地区、类型和可判定的图册归属；不写入战略据点，不改变开局人选。王国详情可跳转至行旅图。更新 `kingdoms.json` 后用同一 Python 环境运行 `python -B -X utf8 tools/build-settlements.py` 同步聚落。
-### 行旅图路网
+### 地形瓦片
 
-- 在上述聚落构建后运行 `python -B -X utf8 tools/build-roads.py`，从原图路线、手工指定的城市走廊和 `tools/land.png` 生成 `public/assets/duchies/roads.json`。原有 146 个标记中不向 2 个游牧营地、2 个部落寨堡画路；新点仅接 56 座城市、3 座城堡。201 个路网节点互通，81 段干线、166 段支路、48 段航线。部分原图直达线改经沿途城市，航线两端接到沿海或内陆城标。
-- `public/js/roads.mjs` 复用原图镜头、图层开关与选点；全境收起支线，选中时单独描亮相邻路段和目的地。独立版以 `route.mjs` 计算路线，后端使用同源构建副本，不改原地图文件。验证：Edge 独立地图和开局、主界面免后端样例模式，检查路段端点、125 个新增点的邻城高亮、图层开关和切换。
+`../output/map-only/terrain.js` 常驻一张 1105 × 510 全览图，按缩放、设备像素比和可见范围请求 2210 × 1020 区域层或 4420 × 2040 高清层。区域层有 10 块，高清层有 36 块。每块覆盖最多 512 × 512 像素，内部边缘各多取一个相邻像素。切层时先保留已有画面，高清瓦片解码后再覆盖对应区域。
 
-### 行旅图视觉美化（商队、桥梁、驿站与行军示意）
+仓库已包含全部瓦片。仅在更换 `tools/terrain-atlas.webp` 母版时需要重新切片。安装 Python 和支持 WebP 的 Pillow 后，从仓库根目录执行以下命令。第二条单独执行可只校验尺寸、像素和文件清单。
 
-- **资产与数据构建**：
-  - `python -B -X utf8 tools/build-road-sprites.py`：复用原地图精灵色板生成 `public/assets/travel/` 下 7 张像素精灵（东亚/西欧/丝路商队、骑兵战旗旅团、东亚/西欧/丝路驿站）。
-  - `python -B -X utf8 tools/build-road-details.py`：依据底图地形与陆地掩码生成 `public/assets/duchies/road-details.json`，记录 295 条路线的地形分类（199 普通 / 34 山道 / 14 沙道 / 48 航线）、路径长度、44 座跨河小桥与 60 座路边驿站坐标（全数通过陆地断言）。
-- **前端表现模块**：
-  - `public/js/roads.mjs`：按干线/支路 × 普通/沙道/山道分组渲染道路质感，在跨河交点绘制石木小桥，并提供多段行军路线高亮接口。
-  - `public/js/travel-life.mjs`：在非全境缩放下展示 28 支陆路商队、12 艘海船（跳过多子路径航线）与 60 座驿站，新增「商队与驿站」图层开关与图例项；显示玩家旅团标记（独立预览默认驻长安标「旅团示意」，游戏界面随真实存档 `siteCode` 标「当前旅团」并在短途变更时沿路滑行）；选点时在视觉路网上计算最短参考路线，并在地点卡展示约略天数、公里数、途经站点与地形标签。
-- **边界说明**：商队、海船、桥梁、驿站与旅团动画仍是独立前端视觉表现层（全图层 `pointer-events: none`），不改原地图文件、不产生贸易/经济结算，也不替代后端 `travel` 移动与存档逻辑。
+```powershell
+python -B -X utf8 standalone-frontend/tools/build-terrain-tiles.py
+python -B -X utf8 standalone-frontend/tools/build-terrain-tiles.py --check
+```
 
+`tools/terrain-original-simplified.webp` 供离线制图和地形判定使用。两张母版都留在 `tools/`，不会复制到 Pages。
+
+### 城市、人物与交通
+
+- `travel-atlas.mjs` 合并原图 146 个城点、123 个聚落及莫高，共 270 个标记。`public/assets/duchies/settlements.json` 由行旅图和世界书共用。势力版图、法理王国、公爵领、静态王国界和分区预览已移除。
+- `public/js/travel-map.mjs` 载入路网和城邑建筑。`roads.json` 包含 81 段干线、179 段支路和 49 段航线，共 309 段。`road-details.json` 保存各段地形、长度以及 48 座桥和 60 座驿站的位置。`route.mjs` 在运行时增加 6 条据点支线和 61 条非商路接近线，后者使用 `trails.json` 的路径。
+- `public/js/roads.mjs` 显示邻城、行军路线、商路和铁路。`public/js/travel-life.mjs` 绘制旅团、28 支商队、12 艘海船及已通车路段的列车。交通动画只作示意，行程和结算沿用游戏规则。`public/js/shipgirl-markers.mjs` 将人物入口与城标分开。
+
+更新聚落时，从仓库根目录运行 `python -B -X utf8 standalone-frontend/tools/build-settlements.py`。脚本读取 `tools/kingdom-towns.csv` 的投影坐标、`tools/secondary-towns.json` 的取舍与地名志、`tools/settlement-origins.csv` 的归属依据，并与原图城点核对。只有刷新原始投影时才需在母工程环境运行 `tools/project-towns.py`。
+
+需要重绘路网时，依次运行 `tools/build-roads.py`、`tools/build-road-details.py`、`tools/build-trails.py`。这些工具还需要 NumPy、SciPy、Pillow 和 Node.js。修改资源后按下方步骤重新生成并校验 `docs/`。
 
 ## 正文与剧情推进预设
 
@@ -103,24 +106,17 @@ eventOnButton('读信',()=>{
 
 [打开游戏](https://kalinkamineral.github.io/hmi-chronicle/) · [独立仓库](https://github.com/kalinkamineral/hmi-chronicle) · [问题反馈](https://github.com/kalinkamineral/hmi-chronicle/issues)
 
-网页复用本机的主菜单、开局沙盘、地图、长卷、司署、庄园与战阵。`publish/` 在导出时适配 `public/` 并把独立游戏引擎打包到浏览器，朋友无需启动本机服务。可从特殊领主、受召提督或无地冒险者正式建档。`travel-atlas.mjs` 组装同源地图（271 个城标），世界书可阅读 99 条原文（含未解锁剧情）。首页轮播巴里、长安、瓜州、平安京与大理五幅像素庄园。
+网页版和本机版共用前端、行旅图与游戏规则。网页版进度存于当前浏览器 IndexedDB，可在「存档」中分支、导入导出 JSON 或删除。与本机 SQLite 或其他设备之间需自行管理备份。正文与书信可在「设置」配置允许跨域访问的模型服务。请求由浏览器直发，密钥保存在同源可读的 localStorage。仅启用可信的预设脚本。
 
-网页地点卡默认用原创像素风景，覆盖 271 个地图标记和 5 个支路据点。主菜单「美术」或开局「载入立绘」可只读挂载 `steamapps/workshop/content/1158310` 或单独的 `WSG`、`GF`、`ARK` 目录，接入图鉴、换装、开局、地图、招募及书信。另可选 `../output/map-only/assets`（地图底图、头像和地区兵种）、`public/assets`（精选轮播）、`../standalone/content/art.json`（军籍与营造）。素材由浏览器本地读取，不随网页上传；支持目录授权的浏览器会记住位置，其他浏览器刷新后需重选。「解除全部挂载」不删除原文件或存档。
-
-战略结算无需模型。进度存于当前浏览器 IndexedDB，可在「存档」中分支、导入导出 JSON 或删除，不与本机 SQLite 或其他设备同步。正文与书信可在「设置」配置允许跨域访问的模型服务。请求由浏览器直发，密钥保存在同源可读的 localStorage；仅启用可信的预设脚本。
-
-**更新**：双击 `更新网页版.bat` 并确认。脚本在 `.cache/share/preview` 导出并验收，仅将通过检查的白名单文件提交到 `D:\TOOLPACK\hmi-chronicle` 的 main。工作区不干净、远端不同步或存在清单外跟踪文件时停止，不强推。GitHub Pages 从 main 的 /docs 部署，部署完成后仍使用原链接。改动请写在源工程，不要手改发布副本。父工程无需提交、回包或改远程。
-
-在本目录用 Node 24 执行以下命令（按需选择）：
+在仓库根目录使用 Node.js 24.14.0 构建并预览网页。
 
 ```powershell
-node publish/export.mjs                # 仅导出静态文件并检查资源、依赖与语法
-node publish/publish.mjs --check       # 另跑引擎、插件与 Edge 流程，不提交
-node publish/publish.mjs               # 验收通过后提交、推送并核对远端提交
-node publish/smoke.mjs https://kalinkamineral.github.io/hmi-chronicle/  # 部署后实测
+node web/build.mjs
+node web/build.mjs --check
+node web/preview.mjs
 ```
 
-验收使用 Edge 和 `playwright-core`。若清空缓存，执行 `npm.cmd install --prefix .cache/share --ignore-scripts --no-save playwright-core@1.52.0` 或将 `PLAYWRIGHT_CORE` 指向已安装模块。`publish/art/` 为原创战阵图集与布景，仅重绘时用 Python + Pillow 运行 `python publish/draw-battle.py`。静态文件全部公开，不分发本机存档、模型配置、商业配乐、模组原画、受保护立绘或第三方底模。
+打开 <http://127.0.0.1:19682/hmi-chronicle/>。源码和生成的 `docs/` 一起提交到 `main`，GitHub Pages 从 `main/docs` 部署。本机存档、模型配置、模组原画和访问凭据留在本地。完整测试命令与图库配置见[仓库说明](../README.md)。
 
 ## 编年长卷行动回执与落笔递交
 

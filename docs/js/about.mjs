@@ -1,5 +1,5 @@
 // 主菜单关于页与 GitHub 版本更新检查模块
-import { escapeHtml, formatRealTime, ICONS } from './format.mjs?v=cb62723f';
+import { escapeHtml, formatRealTime, ICONS } from './format.mjs?v=7fb4d5fa';
 
 export const APP_VERSION = '0.4';
 export const APP_CODENAME = '沧海筑轨';

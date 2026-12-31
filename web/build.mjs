@@ -47,6 +47,8 @@ jsEntries.set('js/save-book.mjs', read('web/save-book.mjs'));
 
 // 为所有静态样式与脚本生成确定性内容指纹，避免 Pages 10 分钟缓存导致新旧模块混用。
 const hash = createHash('sha256');
+const atlas = travelAtlas();
+hash.update(atlas);
 for (const [name, content] of [...cssEntries.entries(), ...jsEntries.entries()].sort(([a], [b]) => a.localeCompare(b))) {
   hash.update(name).update('\0').update(content).update('\0');
 }
@@ -68,7 +70,7 @@ emit('.nojekyll', '');
 emit('version.json', read(`${frontend}/version.json`));
 emit('backup.html', read('web/backup.html'));
 emit('export.mjs', read('web/export.mjs'));
-emit('map-only/showcase.html', travelAtlas());
+emit('map-only/showcase.html', atlas);
 for (const [source, target] of [[`${frontend}/assets`, 'assets'], ['output/map-only/assets', 'map-only/assets']]) {
   const dir = join(root, source);
   for (const item of readdirSync(dir, { recursive: true, withFileTypes: true })) {

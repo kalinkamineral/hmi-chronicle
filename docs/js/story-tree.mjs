@@ -6,9 +6,9 @@ import {
   resolveDefaultTreeId,
   isPlayerOwnedTree,
   evaluateStoryTree,
-} from './story-trees.mjs?v=cb62723f';
+} from './story-trees.mjs?v=7fb4d5fa';
 
-import { buildModImgUrl } from './format.mjs?v=cb62723f';
+import { buildModImgUrl } from './format.mjs?v=7fb4d5fa';
 
 const STORAGE_PREFIX = 'hmi_story_confirmed_v1:';
 

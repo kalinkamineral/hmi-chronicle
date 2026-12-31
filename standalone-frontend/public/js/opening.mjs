@@ -76,7 +76,6 @@ export class OpeningController {
     this.renderBookmarks();
     this.selectBookmark('china', { keepSite: true });
     this.selectSite('s_jinchang', { pan: true });
-    this.syncMobileInsets();
   }
 
   destroy() {

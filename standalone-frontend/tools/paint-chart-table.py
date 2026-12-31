@@ -107,7 +107,7 @@ def walnut():
 
 def binding():
     m = 44
-    w, h = Image.open(DEST / 'terrain-original-simplified.webp').size
+    w, h = Image.open(Path(__file__).with_name('terrain-original-simplified.webp')).size
     frame = new(w+2*m, h+2*m)
     d = ImageDraw.Draw(frame)
     inset(d, (0, 0, frame.width-1, frame.height-1), ink, plum, bark, brass, light,

@@ -1,5 +1,5 @@
-import { headquarters } from './admiralty.mjs?v=cb62723f';
-import { ink, cream, gold, slate, pink, foliage } from './estate-pixels.mjs?v=cb62723f';
+import { headquarters } from './admiralty.mjs?v=7fb4d5fa';
+import { ink, cream, gold, slate, pink, foliage } from './estate-pixels.mjs?v=7fb4d5fa';
 
 // 原生 560 × 350 像素坐标，同时供场景植被和可点击的外位使用。
 export const capitalPlots = {

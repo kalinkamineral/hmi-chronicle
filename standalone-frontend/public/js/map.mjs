@@ -2,7 +2,7 @@
 // 通过 hmi:atlas 协议同步 115 据点实时领地、势力与易主光环，
 // 并通过同源 DOM 桥接实现选点回传、当前驻地高亮与详卡快捷行动条。
 
-import { installDuchies } from './duchies.mjs';
+import { installTravelMap } from './travel-map.mjs';
 import { resolveLiveSiteStatus } from './format.mjs';
 
 // Keep the iframe and its host on the same Pages build.
@@ -24,6 +24,7 @@ export class WorldMapView {
     catalog,
     art,
     surface = 'main', // 'opening' | 'main'
+    onFrameReady,
     onSelectSite,
     renderInspectorActions,
   }) {
@@ -31,6 +32,7 @@ export class WorldMapView {
     this.catalog = catalog;
     this.art = art;
     this.surface = surface;
+    this.onFrameReady = onFrameReady;
     this.onSelectSite = onSelectSite;
     this.renderInspectorActions = renderInspectorActions;
 
@@ -58,23 +60,30 @@ export class WorldMapView {
     this._cleanupFns = [];
     this._actionSlot = null;
     this.insets = { left: 14, right: 84, top: 66, bottom: 14, tight: false };
-
-    this._mountFrame();
   }
 
-  _mountFrame() {
-    this.viewportEl.innerHTML = '';
+  mount(opening) {
+    this._onLoadBound = () => this._onFrameLoad();
+    if (opening?.loaded && this.viewportEl.moveBefore && !opening.frame.contentDocument.querySelector('.travel-error')) {
+      // Moving via appendChild would navigate the iframe again and discard all decoded tiles.
+      this.frame = opening.frame;
+      opening.destroy({ keepFrame: true });
+      this.viewportEl.moveBefore(this.frame, null);
+      this.frame.addEventListener('load', this._onLoadBound);
+      this.frame.contentWindow.__atlas.clear();
+      this._onFrameLoad(true);
+      return;
+    }
     const frame = document.createElement('iframe');
     frame.className = 'map-atlas-frame';
     frame.title = '867 旧大陆行旅图';
     frame.src = ATLAS_URL;
-    this._onLoadBound = () => this._onFrameLoad();
     frame.addEventListener('load', this._onLoadBound);
     this.viewportEl.appendChild(frame);
     this.frame = frame;
   }
 
-  _onFrameLoad() {
+  _onFrameLoad(reused = false) {
     if (this._destroyed || !this.frame?.isConnected) return;
     this.loaded = true;
     // Change only this view's focus targets, never the game's shared catalog.
@@ -86,7 +95,9 @@ export class WorldMapView {
     this._applyUiModeToFrame();
     this._applyPausedState();
     this._applyOpeningBottomToFrame();
-    installDuchies(this.frame, { surface: this.surface });
+    if (reused) this.frame.contentDocument.getElementById('root').dataset.surface = this.surface;
+    else installTravelMap(this.frame.contentWindow, this.surface);
+    this.onFrameReady(this);
     this._syncAtlas();
 
     if (this.pendingBounds) {
@@ -139,17 +150,7 @@ export class WorldMapView {
         opacity: 1 !important;
         background: rgba(18, 15, 12, 0.94) !important;
       }
-      html[data-hmi-ui="mobile"] :is(.preset-bar, .layer-btn, .layer-menu, .legend-box, .minimap-wrap, .realm-banner, .hover-info, .site-card, #duchyCard, #dLoading) {
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-      }
       html[data-hmi-ui="mobile"] .layer-menu .lm-item { min-height: 36px; }
-      @media (pointer: coarse) {
-        :is(.preset-bar, .layer-btn, .layer-menu, .legend-box, .minimap-wrap, .realm-banner, .hover-info, .site-card, #duchyCard, #dLoading) {
-          backdrop-filter: none !important;
-          -webkit-backdrop-filter: none !important;
-        }
-      }
       ${
         this.surface === 'opening'
           ? `
@@ -218,7 +219,6 @@ export class WorldMapView {
         html[data-hmi-ui="mobile"] .minimap-wrap {
           display: none !important;
         }
-        html[data-hmi-ui="mobile"] #root #duchyCard,
         html[data-hmi-ui="mobile"] .site-card {
           left: 8px !important;
           right: 8px !important;
@@ -247,7 +247,7 @@ export class WorldMapView {
             overflow-y: auto;
           }
           .minimap-wrap.with-card { display: none; }
-          #root #duchyCard, .site-card {
+          .site-card {
             left: 8px !important; bottom: var(--charter-bottom) !important;
             width: min(420px, 100vw - var(--charter-gap) - 8px);
             max-height: calc(100vh - var(--charter-bottom) - var(--map-tools-top) - 44px) !important;
@@ -381,8 +381,7 @@ export class WorldMapView {
         }
         html[data-hmi-ui="mobile"] .minimap-wrap,
         html[data-hmi-ui="mobile"] .legend-box { display: none !important; }
-        html[data-hmi-ui="mobile"] .site-card,
-        html[data-hmi-ui="mobile"] #root #duchyCard {
+        html[data-hmi-ui="mobile"] .site-card {
           left: 8px !important;
           right: 8px !important;
           bottom: var(--hmi-bottom) !important;
@@ -690,7 +689,7 @@ export class WorldMapView {
     }
   }
 
-  destroy() {
+  destroy({ keepFrame = false } = {}) {
     if (this._destroyed) return;
     this._destroyed = true;
     this.setPaused(true);
@@ -704,7 +703,15 @@ export class WorldMapView {
     this._cleanupFns = [];
     if (this.frame) {
       if (this._onLoadBound) this.frame.removeEventListener('load', this._onLoadBound);
-      this.frame.remove();
+      if (keepFrame) {
+        const doc = this.frame.contentDocument;
+        doc.getElementById('hmi-standalone-bridge-css').remove();
+        this._actionSlot.remove();
+        for (const prop of ['--epigraph-edge', '--hmi-opening-top', '--hmi-opening-bottom']) {
+          doc.documentElement.style.removeProperty(prop);
+        }
+        if (!doc.getElementById('layerMenu').hidden) doc.getElementById('layerBtn').click();
+      } else this.frame.remove();
       this.frame = null;
     }
     this.loaded = false;

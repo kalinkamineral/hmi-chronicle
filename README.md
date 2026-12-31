@@ -19,6 +19,12 @@
 
 模型请求和相关剧情从浏览器直接发给你指定的服务，费用由该服务收取。密钥以明文保存在浏览器 localStorage，同源网页也可读取；只在可信设备和站点上使用，建议使用限额密钥，不需要时点「清空配置」。接口不支持跨域时可改用支持直连的服务或下方本机版。
 
+## 舆图
+
+[单独查看行旅图](https://kalinkamineral.github.io/hmi-chronicle/map-only/showcase.html)可预览城镇和交通。进入游戏后，舆图还会显示存档中的旅团、人物、城市归属、商路与铁路。
+
+手机用单指拖动、双指缩放，电脑用鼠标拖动、滚轮缩放。先显示全境底图，放大后按视口补齐区域和高清瓦片。网络较慢时仍可在底图上定位。点击城标查看地点，点击头像查看人物。原势力版图、法理分区和静态王国界已移除，城市仍以势力色和光环显示归属和易主情况。
+
 ## 网页开发和发布
 
 `standalone-frontend/public/` 是两版共用的界面，`standalone/` 提供游戏规则与内容，`output/map-only/` 提供地图。`web/` 负责浏览器存储、模型直连和打包。改这些源文件，不要直接维护 `docs/` 中的生成文件。
@@ -52,7 +58,7 @@ node standalone-frontend/serve.mjs 18671
 
 ## 美术
 
-- `standalone-frontend/public/assets/`：菜单轮播、战阵、庄园、行旅、地图图层；`output/map-only/assets/`：底图、地点、头像、兵种、城池与船只；`standalone/content/art.json` 和 `assets.json`：军籍、营造、地形与开局图片。请保留这些路径。
+- `standalone-frontend/public/assets/`：菜单轮播、战阵、庄园、行旅精灵、聚落与路网；`output/map-only/assets/`：地形瓦片、地点、头像、兵种、城池与船只；`standalone/content/art.json` 和 `assets.json`：军籍、营造、地形与开局图片。请保留这些路径。
 - 网页版在主菜单「图鉴」、局内「更多 → 图鉴」或开局「立绘 / 换装」查看角色、誓约和情书 CG。选中装扮及常态或大破后，点击「设为游戏内立绘」。偏好按角色保存在当前浏览器中，跨存档生效，不随存档 JSON 迁移。在线索引不可用时仍可使用基础头像游玩。
 - 在线图库由 `art-worker/` 只读提供，R2 桶保持私有。更新图包时，维护者使用与桶内分卷配套的索引执行 `node art-worker/prepare.mjs <catalog.json.gz 的路径>`，再运行 `wrangler deploy --config art-worker/wrangler.toml`。索引只在本机生成并随 Worker 部署，不提交图包、生成索引或凭据。普通网页构建不依赖 Wrangler。
 - 本机版读取本地模组，需安装 Python 和 Pillow，必要时将 `HMI_PYTHON` 指向安装了 Pillow 的 Python 程序，将 `CK3_STEAMAPPS` 指向自己的 `steamapps` 文件夹，再启动前端。程序读取 `workshop/content/1158310` 下已有的模组，按需生成本机缓存。
@@ -61,7 +67,7 @@ node standalone-frontend/serve.mjs 18671
 
 ## 版本说明
 
-`standalone-frontend/` 保留本机界面与服务，`standalone/` 提供运行所需的后端、内容和预览样例。仓库不含制卡母工程、素材源包、依赖私人路径的离线战阵制图脚本或旧网页发布器。子目录原始说明中涉及母工程、重新制图、构建和旧网页发布的章节不适用于此仓库。
+`standalone-frontend/` 保留本机界面与服务，`standalone/` 提供运行所需的后端、内容和预览样例。仓库不含制卡母工程、素材源包、依赖私人路径的离线战阵制图脚本或旧网页发布器。[地形瓦片和聚落生成说明](standalone-frontend/README.md#行旅图与路网)列出了仓库自带的离线制图工具。普通网页构建直接使用已生成的资源。
 
 河湟战役预览沿用原工程的临时目录规则：相对 `standalone-frontend/` 在 `../../../output/temp/` 新建 `hmi-hehuang-*` 目录。运行该预览时请确保上级路径可写；正常游戏不使用这个目录。
 

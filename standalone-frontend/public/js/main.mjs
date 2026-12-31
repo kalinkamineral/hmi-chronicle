@@ -681,6 +681,8 @@ window.addEventListener('resize', () => {
 });
 
 function setScreen(name) {
+  // Transfer only after a successful save. A failed or cancelled start keeps the opening interactive.
+  if (name === 'main' && !mainMap.frame) mainMap.mount(openingMap);
   if (store.screen === 'opening' && name !== 'opening') {
     openingCtrl.destroy();
     openingMap.destroy();
@@ -703,8 +705,6 @@ function setScreen(name) {
         if (store.save?.siteCode) mainMap?.focusSite(store.save.siteCode, { openCard: false, instant: true });
       }, 60);
     });
-  } else if (name === 'opening') {
-    openingCtrl.syncMobileInsets();
   }
 }
 
@@ -1810,11 +1810,13 @@ async function openOpening() {
     catalog: store.catalog,
     art: store.art,
     surface: 'opening',
+    onFrameReady: view => installShipgirlMarkers(view, group => inspectPeople(view, group)),
     onSelectSite: (code) => openingCtrl.selectSite(code, { pan: false }),
     renderInspectorActions: (site, live, container) =>
       openingCtrl?.renderInspectorActions(site, live, container),
   });
 
+  openingMap.mount();
   openingMap.setUiMode(ui.mode);
   const controller = new OpeningController({
     onOpenCg: options => import('./gallery.mjs').then(m => m.openCgLightbox(options), reportLoadFailure),
@@ -1856,7 +1858,6 @@ async function openOpening() {
   openingCtrl = controller;
   setScreen('opening');
   controller.init();
-  installShipgirlMarkers(openingMap, group => inspectPeople(controller.mapView, group));
 }
 
 function initMainMap(WorldMapView, installShipgirlMarkers) {
@@ -1865,6 +1866,10 @@ function initMainMap(WorldMapView, installShipgirlMarkers) {
     catalog: store.catalog,
     art: store.art,
     surface: 'main',
+    onFrameReady: view => {
+      view.frame.contentDocument.addEventListener('pointerdown', dismissMoreOutside, true);
+      installShipgirlMarkers(view, group => inspectPeople(view, group));
+    },
     onSelectSite: () => {},
     renderInspectorActions: (site, live, container) => {
       if (!store.save) return;
@@ -1904,13 +1909,10 @@ function initMainMap(WorldMapView, installShipgirlMarkers) {
       addOwner();
     },
   });
-  // 地图拦截拖动时不会转移焦点，在同源框架内捕获指针事件。
-  mainMap.frame.addEventListener('load', () => {
-    mainMap.frame.contentDocument.addEventListener('pointerdown', dismissMoreOutside, true);
-  });
+  // Direct loads and browsers without state-preserving DOM moves can start immediately.
+  if (!openingMap || !mainMap.viewportEl.moveBefore) mainMap.mount();
   mainMap.setUiMode(ui.mode);
   syncMainMapPause();
-  installShipgirlMarkers(mainMap, group => inspectPeople(mainMap, group));
 }
 
 function ensureMainViews() {

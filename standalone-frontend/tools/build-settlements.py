@@ -1,11 +1,12 @@
-"""Join kingdom markers to the travel atlas without creating save sites."""
+"""Join projected town markers to the travel atlas without creating save sites."""
 import csv
 import json
 from collections import Counter
 from pathlib import Path
-from realm_map import ALIASES, COLORS, local_branch
 
-ROOT = Path(__file__).resolve().parents[2]
+
+TOOLS = Path(__file__).resolve().parent
+ROOT = TOOLS.parents[1]
 OUT = ROOT / 'standalone-frontend/public/assets/duchies'
 MAP = ROOT / 'output/map-only'
 
@@ -15,7 +16,7 @@ def load(path):
 
 
 def rows(filename):
-    with (ROOT / 'notes/867图册' / filename).open(encoding='utf-8-sig', newline='') as f:
+    with (TOOLS / filename).open(encoding='utf-8-sig', newline='') as f:
         return list(csv.DictReader(f))
 
 
@@ -50,58 +51,35 @@ types = {
     'herder_holding': '牧民聚落', 'nomad_holding': '游牧营地',
 }
 layers = load(MAP / 'data/map-layers.json')
-kingdoms = load(OUT / 'kingdoms.json')
-places = {r['地产ID']: r for r in rows('全部地点.csv')}
-counties = {r['伯爵领ID']: r for r in rows('伯爵领总表.csv')}
-secondary_cfg = load(Path(__file__).resolve().parent / 'secondary-towns.json')
+secondary_cfg = load(TOOLS / 'secondary-towns.json')
 pruned = set(secondary_cfg['prune'])
 gazetteer = secondary_cfg['gazetteer']
-towns = [k['town'] for k in kingdoms.values() if 'town' in k and k['town'][5] != 'none' and k['town'][0] not in pruned]
+# The distributed repository has no private county tables. Keep their verified
+# attribution and evidence separate from the projected coordinates and prose.
+origins = {r['地产ID']: r for r in rows('settlement-origins.csv')}
+towns = [(r['地产ID'], r['地名'], int(r['x']), int(r['y']), r['地产类型'])
+         for r in rows('kingdom-towns.csv') if r['地产类型'] != 'none' and r['地产ID'] not in pruned]
 for item in secondary_cfg['additions']:
-    towns.append([item['id'], item['name'], item['xy'][0], item['xy'][1], item['county'], item['kind']])
-colors = {**COLORS, **{c['realm']: c['flagColor'] for c in layers['cities']}}
-# Regional evidence for split links, without asserting a specific local officer.
-# 元和郡县图志 4, 30 and 韩国民族文化大百科事典 中原京 (E0053884).
-regional = {
-    'b_cirlxj_shanyu': '唐', 'b_chenxi': '唐', 'b_Goryeo_Gyeongsang_Boryeong': '新罗',
-    'b_hengyang_1': '唐', 'b_longyou': '唐',
-}
+    towns.append((item['id'], item['name'], *item['xy'], item['kind']))
 markers, info = [], {}
-for code, name, x, y, county, kind in towns:
-    r = places[code]
-    assert (county, kind) == (r['伯爵领ID'], r['地产类型'])
-    assert name in (r['地名'], r['伯爵领'].split('〔')[0])
-    area = ' · '.join(dict.fromkeys(r[k].split('〔')[0] for k in ('法理王国', '法理公爵领', '伯爵领')))
-    title = r['推定上层组']
-    group = ALIASES.get(counties[county]['组ID'], '')
-    if not group and not title.startswith('待核') and ' / ' not in title:
-        group = title.split('〔')[0]
-    evidence = ''
-    if not group:
-        group = local_branch(counties[county])
-        if code in regional:
-            group = regional[code]
-            evidence = '地域推定'
-        elif group:
-            evidence = '兼领支系'
-        else:
-            # Keep the county's local link even when there is no verified superior.
-            local = counties[county]['原始liege'].split('〔')[0]
-            evidence = '旧上级记录'
-            record = local + '（待考）'
+for code, name, x, y, kind in towns:
+    source = origins[code]
+    area = source['地区']
+    group = source['推定归属']
     sprite, art = artwork(kind, x, y)
     image = 'assets/holdings/' + art + '.webp'
     assert (MAP / image).is_file() and (MAP / layers['sprites'][sprite]).is_file()
     gaz = gazetteer[code]
     # Inferred groups are not the map's authoritative 'realm' field.
     markers.append(dict(siteId=code, key=code, city=name, xy=[x, y], atlasGroup=area,
-                        sprite=sprite, flagColor=colors.get(group, '#a18c67')))
+                        sprite=sprite, flagColor=source['旗色']))
     info[code] = dict(art=image, style=types[kind], kind=types[kind], area=area, inferred=group,
                       macro=gaz['macro'], note=gaz['note'])
-    if evidence: info[code]['record'] = [evidence, group or record]
+    if source['依据']:
+        info[code]['record'] = [source['依据'], source['记录']]
 
 assert len(info) == len(markers) == 123
-assert set(info) == set(gazetteer)
+assert set(info) == set(gazetteer) == set(origins)
 assert not set(info).intersection(c['siteId'] for c in layers['cities'])
 write('settlements.json', dict(cities=markers, info=info))
 

@@ -1,9 +1,9 @@
 // 左侧宣纸编年长卷控制器：正文阅读、行动回执、在场人物交互、草稿流式生成/世界书选取/提案逐项审核
 // 严格遵守：opening 不是对白；玩家输入与模型正文视觉分离；不把模型输出当 HTML 执行
 
-import { openPresets, selectedDisplay } from './presets.mjs?v=cb62723f';
-import { createPluginDock } from './plugin-dock.mjs?v=cb62723f';
-import { bindMessages } from './message-display.mjs?v=cb62723f';
+import { openPresets, selectedDisplay } from './presets.mjs?v=7fb4d5fa';
+import { createPluginDock } from './plugin-dock.mjs?v=7fb4d5fa';
+import { bindMessages } from './message-display.mjs?v=7fb4d5fa';
 import {
   escapeHtml,
   formatGameDate,
@@ -11,7 +11,7 @@ import {
   resolveCharacterPortraitUri,
   renderPortraitImage,
   getProtagonistInfo,
-} from './format.mjs?v=cb62723f';
+} from './format.mjs?v=7fb4d5fa';
 
 const PROPOSAL_LABELS = {
   meet: '初遇登记',
