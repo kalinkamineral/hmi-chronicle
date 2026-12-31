@@ -1,5 +1,5 @@
-import { escapeHtml as esc, resolveLiveSiteStatus, resolveCharacterPortraitUri } from './format.mjs?v=f9ec0a55';
-import { interactionOptions } from './map-people.mjs?v=f9ec0a55';
+import { escapeHtml as esc, resolveLiveSiteStatus, resolveCharacterPortraitUri, renderPortraitImage } from './format.mjs?v=48ba2c5d';
+import { interactionOptions } from './map-people.mjs?v=48ba2c5d';
 
 export function showAudience(view, group, ui, selected = group.members[0]) {
   const {members,place} = group, p = selected;
@@ -16,7 +16,7 @@ export function showAudience(view, group, ui, selected = group.members[0]) {
   const title = p.row?.一句话介绍 || p.title || (p.lands.length ? p.lands[0].name+'领主' : '舰娘');
   const portrait = resolveCharacterPortraitUri(p.name,view.catalog,view.art,{id:p.id,w:300}) || p.avatar;
   const tab = m => `<button type="button" data-member="${members.indexOf(m)}" ${m.lands.length?'data-landed':' '} aria-pressed="${p===m}">
-    ${m.avatar?`<img src="${esc(m.avatar)}" alt="">`:''}<span>${esc(m.name)}<small>${who(m)}</small></span></button>`;
+    ${renderPortraitImage(m.name, m.avatar, {className:'aud-avatar', id:m.id, mode:'avatar', w:112, decorative:true})}<span>${esc(m.name)}<small>${who(m)}</small></span></button>`;
   const pair = (key,value) => value != null && value !== '' ? `<dt>${key}</dt><dd>${value}</dd>` : '';
   const lands = p.lands.map((s,i)=>`<button type="button" class="aud-land" data-land="${i}">${esc(s.name)}</button>`).join('');
   const relationship = p.row?.人际关系?.split(/[;；]/).map(s=>s.trim()).find(s=>s.split(/[:：]/)[0]===hero.姓名);
@@ -29,7 +29,7 @@ export function showAudience(view, group, ui, selected = group.members[0]) {
     <header><strong>${esc(lead)}</strong><button class="action-pill-btn" data-dismiss>关闭</button></header>
     ${members.length>1?`<nav aria-label="同地人物">${members.map(tab).join('')}</nav>`:''}
     <div class="aud-profile">
-      <div class="aud-portrait">${portrait?`<img src="${esc(portrait)}" alt="${esc(p.name)}">`:esc(p.name[0])}</div>
+      <div class="aud-portrait">${renderPortraitImage(p.name, portrait, {className:'aud-image', fallbackClass:'aud-initial', id:p.id, w:300})}</div>
       <div><h2>${esc(p.name)} <small>${who(p)}</small></h2><p>${esc(title)}</p>
       <dl>${pair(p.seat?'领地／宫廷':'所在地',esc(placeText))}
         ${pair('领地势力',esc(realms.join('、')))}
@@ -43,7 +43,7 @@ export function showAudience(view, group, ui, selected = group.members[0]) {
     <footer>
       ${p.self?'<button class="strat-btn is-seal" data-self>我的档案</button>':''}
       ${options.map(([label,action],i)=>`<button type="button" class="strat-btn ${i===0?'is-seal':''}" data-act="${i}" ${action!=='mail' && locked?'disabled':''}>${label}</button>`).join('')}
-      ${p.gallery?'<button class="action-pill-btn" data-art>查看立绘</button>':''}
+      <button class="action-pill-btn" data-art hidden>查看立绘</button>
       ${p.location && (p.row || p.self) ? '<button class="action-pill-btn" data-locate>定位人物</button>':''}
       ${!save && view.siteByCode.has(place.code)?'<button class="strat-btn is-seal" data-locate>查看据点</button>':''}
     </footer>
@@ -53,6 +53,9 @@ export function showAudience(view, group, ui, selected = group.members[0]) {
     sheet.scrollTop = 0;
     const root = sheet.querySelector('.audience');
     root.querySelector('[data-dismiss]').focus({preventScroll:true});
+    ui.galleryReady.then(() => {
+      if (p.gallery) root.querySelector('[data-art]').hidden = false;
+    });
     root.onclick = e => {
       const button = e.target.closest('button');
       if (!button) return;

@@ -5,6 +5,12 @@ const journey = require('./journey.cjs');
 const front = require('./fronts.cjs');
 const campaign = require('./campaign.cjs');
 const vassals = require('./vassals.cjs');
+const decisions = require('./decisions.cjs');
+const laws = require('./laws.cjs');
+const deepsea = require('./deepsea.cjs');
+const activities = require('./activities.cjs');
+const neoforce = require('./neoforce.cjs');
+const buildings = require('./buildings.cjs');
 // v0.3 row operations work against this command's private working set, never live files.
 const { budget, orderCosts, unitRates } = require('./finance.cjs');
 function workingSet(tables) {
@@ -57,9 +63,34 @@ async function execute(tables, meta, a) {
       return require('./battle.cjs').begin(read(), meta, a);
     case 'round':
       return campaign.finishBattle(tables, meta, a);
-    case 'draw':
+    case 'draw': {
       need(typeof a.pool === 'string' && Object.hasOwn(catalog.pools, a.pool), '招募池无效');
-      return run(strategy.performHolyBuildSingle, Math.random, { pool: a.pool, id: a.id });
+      if (a.pool === 'arknights') need(decisions.isArknightsUnlocked(meta), decisions.arknightsLockReason(meta));
+      const cost = a.pool === 'arknights' ? Math.max(50, 100 - decisions.arknightsDrawDiscount(meta)) : undefined;
+      return run(strategy.performHolyBuildSingle, Math.random, { pool: a.pool, id: a.id, cost });
+    }
+    case 'decision':
+      return decisions.executeDecision(tables, meta, a);
+    case 'rhodes':
+      return decisions.upgradeRhodes(tables, meta, a);
+    case 'oath':
+      return decisions.performOath(tables, meta, a);
+    case 'law':
+      return laws.enactLaw(tables, meta, a);
+    case 'defense':
+      return deepsea.handleDefenseAction(tables, meta, a, work);
+    case 'deepsea':
+      return deepsea.handleDeepseaAction(tables, meta, a);
+    case 'activity':
+      return activities.executeActivity(tables, meta, a, { read, advanceFn: journey.advance });
+    case 'neoforce':
+      return neoforce.executeNeoforce(tables, meta, a);
+    case 'city_building':
+      return buildings.executeCityBuilding(tables, meta, a);
+    case 'story_action': {
+      need(a.id === 'chang_an_zhi_yuan', '未知的专属剧情行动');
+      return executeChangAnZhiYuan(tables, meta);
+    }
     case 'check': {
       const command = text(a.command, '检定命令');
       need(/^(检定|对抗) /.test(command), '请选择检定或对抗');
@@ -110,9 +141,58 @@ async function execute(tables, meta, a) {
       return vassals.toggleVassalLevy(tables, meta, a, work);
     case 'govern':
       need(['pacify', 'appease'].includes(a.mode), '治理类型无效');
+      if (a.mode === 'appease') {
+        const mult = laws.lawModifiers(meta).appeaseCostMult || 1;
+        if (mult > 1) {
+          const snap = read();
+          const rowIdx = index('domains');
+          const baseCost = strategy.domainBenefits(snap, snap.byKey.domains[rowIdx - 1]).appease;
+          const extra = Math.max(1, Math.round(baseCost * (mult - 1)));
+          const fin = strategy.getHeroFinance(snap);
+          need(fin.row && fin.money >= baseCost + extra, `严核商税下巡城安民需 ${baseCost + extra} 金（当前 ${fin.money} 金）`);
+          const res = await run(strategy.governDomain, rowIdx, a.mode);
+          tables.stats[fin.rowIndex - 1].金钱 = Number(tables.stats[fin.rowIndex - 1].金钱) - extra;
+          res.message += `（严核商税附加耗费 +${extra} 金）`;
+          return res;
+        }
+      }
       return run(strategy.governDomain, index('domains'), a.mode);
-    case 'upgrade':
-      return run(strategy.upgradeDomainScale, index('domains'));
+    case 'upgrade': {
+      const rowIdx = index('domains');
+      const discPct = neoforce.neoforceModifiers(meta, tables).buildDiscountPct || 0;
+      if (discPct > 0) {
+        const snap = read();
+        const d = snap.byKey.domains[rowIdx - 1];
+        const nextScale = Number(d?.领地规模) + 1;
+        if (d && nextScale <= 5) {
+          const baseCost = strategy.expansionCost(snap, d, nextScale);
+          const discounted = Math.max(10, Math.round((baseCost * (100 - discPct)) / 100));
+          const rebate = Math.max(0, baseCost - discounted);
+          const fin = strategy.getHeroFinance(snap);
+          need(fin.row && fin.money >= discounted, `金币不足，扩建需 ${discounted} 金（NEOFORCE 基建许可 -${discPct}%，当前 ${fin.money} 金）`);
+          const preMoney = fin.money;
+          let boosted = false;
+          if (preMoney < baseCost && rebate > 0) {
+            tables.stats[fin.rowIndex - 1].金钱 = preMoney + rebate;
+            boosted = true;
+          }
+          try {
+            const res = await run(strategy.upgradeDomainScale, rowIdx);
+            if (!boosted && rebate > 0) {
+              tables.stats[fin.rowIndex - 1].金钱 = Number(tables.stats[fin.rowIndex - 1].金钱) + rebate;
+            }
+            res.cost = discounted;
+            res.discountPct = discPct;
+            res.message += `（NEOFORCE 基建许可 -${discPct}%，实付 ${discounted} 金）`;
+            return res;
+          } catch (err) {
+            if (boosted) tables.stats[fin.rowIndex - 1].金钱 = preMoney;
+            throw err;
+          }
+        }
+      }
+      return run(strategy.upgradeDomainScale, rowIdx);
+    }
     case 'facility':
       return run(strategy.buildOrUpgradeFacility, a);
     case 'court':
@@ -121,7 +201,7 @@ async function execute(tables, meta, a) {
       const name = text(a.name, '兵种');
       need(!vassals.isVassalRegiment({ 兵团名: name }), '封臣征召军不可由宗主扩编');
       const def = strategy.findRegimentDef(name);
-      const eligibility = recruitment(read(), def);
+      const eligibility = recruitment(read(), def, tables, meta);
       need(eligibility.ok, eligibility.reason);
       return run(strategy.recruitOrExpandRegiment, def.name);
     }
@@ -151,12 +231,34 @@ async function execute(tables, meta, a) {
   }
 }
 
-function recruitment(snapshot, def) {
+function hasControlledPort(tables, meta) {
+  const controlled = new Set((tables?.domains || []).map((d) => d.据点编号));
+  for (const v of meta?.vassals || []) controlled.add(v.code);
+  if (meta?.siteCode) controlled.add(meta.siteCode);
+  return (tables?.strongholds || []).some((s) => controlled.has(s.据点编号) && commerce.system(s) === '港区制');
+}
+function hasAnyOath(tables, meta) {
+  if (Object.keys(meta?.oaths || {}).length > 0) return true;
+  return (tables?.characters || []).some((c) => String(c.人际关系 || '').includes('婚舰'));
+}
+function recruitment(snapshot, def, tables = null, meta = null) {
   const eligibility = strategy.canRecruitRegiment(def, snapshot);
   if (!eligibility.ok || def.tier === 'common') return eligibility;
   const b = snapshot.byKey;
   if (b.regiments.some((r) => r.兵团名 === def.name)) return { ok: true, reason: '现役可扩编' };
+  if (def.tier === 'port') {
+    if (tables && !hasControlledPort(tables, meta)) return { ok: false, reason: '须掌控或身处实行港区制的领地' };
+    if (def.requireOath && !hasAnyOath(tables, meta)) return { ok: false, reason: '须先与任意舰娘缔结誓约（婚舰）' };
+    return { ok: true, reason: def.requireOath ? '誓约可募' : '港区可募' };
+  }
   const scene = b.scene.find((x) => x.地点名称 === b.global[0].当前位置);
+  if (Array.isArray(def.majorRegions) && def.majorRegions.length) {
+    const curRegion = scene?.主要地区 || (meta?.siteCode ? catalog.sites.find((s) => s.code === meta.siteCode)?.majorRegion : '');
+    if (curRegion && !def.majorRegions.includes(curRegion)) {
+      return { ok: false, reason: `仅限在${def.majorRegions.join(' / ')}招募` };
+    }
+    return { ok: true, reason: '大区可募' };
+  }
   const site = catalog.sites.find((s) => s.troop === def.name);
   if (site && site.name !== scene.次要地区) return { ok: false, reason: `仅限在${site.name}招募` };
   return { ok: true, reason: site ? '当地可募' : '当前可募' };
@@ -199,11 +301,13 @@ function options(state) {
   const effects = strategy.computeSixStatEffects(strategy.getHeroSixStats(snapshot));
   const { taxes, bonus, domainLimit, vassalOverview, finance } = budget(
     snapshot,
-    orderCosts(tables, state.campaign, [], state.campaign?.phase),
+    orderCosts(tables, state.campaign, [], state.campaign?.phase, state),
     tables,
     state
   );
   const home = strategy.residence(snapshot);
+  const nfMods = neoforce.neoforceModifiers(state, tables);
+  const heroMoney = strategy.getHeroFinance(snapshot).money || 0;
   return {
     revision,
     inBattle: !!battle,
@@ -213,6 +317,18 @@ function options(state) {
     trade: [...trade.values()].filter((n) => n.system),
     finance,
     domainLimit,
+    laws: laws.lawsState(tables, state),
+    deepsea: deepsea.deepseaState(tables, state),
+    defensiveSieges: (state.defensiveSieges || []).filter((s) => !s.resolved),
+    activity: activities.activityState(tables, state),
+    neoforce: neoforce.neoforceState(tables, state),
+    siteBuildings: buildings.allSiteBuildingsMap(tables, state),
+    storyActions: { chang_an_zhi_yuan: changAnZhiYuanState(tables, state) },
+    decisions: decisions.listDecisions(tables, state),
+    rhodes: decisions.rhodesState(tables, state),
+    oathCandidates: decisions.listOathCandidates(tables, state),
+    drawPools: decisions.drawPoolsInfo(state, effects.holyBuildCost),
+    holySites: state.holySites || {},
     vassals: vassalOverview.vassals,
     vassalSummary: vassalOverview.vassalSummary,
     grantCandidates: vassalOverview.grantCandidates,
@@ -220,6 +336,13 @@ function options(state) {
       const tax = taxes[i];
       const grantElig = vassals.domainGrantEligibility(tables, state, d, home);
       const siteRow = locationRow(tables, d.据点编号);
+      const rawUpgradeCost = tax.scale === 5 ? null : strategy.expansionCost(snapshot, d, tax.scale + 1);
+      const upgradeCost =
+        rawUpgradeCost == null
+          ? null
+          : nfMods.buildDiscountPct > 0
+            ? Math.max(10, Math.round((rawUpgradeCost * (100 - nfMods.buildDiscountPct)) / 100))
+            : rawUpgradeCost;
       return {
         rowId: tables.domains[i].row_id,
         settlement: trade.get(d.据点编号),
@@ -233,9 +356,15 @@ function options(state) {
                 ? '该庄园已有宫廷工程或内装，暂不可改建'
                 : '',
         ...grantElig,
-        grantEstimates: vassals.previewEstimatesForSite(tables, siteRow, tax.scale, vassalOverview.grantCandidates, trade),
+        grantEstimates: vassals.previewEstimatesForSite(tables, siteRow, tax.scale, vassalOverview.grantCandidates, trade, { lawMods: laws.lawModifiers(state) }),
         tax,
-        upgradeCost: tax.scale === 5 ? null : strategy.expansionCost(snapshot, d, tax.scale + 1),
+        upgradeCost,
+        rawUpgradeCost,
+        buildings: buildings.siteBuildingsView(tables, state, d.据点编号, {
+          discountPct: nfMods.buildDiscountPct,
+          money: heroMoney,
+          canManage: true,
+        }),
         benefits: strategy.domainBenefits(snapshot, d),
       };
     }),
@@ -243,7 +372,7 @@ function options(state) {
       name: def.name,
       cost: strategy.regimentCost(snapshot, def),
       ...unitRates(def),
-      ...recruitment(snapshot, def),
+      ...recruitment(snapshot, def, tables, state),
     })),
     residence: {
       manor: home.manor,
@@ -273,3 +402,165 @@ function candidates({ tables }, pool) {
   return strategy.available(tables, pool).map(({ id, name, nation, hull }) => ({ id, name, nation, hull }));
 }
 module.exports = { execute, options, candidates, travelQuote };
+const HEXI_FIVE_CODES = ['s_dunhuang_2', 's_jinchang', 's_jiuquan', 's_zhangye', 's_guzang'];
+
+function changAnZhiYuanState(tables, meta) {
+  const done = Boolean(meta?.storyActions?.chang_an_zhi_yuan);
+  const owner = commerce.playerOwner(tables, meta);
+  const heroName = tables.protagonist?.[0]?.姓名 || '';
+  const isChangchunLine =
+    owner === '张长春〔hm_guiyi01〕' ||
+    heroName === '张长春' ||
+    (meta.role === 'admiral' && (tables.characters || []).some((c) => c.姓名 === '张长春'));
+  const missingHexi = HEXI_FIVE_CODES.filter((code) => !vassals.isControlledByLord(tables, meta, code, owner)).map(
+    (code) => locationRow(tables, code)?.据点名称 || code
+  );
+  const lingwu = locationRow(tables, 's_lingwu');
+  const alreadyVassal = vassals.isVassalSite(meta, 's_lingwu') || (tables.domains || []).some((d) => d.据点编号 === 's_lingwu');
+  const anshanHolds = Boolean(lingwu && /鞍山/.test(String(lingwu.直属领主 || '')));
+  const atWar = Boolean(front.activeWarOf(tables, meta, 's_lingwu'));
+  let reason = '';
+  if (done) reason = '已缔结长鞍之缘，朱邪鞍山已入归义军藩属';
+  else if (!isChangchunLine) reason = '仅张长春或瓜州提督路线可触发';
+  else if (meta.battle || meta.campaign) reason = '出征或战中不可缔结盟约';
+  else if (missingHexi.length) reason = `须先实控河西五城（尚缺：${missingHexi.join('、')}）`;
+  else if (alreadyVassal) reason = '灵武已在归义军麾下';
+  else if (!anshanHolds) reason = '灵武当前已不由朱邪鞍山掌控';
+  else if (atWar) reason = '当前正与灵武交战，须先停战';
+  return {
+    id: 'chang_an_zhi_yuan',
+    title: '长鞍之缘 · 沙陀客军来附',
+    done,
+    doneDate: meta?.storyActions?.chang_an_zhi_yuan?.date || '',
+    canExecute: !done && !reason,
+    reason,
+    missingHexi,
+  };
+}
+
+function executeChangAnZhiYuan(tables, meta) {
+  const st = changAnZhiYuanState(tables, meta);
+  need(!st.done, '已触发过「长鞍之缘」');
+  need(st.canExecute, st.reason || '尚未满足长鞍之缘触发条件');
+  const date = String(tables.global?.[0]?.当前时间 || '0867-01-01').slice(0, 10);
+  const heroName = tables.protagonist?.[0]?.姓名 || '张长春';
+  const lingwu = tables.strongholds.find((s) => s.据点编号 === 's_lingwu');
+  need(lingwu, '据点表中缺少灵武记录');
+  lingwu.直属领主 = `朱邪鞍山〔封臣·${heroName}〕`;
+  lingwu.实行政体 = '港区制';
+  lingwu.地产改建 = '港区';
+
+  meta.vassals = meta.vassals || [];
+  if (!meta.vassals.some((v) => v.code === 's_lingwu')) {
+    meta.vassals.push({
+      code: 's_lingwu',
+      holder: '朱邪鞍山',
+      kind: 'character',
+      scale: 3,
+      localOfficer: '朔方牙将',
+      grantedAt: date,
+      levyRaised: false,
+      levyRegimentId: null,
+    });
+  }
+
+  if (!(tables.characters || []).some((c) => c.姓名 === '朱邪鞍山')) {
+    const lord = catalog.lords.s_lingwu || {};
+    put(tables, '重要角色表', 0, {
+      姓名: '朱邪鞍山',
+      角色类型: '重要角色',
+      性别: '女',
+      年龄: '',
+      一句话介绍: '李国昌之女、朔方节度使兼鸦儿军统帅，借唐廷移镇之机以客军入附归义军，成为张长春的强援封臣。',
+      外貌特征: lord.appearance || '束袖骑装，鞍边悬着水囊，袖中藏着折好的诗笺。',
+      穿着打扮: '朔方铁骑轻甲外罩墨色战袍，佩唐制横刀与虎符。',
+      所在地点: '灵武',
+      在场状态: '离场',
+      人际关系: `${heroName}:盟主与知交; 李国昌:父亲`,
+      当下想法: '河西与朔方既已联手，天下藩镇与吐蕃诸部皆可一战。',
+      过往经历: `${lord.bio || '沙陀名将李国昌之女，镇守灵武统领鸦儿军。'} ${date} 因「长鞍之缘」携灵武入附${heroName}麾下。【原型：wsg_Anshan】`,
+      已知秘密: '',
+      未知秘密: '',
+      交互选项: '',
+    });
+  }
+  const statIdx = (tables.stats || []).findIndex((r) => r.角色姓名 === '朱邪鞍山');
+  if (statIdx >= 0) {
+    put(tables, '角色数值表', statIdx + 1, {
+      好感度: Math.max(75, Number(tables.stats[statIdx].好感度) || 0),
+      信任度: Math.max(80, Number(tables.stats[statIdx].信任度) || 0),
+    });
+  } else {
+    put(tables, '角色数值表', 0, {
+      角色姓名: '朱邪鞍山',
+      好感度: 75,
+      信任度: 80,
+      了解程度: 65,
+      芥蒂程度: 0,
+      体力: 100,
+      金钱: 130,
+      压力: 10,
+    });
+  }
+  const anshanSkills = [
+    ['外交', 13],
+    ['军事', 15],
+    ['管理', 12],
+    ['谋略', 10],
+    ['学识', 14],
+    ['勇武', 8],
+    ['沙陀骑战', 16],
+    ['汉学策论', 14],
+  ];
+  for (const [sk, val] of anshanSkills) {
+    if (!(tables.skills || []).some((s) => s.角色姓名 === '朱邪鞍山' && s.技能 === sk)) {
+      put(tables, '才艺技能表', 0, { 角色姓名: '朱邪鞍山', 技能: sk, 数值: val });
+    }
+  }
+  if (!(tables.network || []).some((n) => n.名称 === '长鞍之缘 · 归义与朔方同盟')) {
+    put(tables, '关系网络表', 0, {
+      名称: '长鞍之缘 · 归义与朔方同盟',
+      立场: '亲近',
+      存在状态: '存续',
+      关联角色: `${heroName}; 朱邪鞍山`,
+      关系说明: `${date} 朱邪鞍山借神策军监军名额以朔方节度使之身携灵武入附${heroName}麾下，河西与河东沙陀精骑连成一气。`,
+    });
+  }
+
+  meta.storyActions = { ...(meta.storyActions || {}), chang_an_zhi_yuan: { date, vassalSite: 's_lingwu', vassalHolder: '朱邪鞍山' } };
+  const storyEvents = [
+    {
+      id: 'hm_bookmark.0021',
+      kind: 'story',
+      kicker: '西北有孤忠 · 长鞍之缘（一）',
+      title: '强援来袭',
+      paragraphs: [
+        '在长春驱策于归义的战场时，在云和山的彼端，事情正慢慢起着变化。新晋崛起、刚被赐姓的李国昌陷入到了北地诸镇的敌视之中，女儿鞍山便担起了重任，接受了大同军的幕职。',
+        '然而，借助唐廷移镇的机会，她轻松从神策军要到了监军名额，作为新任朔方节度使，正大光明地来到了归义军地界。她和长春很快就发展出了超越一般同僚的关系，现在，是时候携灵武全镇作为客军封臣，为长春攻取新地了。',
+      ],
+      confirmLabel: '这便是沙陀的天下强军吗？',
+      cg: { mod: '2224124758', path: 'gfx/interface/illustrations/event_story/super_warship_anshan.dds' },
+      badge: '朱邪鞍山 · 灵武归附',
+    },
+    {
+      id: 'hm_bookmark.0022',
+      kind: 'story',
+      kicker: '西北有孤忠 · 长鞍之缘（二）',
+      title: '指定战争目标',
+      paragraphs: [
+        '在李亚子还未出世的当下，提前享受归义与河东两个天下强藩的联手攻击真是蛮族们的骄傲。灵武既已归入藩属，您随时可在「领地与税账 → 封臣」征召朱邪鞍山麾下精锐，并指明下一处攻略目标。',
+      ],
+      confirmLabel: '目标已经决定了——',
+      cg: { mod: '2973143830', path: 'gfx/interface/illustrations/event_story/conquest_king_chinese.dds' },
+      badge: '河西朔方合流',
+    },
+  ];
+  return {
+    id: 'chang_an_zhi_yuan',
+    vassalSite: 's_lingwu',
+    vassalHolder: '朱邪鞍山',
+    date,
+    storyEvents,
+    message: '「长鞍之缘」已缔结：朱邪鞍山携朔方重镇灵武（港区制）入附麾下成为封臣！',
+  };
+}

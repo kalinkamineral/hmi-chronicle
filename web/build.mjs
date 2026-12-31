@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { travelAtlas } from '../standalone-frontend/travel-atlas.mjs';
+import { renderIndexHtml } from '../standalone-frontend/index-html.mjs';
 import { buildBrowserEngineSource } from './build-engine.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -38,6 +39,7 @@ for (const name of readdirSync(join(root, frontend, 'js')).sort()) {
   jsEntries.set(`js/${name}`, atSite(read(`${frontend}/js/${name}`)));
 }
 jsEntries.set('js/browser-engine.mjs', buildBrowserEngineSource());
+jsEntries.set('js/browser-save-index.mjs', read('web/browser-save-index.mjs'));
 jsEntries.set('js/browser-storage.mjs', read('web/browser-storage.mjs'));
 jsEntries.set('js/api.mjs', atSite(read('web/browser-api.mjs')));
 jsEntries.set('js/settings.mjs', read('web/browser-settings.mjs'));
@@ -52,11 +54,11 @@ const assetTag = hash.digest('hex').slice(0, 8);
 const stampHtml = text => text.replace(/((?:href|src)=["'])((?:\/hmi-chronicle|\.)\/(?:css|js)\/[^"'?#]+\.(?:css|mjs))(["'])/g, `$1$2?v=${assetTag}$3`);
 const stampJs = text => text
   .replace(/(\b(?:from|import)\s*)(["'])(\.\/[^"'?#]+\.mjs)\2/g, `$1$2$3?v=${assetTag}$2`)
+  .replace(/(\bimport\s*\(\s*)(["'])(\.\/[^"'?#]+\.mjs)\2/g, `$1$2$3?v=${assetTag}$2`)
   .replace(/(new\s+URL\(\s*)(["'])(\.\/[^"'?#]+\.mjs)\2/g, `$1$2$3?v=${assetTag}$2`)
   .replace(/(["'])(\/hmi-chronicle\/css\/[^"'?#]+\.css)\1/g, `$1$2?v=${assetTag}$1`);
 
-const index = read(`${frontend}/index.html`)
-  .replace(/^.*id="(?:menu-music|btn-menu-music)".*\r?\n/gm, '')
+const index = renderIndexHtml({ menuMusic: false })
   .replace('<body>', '<body data-save-backup="./backup.html">')
   .replace('</head>', '  <link rel="stylesheet" href="./css/save-book.css">\n</head>')
   .replace('管理存档与样例预览', '管理存档和备份')

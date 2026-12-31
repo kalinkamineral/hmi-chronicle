@@ -6,6 +6,86 @@ const journey = require('./journey.cjs');
 const front = require('./fronts.cjs');
 const battle = require('./battle.cjs');
 const vassals = require('./vassals.cjs');
+const decisions = require('./decisions.cjs');
+const laws = require('./laws.cjs');
+const deepsea = require('./deepsea.cjs');
+const neoforce = require('./neoforce.cjs');
+const buildings = require('./buildings.cjs');
+
+const SIEGE_STAGES = [
+  { min: 0, label: '外郭合围', note: '截断官道粮运，修筑木栅壕垒形成合围。' },
+  { min: 25, label: '沟壕掘进', note: '推进土方战壕与炮台阵地，压制城头守军。' },
+  { min: 55, label: '破壁缺口', note: '城垣多处崩裂，守军补给渐竭，强攻阻力大幅下降。' },
+  { min: 85, label: '内城困兽', note: '城内粮尽援绝、军心浮动，克城只在旦夕之间。' },
+];
+
+const SIEGE_TACTICS = {
+  blockade: {
+    label: '筑垒断粮',
+    desc: '严密封锁外围粮道，大幅削减守军存粮与士气，稳步消耗。',
+    progressMult: 0.72,
+    supplyDrop: 48,
+    moraleDrop: 18,
+    wallDrop: 8,
+    breachGain: 0,
+    extraCost: 0,
+  },
+  bombard: {
+    label: '炮火轰城',
+    desc: '集中火炮与攻城器械猛烈轰击，大损城垣耐久并制造破壁缺口。',
+    progressMult: 0.95,
+    supplyDrop: 24,
+    moraleDrop: 14,
+    wallDrop: 28,
+    breachGain: 1,
+    extraCost: 20,
+  },
+  sap: {
+    label: '掘道爆破',
+    desc: '令工兵掘进地道埋药震塌城墙，高概率扩大缺口并动摇守军。',
+    progressMult: 0.88,
+    supplyDrop: 20,
+    moraleDrop: 16,
+    wallDrop: 32,
+    breachGain: 1,
+    extraCost: 15,
+  },
+  parley: {
+    label: '劝降瓦解',
+    desc: '借外交与围城压力遣使劝降，大幅瓦解守军斗志；存粮告竭时可加速开城。',
+    progressMult: 0.65,
+    supplyDrop: 22,
+    moraleDrop: 26,
+    wallDrop: 4,
+    breachGain: 0,
+    extraCost: 10,
+  },
+};
+
+function siegeStageFor(progress) {
+  let st = SIEGE_STAGES[0];
+  for (const s of SIEGE_STAGES) if (progress >= s.min) st = s;
+  return st;
+}
+
+function ensureSiegeState(c, site) {
+  if (!c.siegeState) {
+    const fort = site.据点类型 === '堡垒' || site.据点类型 === '关隘';
+    const baseSupply = fort ? 150 : site.据点类型 === '城市' ? 120 : 90;
+    c.siegeState = {
+      stage: '外郭合围',
+      wallIntegrity: 100,
+      defenderMorale: 100,
+      supplyDays: baseSupply,
+      maxSupplyDays: baseSupply,
+      breachLevel: 0,
+      monthsSpent: 0,
+      lastTactic: '',
+      log: [],
+    };
+  }
+  return c.siegeState;
+}
 
 // A campaign is led in person. Regiment ids, not mutable positions in the roster, persist between months.
 function local(tables, meta, snapshot, musterAll = false) {
@@ -16,12 +96,14 @@ function local(tables, meta, snapshot, musterAll = false) {
   const squads = units.reduce((n,r) => n + r.队数, 0);
   const engines = units.reduce((n,r) => n + ((vassals.isVassalRegiment(r) ? vassals.vassalRegimentBaseDef(r)?.siege : strategy.findRegimentDef(r.兵团名)?.siege) || 0) * r.队数, 0);
   const army = strategy.computeSixStatEffects(strategy.getHeroSixStats(snapshot)).armyMult;
+  const siegeMult = (laws.lawModifiers(meta).siegeMult || 1) * (neoforce.neoforceModifiers(meta, tables).siegeMult || 1);
   const fort = site.据点类型 === '堡垒';
   const target = front.fronts.get(meta.siteCode);
   const war = front.activeWarOf(tables,meta,meta.siteCode);
   const minimum = fort ? 2 : site.据点类型 === '城市' ? 2 + Math.floor(site.繁荣度 / 5) : 1;
-  const wall = (fort ? 1.6 : 1) * (war ? 1 + .1*front.count(war.guard) : 1);
-  const rate = Math.max(1, Math.floor((24 + 8*squads + 100*engines) * army / (1 + site.繁荣度/8) / wall));
+  const bldgResist = buildings.siteSiegeResistMult(tables, meta, meta.siteCode);
+  const wall = (fort ? 1.6 : 1) * (war ? 1 + .1*front.count(war.guard) : 1) * bldgResist;
+  const rate = Math.max(1, Math.floor((24 + 8*squads + 100*engines) * army * siegeMult / (1 + site.繁荣度/8) / wall));
   const issue = meta.role === 'admiral' ? '协理提督不能以个人名义夺地' :
     !front.isConquerable(meta.siteCode, site) ? '此处仅可驻足，不能征服' :
     tables.domains.some(d => d.据点编号 === meta.siteCode) || site.直属领主 === playerOwner(tables, meta) ? '此地已由你直辖' :
@@ -33,16 +115,22 @@ function local(tables, meta, snapshot, musterAll = false) {
   const tier = minimum === 1 ? 'low' : minimum === 2 ? 'mid' : 'high';
   return {site, units, squads, rate, tier, issue, minimum};
 }
-// 未破的土石墙分担伤害；继续围城使强攻更容易。
-const wallDefense = progress => (150-progress)/50;
+// 未破的土石墙分担伤害；继续围城与炮击破壁使强攻更容易。
+const wallDefense = (progress, breachLevel = 0) => {
+  const base = (150 - progress) / 50;
+  if (!breachLevel) return base;
+  return Number(Math.max(1, base - breachLevel * 0.25).toFixed(2));
+};
 function plan(tables, meta, snapshot) {
   const {site,units,squads,rate,tier,issue} = local(tables,meta,snapshot);
-  const costs = Object.fromEntries(['wait','muster','march','field','siege','assault','disband','proclaim','declare'].map(order =>
-    [order, orderCosts(tables,meta.campaign,units,order)]));
+  const costs = Object.fromEntries(['wait','muster','march','field','siege','siege_tactic','assault','disband','proclaim','declare'].map(order =>
+    [order, orderCosts(tables,meta.campaign,units,order,meta)]));
   const allReadySquads = meta.campaign ? squads : local(tables,meta,snapshot,true).squads;
   return { allReadySquads, autoReturn:!!meta.campaign?.autoReturn, originSiteName:meta.campaign?.originSiteName,
-    here:quoteTarget(tables,meta,snapshot,meta.siteCode), costs, fronts:front.briefing(tables,meta), month:journey.nextMonth(tables.global[0].当前时间, meta.monthAnchor), portGain:journey.PORT_GAIN,
-    wall:site.据点类型 === '堡垒' && meta.campaign?.phase === 'siege' ? wallDefense(meta.campaign.progress) : 1,
+    here:quoteTarget(tables,meta,snapshot,meta.siteCode), costs, fronts:front.briefing(tables,meta), month:journey.nextMonth(tables.global[0].当前时间, meta.monthAnchor), portGain:Math.max(1, journey.PORT_GAIN + (laws.lawModifiers(meta).portControlDelta || 0)),
+    wall:site.据点类型 === '堡垒' && meta.campaign?.phase === 'siege' ? wallDefense(meta.campaign.progress, meta.campaign.siegeState?.breachLevel || 0) : 1,
+    siegeState: meta.campaign?.phase === 'siege' ? meta.campaign.siegeState || null : null,
+    siegeTactics: Object.entries(SIEGE_TACTICS).map(([id, t]) => ({ id, label: t.label, desc: t.desc, extraCost: t.extraCost })),
     name:site.据点名称, defender:site.直属领主, squads, units:units.map(r => r.兵团名), rate, tier, issue };
 }
 function armyAt(tables,meta,units,autoReturn) {
@@ -62,9 +150,9 @@ function quoteTarget(tables,meta,snapshot,siteCode,path) {
     const {units} = local(tables,meta,snapshot,all);
     const campaign = meta.campaign || armyAt(tables,meta,units,true);
     const {squads,rate,issue,minimum} = local(tables,{...meta,campaign,siteCode},snapshot);
-    const march = orderCosts(tables,campaign,units,'march').expenses;
-    const siege = orderCosts(tables,campaign,units,'siege').expenses;
-    const field = orderCosts(tables,campaign,units,'field').expenses;
+    const march = orderCosts(tables,campaign,units,'march',meta).expenses;
+    const siege = orderCosts(tables,campaign,units,'siege',meta).expenses;
+    const field = orderCosts(tables,campaign,units,'field',meta).expenses;
     return {squads,rate,issue,minimum,march,siege,field};
   };
   const target = {defender:intel.owner, front:intel, ...estimate(false), marchMonths:0};
@@ -131,6 +219,8 @@ function capture(tables, meta, receipt) {
   }
   standDown(tables,meta,receipt,!first && meta.campaign.autoReturn);
   tables.global[0].全局状态 = s.据点名称+' · 城池易主';
+  const conquestEvent = decisions.triggerConquestEvent(tables, meta, s.据点编号, receipt.date);
+  if (conquestEvent) receipt.conquestEvent = conquestEvent;
 }
 function engage(tables,meta,read,tier,source,receipt) {
   const snapshot = read(), war = front.activeWarOf(tables,meta,meta.siteCode);
@@ -142,7 +232,7 @@ function engage(tables,meta,read,tier,source,receipt) {
   const enemyName = site.据点名称 + (field ? '野战军' : '守军');
   battle.begin(snapshot,meta,{terrain,tier,enemyName},field ? war.field : war?.guard);
   meta.battle.source = source;
-  if (!field && site.据点类型 === '堡垒') meta.battle.wall = wallDefense(meta.campaign.progress);
+  if (!field && site.据点类型 === '堡垒') meta.battle.wall = wallDefense(meta.campaign.progress, meta.campaign.siegeState?.breachLevel || 0);
   if (field) meta.campaign.defender = site.直属领主;
   tables.global[0].全局状态 = `${terrain} · ${enemyName}接战`;
   receipt.message += `；${field ? terrain+'遭遇' : '强攻'}${enemyName} ${front.count(meta.battle.enemyUnits)} 队，请指挥战斗`;
@@ -152,6 +242,9 @@ function finishBattle(tables, meta, a) {
   const war = front.activeWarOf(tables,meta,meta.siteCode);
   const result = battle.round(tables,meta,a);
   if (result.status === 'fighting') return result;
+  if (source === 'defense_sally') {
+    return deepsea.settleDefenseBattle(tables, meta, result);
+  }
   if (war && (source === 'intercept' || source === 'assault')) {
     front.settle(war,result.finalBattle);
     const losses = result.finalBattle.enemyUnits.reduce((n,u) => n + u.origSquads-u.squads,0);
@@ -195,13 +288,24 @@ function monthOrder(tables, meta, a, {read}) {
       path = c.phase === 'march' ? c : journey.route(meta.siteCode, a.siteCode, Object.keys(meta.wars || {}));
     } else if (order === 'field') {
       need(c.phase === 'ready' && front.activeWarOf(tables,meta,meta.siteCode)?.field.length, '当地没有交战中的野战军');
-    } else if (order === 'siege' || order === 'assault') {
+    } else if (order === 'siege' || order === 'siege_tactic' || order === 'assault') {
       need(!a.siteCode || a.siteCode === meta.siteCode, '只能攻打当前据点');
       need(!issue, issue);
       if (order === 'assault') need(c.phase === 'siege', '须先围城至少一月');
+      if (order === 'siege_tactic') need(Object.hasOwn(SIEGE_TACTICS, a.tactic), '未知围城战术');
     } else need(order === 'disband', '未知军令');
   }
-  const receipt = journey.advance(tables,meta,month.days,read,orderCosts(tables,c,units,order));
+  let tacticCost = 0;
+  if (order === 'siege_tactic') {
+    tacticCost = SIEGE_TACTICS[a.tactic].extraCost || 0;
+    if (tacticCost > 0) {
+      const heroName = tables.protagonist?.[0]?.姓名 || '';
+      const st = (tables.stats || []).find((r) => r.角色姓名 === heroName);
+      need(st && Number(st.金钱) >= tacticCost, `执行「${SIEGE_TACTICS[a.tactic].label}」另需工程耗资 ${tacticCost} 金`);
+      st.金钱 = Number(st.金钱) - tacticCost;
+    }
+  }
+  const receipt = journey.advance(tables,meta,month.days,read,orderCosts(tables,c,units,order,meta));
   const summary = receipt.message;
   meta.monthAnchor = month.anchor;
   receipt.order = order;
@@ -237,9 +341,44 @@ function monthOrder(tables, meta, a, {read}) {
     c.phase = 'siege';
     c.defender = site.直属领主;
     c.progress = Math.min(100,(c.progress || 0) + rate);
+    const ss = ensureSiegeState(c, site);
+    ss.monthsSpent += 1;
+    ss.wallIntegrity = Math.max(0, ss.wallIntegrity - Math.max(8, Math.round(rate * 0.55)));
+    ss.defenderMorale = Math.max(0, ss.defenderMorale - Math.max(8, Math.round(rate * 0.45)));
+    ss.supplyDays = Math.max(0, ss.supplyDays - 30);
+    ss.stage = siegeStageFor(c.progress).label;
+    ss.lastTactic = '常规围困';
+    ss.log = [...ss.log, `${receipt.date.slice(0,10)}（第 ${ss.monthsSpent} 月 · 常规围困）：进度 ${c.progress}%，城防 ${ss.wallIntegrity}%，士气 ${ss.defenderMorale}%，存粮 ${ss.supplyDays} 日。`].slice(-8);
     tables.global[0].全局状态 = `围攻${here} ${c.progress}%`;
     receipt.progress = c.progress;
-    receipt.message += `；围攻${here} ${c.progress}%`;
+    receipt.siegeState = ss;
+    receipt.message += `；围攻${here} ${c.progress}%（${ss.stage}）`;
+    if (c.progress === 100) capture(tables,meta,receipt);
+  } else if (order === 'siege_tactic') {
+    const spec = SIEGE_TACTICS[a.tactic];
+    c.phase = 'siege';
+    c.defender = site.直属领主;
+    const ss = ensureSiegeState(c, site);
+    ss.monthsSpent += 1;
+    const hasSiegeEngines = units.some((r) => (strategy.findRegimentDef(r.兵团名)?.siege || 0) > 0);
+    const breachBoost = (a.tactic === 'bombard' || a.tactic === 'sap') && hasSiegeEngines ? 1.25 : 1;
+    const moraleBonus = a.tactic === 'parley' && ss.supplyDays <= 40 ? 12 : 0;
+    const gain = Math.max(4, Math.round(rate * spec.progressMult * breachBoost) + moraleBonus);
+    c.progress = Math.min(100, (c.progress || 0) + gain);
+    ss.wallIntegrity = Math.max(0, ss.wallIntegrity - Math.round(spec.wallDrop * breachBoost));
+    ss.defenderMorale = Math.max(0, ss.defenderMorale - spec.moraleDrop);
+    ss.supplyDays = Math.max(0, ss.supplyDays - spec.supplyDrop);
+    if (spec.breachGain && ss.breachLevel < 3) ss.breachLevel += spec.breachGain;
+    if (ss.supplyDays === 0 && ss.defenderMorale <= 15) c.progress = Math.min(100, c.progress + 18);
+    ss.stage = siegeStageFor(c.progress).label;
+    ss.lastTactic = spec.label;
+    ss.log = [...ss.log, `${receipt.date.slice(0,10)}（第 ${ss.monthsSpent} 月 · ${spec.label}）：进度 ${c.progress}%（+${gain}%），城防 ${ss.wallIntegrity}%，士气 ${ss.defenderMorale}%，存粮 ${ss.supplyDays} 日${ss.breachLevel ? `，破壁 ${ss.breachLevel} 阶` : ''}。`].slice(-8);
+    tables.global[0].全局状态 = `围攻${here} ${c.progress}% · ${spec.label}`;
+    receipt.progress = c.progress;
+    receipt.tactic = a.tactic;
+    receipt.tacticCost = tacticCost;
+    receipt.siegeState = ss;
+    receipt.message += `；以「${spec.label}」围攻${here}${tacticCost ? `（工程费 -${tacticCost} 金）` : ''}，进度 ${c.progress}%（${ss.stage} · 城防 ${ss.wallIntegrity}% · 守军士气 ${ss.defenderMorale}% · 存粮 ${ss.supplyDays} 日）`;
     if (c.progress === 100) capture(tables,meta,receipt);
   } else if (order === 'assault') {
     engage(tables,meta,read,tier,'assault',receipt);
@@ -300,6 +439,8 @@ function automate(tables,meta,a,work) {
   const receipt = {...last,order:a.order,target:code,steps};
   for (const key of ['days','income','expenses','net']) receipt[key] = steps.reduce((n,r)=>n+r[key],0);
   for (const key of ['settlements','control','aid']) receipt[key] = steps.flatMap(r=>r[key]);
+  const conquestEvent = steps.map(r => r.conquestEvent).find(Boolean);
+  if (conquestEvent) receipt.conquestEvent = conquestEvent;
   if (!receipt.returned && steps.some(r=>r.site)) receipt.site = code;
   messages.push(`${steps.length} 个月 · 军费 ${receipt.expenses} 金 · 净额 ${receipt.net} 金`,...receipt.aid,last.outcome);
   receipt.message = messages.join('；');

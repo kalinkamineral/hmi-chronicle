@@ -1,5 +1,5 @@
-import { runPlugin } from './plugin-runtime.mjs?v=f9ec0a55';
-import { card } from './message-display.mjs?v=f9ec0a55';
+import { runPlugin } from './plugin-runtime.mjs?v=48ba2c5d';
+import { card } from './message-display.mjs?v=48ba2c5d';
 
 // The built-in reading companion uses the same event and rendering bridge as an imported script.
 function readingCompanion() {
@@ -67,7 +67,7 @@ export function createPluginDock(stream, manage) {
     active=null;
   }
   window.addEventListener('keydown',e=>{
-    if(e.key==='Escape' && active && !document.querySelector('dialog[open],.prompt-panel,#modal-backdrop:not(.hidden)')){
+    if(e.key==='Escape' && active && active.panel.getClientRects().length && !document.querySelector('dialog[open],.hud-more[open],.prompt-panel,#modal-backdrop:not(.hidden)')){
       e.stopImmediatePropagation();const orb=active.orb;close();orb.focus();
     }
   },true);

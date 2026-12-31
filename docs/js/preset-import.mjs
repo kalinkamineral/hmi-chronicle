@@ -1,5 +1,5 @@
-import { displayRules } from './display-rules.mjs?v=f9ec0a55';
-import { readPlugins } from './plugin-runtime.mjs?v=f9ec0a55';
+import { displayRules } from './display-rules.mjs?v=48ba2c5d';
+import { readPlugins } from './plugin-runtime.mjs?v=48ba2c5d';
 // Importing is inert; scripts must be explicitly enabled in the local reader.
 function check(ok, msg) {
   if (!ok) throw Error(msg);

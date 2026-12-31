@@ -133,9 +133,12 @@ export function bindMessages(root,bodies,{user,location},display) {
     }
   },{root,rootMargin:'160px'});
   for(const [id,host] of [...root.querySelectorAll('[data-prose]')].entries()) {
-    host.dataset.prose=id;
-    host.innerHTML=renderSafeParagraphs(bodies[id]);
-    if(display.enabled && (rules.length || isRich.test(bodies[id])))observer.observe(host);
+    const rawIdx = host.dataset.prose;
+    const bodyId = rawIdx !== '' && rawIdx !== undefined && Number.isInteger(Number(rawIdx)) ? Number(rawIdx) : id;
+    if (bodyId < 0 || bodyId >= bodies.length) continue;
+    host.dataset.prose = bodyId;
+    host.innerHTML = renderSafeParagraphs(bodies[bodyId]);
+    if (display.enabled && (rules.length || isRich.test(bodies[bodyId]))) observer.observe(host);
   }
   return ()=>{observer.disconnect();cancel.forEach(stop=>stop());};
 }

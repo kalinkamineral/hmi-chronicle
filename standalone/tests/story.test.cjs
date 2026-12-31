@@ -184,12 +184,19 @@ test('三池指名使用原型编号，按池扣款、建档和去重，重发�
   for(const pool of ['ship','griffin','arknights']) {
     const {game,id,read}=fixture(t);
     const before=read(), pick=candidates(before,pool)[0];
-    const cmd={key:'pick-'+pool,type:'draw',pool,id:pick.id,base:0};
+    let base=0;
+    if (pool==='arknights') {
+      await assert.rejects(game.action(id,{key:'locked-ark',type:'draw',pool,id:pick.id,base:0}),/明日方舟起源/);
+      await game.action(id,{key:'origin-ark',type:'decision',id:'ark_origin',base:0});
+      await game.action(id,{key:'office-ark',type:'rhodes',roomId:'office',base:1});
+      base=2;
+    }
+    const cmd={key:'pick-'+pool,type:'draw',pool,id:pick.id,base};
     const receipt=await game.action(id,cmd);
     assert.equal(receipt.result.picked.id,pick.id);
     assert.equal(receipt.result.cost,pool==='ship'?options(before).effects.holyBuildCost:100);
     assert.deepEqual(await game.action(id,cmd),receipt);
-    assert.equal(read().revision,1);
+    assert.equal(read().revision,base+1);
     assert(!candidates(read(),pool).some(c=>c.id===pick.id));
     assert(read().tables.characters.some(c=>c.姓名===pick.name));
   }

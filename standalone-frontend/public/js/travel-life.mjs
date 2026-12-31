@@ -13,6 +13,7 @@ const SPRITES = {
   postDesert: '/assets/travel/post_desert.png',
   shipEast: 'assets/sprites/ship_east.png',
   shipWest: 'assets/sprites/ship_west.png',
+  trainMoe: '/assets/travel/train_moe.png',
 };
 
 function clamp(v, lo, hi) {
@@ -61,7 +62,7 @@ function selectDistributedRoutes(candidates, maxCount, minSpacing) {
   return picked;
 }
 
-export function installTravelLife(win, { roadCtrl, preview = false, surface = 'preview', currentSite, blocked = [] } = {}) {
+export function installTravelLife(win, { roadCtrl, preview = false, surface = 'preview', currentSite, blocked = [], railways = null } = {}) {
   if (!roadCtrl) return null;
   const doc = win.document;
   const root = doc.getElementById('root');
@@ -163,7 +164,13 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
     }
   }
 
-  landCands.sort((u, v) => (u.type === 'main' ? 0 : 1) - (v.type === 'main' ? 0 : 1) || v.len - u.len);
+  // Give the short oasis stage a caravan before spacing out longer trunk roads.
+  function priority(c) {
+    const [a, b] = roads[c.i];
+    if (a === 's_jinchang' && b === 's_jiuquan') return 0;
+    return c.type === 'main' ? 1 : 2;
+  }
+  landCands.sort((u, v) => priority(u) - priority(v) || v.len - u.len);
   seaCands.sort((u, v) => v.len - u.len);
 
   const pickedLand = selectDistributedRoutes(landCands, 28, 86);
@@ -171,7 +178,7 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
 
   const movers = [];
   const addMover = (cand, kind, idx) => {
-    const sampled = samplePathPoints(doc, cand.d, Math.round(clamp(cand.len / 4, 14, 48)));
+    const sampled = samplePathPoints(doc, cand.d, Math.max(20, Math.ceil(cand.len / 1.4)));
     if (!sampled) return;
     let src;
     if (kind === 'ship') {
@@ -187,6 +194,7 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
     }
     const el = doc.createElement('div');
     el.className = `travel-mover is-${kind} is-${cand.type}`;
+    el.dataset.road = cand.i;
     el.hidden = true;
     const img = doc.createElement('img');
     img.src = src;
@@ -216,6 +224,91 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
 
   pickedLand.forEach((c, idx) => addMover(c, 'caravan', idx));
   pickedSea.forEach((c, idx) => addMover(c, 'ship', idx + 31));
+
+  let railState = null;
+  let lastRailSig = '';
+  function addTrainMover(cand, idx) {
+    const sampled = samplePathPoints(doc, cand.d, Math.max(18, Math.ceil(cand.len / 1.4)));
+    if (!sampled) return;
+    const el = doc.createElement('div');
+    el.className = `travel-mover is-train is-${cand.type}`;
+    el.dataset.road = cand.i;
+    el.hidden = true;
+    const img = doc.createElement('img');
+    img.src = SPRITES.trainMoe;
+    img.alt = '';
+    img.draggable = false;
+    el.append(img);
+    trafficLayer.append(el);
+    const speedPx = 7.4 + (idx % 3) * 0.65;
+    const travelSec = Math.max(5.5, sampled.total / speedPx);
+    const pauseSec = 0.85;
+    const cycleSec = (travelSec + pauseSec) * 2;
+    movers.push({
+      el,
+      img,
+      kind: 'train',
+      tier: cand.type,
+      pts: sampled.pts,
+      travelSec,
+      pauseSec,
+      cycleSec,
+      phase: ((idx * 0.293) % 1) * cycleSec,
+      bobPhase: 0,
+      flipped: false,
+    });
+  }
+  function setRailways(rw) {
+    railState = rw || null;
+    const keys = railState?.unlocked && Array.isArray(railState.edgeKeys) ? railState.edgeKeys : [];
+    const sig = keys.join(',');
+    if (sig !== lastRailSig) {
+      lastRailSig = sig;
+      for (let i = movers.length - 1; i >= 0; i--) {
+        if (movers[i].kind === 'train') {
+          movers[i].el.remove();
+          movers.splice(i, 1);
+        }
+      }
+      if (keys.length && (roadCtrl.resolveRailEdges || roadCtrl.edgeIndexByKey)) {
+        const cands = [];
+        const railIndices = roadCtrl.resolveRailEdges
+          ? roadCtrl.resolveRailEdges(keys)
+          : keys.map((k) => roadCtrl.edgeIndexByKey.get(k)).filter((idx) => idx !== undefined);
+        for (const idx of railIndices) {
+          if (idx === undefined || !roads[idx]) continue;
+          const [a, b, type, d] = roads[idx];
+          if (type === 'sea' || (d.match(/M/g) || []).length > 1) continue;
+          const ca = cityById.get(a);
+          const cb = cityById.get(b);
+          if (!ca || !cb) continue;
+          const len = details?.lengths?.[idx] || Math.hypot(ca.xy[0] - cb.xy[0], ca.xy[1] - cb.xy[1]);
+          cands.push({
+            i: idx,
+            type,
+            d,
+            len,
+            mx: (ca.xy[0] + cb.xy[0]) / 2,
+            my: (ca.xy[1] + cb.xy[1]) / 2,
+          });
+        }
+        let picked = cands.length <= 12 ? cands : selectDistributedRoutes(cands, 12, 42);
+        if (picked.length < Math.min(12, cands.length)) {
+          const used = new Set(picked.map((p) => p.i));
+          for (const c of cands) {
+            if (picked.length >= 12) break;
+            if (!used.has(c.i)) {
+              picked.push(c);
+              used.add(c.i);
+            }
+          }
+        }
+        picked.forEach((c, idx) => addTrainMover(c, idx));
+      }
+    }
+    refreshMarchRoute(win.__atlas.selected);
+    ensureLoop();
+  }
 
   // Update legend with concise caravan entry
   const lgShip = doc.querySelector('#legendBox .lg-ship')?.parentElement;
@@ -258,7 +351,7 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
           const edgeIdx = route.edges[i];
           const [a, , , d] = roads[edgeIdx];
           if ((d.match(/M/g) || []).length > 1) continue;
-          const s = samplePathPoints(doc, d, 18);
+          const s = samplePathPoints(doc, d, Math.max(18, Math.ceil(details.lengths[edgeIdx] / 1.4)));
           if (!s) continue;
           const pts = a === route.stops[i] ? s.pts : s.pts.slice().reverse();
           merged.push(...(merged.length ? pts.slice(1) : pts));
@@ -298,11 +391,32 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
       if (marchSummary) marchSummary.hidden = true;
       return;
     }
-    roadCtrl.setMarchPath(route.edges);
+    roadCtrl.setMarchPath(route.edges, route.stops);
     if (!marchSummary) return;
     const fromName = cityById.get(currentSiteId)?.city || currentSiteId;
     const viaNames = route.stops.slice(1, -1).map((id) => cityById.get(id)?.city || id);
     const chips = [];
+    if (railState?.unlocked && railState.edgeKeys?.length && route.edgeKeys?.length) {
+      const railSet = new Set(railState.edgeKeys);
+      const railEdgeIdxSet = roadCtrl.resolveRailEdges
+        ? new Set(roadCtrl.resolveRailEdges(railState.edgeKeys))
+        : null;
+      let railHits = 0;
+      let railDur = 0;
+      for (let i = 0; i < route.edgeKeys.length; i++) {
+        const d = route.edgeDays?.[i] ?? 0;
+        if (railSet.has(route.edgeKeys[i]) || (railEdgeIdxSet && railEdgeIdxSet.has(route.edges[i]))) {
+          railHits += 1;
+          railDur += d / 2.2;
+        } else {
+          railDur += d;
+        }
+      }
+      if (railHits > 0) {
+        const railTotalDays = Math.max(1, Math.ceil(railDur));
+        chips.push(`萌铁 ${railHits}/${route.edgeKeys.length} 段 · 约 ${railTotalDays} 日`);
+      }
+    }
     if (route.wildDays) chips.push('无驿路段耗时 ×2');
     if (route.hasSea) chips.push('含渡海');
     if (route.hasMountain) chips.push('越山道');
@@ -322,12 +436,15 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
 
   roadCtrl.onSelect(refreshMarchRoute);
 
-  // 父页面切换屏幕时，iframe 自己的 document.hidden 不一定改变。
-  const screen = win.frameElement?.closest('.screen');
+  // 由宿主同步暂停状态，避免旧 iframe 的观察器挂在宿主的 screen 节点上。
   let vpW = vp.clientWidth;
   let vpH = vp.clientHeight;
   function isActiveTerrain() {
-    return !root.classList.contains('duchies') && !doc.hidden && !screen?.classList.contains('hidden');
+    return (
+      !root.classList.contains('duchies') &&
+      !doc.hidden &&
+      !doc.documentElement.hasAttribute('data-hmi-paused')
+    );
   }
 
   function syncStatic() {
@@ -356,8 +473,8 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
     if (!isActiveTerrain() || !partyPos || vp.dataset.showCities === '0') {
       partyEl.toggleAttribute('hidden', true);
     } else {
-      const ox = partyAnim ? 0 : level === 'local' ? 27 : level === 'region' ? 20 : 12;
-      const oy = partyAnim ? 0 : level === 'local' ? -5 : level === 'region' ? -4 : -2;
+      const ox = partyAnim ? 0 : s >= 8 ? 48 : level === 'local' ? 34 : level === 'region' ? 20 : 12;
+      const oy = partyAnim ? 0 : level === 'local' ? -14 : level === 'region' ? -4 : -2;
       const u = x + partyPos[0] * s + ox;
       const v = y + partyPos[1] * s + oy;
       const inside = u > -36 && v > -36 && u < vpW + 36 && v < vpH + 36;
@@ -375,6 +492,8 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
     const level = vp.dataset.level || 'world';
     const roadsOn = chkRoads ? chkRoads.checked : true;
     const trafficOn = isActiveTerrain() && showTraffic && roadsOn && level !== 'world';
+    const chkRail = doc.getElementById('chkRail');
+    const railOn = !chkRail || chkRail.checked;
     const elapsed = (now - startTs) / 1000;
 
     if (partyAnim) {
@@ -393,7 +512,11 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
 
     for (let i = 0; i < movers.length; i++) {
       const m = movers[i];
-      if (!trafficOn || (level === 'region' && m.kind === 'caravan' && m.tier !== 'main')) {
+      if (
+        !trafficOn ||
+        (m.kind === 'train' && !railOn) ||
+        (level === 'region' && m.kind === 'caravan' && m.tier !== 'main')
+      ) {
         m.el.toggleAttribute('hidden', true);
         continue;
       }
@@ -425,7 +548,10 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
       }
       // Fade gently at city gates so caravans enter/leave smoothly
       const edgeFade = Math.min(u / 0.08, (1 - u) / 0.08, 1);
-      const bob = reducedMotion ? 0 : Math.sin(elapsed * (m.kind === 'ship' ? 2.4 : 4.8) + m.bobPhase) * (m.kind === 'ship' ? 1.1 : 0.75);
+      const bob =
+        reducedMotion || m.kind === 'train'
+          ? 0
+          : Math.sin(elapsed * (m.kind === 'ship' ? 2.4 : 4.8) + m.bobPhase) * (m.kind === 'ship' ? 1.1 : 0.75);
       const opacity = edgeFade.toFixed(2);
       const transform = `translate3d(${sx.toFixed(1)}px,${(sy + bob).toFixed(1)}px,0)`;
       if (m.opacity !== opacity) m.el.style.opacity = m.opacity = opacity;
@@ -456,6 +582,13 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
 
   function ensureLoop() {
     lastTrafficFrame = -Infinity;
+    if (doc.documentElement.hasAttribute('data-hmi-paused')) {
+      if (rafId) {
+        win.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      return;
+    }
     syncStatic();
     if (!vp.isConnected) return;
     if (!rafId) {
@@ -474,7 +607,7 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
   camObserver.observe(relief, { attributes: true, attributeFilter: ['style'] });
   camObserver.observe(vp, { attributes: true, attributeFilter: ['data-level', 'data-show-cities'] });
   camObserver.observe(root, { attributes: true, attributeFilter: ['class'] });
-  if (screen) camObserver.observe(screen, { attributes: true, attributeFilter: ['class'] });
+  camObserver.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-hmi-paused'] });
   new win.ResizeObserver(() => {
     vpW = vp.clientWidth;
     vpH = vp.clientHeight;
@@ -486,14 +619,25 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
     pinObserver.observe(pinLayer, { attributes: true, subtree: true, attributeFilter: ['class'] });
     win.addEventListener('message', (e) => {
       if (e.source !== win.parent || e.data?.type !== 'hmi:atlas') return;
+      if (surface === 'main' && 'railways' in e.data) {
+        roadCtrl.setRailways?.(e.data.railways);
+        setRailways(e.data.railways);
+      }
       if (typeof e.data.currentSite === 'string') {
         blocked = e.data.blocked || [];
+        if (surface === 'main') roadCtrl.setTrade(e.data.trade);
         hostSite = e.data.currentSite;
         setPartySite(hostSite, Boolean(currentSiteId));
         refreshMarchRoute(win.__atlas.selected);
       }
     });
   }
+  doc.getElementById('layerMenu')?.addEventListener('change', (e) => {
+    if (e.target?.id === 'chkRail') {
+      ensureLoop();
+      renderMovers(win.performance.now());
+    }
+  });
 
   if (chkTraffic) {
     chkTraffic.addEventListener('change', () => {
@@ -519,15 +663,18 @@ export function installTravelLife(win, { roadCtrl, preview = false, surface = 'p
   } else {
     detectDomCurrentSite();
   }
+  if (railways) setRailways(railways);
   ensureLoop();
 
   return {
     setCurrentSite: setPartySite,
+    setRailways,
     computeRoute,
     getCounts: () => ({
       posts: postItems.length,
       caravans: movers.filter((m) => m.kind === 'caravan').length,
       ships: movers.filter((m) => m.kind === 'ship').length,
+      trains: movers.filter((m) => m.kind === 'train').length,
     }),
   };
 }

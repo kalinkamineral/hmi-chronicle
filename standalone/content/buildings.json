@@ -1,0 +1,773 @@
+{
+  "generic": [
+    {
+      "id": "walls",
+      "name": "城墙塔楼",
+      "portAlias": "港区幕墙",
+      "category": "城防",
+      "iconKey": "fortify",
+      "maxLevel": 4,
+      "costs": [60, 110, 180, 260],
+      "desc": "坚固的石墙围着整座城镇，为居民提供了抵御劫掠者的绝佳保护。镇上的人会抱怨城门收的过路费，但这笔钱总比被人抢了要划算。",
+      "effects": { "defenseBonus": 0.08, "siegeResist": 0.06, "controlMonthly": 1 },
+      "effectSummary": "每增建 1 级：守城抗损 +8%、敌方围城阻力 +6%、月初控制 +1"
+    },
+    {
+      "id": "market",
+      "name": "市场广场",
+      "category": "商贸",
+      "iconKey": "coin",
+      "maxLevel": 4,
+      "costs": [55, 105, 175, 255],
+      "desc": "当地的农民、工匠和商人从早到晚挤在这个热闹的广场上。任何镇上无法生产的东西，都能在这里买到，价格也称得上“公道”。",
+      "effects": { "taxFlat": 2, "opinionBonus": 2 },
+      "effectSummary": "每增建 1 级：本城月税 +2 金、营造完成民心 +2"
+    },
+    {
+      "id": "guild",
+      "name": "行会工坊",
+      "category": "手工业",
+      "iconKey": "manorHammer",
+      "maxLevel": 4,
+      "costs": [65, 120, 195, 280],
+      "desc": "行会大厅里汇聚了镇上最杰出的工匠，他们把自己的行业秘密看得很紧。他们手艺精湛，要价高昂，而学徒们则被使唤得过度劳累。",
+      "effects": { "taxFlat": 2, "taxPct": 4 },
+      "effectSummary": "每增建 1 级：本城月税 +2 金、本城税率 +4%"
+    },
+    {
+      "id": "port",
+      "name": "港口卸货场",
+      "category": "海运",
+      "iconKey": "anchor",
+      "coastalOnly": true,
+      "maxLevel": 4,
+      "costs": [60, 115, 185, 270],
+      "desc": "码头和仓库沿着水岸一字排开，码头工人在这里从大大小小的船上搬运货物。所有从海外运来的东西都得首先经过这里。",
+      "effects": { "taxFlat": 3, "supplyBonus": 15 },
+      "effectSummary": "仅沿海/港埠可建 · 每增建 1 级：本城月税 +3 金、守城存粮 +15 日"
+    },
+    {
+      "id": "military",
+      "name": "宿营场地",
+      "category": "军事",
+      "iconKey": "sword",
+      "maxLevel": 4,
+      "costs": [65, 120, 195, 280],
+      "desc": "坚固的兵营容纳着领地的士兵，供给他们饮食、操练，随时准备出征。但要让他们始终保持清醒，就完全是另一回事了。",
+      "effects": { "armyPct": 2, "defenseBonus": 0.05 },
+      "effectSummary": "每增建 1 级：全军实战战力 +2%、守城抗损 +5%"
+    },
+    {
+      "id": "bureaucratic",
+      "name": "职员办公室",
+      "category": "行政",
+      "iconKey": "scroll",
+      "maxLevel": 4,
+      "costs": [60, 110, 180, 260],
+      "desc": "各级官员在这些大厅里抄录、盖印并归档领地的各类事务。他们的工作很少得到称赞，但若没了他们，领地将很快陷入停滞。",
+      "effects": { "taxFlat": 1, "controlMonthly": 2, "opinionBonus": 2 },
+      "effectSummary": "每增建 1 级：本城月税 +1 金、月初控制 +2、营造完成民心 +2"
+    }
+  ],
+  "specials": {
+    "the_great_city_changan_01": {
+      "name": "唐代长安城",
+      "source": "hm_mod",
+      "category": "伟大区划",
+      "cost": 360,
+      "desc": "唐代长安城是世界上同一时期最大的城市，甚至根本不像这个时代应该出现的城市，她是帝国权力的象征，然而正是由于过于庞大的城市体量，防御它是不可能的，它也从未赢下任何防御战争。",
+      "effects": { "taxFlat": 6, "taxPct": 10 },
+      "effectSummary": "帝国都城：月税 +6 金、税率 +10%"
+    },
+    "giant_wild_goose_pagoda_01": {
+      "name": "大雁塔",
+      "source": "vanilla",
+      "category": "宗教奇观",
+      "cost": 220,
+      "desc": "大雁塔始建于公元652年，是一处保存经卷、雕刻和各种造像的地方。该塔后来被重建为壮观的十层塔，但历经各式各样的复建修缮后，塔也降到了七层。",
+      "effects": { "taxFlat": 2, "controlMonthly": 1 },
+      "effectSummary": "古塔藏经：月税 +2 金、月初控制 +1"
+    },
+    "lantian_mines_01": {
+      "name": "蓝田玉矿",
+      "source": "vanilla",
+      "category": "矿产名胜",
+      "cost": 200,
+      "desc": "蓝田山区数千年来一直是优质玉料的产地。这种淡色玉石在历史上被雕刻成帝王玉玺，并受到唐代诗人的赞颂，其价值不在于储量丰富，而在于它独特的美丽与地位象征。",
+      "effects": { "taxFlat": 4 },
+      "effectSummary": "名玉采冶：月税 +4 金"
+    },
+    "qianling_mausoleum_01": {
+      "name": "乾陵",
+      "source": "vanilla",
+      "category": "历史奇观",
+      "cost": 240,
+      "desc": "乾陵乃唐高宗与武则天合葬之所，另有数位李氏宗亲祔葬于此。墓冢环绕的封土方城和神道上成列的石像是这座陵墓最具标识性的特征。",
+      "effects": { "controlMonthly": 2, "opinionBonus": 6 },
+      "effectSummary": "帝陵威仪：月初控制 +2、民心凝聚"
+    },
+    "shaolin_monastery_01": {
+      "name": "少林寺",
+      "source": "vanilla",
+      "category": "宗教奇观",
+      "cost": 220,
+      "desc": "少林寺最为人熟知的是作为少林功夫的发源地，培养出众多武学高僧，它同时也是一座研习佛学、翻译经文的修行之所。",
+      "effects": { "armyPct": 4, "defenseBonus": 0.08 },
+      "effectSummary": "禅武圣地：全军战力 +4%、守城抗损 +8%"
+    },
+    "kaifeng_palace_01": {
+      "name": "开封皇城",
+      "source": "vanilla",
+      "category": "王城奇观",
+      "cost": 280,
+      "desc": "开封皇城由宋室定都汴梁时所营建，政令通达的行政中枢坐落于朱垣之内，确保都城乃至天下繁荣昌盛。",
+      "effects": { "taxFlat": 5, "taxPct": 8, "controlMonthly": 2 },
+      "effectSummary": "汴京中枢：月税 +5 金、税率 +8%、月初控制 +2"
+    },
+    "jiaodong_mines_01": {
+      "name": "胶东矿区",
+      "source": "vanilla",
+      "category": "矿产名胜",
+      "cost": 200,
+      "desc": "胶东半岛最终成为中国最主要的矿业地区之一，蕴含巨量金矿，有待充分开发利用。",
+      "effects": { "taxFlat": 5 },
+      "effectSummary": "半岛金矿：月税 +5 金"
+    },
+    "landmark_qingdao_01": {
+      "name": "青岛啤酒厂",
+      "source": "hm_mod",
+      "category": "幻萌地标",
+      "cost": 200,
+      "desc": "这里也是闻名中外的青岛酒厂的所在地。",
+      "effects": { "taxFlat": 3, "opinionBonus": 6 },
+      "effectSummary": "麦芽佳酿：月税 +3 金、民心 +6"
+    },
+    "landmark_shanghai_01": {
+      "name": "旧铃兰城",
+      "source": "hm_mod",
+      "category": "幻萌地标",
+      "cost": 240,
+      "desc": "传说中这里曾是索米尼亚信仰诞生的地方。",
+      "effects": { "taxFlat": 4, "controlMonthly": 2 },
+      "effectSummary": "索米尼亚源流：月税 +4 金、月初控制 +2"
+    },
+    "landmark_chengdu_01": {
+      "name": "武侯祠",
+      "source": "hm_mod",
+      "category": "幻萌地标",
+      "cost": 220,
+      "desc": "能攻心则反侧自消，从古知兵非好战；不审势即宽严皆误，后来治蜀要深思。",
+      "effects": { "armyPct": 3, "controlMonthly": 2 },
+      "effectSummary": "治蜀遗风：全军战力 +3%、月初控制 +2"
+    },
+    "quanzhou_seaport_01": {
+      "name": "泉州港",
+      "source": "vanilla",
+      "category": "海港奇观",
+      "cost": 240,
+      "desc": "泉州港是一座商贾云集的著名港口。远至阿拉伯、安纳托利亚，近如日本、高丽，远近各地的商人纷至沓来。商船往来如织，不仅促进了当地产业的繁荣，更使泉州的造船技艺在东南地区独占鳌头。",
+      "effects": { "taxFlat": 5, "supplyBonus": 25 },
+      "effectSummary": "刺桐良港：月税 +5 金、守城存粮 +25 日"
+    },
+    "generic_university": {
+      "name": "大学",
+      "source": "vanilla",
+      "category": "高等学府",
+      "cost": 260,
+      "desc": "大学是高等学府，专为那些有地位有财富的人，亦可以说是有价值的人准备。它吸引了学者和科学家前来辩论、研究、记录，并最终将他们的知识汇集在大学的围墙内。",
+      "effects": { "taxFlat": 3, "taxPct": 6, "controlMonthly": 1 },
+      "effectSummary": "学术殿堂：月税 +3 金、税率 +6%、月初控制 +1"
+    },
+    "chihu_mines_01": {
+      "name": "赤湖铁矿",
+      "source": "vanilla",
+      "category": "矿产名胜",
+      "cost": 200,
+      "desc": "赤湖矿区自三国时期便已活跃，当时吴国曾在此铸造兵器。这里有着丰富铜铁矿藏，是武器生产与铸币原料的重要来源。",
+      "effects": { "taxFlat": 4, "armyPct": 3 },
+      "effectSummary": "铜铁冶铸：月税 +4 金、全军战力 +3%"
+    },
+    "landmark_xianggang_01": {
+      "name": "湘潭钢铁厂",
+      "source": "hm_mod",
+      "category": "幻萌地标",
+      "cost": 240,
+      "desc": "传承古代钢铁工艺的这座工厂尽管开工不足，仍然是湘潭这座城市的命脉。",
+      "effects": { "taxFlat": 3, "armyPct": 4 },
+      "effectSummary": "古法炼钢：月税 +3 金、全军战力 +4%"
+    },
+    "xuzhou_battle_01": {
+      "name": "徐州古战场",
+      "source": "hm_mod",
+      "category": "幻萌地标",
+      "cost": 200,
+      "desc": "徐州地方历代大规模征战五十余次，是非曲直难以论说，但史家无不注意到，正是在这个古战场上，决定了多少代王朝的盛衰兴亡，此兴彼落，所以古来就有问鼎中原之说。",
+      "effects": { "armyPct": 4, "defenseBonus": 0.08 },
+      "effectSummary": "问鼎中原：全军战力 +4%、守城抗损 +8%"
+    },
+    "maoshan_academy_01": {
+      "name": "茅山书院",
+      "source": "vanilla",
+      "category": "学术奇观",
+      "cost": 220,
+      "desc": "该书院专注于仪轨、冥想和圣典修习，与宋代儒家书院形成了精神对照。",
+      "effects": { "taxFlat": 2, "controlMonthly": 2 },
+      "effectSummary": "江南清修：月税 +2 金、月初控制 +2"
+    },
+    "zhuyuanzhang_walls_01": {
+      "name": "南京城墙",
+      "source": "hm_mod",
+      "category": "幻萌城防",
+      "cost": 260,
+      "desc": "环绕南京的坚固城防，依山控水、石砖层砌，足令强敌仰攻无功。",
+      "effects": { "defenseBonus": 0.18, "siegeResist": 0.14, "supplyBonus": 25 },
+      "effectSummary": "金陵巨垣：守城抗损 +18%、围城阻力 +14%、存粮 +25 日"
+    },
+    "landmark_nanchang_01": {
+      "name": "南昌舰主题公园",
+      "source": "hm_mod",
+      "category": "幻萌地标",
+      "cost": 220,
+      "desc": "古代海军的强大战舰如今依旧停泊在南昌，天朝海军的任何现役战舰都不能与它相比，只是除非有外星人入侵，否则重新开动它的几率几近于无。",
+      "effects": { "armyPct": 4, "defenseBonus": 0.1 },
+      "effectSummary": "旧舰镇江：全军战力 +4%、守城抗损 +10%"
+    },
+    "landmark_yangzhou_01": {
+      "name": "扬州城",
+      "source": "hm_mod",
+      "category": "幻萌地标",
+      "cost": 260,
+      "desc": "作为淮南地区最重要的城市，扬州被认为是帝国的经济中心之一，同时也是帝国防御的重心之一，包括瓜洲渡和宋三城在内的众多设施几乎能保证这座城市不会陷落。",
+      "effects": { "taxFlat": 4, "defenseBonus": 0.12, "siegeResist": 0.1 },
+      "effectSummary": "淮南重镇：月税 +4 金、守城抗损 +12%、围城阻力 +10%"
+    },
+    "lingyin_temple_01": {
+      "name": "灵隐寺",
+      "source": "vanilla",
+      "category": "宗教奇观",
+      "cost": 220,
+      "desc": "灵隐寺是一名天竺僧于公元328年肇建传法之古刹。历经历朝扩建，形成规模宏大的殿阁、石窟、佛塔，其中的僧舍可容数千比丘修行起居。",
+      "effects": { "taxFlat": 2, "opinionBonus": 6 },
+      "effectSummary": "东南古刹：月税 +2 金、民心 +6"
+    },
+    "liuhe_pagoda_01": {
+      "name": "六和塔",
+      "source": "vanilla",
+      "category": "历史奇观",
+      "cost": 240,
+      "desc": "君王用以镇压江潮并礼敬佛祖而兴建的高塔。它的灯塔照耀大地，象征天人合一。",
+      "effects": { "taxFlat": 3, "controlMonthly": 2, "supplyBonus": 20 },
+      "effectSummary": "镇潮灯塔：月税 +3 金、月初控制 +2、存粮 +20 日"
+    },
+    "buddhas_of_mogao_01": {
+      "name": "莫高窟",
+      "source": "hm_mod",
+      "category": "幻萌奇观",
+      "cost": 240,
+      "desc": "敦煌石窟群以万千佛像闻名。张长春、曹海坼等归义军节度使凯旋后亦在此增筑索米尼亚信仰雕像，并留有《张长春统军出行图》传世。",
+      "effects": { "taxFlat": 3, "controlMonthly": 2, "opinionBonus": 8 },
+      "effectSummary": "敦煌石窟：月税 +3 金、月初控制 +2、民心 +8"
+    },
+    "hm_potala_01": {
+      "name": "布达拉宫",
+      "source": "hm_mod",
+      "category": "幻萌奇观",
+      "cost": 260,
+      "desc": "巍峨耸立于红山之巅的雪域宫堡，层楼叠宇俯瞰拉萨河谷，历来是高原政教与仪典的中心。",
+      "effects": { "defenseBonus": 0.14, "siegeResist": 0.12, "controlMonthly": 2 },
+      "effectSummary": "雪域宫堡：守城抗损 +14%、围城阻力 +12%、月初控制 +2"
+    },
+    "hm_h00_hive_01": {
+      "name": "甲一号目标",
+      "source": "hm_mod",
+      "category": "幻萌秘境",
+      "cost": 260,
+      "desc": "喀什旧城附近来历成谜的非天然巨型构造物。因当地伯克曾拾得“甲一号目标”汉字标牌而被视作中华帝国遗物；周边频发的牧民与畜群失踪事件令人生畏。",
+      "effects": { "armyPct": 4, "defenseBonus": 0.12 },
+      "effectSummary": "神秘遗构：全军战力 +4%、守城抗损 +12%"
+    },
+    "hetian_mines_01": {
+      "name": "于阗玉矿",
+      "source": "vanilla",
+      "category": "矿产名胜",
+      "cost": 200,
+      "desc": "于阗自古便是和阗玉的产地。这种珍贵的白石是所有玉石中最珍贵的，许多人认为其价值高于黄金或白银。玉石既可直接从山中开采，也可自露天矿坑与河床直接采集。",
+      "effects": { "taxFlat": 5 },
+      "effectSummary": "白玉河床：月税 +5 金"
+    },
+    "heian_palace_01": {
+      "name": "平安宫",
+      "source": "vanilla",
+      "category": "王城奇观",
+      "cost": 280,
+      "desc": "这座庞大的宫殿群由桓武天皇营建作为其都城平安京的核心，即“平安之都”，是日本的皇室朝堂、居所及中央官署的所在地。它的廊道间充斥着典礼仪轨、权谋机变，古老的贵族门阀在此角逐权势。",
+      "effects": { "taxFlat": 4, "taxPct": 6, "controlMonthly": 2 },
+      "effectSummary": "平安朝堂：月税 +4 金、税率 +6%、月初控制 +2"
+    },
+    "dazaifu_01": {
+      "name": "太宰府政厅",
+      "source": "vanilla",
+      "category": "行政奇观",
+      "cost": 220,
+      "desc": "太宰府是帝国朝廷设于九州边陲的行政中心。职能涵盖统筹岛内防务、促进海外贸易及接待外国使节，太宰府长官职位常为雄心勃勃的官僚的晋升阶梯。",
+      "effects": { "taxFlat": 3, "defenseBonus": 0.08, "controlMonthly": 2 },
+      "effectSummary": "西海都府：月税 +3 金、守城抗损 +8%、月初控制 +2"
+    },
+    "hakata_port_01": {
+      "name": "博多港",
+      "source": "vanilla",
+      "category": "海港奇观",
+      "cost": 220,
+      "desc": "自大和政权肇始以来，九州北岸的博多港即为海上门户，受邻近太宰府官署统辖，商贾在此兜售异域商品，各国使团由此踏上日本国土。",
+      "effects": { "taxFlat": 4, "supplyBonus": 20 },
+      "effectSummary": "九州海门：月税 +4 金、守城存粮 +20 日"
+    },
+    "hm_shwedagon_pagoda_01": {
+      "name": "第二红岸基地",
+      "source": "hm_mod",
+      "category": "幻萌奇观",
+      "cost": 260,
+      "desc": "逃亡者将带自故土的通信设备安装在大光的金塔旁，以太阳为信号中继，呼唤远方的同胞。当然，不只有同胞能够听到这声呼唤。",
+      "effects": { "taxFlat": 3, "armyPct": 4, "controlMonthly": 2 },
+      "effectSummary": "金塔中继：月税 +3 金、全军战力 +4%、月初控制 +2"
+    },
+    "citadel_thang_long_01": {
+      "name": "大罗城",
+      "source": "vanilla",
+      "category": "城防奇观",
+      "cost": 240,
+      "desc": "这是一座驻扎了藩镇劲旅的城池，它被加固为一座牢不可破的要塞以抵御外敌。",
+      "effects": { "defenseBonus": 0.14, "siegeResist": 0.12 },
+      "effectSummary": "安南坚城：守城抗损 +14%、围城阻力 +12%"
+    },
+    "dau_temple_01": {
+      "name": "桑寺",
+      "source": "vanilla",
+      "category": "宗教奇观",
+      "cost": 200,
+      "desc": "一座位于羸娄备受尊崇的寺庙，标志来自遥远国度的僧侣最初聚集之地。留存于此的砖塔、舍利和肉身佛体现了几百年来对佛教的敬奉。",
+      "effects": { "taxFlat": 2, "opinionBonus": 6 },
+      "effectSummary": "古刹香火：月税 +2 金、民心 +6"
+    },
+    "angkor_wat_01": {
+      "name": "吴哥窟",
+      "source": "vanilla",
+      "category": "历史奇观",
+      "cost": 300,
+      "desc": "吴哥窟是一座供奉毗湿奴神的巨大寺庙建筑群，其设计象征印度教神话中众神居住的须弥山。整个建筑群被宏伟的护城河环绕，拥有多座廊式殿堂，内部布满宗教艺术品、雕塑和浮雕。",
+      "effects": { "taxFlat": 5, "taxPct": 8, "defenseBonus": 0.1, "controlMonthly": 2 },
+      "effectSummary": "须弥圣城：月税 +5 金、税率 +8%、守城抗损 +10%"
+    },
+    "ananda_temple_01": {
+      "name": "阿难陀寺",
+      "source": "vanilla",
+      "category": "宗教奇观",
+      "cost": 260,
+      "desc": "虽然蒲甘有数千座佛塔、寺庙和佛龛，它们星罗棋布于整座城市和周围的平原，但是阿难陀寺绝对是其中的冠冕。完美布局的建筑结构内有着许多独特的石匾和石像。这里既是礼佛之处，也是以宗教精神教化人民的学术中心。",
+      "effects": { "taxFlat": 4, "controlMonthly": 2, "opinionBonus": 8 },
+      "effectSummary": "万塔之冠：月税 +4 金、月初控制 +2、民心 +8"
+    },
+    "hagia_sophia_01": {
+      "name": "圣索菲亚大教堂",
+      "source": "vanilla",
+      "category": "宗教奇观",
+      "cost": 320,
+      "desc": "圣索菲亚大教堂是一个真正的工程学奇迹，巨大的穹顶是其最为壮观的特征。该建筑由皇帝查士丁尼一世于公元537年完工，如今是普世牧首的座堂，也是基督教的一座丰碑。因此她将永恒存在，毫无疑问，因为没有什么能颠覆罗马的强大力量。",
+      "effects": { "taxFlat": 5, "controlMonthly": 2, "opinionBonus": 8 },
+      "effectSummary": "罗马丰碑：月税 +5 金、月初控制 +2、民心 +8"
+    },
+    "theodosian_walls_01": {
+      "name": "狄奥多西城墙",
+      "source": "vanilla",
+      "category": "城防奇观",
+      "cost": 320,
+      "desc": "狄奥多西城墙建造于五世纪早期狄奥多西二世皇帝统治期间，至今仍是人力建造的最令人敬畏的防御工事之一。",
+      "effects": { "defenseBonus": 0.25, "siegeResist": 0.2, "supplyBonus": 35 },
+      "effectSummary": "三重巨墙：守城抗损 +25%、围城阻力 +20%、存粮 +35 日"
+    },
+    "hm_cow_palace_byzantion_01": {
+      "name": "君士坦丁堡大皇宫",
+      "source": "hm_mod",
+      "category": "王城奇观",
+      "cost": 300,
+      "desc": "坐落于君士坦丁堡半岛东南端的“神圣宫殿”，自公元330年起便是罗马皇帝的皇室居所与帝国行政中枢，历经东部失地后的漫长岁月，依然象征着罗马的宏伟威仪。",
+      "effects": { "taxFlat": 4, "taxPct": 8 },
+      "effectSummary": "神圣宫殿：月税 +4 金、税率 +8%"
+    },
+    "hm_cow_university_pandidakterion_01": {
+      "name": "潘迪达克特里昂（大学）",
+      "source": "hm_mod",
+      "category": "高等学府",
+      "cost": 260,
+      "desc": "公元425年由狄奥多西二世创立的君士坦丁堡帝国大学，学者们以拉丁与希腊双语讲授法学、哲学、医学与天文等诸学科，映照着拜占庭男女皆可求学的深厚教育传统。",
+      "effects": { "taxFlat": 3, "controlMonthly": 2 },
+      "effectSummary": "帝国大学：月税 +3 金、月初控制 +2"
+    },
+    "the_colosseum_01": {
+      "name": "罗马圆形大剧场",
+      "source": "vanilla",
+      "category": "历史奇观",
+      "cost": 260,
+      "desc": "罗马圆形大剧场是有史以来建成的最大的剧场，数不清的大场面，比如角斗士格斗、斗兽甚至模拟海战都在其中上演。它的建设从罗马皇帝韦斯巴芗在公元72年开始，由他的继任者提图斯于公元80年完成。",
+      "effects": { "taxFlat": 3, "opinionBonus": 6 },
+      "effectSummary": "永恒遗迹：月税 +3 金、民心 +6"
+    },
+    "landmark_rome_01": {
+      "name": "圣徐文堡",
+      "source": "hm_mod",
+      "category": "幻萌城防",
+      "cost": 260,
+      "desc": "西罗马帝国残留的五塔巨堡，旧时曾以对抗阿提拉之名出兵捕杀索米尼亚人。随派趣衰亡，教宗仅用其五座塔楼的三分之一层，其余皆沦为蝙蝠巢穴与武力见证。",
+      "effects": { "defenseBonus": 0.16, "siegeResist": 0.12 },
+      "effectSummary": "五塔巨堡：守城抗损 +16%、围城阻力 +12%"
+    },
+    "pam_lateran_basilica_01": {
+      "name": "拉特朗圣若望大殿",
+      "source": "vanilla",
+      "category": "宗教奇观",
+      "cost": 280,
+      "desc": "罗马的主教座堂，为全城及普世教会之母堂与总堂。在其大殿与毗连厅堂之中，公会议得以召开、教义得以裁定、罗马最高教长的权威亦得以彰显。",
+      "effects": { "taxFlat": 5, "controlMonthly": 2, "opinionBonus": 8 },
+      "effectSummary": "普世母堂：月税 +5 金、月初控制 +2、民心 +8"
+    },
+    "landmark_pilan_01": {
+      "name": "皮兰母港",
+      "source": "hm_mod",
+      "category": "幻萌地标",
+      "cost": 240,
+      "desc": "伊斯特里亚的古老遗迹，相传其中对“海之女儿”的呼唤催生了索米尼亚信仰；各地索米尼亚人常趁政局宽松回访以求R计划神启。",
+      "effects": { "taxFlat": 4, "armyPct": 3, "supplyBonus": 20 },
+      "effectSummary": "海之女儿圣港：月税 +4 金、全军战力 +3%、存粮 +20 日"
+    },
+    "doges_palace_01": {
+      "name": "总督宫",
+      "source": "vanilla",
+      "category": "王城奇观",
+      "cost": 260,
+      "desc": "总督宫是威尼斯共和国政府的所在地。恢弘的建筑结构容纳了多个宫室，供议会、元老院、行政和司法机构使用。",
+      "effects": { "taxFlat": 5, "taxPct": 8 },
+      "effectSummary": "共和中枢：月税 +5 金、税率 +8%"
+    },
+    "landmark_milano_01": {
+      "name": "阿纳克地下城一阶段",
+      "source": "hm_mod",
+      "category": "幻萌秘境",
+      "cost": 240,
+      "desc": "传说中米兰城郊区的阿纳克地下城埋藏着旧时代的无穷宝藏，如果你能在可怕的地下城中活下来，那你将获得多大的宝藏呢？",
+      "effects": { "taxFlat": 4, "armyPct": 3 },
+      "effectSummary": "地下宝库：月税 +4 金、全军战力 +3%"
+    },
+    "walls_of_genoa_01": {
+      "name": "热那亚城墙",
+      "source": "vanilla",
+      "category": "城防奇观",
+      "cost": 250,
+      "desc": "热那亚城墙建于公元九世纪，当时热那亚被授予了极大的自治权。这些城墙，加上对海岸线的保护，使该地区得以发展和繁荣。",
+      "effects": { "defenseBonus": 0.16, "siegeResist": 0.14, "taxFlat": 3 },
+      "effectSummary": "海商坚垣：守城抗损 +16%、围城阻力 +14%、月税 +3 金"
+    },
+    "hagios_demetrios": {
+      "name": "圣迪弥特里教堂",
+      "source": "vanilla",
+      "category": "宗教奇观",
+      "cost": 220,
+      "desc": "圣迪弥特里教堂是这座城市里最重要的圣所。这座教堂建立之初，基督信仰还仍属年轻，教堂吸纳了一座罗马浴场，而这位圣人连同其他许多早期信徒就关押、殉道并埋葬于其中。",
+      "effects": { "taxFlat": 2, "controlMonthly": 2 },
+      "effectSummary": "庇护圣所：月税 +2 金、月初控制 +2"
+    },
+    "church_of_the_theotokos": {
+      "name": "诞神女教堂",
+      "source": "vanilla",
+      "category": "宗教奇观",
+      "cost": 220,
+      "desc": "圣十字早已征服了这座宏伟的建筑，彻底击败了对处女神雅典娜的异教崇拜。如今，这里供奉着童贞圣母玛利亚，也是唯一配得上神圣之名的贞女。",
+      "effects": { "taxFlat": 2, "opinionBonus": 6 },
+      "effectSummary": "卫城圣堂：月税 +2 金、民心 +6"
+    },
+    "landmark_antioch_01": {
+      "name": "塔什干大教堂",
+      "source": "hm_mod",
+      "category": "幻萌地标",
+      "cost": 240,
+      "desc": "安条克虽有“基督徒在此得名”的美誉，却常受穆斯林控制；马其顿王朝时期主政此地的塔什干女大公兴建了这座大教堂，既作新告解所，也为索米尼亚人留出了活动空间。",
+      "effects": { "taxFlat": 3, "controlMonthly": 2, "opinionBonus": 6 },
+      "effectSummary": "黎凡特名堂：月税 +3 金、月初控制 +2、民心 +6"
+    },
+    "citadel_of_aleppo_01": {
+      "name": "阿勒颇城堡",
+      "source": "vanilla",
+      "category": "城防奇观",
+      "cost": 240,
+      "desc": "阿勒颇城堡是一座古代堡垒，从其竣工以来，便在不同势力之间多次易手。这座城堡可以充当王室居所、军事要塞、神殿以及监狱。",
+      "effects": { "defenseBonus": 0.16, "siegeResist": 0.14 },
+      "effectSummary": "叙利亚巨堡：守城抗损 +16%、围城阻力 +14%"
+    },
+    "landmark_gaza_01": {
+      "name": "加沙的浅层地道",
+      "source": "hm_mod",
+      "category": "幻萌地标",
+      "cost": 200,
+      "desc": "由于被巴格达朝廷镇压，薇尔德派被包围在加沙，不得不向下拓展自己的地下网络，建立自己的武装，随着阿巴斯帝国在巴勒斯坦的崩溃，薇尔德派似乎已经显出重回白日的曙光。",
+      "effects": { "defenseBonus": 0.12, "supplyBonus": 25 },
+      "effectSummary": "地下工事：守城抗损 +12%、守城存粮 +25 日"
+    },
+    "dome_of_the_rock_01": {
+      "name": "耶路撒冷圣殿",
+      "source": "vanilla",
+      "category": "宗教奇观",
+      "cost": 300,
+      "desc": "圆顶清真寺坐落于圣殿山的中央，就在所罗门圣殿和犹太第二圣殿矗立的地方。神殿的基石据说就是上帝创造世界以及第一个人类亚当的地方。圆顶清真寺和附近的圣墓教堂吸引了从世界各地而来的亚伯拉罕宗教朝圣者。",
+      "effects": { "taxFlat": 5, "controlMonthly": 2, "opinionBonus": 8 },
+      "effectSummary": "三教圣山：月税 +5 金、月初控制 +2、民心 +8"
+    },
+    "house_of_wisdom_01": {
+      "name": "智慧宫",
+      "source": "vanilla",
+      "category": "高等学府",
+      "cost": 280,
+      "desc": "智慧宫藏书浩瀚，其中的书吏焚膏继晷，以翻译更多伟大的文学著作。卷帙浩繁，来源有希腊，波斯，印度等等——诚然，它聚集了整个世界的知识！人类文明闪耀的灯塔呵！也安然地远离草原上那些粗鄙的马上民族……",
+      "effects": { "taxFlat": 4, "taxPct": 8, "controlMonthly": 1 },
+      "effectSummary": "天下学府：月税 +4 金、税率 +8%、月初控制 +1"
+    },
+    "palace_of_ctesiphon_01": {
+      "name": "泰西封王宫遗迹",
+      "source": "vanilla",
+      "category": "历史奇观",
+      "cost": 220,
+      "desc": "这座古老的建筑曾是萨珊王朝万王之王的礼仪行在，但一度辉煌的殿堂如今已被寂静所笼罩，花园里的花朵也不再盛开。许多建材被运去营建巴格达，人们四散奔逃。然而，一种诡异的壮丽尚存，古老的辉煌仍在。",
+      "effects": { "controlMonthly": 2, "opinionBonus": 4 },
+      "effectSummary": "波斯旧阙：月初控制 +2、威望留存"
+    },
+    "the_friday_mosque_01": {
+      "name": "星期五清真寺",
+      "source": "vanilla",
+      "category": "宗教奇观",
+      "cost": 220,
+      "desc": "星期五清真寺，或称伊斯法罕的聚礼清真寺，修建于伍麦叶王朝。据说哈里发亲自制作了清真寺的一根柱子。在成为清真寺之前，据说这里曾是祆教徒的礼拜场所。",
+      "effects": { "taxFlat": 3, "controlMonthly": 2 },
+      "effectSummary": "聚礼圣堂：月税 +3 金、月初控制 +2"
+    },
+    "holy_site_great_mosque_of_mecca_01": {
+      "name": "麦加大清真寺",
+      "source": "vanilla",
+      "category": "宗教奇观",
+      "cost": 300,
+      "desc": "麦加大清真寺是一座巨大而古老的建筑，寺墙环绕着神圣的克尔白。自其建成之后，许多伟大的苏丹扩建了这座清真寺及其周边。每一名穆斯林都应在朝觐中拜访此地。",
+      "effects": { "taxFlat": 5, "controlMonthly": 2, "opinionBonus": 8 },
+      "effectSummary": "朝觐圣城：月税 +5 金、月初控制 +2、民心 +8"
+    },
+    "rainbow_mountains_01": {
+      "name": "彩虹山脉",
+      "source": "vanilla",
+      "category": "自然奇观",
+      "cost": 180,
+      "desc": "造物主似乎亲自用彩虹的颜色涂抹了这片山脊。红、白、黄、灰、橙以及更奇怪的色调给这片宁静的岩石景观增添了色彩。当地统治者经常会带客人到这里狩猎，一睹这壮丽的奇观。",
+      "effects": { "taxFlat": 2, "opinionBonus": 5 },
+      "effectSummary": "丹霞奇景：月税 +2 金、民心 +5"
+    },
+    "ark_of_bukhara_01": {
+      "name": "布哈拉城堡",
+      "source": "vanilla",
+      "category": "城防奇观",
+      "cost": 240,
+      "desc": "据说，夏沃什王子在世界还年轻的时候建造了这座巨大的要塞。三千年后，这片地区的古代统治者布哈拉胡到诸王对其进行了修复，自那以后就一直在被使用。七根巨柱与北斗七星遥相呼应，但它首先是一座令人生畏的坚固防御工事。",
+      "effects": { "defenseBonus": 0.16, "siegeResist": 0.14 },
+      "effectSummary": "河中要塞：守城抗损 +16%、围城阻力 +14%"
+    },
+    "shah_i_zinda_01": {
+      "name": "沙阿津达",
+      "source": "vanilla",
+      "category": "历史奇观",
+      "cost": 240,
+      "desc": "这片墓葬群的名字义为“活着的国王”，指的是穆罕默德的堂弟库萨姆·伊本·阿拔斯，据说他就葬于此处。这些陵墓虽简朴肃穆，却令远近访客流连其间。",
+      "effects": { "taxFlat": 3, "controlMonthly": 2, "opinionBonus": 6 },
+      "effectSummary": "河中圣陵：月税 +3 金、月初控制 +2、民心 +6"
+    },
+    "landmark_tunis_01": {
+      "name": "沙漠星城",
+      "source": "hm_mod",
+      "category": "幻萌地标",
+      "cost": 220,
+      "desc": "旧时代盛极一时的突尼斯商业集散地，因迟迟未能完成消费升级，一度被戏称为“沙漠星城垃圾场”。",
+      "effects": { "taxFlat": 4, "taxPct": 5 },
+      "effectSummary": "北非商市：月税 +4 金、税率 +5%"
+    },
+    "holy_site_great_mosque_of_cordoba_01": {
+      "name": "科尔多瓦大清真寺",
+      "source": "vanilla",
+      "category": "宗教奇观",
+      "cost": 280,
+      "desc": "科尔多瓦大清真寺是在西哥特王国被伊斯兰征服后，在一座基督教教堂的基础上建立起来的。最初，这个地方由穆斯林和基督徒共用，但基督徒的那一半最终被买下并拆除，来为大清真寺腾出空间。",
+      "effects": { "taxFlat": 4, "taxPct": 6, "controlMonthly": 2 },
+      "effectSummary": "安达卢斯明珠：月税 +4 金、税率 +6%、月初控制 +2"
+    },
+    "hm_barcelona_pastures": {
+      "name": "巴塞罗那养驴场",
+      "source": "hm_mod",
+      "category": "幻萌地标",
+      "cost": 180,
+      "desc": "伟大的JOHAN曾断言巴塞罗那所在的地中海最适合人类生存，轻信他的元老早已赔光裤衩；如今这里沦为一座热闹的养驴场，用满圈毛驴证明此地对驴的容纳力确实非同凡响。",
+      "effects": { "taxFlat": 3, "supplyBonus": 20 },
+      "effectSummary": "满圈毛驴：月税 +3 金、守城存粮 +20 日"
+    },
+    "the_tower_of_london_01": {
+      "name": "伦敦塔",
+      "source": "vanilla",
+      "category": "城防奇观",
+      "cost": 280,
+      "desc": "伦敦塔是一座城堡，它既是重要的防御工事，也是一座监狱。中央塔被称为“白塔”，是统治阶级的居所。伦敦塔的位置意味着它对整个伯爵领的防御至关重要。",
+      "effects": { "defenseBonus": 0.18, "siegeResist": 0.14, "controlMonthly": 2 },
+      "effectSummary": "白塔要塞：守城抗损 +18%、围城阻力 +14%、月初控制 +2"
+    },
+    "london_bridge_01": {
+      "name": "伦敦桥",
+      "source": "vanilla",
+      "category": "工程奇观",
+      "cost": 240,
+      "desc": "自洪荒伊始，泰晤士河上就有了桥，但这座由巨石砌筑的桥比以往所有的桥都要宏伟。桥下翻腾的激流使得大家普遍认为，聪明人从桥上过，傻子从桥下过。",
+      "effects": { "taxFlat": 4, "taxPct": 6 },
+      "effectSummary": "泰晤士石桥：月税 +4 金、税率 +6%"
+    },
+    "dean_mines_01": {
+      "name": "迪恩森林铁矿",
+      "source": "vanilla",
+      "category": "矿产名胜",
+      "cost": 200,
+      "desc": "迪恩森林是不列颠群岛上最引人注目的铁矿开采及锻造中心。这里许多锻造厂早在罗马人的靴子首次踏上不列颠的大地之前，就已经在为该地区提供铁器了。",
+      "effects": { "taxFlat": 4, "armyPct": 3 },
+      "effectSummary": "不列颠铁冶：月税 +4 金、全军战力 +3%"
+    },
+    "notre_dame_01": {
+      "name": "巴黎圣母院",
+      "source": "vanilla",
+      "category": "宗教奇观",
+      "cost": 300,
+      "desc": "也被称为“巴黎圣母”，这座宏伟的座堂专献给童贞玛利亚。座堂以哥特式风格建造，以大量雕像和巨大的玫瑰花窗而给人留下深刻印象。在外部，座堂覆盖着的雕塑生动地讲述了圣经故事，让甚至是目不识丁的农民也能理解天主的荣耀！",
+      "effects": { "taxFlat": 5, "controlMonthly": 2, "opinionBonus": 8 },
+      "effectSummary": "塞纳河圣堂：月税 +5 金、月初控制 +2、民心 +8"
+    },
+    "palace_of_aachen_01": {
+      "name": "亚琛宫殿",
+      "source": "vanilla",
+      "category": "王城奇观",
+      "cost": 260,
+      "desc": "亚琛宫殿被查理曼选为加洛林帝国的权力中心。它既承担政治职能，也承担宗教职能，如今仍然是举办重大集会的绝好场所。",
+      "effects": { "taxFlat": 4, "controlMonthly": 2 },
+      "effectSummary": "加洛林行宫：月税 +4 金、月初控制 +2"
+    },
+    "holy_site_cologne_cathedral_01": {
+      "name": "科隆大教堂",
+      "source": "vanilla",
+      "category": "宗教奇观",
+      "cost": 280,
+      "desc": "科隆大教堂存放着三王圣龛，吸引了来自基督教世界各地朝圣者的注意。大教堂采用哥特式建筑，以塔尖和复杂的细节装饰得富丽堂皇。",
+      "effects": { "taxFlat": 4, "controlMonthly": 2, "opinionBonus": 8 },
+      "effectSummary": "三王圣龛：月税 +4 金、月初控制 +2、民心 +8"
+    },
+    "golden_gate_of_kiev_01": {
+      "name": "基辅金门",
+      "source": "vanilla",
+      "category": "城防奇观",
+      "cost": 250,
+      "desc": "基辅金门的造型和名称都来自君士坦丁堡的一座城门，既是城门也是凯旋拱门。远处就能看见教堂的金圆顶建在门上，是基辅的重要象征。",
+      "effects": { "defenseBonus": 0.16, "siegeResist": 0.14, "taxFlat": 3 },
+      "effectSummary": "罗斯金门：守城抗损 +16%、围城阻力 +14%、月税 +3 金"
+    }
+  },
+  "siteSpecials": {
+    "s_changan": [
+      { "id": "the_great_city_changan_01", "status": "built" },
+      { "id": "giant_wild_goose_pagoda_01", "status": "built" },
+      { "id": "lantian_mines_01", "status": "built" },
+      { "id": "qianling_mausoleum_01", "status": "built" }
+    ],
+    "s_luoyang": [{ "id": "shaolin_monastery_01", "status": "built" }],
+    "s_kaifeng": [{ "id": "kaifeng_palace_01", "status": "slot" }],
+    "s_jimo": [
+      { "id": "jiaodong_mines_01", "status": "built" },
+      { "id": "landmark_qingdao_01", "status": "built" }
+    ],
+    "s_huating": [{ "id": "landmark_shanghai_01", "status": "built" }],
+    "s_chengdu": [{ "id": "landmark_chengdu_01", "status": "built" }],
+    "s_jinjiang": [
+      { "id": "quanzhou_seaport_01", "status": "built" },
+      { "id": "generic_university", "status": "built" }
+    ],
+    "s_jiangxia": [{ "id": "chihu_mines_01", "status": "built" }],
+    "s_changsha": [{ "id": "landmark_xianggang_01", "status": "built" }],
+    "s_pengcheng": [{ "id": "xuzhou_battle_01", "status": "built" }],
+    "s_jiangning": [
+      { "id": "maoshan_academy_01", "status": "built" },
+      { "id": "zhuyuanzhang_walls_01", "status": "slot" }
+    ],
+    "s_nanchang": [{ "id": "landmark_nanchang_01", "status": "built" }],
+    "s_jiangdu": [{ "id": "landmark_yangzhou_01", "status": "built" }],
+    "s_qiantang": [
+      { "id": "lingyin_temple_01", "status": "built" },
+      { "id": "liuhe_pagoda_01", "status": "slot" }
+    ],
+    "s_mogao": [{ "id": "buddhas_of_mogao_01", "status": "built" }],
+    "s_lhasa": [{ "id": "hm_potala_01", "status": "built" }],
+    "s_kashgar": [{ "id": "hm_h00_hive_01", "status": "built" }],
+    "s_khotan": [{ "id": "hetian_mines_01", "status": "built" }],
+    "s_kyo": [{ "id": "heian_palace_01", "status": "built" }],
+    "s_hakata": [
+      { "id": "dazaifu_01", "status": "built" },
+      { "id": "hakata_port_01", "status": "built" }
+    ],
+    "s_dagon": [{ "id": "hm_shwedagon_pagoda_01", "status": "built" }],
+    "s_thang_long": [
+      { "id": "citadel_thang_long_01", "status": "built" },
+      { "id": "dau_temple_01", "status": "built" }
+    ],
+    "s_angkor": [{ "id": "angkor_wat_01", "status": "slot" }],
+    "s_pagan": [
+      { "id": "ananda_temple_01", "status": "slot" },
+      { "id": "generic_university", "status": "slot" }
+    ],
+    "s_anuradhapura": [{ "id": "generic_university", "status": "built" }],
+    "s_ujjayini": [{ "id": "generic_university", "status": "built" }],
+    "s_constantinople": [
+      { "id": "hagia_sophia_01", "status": "built" },
+      { "id": "theodosian_walls_01", "status": "built" },
+      { "id": "hm_cow_palace_byzantion_01", "status": "built" },
+      { "id": "hm_cow_university_pandidakterion_01", "status": "built" }
+    ],
+    "s_roma": [
+      { "id": "the_colosseum_01", "status": "built" },
+      { "id": "landmark_rome_01", "status": "built" },
+      { "id": "pam_lateran_basilica_01", "status": "slot" }
+    ],
+    "s_piran": [{ "id": "landmark_pilan_01", "status": "built" }],
+    "s_venezia": [{ "id": "doges_palace_01", "status": "built" }],
+    "s_milano": [{ "id": "landmark_milano_01", "status": "built" }],
+    "s_genoa": [{ "id": "walls_of_genoa_01", "status": "slot" }],
+    "s_thessaloniki": [{ "id": "hagios_demetrios", "status": "built" }],
+    "s_athens": [{ "id": "church_of_the_theotokos", "status": "built" }],
+    "s_antiocheia": [{ "id": "landmark_antioch_01", "status": "built" }],
+    "s_halab": [{ "id": "citadel_of_aleppo_01", "status": "built" }],
+    "s_ghazza": [{ "id": "landmark_gaza_01", "status": "built" }],
+    "s_jerusalem": [{ "id": "dome_of_the_rock_01", "status": "built" }],
+    "s_baghdad": [
+      { "id": "house_of_wisdom_01", "status": "built" },
+      { "id": "palace_of_ctesiphon_01", "status": "built" }
+    ],
+    "s_isfahan": [{ "id": "the_friday_mosque_01", "status": "built" }],
+    "s_makka": [{ "id": "holy_site_great_mosque_of_mecca_01", "status": "built" }],
+    "s_tabriz": [{ "id": "rainbow_mountains_01", "status": "built" }],
+    "s_bukhara": [{ "id": "ark_of_bukhara_01", "status": "built" }],
+    "s_samarkand": [{ "id": "shah_i_zinda_01", "status": "slot" }],
+    "s_tunis": [{ "id": "landmark_tunis_01", "status": "built" }],
+    "s_cordoba": [{ "id": "holy_site_great_mosque_of_cordoba_01", "status": "built" }],
+    "s_barcelona": [{ "id": "hm_barcelona_pastures", "status": "built" }],
+    "s_london": [
+      { "id": "the_tower_of_london_01", "status": "slot" },
+      { "id": "london_bridge_01", "status": "slot" }
+    ],
+    "s_bristol": [{ "id": "dean_mines_01", "status": "built" }],
+    "s_paris": [{ "id": "notre_dame_01", "status": "slot" }],
+    "s_aachen": [{ "id": "palace_of_aachen_01", "status": "built" }],
+    "s_cologne": [{ "id": "holy_site_cologne_cathedral_01", "status": "slot" }],
+    "s_kiev": [{ "id": "golden_gate_of_kiev_01", "status": "slot" }]
+  }
+}

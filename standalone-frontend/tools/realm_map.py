@@ -15,6 +15,32 @@ COLORS = {'唐':'#ce6254', '归义军':'#efbd4c', '鄯州':'#b98964', '日本':'
           '埃及':'#dfad4e','威塞克斯':'#c96b58','洛塔林吉亚':'#d59063','保加利亚':'#aabb76'}
 
 
+# Influence at the opening date only. Cross-check the low-level lieges against
+# 新唐书 219 (拂涅 / 东平府) and the Aghlabid frontier at Ṭubna, not de jure maps.
+REVIEW = {
+    'd_BAL_dongpyeong': ('渤海', '《新唐书》卷二一九记渤海东平府领伊州。图册中伊州、鸡西的旧上级均为渤海，鸡西的归属沿用图册。'),
+    'd_zab': ('阿非利加', '图卜纳是阿格拉布王朝在扎卜的防务重镇。图册中霍德纳、比斯克拉、比利兹马的旧上级均为阿非利加。'),
+    'd_showa': ('', '图册四地同由尤斯图斯持有，旧上级拉瑟塔缺在位记录。肖瓦政权的起始年代约为896或897年，晚于开局。'),
+    'd_fezzan': ('', '图册三地同由哈塔卜持有。哈塔卜家族在宰维莱建立独立政权始于918或919年，不能据此推断867年的上级。'),
+    'd_air': ('', '图册两地同由依斯里持有。阿加德兹在十五至十六世纪兴盛，不能用后来的阿伊尔苏丹国推定九世纪的上级。'),
+}
+
+
+# The Tang history lists these prefectures, but the campaign's title chains
+# stop locally. Keep those claims and show the discrepancy in the gazetteer.
+PREFECTURES = {
+    'd_BAL_anwon': '安远府领宁州', 'd_BAL_hoewon': '怀远府领达州',
+    'd_BAL_yeojintang': '率宾、定理、安边三府', 'd_BAL_cheolli': '铁利府',
+}
+
+
+def local_branch(row):
+    # A joint holding identifies a local title only along this county's own chain.
+    chain = row['持有人归并链'].split(' → ')
+    matches = [t for t in row['推定上层组'].split(' / ') if t in chain]
+    return matches[0].split('〔')[0] if len(matches) == 1 else ''
+
+
 def majority(items):
     if not items:return ''
     name,count=Counter(items).most_common(1)[0]
@@ -26,7 +52,7 @@ def paint_realms(out, rows, regions, duchies, kingdom_ids, full, polygons, pole,
     # Use only already identified factions for a chain ending at a pending title.
     chain={'新罗〔k_silla〕':'新罗','威塞克斯〔d_somerset〕':'威塞克斯'}
     city_colors={p[4]:p[5] for r in regions.values() for _,_,ss in r['counties'] for p in ss if len(p)>2}
-    claims={};reason={}
+    claims={};reason={};notes={}
     for i,rec in regions.items():
         sites=[];known=[];linked=[]
         for _,code,points in rec['counties']:
@@ -39,8 +65,8 @@ def paint_realms(out, rows, regions, duchies, kingdom_ids, full, polygons, pole,
             elif ' / ' not in title:known.append(title.split('〔')[0])
             else:
                 # Joint title: use the local branch only if it is in the recorded chain.
-                match=[t for t in title.split(' / ') if t in row['持有人归并链'].split(' → ')]
-                if len(match)==1:known.append(match[0].split('〔')[0])
+                branch=local_branch(row)
+                if branch:known.append(branch)
         # A divided city vote never transfers the whole district to one party.
         if sites:
             name=majority(sites);source='城市' if name else '多方'
@@ -48,6 +74,30 @@ def paint_realms(out, rows, regions, duchies, kingdom_ids, full, polygons, pole,
             name=majority(known+linked);source='图册推定' if name else '多方'
         else:
             name=majority(linked);source='归并链推定' if name else '待核'
+        district=[counties[code] for _,code,_ in rec['counties']]
+        if source=='待核' and rec['id'] in REVIEW:
+            name,notes[i]=REVIEW[rec['id']]
+            source='史料互证' if name else '上级待考'
+        elif source=='多方':
+            holders={r['持有人ID'] for r in district}
+            groups={r['组ID'] for r in district}
+            if not sites and len(holders)==len(groups)==1 and all(local_branch(r) for r in district):
+                # These are labels for personal unions, not invented independent states.
+                name=('巴什基尔' if groups=={'302285'} else rec['name'])+'兼领'
+                source='同人兼领'
+                notes[i]='图册中'+'、'.join(r['伯爵领'] for r in district)+'同由'+district[0]['持有人'].split('〔')[0]+'持有。'
+            elif sites:
+                notes[i]='　'.join(p[1]+'属'+p[4] for _,_,ss in rec['counties'] for p in ss if len(p)>2)
+            else:
+                branches=defaultdict(list)
+                for r in district:
+                    branch=ALIASES.get(r['组ID']) or local_branch(r)
+                    if not branch and not r['组ID'].startswith('待核') and ' / ' not in r['推定上层组']:
+                        branch=r['推定上层组'].split('〔')[0]
+                    branches[branch or '上级待考'].append(r['伯爵领'])
+                notes[i]='　'.join('、'.join(parts)+('' if parts==[label] else '（'+label+'）') for label,parts in branches.items())
+        if rec['id'] in PREFECTURES:
+            notes[i]='《新唐书》卷二一九记渤海有'+PREFECTURES[rec['id']]+'。开局图册的多数归并链止于地方头衔，图上沿用当地称谓。'
         claims[i]=name;reason[i]=source
     assert {claims[i] for i,r in regions.items() if r['id'] in ('d_guasha','d_gansu')}=={'归义军'}
     assert claims[duchies[498,1694]]=='唐'
@@ -65,7 +115,7 @@ def paint_realms(out, rows, regions, duchies, kingdom_ids, full, polygons, pole,
     keys={};zones={};mapping=np.zeros(len(kingdom_ids),dtype=int)
     for i,r in regions.items():
         ids=[p[0] for _,_,ss in r['counties'] for p in ss]
-        key=('city',i) if ids else ('static',claims[i],kingdom_ids[i])
+        key=('city',i) if ids or not claims[i] else ('static',claims[i],kingdom_ids[i])
         z=keys.setdefault(key,len(keys)+1);mapping[i]=z
         zone=zones.setdefault(z,dict(name=claims[i],members=[],sites=ids))
         zone['members'].append(str(i))
@@ -96,4 +146,4 @@ def paint_realms(out, rows, regions, duchies, kingdom_ids, full, polygons, pole,
     anchors={names[i-1]:pole(field,i,box) for i,box in enumerate(ndi.find_objects(field),1) if box}
     assert all(anchors[n] and colors[n] for n in names)
     print('Political overview:',len(names),'named groups;',dict(Counter(reason.values())), 'neutral land %',round(100*np.sum((field==0)&(grid>0))/np.sum(grid>0),1))
-    (out/'realms.json').write_text(json.dumps(dict(colors=colors,anchors=anchors,zones=zones,borders=arcs,source=reason),ensure_ascii=False,separators=(',',':')),encoding='utf8')
+    (out/'realms.json').write_text(json.dumps(dict(colors=colors,anchors=anchors,zones=zones,borders=arcs,source=reason,notes=notes),ensure_ascii=False,separators=(',',':')),encoding='utf8')

@@ -87,16 +87,16 @@ export function preloadBattleAssets() {
 export function resolveUnitArchetype(unit) {
   const name = String(unit?.name || '');
   const cat = String(unit?.category || '');
-  if (/喷火|基耶罗/.test(name)) return 'flamer';
-  if (/野驴炮|投石|攻城/.test(name)) return 'siege';
-  if (/火枪|青岛|火器|铳/.test(name)) return 'gunner';
-  if (/铁鹞子|鸦儿军|重骑|精骑/.test(name)) return 'heavy_cav';
-  if (/选锋|奇兹尔|苏赫巴托尔|骑射/.test(name)) return 'horse_archer';
-  if (/轻骑|游骑/.test(name)) return 'light_cav';
-  if (/长枪|长矛|枪阵/.test(name)) return 'pikeman';
-  if (/盾弩|弓|弩/.test(name)) return 'archer';
-  if (/港区警备|御林军|北面武士|教廷|护教|披甲|重步|铁甲/.test(name)) return 'heavy_inf';
-  if (/散兵|阿克萨|卑尔根|轻步|轻卒|卫队|民兵/.test(name)) return 'skirmisher';
+  if (/喷火|基耶罗|深海航空/.test(name)) return 'flamer';
+  if (/列车炮|随行舰炮|野驴炮|投石|攻城|Kamikaze|神风/.test(name)) return 'siege';
+  if (/火枪|青岛|火器|铳|有明牙兵/.test(name)) return 'gunner';
+  if (/铁鹞子|鸦儿军|玄甲军|甲胄骑兵|掷弹骑兵|索米突击|御林铁卫|海龙骑士|重骑|精骑/.test(name)) return 'heavy_cav';
+  if (/选锋|奇兹尔|苏赫巴托尔|蒙古突骑|骑射/.test(name)) return 'horse_archer';
+  if (/深海掠夺者骑手|轻骑|游骑/.test(name)) return 'light_cav';
+  if (/幼明工兵|神火长枪|长枪|长矛|枪阵/.test(name)) return 'pikeman';
+  if (/神臂弓|盾弩|弓|弩/.test(name)) return 'archer';
+  if (/港区警备|御林军|北面武士|教廷|护教|步人甲|瓦兰吉|荣誉卫队|誓约卫队|花舞|披甲|重步|铁甲/.test(name)) return 'heavy_inf';
+  if (/深海掠夺者|散兵|阿克萨|卑尔根|轻步|轻卒|卫队|民兵/.test(name)) return 'skirmisher';
 
   if (cat.includes('重骑')) return 'heavy_cav';
   if (cat.includes('骑射')) return 'horse_archer';

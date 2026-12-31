@@ -18,8 +18,8 @@ function mockResponse(status, body) {
   };
 }
 
-test('当前版本号在脚本、version.json 与主菜单页面中保持一致为 0.3', () => {
-  assert.equal(APP_VERSION, '0.3');
+test('当前版本号在脚本、version.json 与主菜单页面中保持一致为 0.4', () => {
+  assert.equal(APP_VERSION, '0.4');
   const manifest = JSON.parse(
     readFileSync(new URL('../public/version.json', import.meta.url), 'utf8')
   );

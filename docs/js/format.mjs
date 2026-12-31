@@ -209,6 +209,14 @@ export function resolveCharacterPortraitUri(name, catalog, art, { mode = 'portra
   return '';
 }
 
+// 保存与首次解析相同的查找条件。离线时可用本地立绘、字印，或保留无图布局。
+export function renderPortraitImage(name, uri, { className, fallbackClass, id = '', mode = 'portrait', w = 320, decorative = false }) {
+  const label = escapeHtml(name);
+  const fallback = !uri && fallbackClass
+    ? `<span class="portrait-fallback ${fallbackClass}" aria-hidden="true">${escapeHtml(name.slice(0, 1))}</span>` : '';
+  return `<img class="${className}" data-portrait-name="${label}" data-portrait-id="${escapeHtml(id)}" data-portrait-mode="${mode}" data-portrait-width="${w}" alt="${decorative ? '' : label}" draggable="false" ${uri ? `src="${escapeHtml(uri)}"` : 'hidden'}>${fallback}`;
+}
+
 export function resolveLordPortraitUri(site, lord, art, { mode = 'portrait', w = 380 } = {}) {
   const modRec = lookupModCharacter(lord?.name, art);
   if (modRec) {
@@ -316,7 +324,13 @@ export function sumTotalSquads(save) {
 
 export const signedGold = n => `${n > 0 ? '+' : ''}${n} 金`;
 export function monthlySummary(f) {
-  const income = f.vassalTax ? `直辖 +${f.directTax} 金 · 纳贡 +${f.vassalTax} 金` : `月税 +${f.tax} 金`;
+  const income = f.vassalTax || f.specialTax
+    ? [
+        `直辖 +${f.directTax} 金`,
+        f.vassalTax ? `纳贡 +${f.vassalTax} 金` : '',
+        f.specialTax ? `圣地/罗德岛/星海 +${f.specialTax} 金` : '',
+      ].filter(Boolean).join(' · ')
+    : `月税 +${f.tax} 金`;
   return `${income} · 军费 ${f.expenses} 金 · 结余 ${signedGold(f.net)}`;
 }
 
@@ -367,7 +381,7 @@ export function shortFacilityLabel(name) {
 export function formatSixStatEffect(statName, val, effects = {}) {
   const v = Number(val) || 0;
   const diff = v - 10;
-  if (statName === '外交') return `圣建初见好感 ${effects.holyBuildInitFavor ?? Math.max(5, 20 + diff)}`;
+  if (statName === '外交') return `抽卡初见好感 ${effects.holyBuildInitFavor ?? Math.max(5, 20 + diff)}`;
   if (statName === '军事') return `常备战力 ${diff >= 0 ? '+' : ''}${effects.armyModPct ?? diff * 2}%`;
   if (statName === '管理') return `月税 ${diff >= 0 ? '+' : ''}${effects.taxModPct ?? diff * 2}%`;
   if (statName === '谋略') return `情报 ${effects.intrigueTier || (v >= 14 ? '敏锐' : '寻常')}`;
@@ -386,6 +400,42 @@ export const ICONS = {
   coin: '<svg class="unit-stat-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M9 10h6"/><path d="M9 14h6"/></svg>',
   anchor: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><line x1="12" y1="7.5" x2="12" y2="21"/><line x1="8" y1="11" x2="16" y2="11"/><path d="M5 13a7 7 0 0 0 14 0"/></svg>',
   spark: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 6.2L20.5 12l-6.3 2.8L12 21l-2.2-6.2L3.5 12l6.3-2.8L12 3z"/></svg>',
+  griffin: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>',
+  arknights: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 20 7 20 17 12 22 4 17 4 7 12 2"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>',
+  dice: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/></svg>',
+  feast: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l-1 6a4 4 0 0 1-8 0L7 3z"/><line x1="12" y1="13" x2="12" y2="20"/><line x1="8" y1="20" x2="16" y2="20"/></svg>',
+  study: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 11.5V16c0 1.8 2.7 3 6 3s6-1.2 6-3v-4.5"/><path d="M22 9v6"/></svg>',
+  hourglass: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12"/><path d="M6 21h12"/><path d="M7 3v3a5 5 0 0 0 5 5 5 5 0 0 0 5-5V3"/><path d="M7 21v-3a5 5 0 0 1 5-5 5 5 0 0 1 5 5v3"/></svg>',
+  toast: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h6l-.8 5a2.6 2.6 0 0 1-4.4 0L6 4z"/><path d="M9 11.5V19"/><path d="M6.5 19h5"/><path d="M14 5h5l-.7 4.2a2.2 2.2 0 0 1-3.6 0L14 5z"/><path d="M16.5 11.5V19"/><path d="M14.5 19h4"/></svg>',
+  chat: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H6l-3 2 1.2-3.6A8 8 0 1 1 21 12z"/><line x1="8.5" y1="10.5" x2="15.5" y2="10.5"/><line x1="8.5" y1="14" x2="13" y2="14"/></svg>',
+  council: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18"/><path d="M5 10V7l7-4 7 4v3"/><path d="M6 10v8"/><path d="M12 10v8"/><path d="M18 10v8"/><path d="M3 20h18"/></svg>',
+  lecture: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a2 2 0 0 0-2 2 2 2 0 0 0-2-2H4V4z"/><line x1="12" y1="5" x2="12" y2="20"/></svg>',
+  explore: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/></svg>',
+  seminar: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/><path d="M16 4v3"/><path d="M14.5 5.5h3"/></svg>',
+  check: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  lawCentral: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l2-9 6 4 6-4 2 9H4z"/><line x1="4" y1="20" x2="20" y2="20"/></svg>',
+  lawTax: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21"/><path d="M5 7h14"/><path d="M5 7l-2.5 5.5h5L5 7z"/><path d="M19 7l-2.5 5.5h5L19 7z"/><line x1="8" y1="21" x2="16" y2="21"/></svg>',
+  lawMilitary: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L19 5"/><path d="M14 5h5v5"/><path d="M19 19L5 5"/><path d="M10 5H5v5"/></svg>',
+  lawPort: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="7.8" y2="7.8"/><line x1="16.2" y1="16.2" x2="19.1" y2="19.1"/><line x1="19.1" y1="4.9" x2="16.2" y2="7.8"/><line x1="7.8" y1="16.2" x2="4.9" y2="19.1"/></svg>',
+  scroll: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h10a3 3 0 0 1 3 3v11a2 2 0 0 1-2 2H7a3 3 0 0 1-3-3V6a2 2 0 0 1 2-2z"/><line x1="8" y1="9" x2="15" y2="9"/><line x1="8" y1="13" x2="15" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>',
+  fortify: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 20V8h3v3h3V8h2v3h3V8h3v12"/><path d="M10 20v-4h4v4"/></svg>',
+  artillery: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14l11-6 2 3-11 6-2-3z"/><circle cx="9" cy="17" r="3"/><path d="M18 5l2-1"/><path d="M19 8l3 .5"/><path d="M17 3l.5-1.5"/></svg>',
+  sally: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/><path d="M5 7v10"/></svg>',
+  parley: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 5h12l-2 4 2 4H5"/></svg>',
+  blockade: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="6" y1="6" x2="18" y2="18"/><path d="M9 12h6"/></svg>',
+  sap: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l5 5"/><path d="M4 20l10-10"/><path d="M12 4a8 8 0 0 1 8 8"/></svg>',
+  deepsea: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0"/><path d="M5 12c1.5-5 4.5-8 7-8s5.5 3 7 8"/><circle cx="12" cy="9.5" r="1.8"/></svg>',
+  assist: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5"/><path d="M12 12v9"/><path d="M12 12L4 7.5"/></svg>',
+  oath: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="6"/><polygon points="12 3 15 6 12 8.5 9 6 12 3"/></svg>',
+  nfSignal: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M5.5 5.5a9.2 9.2 0 0 0 0 13"/><path d="M18.5 5.5a9.2 9.2 0 0 1 0 13"/></svg>',
+  nfCrystal: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 19 9 12 22 5 9 12 2"/><polyline points="5 9 12 12 19 9"/><line x1="12" y1="2" x2="12" y2="22"/></svg>',
+  nfFleet: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 19 19 12 15.5 5 19 12 2"/><line x1="12" y1="8" x2="12" y2="15.5"/></svg>',
+  nfMedical: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M7 12h10"/></svg>',
+  nfRail: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="13" rx="2"/><line x1="6" y1="10" x2="18" y2="10"/><circle cx="9" cy="13" r="1" fill="currentColor"/><circle cx="15" cy="13" r="1" fill="currentColor"/><path d="M8 16l-2 5"/><path d="M16 16l2 5"/><line x1="7" y1="19" x2="17" y2="19"/></svg>',
+  nfDoctrine: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14"/><path d="M4 19h16"/><path d="M8 8h8"/><path d="M8 12h5"/><path d="M14 15l2 2 3-4"/></svg>',
+  nfBase: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 20V9l7-5 7 5v11"/><path d="M9 20v-6h6v6"/><path d="M12 4V2"/></svg>',
+  cityBuilding: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l4-2v16"/><path d="M9 21V4l6 2v15"/><path d="M15 21V9l4 2v10"/><path d="M12 9h.01"/><path d="M12 13h.01"/></svg>',
+  wonder: '<svg class="inline-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V11l6-7 6 7v10"/><path d="M10 21v-5h4v5"/><path d="M12 2v2"/><path d="M9 11h6"/></svg>',
   manorPlus: '<svg class="manor-node-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
   manorLock: '<svg class="manor-node-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
   manorAnchor: '<svg class="manor-node-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.4"/><line x1="12" y1="7.4" x2="12" y2="20"/><line x1="8" y1="11" x2="16" y2="11"/><path d="M5.5 13.5a6.5 6.5 0 0 0 13 0"/></svg>',

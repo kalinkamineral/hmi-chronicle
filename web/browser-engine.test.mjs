@@ -219,6 +219,11 @@ test('三池指名召集在浏览器中扣款、去重，导出再导入仍保�
     const {get,dispatch,action}=await game();
     const options=await get('/options');
     const [person]=await get('/pools/'+pool);
+    if (pool==='arknights') {
+      await assert.rejects(action('draw',{pool,id:person.id}),/明日方舟起源/);
+      await action('decision',{id:'ark_origin'});
+      await action('rhodes',{roomId:'office'});
+    }
     const result=await action('draw',{pool,id:person.id});
     assert.equal(result.picked.id,person.id);
     assert.equal(result.cost,pool==='ship'?options.effects.holyBuildCost:100);

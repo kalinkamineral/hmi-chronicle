@@ -1,20 +1,20 @@
-import { escapeHtml as esc, getProtagonistInfo, resolveCharacterPortraitUri } from './format.mjs';
+import { escapeHtml as esc, getProtagonistInfo, resolveCharacterPortraitUri, renderPortraitImage, ICONS } from './format.mjs';
 
-const pools = { ship: '舰娘圣建', griffin: '格里芬支援', arknights: '罗德岛寻访' };
+const pools = { ship: '舰娘抽卡', griffin: '格里芬支援', arknights: '罗德岛寻访' };
+const poolIcons = { ship: ICONS.anchor, griffin: ICONS.griffin, arknights: ICONS.arknights };
 const pageSize = 12;
 
 function portrait(person, store, full = false) {
-  const src = resolveCharacterPortraitUri(person.name, store.catalog, store.art, {
-    id: person.id, mode: full ? 'full' : 'avatar', w: full ? 640 : 128,
-  });
+  const options = { id: person.id, mode: full ? 'full' : 'avatar', w: full ? 640 : 128 };
+  const src = resolveCharacterPortraitUri(person.name, store.catalog, store.art, options);
   const mark = `<span class="muster-mark" aria-hidden="true">${esc(person.name[0])}</span>`;
-  return `<span class="muster-image">${mark}${src ? `<img alt="" src="${esc(src)}">` : ''}</span>`;
+  return `<span class="muster-image">${mark}${renderPortraitImage(person.name, src, { ...options, className: 'muster-portrait', decorative: true })}</span>`;
 }
 
 function bindImages(root) {
   for (const img of root.querySelectorAll('.muster-image img')) {
     img.onerror = () => img.remove();
-    if (img.complete && !img.naturalWidth) img.remove();
+    if (!img.hidden && img.complete && !img.naturalWidth) img.remove();
   }
 }
 
@@ -35,11 +35,13 @@ export function openRecruitment({ pool, store, openModal, closeModal, executeAct
   const live = Boolean(store.activeSaveId && store.mode === 'live');
   const gold = getProtagonistInfo(save, store.catalog).gold;
   openModal(`<section class="muster">
-    <header class="settings-head"><h3>召集与支援</h3><button class="action-pill-btn" data-close>关闭</button></header>
-    <nav aria-label="召集方式">${Object.entries(pools).map(([id,label]) =>
-      `<button class="action-pill-btn" data-pool="${id}">${label}</button>`).join('')}</nav>
+    <header class="settings-head"><h3>${ICONS.spark} 抽卡与支援</h3><button class="action-pill-btn" data-close>关闭</button></header>
+    <nav aria-label="抽卡方式">${Object.entries(pools).map(([id,label]) => {
+      const lockedTag = store.options?.drawPools?.[id]?.unlocked === false ? '（未解锁）' : '';
+      return `<button class="action-pill-btn" data-pool="${id}">${poolIcons[id] || ''}<span>${label}${lockedTag}</span></button>`;
+    }).join('')}</nav>
     <div class="muster-tools"><input type="search" class="field-input" aria-label="搜索人选" placeholder="姓名、编号、国别或舰种">
-      <button class="strat-btn is-gold" data-random>随机召集</button></div>
+      <button class="strat-btn is-gold" data-random>${ICONS.dice}<span>随机抽卡</span></button></div>
     <p role="status"></p><div class="muster-list"></div>
     <footer><button class="action-pill-btn" data-prev>上一页</button><span class="num"></span><button class="action-pill-btn" data-next>下一页</button></footer>
   </section>`, sheet => {
@@ -50,17 +52,38 @@ export function openRecruitment({ pool, store, openModal, closeModal, executeAct
     const status = get('[role=status]'), prev = get('[data-prev]'), next = get('[data-next]');
     get('[data-close]').onclick = closeModal;
     let rows = [], page = 0, request = 0, cost;
+    function poolGate() {
+      const info = store.options?.drawPools?.[pool];
+      return {
+        locked: Boolean(info && info.unlocked === false),
+        reason: info?.reason || '',
+        cost: info?.cost ?? (pool === 'ship' ? (store.options?.effects?.holyBuildCost ?? 100) : 100),
+      };
+    }
     function draw(id) {
-      if (store.save !== save || !live || store.busy || save.battle || gold < cost || !rows.length) return;
+      const gate = poolGate();
+      if (store.save !== save || !live || store.busy || save.battle || gate.locked || gold < cost || !rows.length) return;
       closeModal();
       executeAction('draw', id ? { pool, id } : { pool });
     }
     function render() {
+      const gate = poolGate();
+      cost = gate.cost;
       const term = search.value.trim().toLowerCase();
       const matches = rows.filter(c => [c.name,c.id,c.nation,c.hull].join(' ').toLowerCase().includes(term));
-      const reason = !live ? '样例仅供浏览，建档后可召集' : save.battle ? '交战中不可召集' : store.busy ? '正在处理行动' : gold < cost ? '金币不足' : '';
+      const reason = !live
+        ? '样例仅供浏览，建档后可抽卡'
+        : save.battle
+          ? '交战中不可抽卡'
+          : store.busy
+            ? '正在处理行动'
+            : gate.locked
+              ? (gate.reason || '该卡池尚未解锁')
+              : gold < cost
+                ? '金币不足'
+                : '';
       random.disabled = !!reason || !rows.length;
-      random.textContent = `全池随机 · ${cost} 金`;
+      random.innerHTML = gate.locked ? `${ICONS.lock}<span>未解锁</span>` : `${ICONS.dice}<span>全池随机 · ${cost} 金</span>`;
       status.textContent = `${reason || `持有 ${gold} 金`} · 每次 ${cost} 金 · ${matches.length} / ${rows.length} 人`;
       list.innerHTML = matches.slice(page*pageSize,(page+1)*pageSize).map(c => `
         <button class="muster-pick" data-pick-id="${esc(c.id)}" ${random.disabled ? 'disabled' : ''}>
@@ -74,7 +97,7 @@ export function openRecruitment({ pool, store, openModal, closeModal, executeAct
     async function load(key) {
       pool = key;
       const token = ++request;
-      cost = pool === 'ship' ? store.options.effects.holyBuildCost : 100;
+      cost = poolGate().cost;
       for (const btn of root.querySelectorAll('[data-pool]')) {
         btn.setAttribute('aria-pressed', btn.dataset.pool === key);
         btn.classList.toggle('is-active', btn.dataset.pool === key);

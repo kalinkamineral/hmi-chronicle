@@ -26,6 +26,7 @@ PAL = {
     'e': (117, 210, 183, 255),   # #75d2b7 bright teal highlight
     'u': (54, 111, 148, 255),    # #366f94 slate blue
     'z': (37, 70, 87, 255),      # #254657 deep blue-teal
+    'i': (234, 245, 248, 255),   # #eaf5f8 bright rail ivory-silver
 }
 
 
@@ -196,6 +197,28 @@ POST_DESERT = [
     '..................',
 ]
 
+# 8. Moe-Rail light battery railcar / 萌铁轻载车组 (28x18, facing right)
+TRAIN_MOE = [
+    '............................',
+    '............................',
+    '........kk...kk.............',
+    '.......kllk.kllk............',
+    '.....kkkkkkkkkkkkkkkkk......',
+    '....keeeeeeeeeeeeeeeeek.....',
+    '...ktttttttttttttttttttk....',
+    '..kzziiiiiiiiiiiiiiiiizzk...',
+    '..kzillkzlkkillkzlkkilzzkk..',
+    '..kzillkzlkkillkzlkkilzllk..',
+    '..kzzuuuuuuuuuuuuuuuuuzzkk..',
+    '..kggggggggggggggggggggggk..',
+    '..kzzzzzzzzzzzzzzzzzzzzzzk..',
+    '...kkppk..kkppk..kkppk..kk..',
+    '....kdk....kdk....kdk.......',
+    '..ssssssssssssssssssssssss..',
+    '............................',
+    '............................',
+]
+
 sprites = [
     (CARAVAN_EAST, 'caravan_east.png'),
     (CARAVAN_WEST, 'caravan_west.png'),
@@ -204,6 +227,7 @@ sprites = [
     (POST_EAST, 'post_east.png'),
     (POST_WEST, 'post_west.png'),
     (POST_DESERT, 'post_desert.png'),
+    (TRAIN_MOE, 'train_moe.png'),
 ]
 
 imgs = [render(g, name) for g, name in sprites]

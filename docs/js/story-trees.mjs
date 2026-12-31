@@ -7,7 +7,7 @@ import {
   suye,
   nodes as hexiNodes,
   cityState as hexiCityState,
-} from './hexi-story.mjs?v=f9ec0a55';
+} from './hexi-story.mjs?v=48ba2c5d';
 
 const MOD = '2973143830';
 const cg = (path) => ({ mod: MOD, path });
@@ -149,6 +149,24 @@ export const STORY_TREES = [
     end: suye,
     nodes: hexiNodes,
     evaluate: (strongholds, ctx = {}) => hexiCityState(strongholds, ctx.vassals || []),
+    sideNodes: [
+      {
+        id: 'chang_an_zhi_yuan',
+        title: '长鞍之缘 · 沙陀客军来附',
+        badge: '专属支线 · 封臣归附',
+        summary: '实控河西五城（瓜州、敦煌、酒泉、张掖、姑臧）且灵武尚由朱邪鞍山镇守时，可借唐廷移镇之机邀鞍山携朔方重镇灵武入附麾下成为封臣。',
+        event: {
+          kicker: '西北有孤忠 · 长鞍之缘',
+          title: '强援来袭 · 归义与朔方合流',
+          paragraphs: [
+            '在长春驱策于归义的战场时，在云和山的彼端，事情正慢慢起着变化。新晋崛起、刚被赐姓的李国昌陷入到了北地诸镇的敌视之中，女儿鞍山便担起了重任，接受了大同军的幕职。',
+            '然而，借助唐廷移镇的机会，她轻松从神策军要到了监军名额，作为新任朔方节度使，正大光明地来到了归义军地界。她和长春很快就发展出了超越一般同僚的关系，现在，是时候携灵武全镇作为客军封臣，为长春攻取新地了。',
+          ],
+          confirmLabel: '这便是沙陀的天下强军吗？',
+          cg: { mod: '2973143830', path: 'gfx/interface/illustrations/event_scenes/changchun_bookmark.dds' },
+        },
+      },
+    ],
   },
 
   // ==================== 2. Z1 · 西部帝国再征服（z1_story） ====================

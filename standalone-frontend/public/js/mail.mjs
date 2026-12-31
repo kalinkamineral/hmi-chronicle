@@ -7,6 +7,7 @@ import {
   formatRealTime,
   renderSafeParagraphs,
   resolveCharacterPortraitUri,
+  renderPortraitImage,
   getProtagonistInfo,
 } from './format.mjs';
 
@@ -232,13 +233,29 @@ export class MailView {
     this.headMetaEl = document.getElementById('mail-head-meta');
     this.selectedContactId = null;
     this.draftsByContact = new Map();
-    this.profileExpanded = true;
+    this.profileExpanded = null;
+    this.mobilePane = 'list'; // 'list' | 'thread'
     this.lastProps = null;
     this._lastRenderedMsgCount = 0;
   }
 
+  _isMobileUi() {
+    return document.getElementById('app-root')?.getAttribute('data-ui-mode') === 'mobile';
+  }
+
+  reset() {
+    this.selectContact(null);
+    this.draftsByContact.clear();
+    this.profileExpanded = null;
+  }
+
   selectContact(contactId) {
     this.selectedContactId = contactId || null;
+    this.mobilePane = contactId ? 'thread' : 'list';
+  }
+
+  setMobilePane(pane) {
+    this.mobilePane = pane === 'thread' ? 'thread' : 'list';
   }
 
   _resolveAvatar(contact) {
@@ -279,12 +296,7 @@ export class MailView {
       isOpen,
     } = props;
 
-    // 保留当前正在输入的草稿文本
-    const activeInput = this.workspaceEl?.querySelector('#mail-input');
-    if (activeInput && this.selectedContactId) {
-      this.draftsByContact.set(this.selectedContactId, activeInput.value);
-    }
-
+    // 输入时按联系人保存。重绘时旧文本框可能仍属于上一位联系人。
     if (this.headMetaEl) {
       if (backendUnavailable) {
         this.headMetaEl.textContent = '后端待重启';
@@ -320,7 +332,7 @@ export class MailView {
             <div class="card-title">尚未收录可联络的 NEOFORCE 频段</div>
             <p class="card-muted-text fangsong" style="margin:8px 0 0;line-height:1.75">
               星海书信仅显示你已结识的同行者、招募舰娘与熟识的远方领主；尚未谋面的舰娘不会提前出现在列表中。
-              前往「司署 → 人物与圣建」举行圣建或寻访，或在编年长卷中结识新人物后，她们的频段会自动接入此处。
+              前往「司署 → 人物与抽卡」进行抽卡或寻访，或在编年长卷中结识新人物后，她们的频段会自动接入此处。
             </p>
           </div>
         </div>
@@ -336,6 +348,9 @@ export class MailView {
     const draftText = this.draftsByContact.get(active.id) || '';
     const canSend = mode === 'live' && !busy && !mailBusy;
     const canPull = mode === 'live' && !busy && !mailBusy;
+    const isMobile = this._isMobileUi();
+    const showProfile = this.profileExpanded === null ? !isMobile : Boolean(this.profileExpanded);
+    this.workspaceEl.dataset.mobilePane = this.mobilePane;
 
     const renderContactRow = (c) => {
       const avatar = this._resolveAvatar(c);
@@ -344,9 +359,7 @@ export class MailView {
       return `
         <button type="button" class="mail-contact-item ${isSel ? 'is-active' : ''} ${c.unreadCount > 0 ? 'has-unread' : ''}" data-mail-contact="${escapeHtml(c.id)}">
           <div class="mail-avatar-wrap">
-            ${avatar
-              ? `<img class="mail-avatar" src="${avatar}" alt="${escapeHtml(c.name)}">`
-              : `<div class="mail-avatar-mono">${escapeHtml(c.name.slice(0, 1))}</div>`}
+            ${renderPortraitImage(c.name, avatar, { className: 'mail-avatar', fallbackClass: 'mail-avatar-mono', id: c.poolId, w: 160 })}
             ${c.present ? '<span class="mail-present-dot" title="在场随行"></span>' : ''}
           </div>
           <div class="mail-contact-meta">
@@ -427,12 +440,17 @@ export class MailView {
       </aside>
 
       <section class="mail-thread-pane">
+        <div class="mail-mobile-thread-bar">
+          <button type="button" class="action-pill-btn mail-mobile-back-btn" id="btn-mail-back-list">‹ 返回频段</button>
+          <div class="mail-mobile-thread-title">
+            <strong>${escapeHtml(active.name)}</strong>
+            <span>${escapeHtml(active.present ? '随行在侧' : active.location || '频段在线')}</span>
+          </div>
+        </div>
         <div class="mail-profile-card">
           <div class="mail-profile-head">
             <div class="mail-profile-id">
-              ${activeAvatar
-                ? `<img class="mail-profile-avatar" src="${activeAvatar}" alt="${escapeHtml(active.name)}">`
-                : `<div class="mail-profile-mono">${escapeHtml(active.name.slice(0, 1))}</div>`}
+              ${renderPortraitImage(active.name, activeAvatar, { className: 'mail-profile-avatar', fallbackClass: 'mail-profile-mono', id: active.poolId, w: 160 })}
               <div class="mail-profile-titles">
                 <div class="mail-profile-name-row">
                   <strong>${escapeHtml(active.name)}</strong>
@@ -445,10 +463,10 @@ export class MailView {
               <button type="button" class="strat-btn" id="btn-mail-pull-current" ${canPull ? '' : 'disabled'} title="让该舰娘通过 NEOFORCE 主动寄来一份近况与角色简报">
                 ${mailBusy ? '接收中…' : '索取近况来笺'}
               </button>
-              <button type="button" class="action-pill-btn" id="btn-mail-toggle-profile">${this.profileExpanded ? '收起简档' : '展开简档'}</button>
+              <button type="button" class="action-pill-btn" id="btn-mail-toggle-profile">${showProfile ? '收起简档' : '展开简档'}</button>
             </div>
           </div>
-          ${this.profileExpanded ? `
+          ${showProfile ? `
             <div class="mail-profile-body">
               <div class="mail-profile-tags">
                 ${latestProfile.location ? `<span class="stat-chip">驻地 <b>${escapeHtml(latestProfile.location)}</b></span>` : ''}
@@ -492,8 +510,8 @@ export class MailView {
 
     this._bindEvents(active, threadMsgs, mailbox);
 
-    // 若当前窗口已打开且选中的联系人有未读消息，自动标已读
-    if (isOpen && active.unreadCount > 0) {
+    // 桌面双栏模式打开即标已读；手机双页模式仅在进入具体会话详情页时标已读
+    if (isOpen && active.unreadCount > 0 && (!isMobile || this.mobilePane === 'thread')) {
       this.onMarkRead?.(active.id);
     }
 
@@ -506,23 +524,30 @@ export class MailView {
   }
 
   _bindEvents(active, threadMsgs) {
+    const backBtn = this.workspaceEl.querySelector('#btn-mail-back-list');
+    if (backBtn) {
+      backBtn.onclick = () => {
+        this.mobilePane = 'list';
+        this.render(this.lastProps);
+        this.workspaceEl.querySelector('.mail-contact-item.is-active').focus();
+      };
+    }
+
     this.workspaceEl.querySelectorAll('[data-mail-contact]').forEach((btn) => {
       btn.onclick = () => {
         const cid = btn.dataset.mailContact;
         if (!cid) return;
-        const input = this.workspaceEl.querySelector('#mail-input');
-        if (input && this.selectedContactId) {
-          this.draftsByContact.set(this.selectedContactId, input.value);
-        }
-        this.selectedContactId = cid;
-        if (this.lastProps) this.render(this.lastProps);
+        this.selectContact(cid);
+        this.render(this.lastProps);
+        if (this._isMobileUi()) this.workspaceEl.querySelector('#btn-mail-back-list').focus();
       };
     });
 
     const toggleProf = this.workspaceEl.querySelector('#btn-mail-toggle-profile');
     if (toggleProf) {
       toggleProf.onclick = () => {
-        this.profileExpanded = !this.profileExpanded;
+        const cur = this.profileExpanded === null ? !this._isMobileUi() : Boolean(this.profileExpanded);
+        this.profileExpanded = !cur;
         if (this.lastProps) this.render(this.lastProps);
       };
     }
@@ -555,7 +580,7 @@ export class MailView {
       if (ok) {
         this.draftsByContact.set(active.id, '');
         const cur = this.workspaceEl.querySelector('#mail-input');
-        if (cur) cur.value = '';
+        if (cur && this.selectedContactId === active.id) cur.value = '';
       }
     };
     if (sendBtn) sendBtn.onclick = triggerSend;

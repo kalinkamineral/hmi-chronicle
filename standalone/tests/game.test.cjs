@@ -227,6 +227,10 @@ test('建设验收、治理、扩建、征募、寻访与地域驻地限制', as
   await act('recruit', { name: '轻步兵' });
   assert.equal(g.read(id).tables.regiments.at(-1).兵团名, '轻步兵');
   await assert.rejects(act('recruit', { name: '御林军' }), /仅限在长安招募/);
+  await assert.rejects(act('draw', { pool: 'arknights', id: 'ark_Amiya' }), /明日方舟起源/);
+  await act('decision', { id: 'ark_origin' });
+  await assert.rejects(act('draw', { pool: 'arknights', id: 'ark_Amiya' }), /准时下班/);
+  await act('rhodes', { roomId: 'office' });
   await act('draw', { pool: 'arknights', id: 'ark_Amiya' });
   assert.equal(g.read(id).tables.characters.at(-1).姓名, '阿米娅');
   assert.match(

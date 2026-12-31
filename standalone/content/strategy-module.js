@@ -106,7 +106,25 @@
     { key: 'hm_kheshig',            tier: 'regional', name: '苏赫巴托尔的神侍', unitClass: '骑射手',   cost: 115, atk: 85,  def: 50, siege: 0,   counters: ['轻骑', '战象'],     profile: '攻85/韧50·克轻骑/战象',       art: 'assets/units/hm_kheshig.webp',            region: '西域·草原', note: '作为长生天的一个侧面，伟大的苏赫巴托尔赐予侍奉她的姑娘们999之力，在伟大的苏赫巴托尔面前，即便是蚊子也无法飞跃她们的箭矢。' },
     { key: 'japan_jinjun',          tier: 'regional', name: '北面武士',         unitClass: '重步兵',   cost: 90,  atk: 30,  def: 50, siege: 0,   counters: ['重步', '诸骑'],     profile: '攻30/韧50·克重步/诸骑',       art: 'assets/units/japan_jinjun.webp',          region: '东瀛·平安京', note: '为天皇效忠的武士虽然稀少，但并非不存在。' },
     { key: 'hm_maghreb_guard',      tier: 'regional', name: '教廷护教军',       unitClass: '重步兵',   cost: 95,  atk: 30,  def: 60, siege: 0,   counters: ['长矛', '重步'],     profile: '攻30/韧60·克长矛/重步',       art: 'assets/units/hm_maghreb_guard.webp',      region: '意半岛·罗马', note: '负责保卫教廷的强力重装骑士，在欧洲很少有人可以突破如此强大的防御阵列。' },
-    { key: 'hm_scandinavia_guard',  tier: 'regional', name: '卑尔根民兵',       unitClass: '散兵',     cost: 80,  atk: 30,  def: 60, siege: 0,   counters: ['长矛', '重步'],     profile: '攻30/韧60·克长矛/重步',       art: 'assets/units/hm_scandinavia_guard.webp',  region: '北欧·卑尔根', note: '由卑尔根训练的民兵，使用看上去和所有民兵一样弱不禁风。' }
+    { key: 'hm_scandinavia_guard',  tier: 'regional', name: '卑尔根民兵',       unitClass: '散兵',     cost: 80,  atk: 30,  def: 60, siege: 0,   counters: ['长矛', '重步'],     profile: '攻30/韧60·克长矛/重步',       art: 'assets/units/hm_scandinavia_guard.webp',  region: '北欧·卑尔根', note: '由卑尔根训练的民兵，使用看上去和所有民兵一样弱不禁风。' },
+
+    { key: 'train_gun',             tier: 'port',     name: '列车炮',           unitClass: '攻城器械', cost: 165, atk: 12,  def: 28, siege: 0.6, counters: [],                   profile: '攻12/韧28/攻城0.6·攻城',      art: 'assets/manor/hm_train_gun.webp',          region: '港区专属',    note: '列车炮是昂贵且强大的攻城武器，只有来自NEOFORCE的萨满可以操纵她们，就像巫术一般。按道理来说它能蒸发大量的敌人，但是从来没有城墙以外的东西受到过它的伤害。' },
+    { key: 'hm_landsknecht_siger',  tier: 'port',     name: '幼明工兵团',       unitClass: '长矛',     cost: 105, atk: 42,  def: 36, siege: 0.25, counters: ['轻骑', '重骑'],    profile: '攻42/韧36/攻城0.25·克诸骑',   art: 'assets/units/pikemen_unit.webp',          region: '港区专属',    note: '工兵团是特殊的长枪部队，不但拥有媲美其他长枪部队的战斗力，还能通过土方作业来获取其他兵士所不具备的围城进度。' },
+    { key: 'hm_381',                tier: 'port',     name: '随行舰炮',         unitClass: '攻城器械', cost: 145, atk: 36,  def: 26, siege: 0.45, counters: ['重步'],            profile: '攻36/韧26/攻城0.45·克重步',   art: 'assets/manor/hm_fortress_artillery.webp', region: '港区专属',    note: '索米尼亚人使用一种驱逐舰操纵的特别强大的炮击装置能对敌人进行打击，价格十分昂贵。在没有列车炮的时候，就使用舰炮与你们作战吧。' },
+    { key: 'warshipgirl_samurai',   tier: 'port',     name: '荣誉卫队',         unitClass: '重步兵',   cost: 130, atk: 78,  def: 58, siege: 0,   counters: ['重步', '长矛'],     profile: '攻78/韧58·克重步/长矛',       art: 'assets/units/hm_goldcloaks.webp',         region: '港区专属',    note: '荣誉卫队是由极度精英的舰娘武士组成的亲卫团体，荣誉卫队的胜利就是提督的胜利。' },
+    { key: 'navy_warshipgirl_samurai', tier: 'port',  name: '御林铁卫',         unitClass: '重骑兵',   cost: 145, atk: 120, def: 52, siege: 0,   counters: ['重步', '弓手'],     profile: '攻120/韧52·克重步/弓手',      art: 'assets/units/hm_maghreb_guard.webp',      region: '港区专属',    note: '身穿白色铁甲的骑士是港区的尖兵，是帝王的后嗣，没有什么人能直面白骑士的威压！' },
+    { key: 'hm_hunjian_guards',     tier: 'port',     name: '花舞的旋律-誓约卫队', unitClass: '重步兵', cost: 150, atk: 92,  def: 72, siege: 0,   counters: ['重步', '诸骑'],     profile: '攻92/韧72·克重步/诸骑',       art: 'assets/manor/navy_club_maa_manor.webp',   region: '誓约专属',    requireOath: true, note: '提督婚舰卫队的第一等级，由已缔结誓约的婚舰亲手整编护持，既可在殿前护驾，亦能在阵前破敌。' },
+
+    { key: 'black_armor_cavalry',   tier: 'regional', name: '玄甲军',           unitClass: '重骑兵',   cost: 125, atk: 118, def: 46, siege: 0,   counters: ['重步', '弓手'],     profile: '攻118/韧46·克重步/弓手',      art: 'assets/units/hm_tieyaozi.webp',           region: '华夏·河西',   majorRegions: ['华夏与东亚', '河西走廊'], note: '以身着玄铁铠甲而闻名的精锐禁军卫队。' },
+    { key: 'burenjia',              tier: 'regional', name: '步人甲士',         unitClass: '重步兵',   cost: 100, atk: 44,  def: 68, siege: 0,   counters: ['长矛', '诸骑'],     profile: '攻44/韧68·克长矛/诸骑',       art: 'assets/units/china_jinjun.webp',          region: '华夏·河西',   majorRegions: ['华夏与东亚', '河西走廊'], note: '这支以密集阵型大规模部署的重步兵，构成了帝国军队的中坚力量。他们的重甲由多达千片甲片编成，使其能抵御几乎任何来犯之敌。' },
+    { key: 'shenbigong',            tier: 'regional', name: '神臂弓手',         unitClass: '弓手',     cost: 95,  atk: 64,  def: 26, siege: 0,   counters: ['重步', '散兵'],     profile: '攻64/韧26·克重步/散兵',       art: 'assets/units/bowmen.webp',                region: '华夏·河西',   majorRegions: ['华夏与东亚', '河西走廊'], note: '这些精英弩手装备了强大的神臂弓，每一次射击都能以令人畏惧的精度刺穿盔甲和军阵。' },
+    { key: 'hm_yabing',             tier: 'regional', name: '有明牙兵',         unitClass: '火器兵',   cost: 110, atk: 74,  def: 34, siege: 0,   counters: ['重步', '长矛'],     profile: '攻74/韧34·克重步/长矛',       art: 'assets/units/hm_inftan.webp',             region: '华夏·东瀛',   majorRegions: ['华夏与东亚', '日本列岛'], note: '牙兵，即亲兵或卫兵。是中唐以后节度使的私兵，有明军镇也称之为马回。有明军镇的牙兵一般由火龙箭手担任，她们会使用特制的早期火药武器对敌人进行进攻，以压制敌人，同时在冲锋上也并不逊色。' },
+    { key: 'hm_fire_lance',         tier: 'regional', name: '神火长枪',         unitClass: '长矛',     cost: 105, atk: 54,  def: 38, siege: 0,   counters: ['轻骑', '重骑'],     profile: '攻54/韧38·克轻骑/重骑',       art: 'assets/units/pikemen_unit.webp',          region: '华夏·河西',   majorRegions: ['华夏与东亚', '河西走廊'], note: '这些长枪具有喷射火药的能力，加上武器的长度，使得这些长枪兵具有客串弩兵进行齐射的能力。' },
+    { key: 'varangian_guards',      tier: 'regional', name: '瓦兰吉卫队',       unitClass: '重步兵',   cost: 115, atk: 68,  def: 56, siege: 0,   counters: ['重步', '长矛'],     profile: '攻68/韧56·克重步/长矛',       art: 'assets/units/armored_footmen.webp',       region: '东罗马·北欧', majorRegions: ['东罗马与地中海', '北欧与北海'], note: '这些挥舞着斧头的著名日耳曼佣兵是帝国军阵不可动摇的核心。' },
+    { key: 'hm_cataphracts',        tier: 'regional', name: '甲胄骑兵',         unitClass: '重骑兵',   cost: 125, atk: 116, def: 48, siege: 0,   counters: ['重步', '弓手'],     profile: '攻116/韧48·克重步/弓手',      art: 'assets/units/hm_tieyaozi.webp',           region: '东罗马·地中海', majorRegions: ['东罗马与地中海', '地中海与亚平宁'], note: '希腊的甲胄骑兵身披铁甲，采用新的瓦兰吉卫士协同战法，可以用冲锋摧毁几乎任何防线。' },
+    { key: 'motor_knights',         tier: 'regional', name: '重装掷弹骑兵',     unitClass: '重骑兵',   cost: 135, atk: 124, def: 38, siege: 0,   counters: ['重步', '火器'],     profile: '攻124/韧38·克重步/火器',      art: 'assets/units/shatuo_conrois.webp',        region: '西欧·伊比利亚', majorRegions: ['西欧与不列颠', '伊比利亚', '地中海与亚平宁'], note: '重装掷弹骑兵是使用火药武器的强力重型骑兵，除了普通重骑兵擅长的冲击战术外，她们还会投掷简易的爆炸物和使用火药武器进行射击，这些掷弹骑兵往往由宪兵部队担任。' },
+    { key: 'suomen_knights',        tier: 'regional', name: '索米突击骑兵',     unitClass: '重骑兵',   cost: 125, atk: 108, def: 44, siege: 0.1, counters: ['散兵', '重步'],     profile: '攻108/韧44·克散兵/重步',      art: 'assets/units/light_horsemen.webp',        region: '北欧·北海',   majorRegions: ['北欧与北海'], note: '来自极北之地的索米武士所组成的重装骑兵部队，是北欧索米尼亚军队的王牌，擅长在雪天环境里作战，在山区作战受到的减益较少，同时装备有一种从卑尔根进口的特殊投掷武器，可以先发制人对敌方进行希腊火攻击。' },
+    { key: 'mongolian_turk',        tier: 'regional', name: '蒙古突骑',         unitClass: '骑射手',   cost: 110, atk: 96,  def: 38, siege: 0,   counters: ['散兵', '轻步'],     profile: '攻96/韧38·克散兵/轻步',       art: 'assets/units/hm_kheshig.webp',            region: '草原·西域',   majorRegions: ['草原与西域', '河西走廊', '波斯与河中'], note: '蒙古弓骑兵是草原上最强大的武装，并且尤其擅长对抗轻装部队。' }
   ];
 
   var MERCENARY_BOUNTIES = [
@@ -298,7 +316,7 @@
     if (statName === '学识') {
       var lParts = [];
       if (fx.facilityDiscountPct > 0) lParts.push('营造 -' + fx.facilityDiscountPct + '%');
-      if (fx.holyBuildSave > 0) lParts.push('圣建 -' + fx.holyBuildSave + '金');
+      if (fx.holyBuildSave > 0) lParts.push('抽卡 -' + fx.holyBuildSave + '金');
       return lParts.length ? lParts.join(' · ') : '营造基准';
     }
     if (statName === '勇武') return fx.prowessBonusAtk > 0 ? ('陷阵 +' + fx.prowessBonusAtk) : '陷阵基准';
@@ -1177,20 +1195,20 @@
     if(!loc || loc!==b.protagonist[0].所在地点 || !b.scene.some(r=>r.地点名称===loc)) return deny('请先对齐主角、场景和全局的当前位置。');
     const poolKey=normalizePoolKey(choice.pool);
     const doll=poolKey==='griffin', operator=poolKey==='arknights';
-    const fx=computeSixStatEffects(getHeroSixStats(snapshot)),cost=poolKey==='ship'?fx.holyBuildCost:100;
+    const fx=computeSixStatEffects(getHeroSixStats(snapshot)),cost=Number.isInteger(choice.cost)&&choice.cost>=0?choice.cost:(poolKey==='ship'?fx.holyBuildCost:100);
     if(finance.money<cost) return deny('金币不足，本次需 '+cost+' 金。');
     const pool=available(b,poolKey);
     if(!pool.length) return deny('当前没有可选人选。');
     const picked=choice.id===undefined?pool[Math.floor(rng()*pool.length)]:pool.find(p=>p.id===choice.id||(!doll&&p.name===choice.id));
     if(!picked) return deny('人选为空、已建档或身份待核；未扣款。');
     const name=picked.name, id=picked.id;
-    const source=doll?(choice.id?'格里芬指名雇佣':'格里芬随机派遣'):(operator?(choice.id?'罗德岛指名寻访':'罗德岛干员寻访'):(choice.id?'指名圣建':'港口圣建'));
+    const source=doll?(choice.id?'格里芬指名雇佣':'格里芬随机派遣'):(operator?(choice.id?'罗德岛指名寻访':'罗德岛干员寻访'):(choice.id?'指名抽卡':'舰娘抽卡'));
     const favor=poolKey==='ship'?fx.holyBuildInitFavor:0,trust=poolKey==='ship'?fx.holyBuildInitTrust:0;
     const record=date+' 于'+loc+'，'+source+'，支付'+cost+'金。【原型：'+id+'】';
     if(doll && b.network.some(r=>r.名称==='格里芬顾问·'+name)) return deny('已有该顾问的雇佣记录，请先核对原档。');
     const intro=doll?'格里芬派遣的战术人形，随队担任军事顾问':(operator?'应召前来的泰拉干员':((picked.nation?picked.nation+'·':'')+picked.hull+'舰娘'));
     const appearance=(doll||operator)?'':(picked.hull+'舰娘，背负舰装');
-    const rel=hero+':'+(doll?'受雇军事顾问':(operator?'寻访结识':'圣建相识'));
+    const rel=hero+':'+(doll?'受雇军事顾问':(operator?'寻访结识':'抽卡结识'));
     const interact=doll?'核对委托 / 介绍队伍':(operator?'寒暄致意 / 商议同行':'上前致意 / 邀请同行');
     const changes=[moneyChange(finance,finance.money-cost),['重要角色表',0,{
       姓名:name,角色类型:'配角',性别:'女',年龄:'不详',一句话介绍:intro,
@@ -1489,7 +1507,7 @@
       if(issue) html+='<div class="strat-notice">'+esc(issue)+'</div>';
       html+='<div class="grid-3 strat-pool-grid">';
       const poolSpecs=[
-        {key:'ship',cls:'accent-left',title:ANCHOR_ICON_SVG+' 港口圣建',cost:fx.holyBuildCost,desc:'以筹得的资材举行圣建，迎接一位舰娘。学识减费，初见好感 '+fx.holyBuildInitFavor+'、信任 '+fx.holyBuildInitTrust+'。',ariaSearch:'检索舰娘',placeholder:'搜索舰名、别名、国籍或舰种',ariaSel:'选择舰娘',randAct:'holy-build-single',randLbl:'随机圣建',pickLbl:'自选圣建'},
+        {key:'ship',cls:'accent-left',title:ANCHOR_ICON_SVG+' 舰娘抽卡',cost:fx.holyBuildCost,desc:'以筹得的资材进行抽卡，迎接一位舰娘。学识减费，初见好感 '+fx.holyBuildInitFavor+'、信任 '+fx.holyBuildInitTrust+'。',ariaSearch:'检索舰娘',placeholder:'搜索舰名、别名、国籍或舰种',ariaSel:'选择舰娘',randAct:'holy-build-single',randLbl:'随机抽卡',pickLbl:'自选抽卡'},
         {key:'griffin',cls:'port-left',title:'格里芬 · 武装支援',cost:100,desc:'委托格里芬派遣一名战术人形，随队担任军事顾问。不附赠遗迹武器。',ariaSearch:'检索人形',placeholder:'搜索姓名或型号',ariaSel:'选择人形',randAct:'griffin-random',randLbl:'随机派遣',pickLbl:'指名雇佣'},
         {key:'arknights',cls:'accent-left',title:'罗德岛 · 干员寻访',cost:100,desc:'经商路书信与悬赏联络流落旧大陆的泰拉干员。应召仅建配角档案，初值按普通建档。',ariaSearch:'检索干员',placeholder:'搜索干员代号或编号',ariaSel:'选择干员',randAct:'arknights-random',randLbl:'随机寻访',pickLbl:'指名寻访'}
       ];
@@ -1507,7 +1525,7 @@
       const p=uiState.lastPull;
       if(p && b.characters.some(c=>c.姓名===p.picked.name && cleanStr(c.过往经历).includes(p.record))){
         const quote=p.picked.quote, name=p.picked.name;
-        const introRole=p.doll?'格里芬派遣的军事顾问':(p.operator?'应召前来的泰拉干员':'响应圣建的舰娘');
+        const introRole=p.doll?'格里芬派遣的军事顾问':(p.operator?'应召前来的泰拉干员':'响应抽卡的舰娘');
         const roleBadge=p.doll?'战术人形':(p.operator?'泰拉干员':((p.picked.nation?p.picked.nation+' · ':'')+p.picked.hull));
         const draft='在'+p.location+'，'+introRole+name+'已经抵达。'+(quote?'她说：「'+quote+'」':'')+'我上前致意。';
         html+='<section class="data-card strat-pull-result"><div class="card-head"><div class="card-title">'+SPARK_ICON_SVG+' '+esc(name)+'</div><span class="hmi-badge gold">'+esc(roleBadge)+'</span></div>'+
@@ -1678,12 +1696,12 @@
 
     var groupDef = {
       id: 'strategy',
-      label: '军政·圣建',
+      label: '军政·抽卡',
       icon: '<svg class="nav-btn-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>',
       items: [
         { id: 'strat_domain', label: '领地与税账' },
         { id: 'strat_army',   label: '常备军籍' },
-        { id: 'strat_gacha',  label: '圣建·格里芬·寻访' }
+        { id: 'strat_gacha',  label: '抽卡·格里芬·寻访' }
       ],
       render: function (snapshot, subId) {
         if (subId === 'strat_army') return renderArmy(snapshot);

@@ -11,11 +11,17 @@ const CORE_CJS = [
   'ports.cjs',
   'rules.cjs',
   'commerce.cjs',
+  'laws.cjs',
+  'neoforce.cjs',
+  'buildings.cjs',
+  'decisions.cjs',
   'vassals.cjs',
   'finance.cjs',
   'fronts.cjs',
   'journey.cjs',
   'battle.cjs',
+  'deepsea.cjs',
+  'activities.cjs',
   'campaign.cjs',
   'actions.cjs',
   'facts.cjs',
@@ -36,11 +42,13 @@ const CONTENT_JS = [
 const CONTENT_JSON = [
   'world.json',
   'roads.json',
+  'buildings.json',
   'warshipgirls.json',
   'griffin.json',
   'arknights.json',
   'assets.json',
   'art.json',
+  'decisions-data.json',
 ];
 
 function readUtf8(p) {

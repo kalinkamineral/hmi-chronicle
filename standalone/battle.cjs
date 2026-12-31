@@ -2,6 +2,9 @@
 const { strategy, catalog, need, text } = require('./rules.cjs');
 const engine = require('./content/battle-module.js');
 const { syncVassalLevies } = require('./vassals.cjs');
+const laws = require('./laws.cjs');
+const neoforce = require('./neoforce.cjs');
+const buildings = require('./buildings.cjs');
 const stances = {
   assault: [1.28, 0.84, 0.24],
   hold: [0.86, 1.38, 0.2],
@@ -25,6 +28,9 @@ function begin(snapshot, meta, a, opposition) {
   const playerUnits = engine.buildPlayerForce(snapshot, source !== 'skirmish');
   need(playerUnits.length, '请先将兵团调至参战');
   const six = strategy.getHeroSixStats(snapshot);
+  const lawArmyMult = laws.lawModifiers(meta).armyMult || 1;
+  const nfArmyMult = neoforce.neoforceModifiers(meta, b.global?.[0]?.当前时间).armyMult || 1;
+  const bldgArmyMult = buildings.playerArmyMult(b, meta) || 1;
   meta.battle = {
     source,
     contract: a.contract,
@@ -32,7 +38,7 @@ function begin(snapshot, meta, a, opposition) {
     terrain,
     enemyName,
     location: b.scene.find((s) => s.地点名称 === b.global[0].当前位置).次要地区,
-    army: strategy.computeSixStatEffects(six).armyMult,
+    army: Number((strategy.computeSixStatEffects(six).armyMult * lawArmyMult * nfArmyMult * bldgArmyMult).toFixed(4)),
     prowess: 1 + Math.min(0.6, Math.max(-0.15, (six.勇武 - 10) * 0.03)),
     playerUnits,
     enemyUnits: opposition ? structuredClone(opposition) : engine.buildEnemyForce({ tier, terrain, enemyName }),
@@ -99,6 +105,7 @@ function round(tables, meta, { stance }) {
   }
   const finalBattle = {
     source: b.source,
+    ...(b.defenseSiegeId ? { defenseSiegeId: b.defenseSiegeId } : {}),
     round: b.round,
     terrain: b.terrain, wall:b.wall,
     enemyName: b.enemyName,

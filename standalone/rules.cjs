@@ -318,3 +318,4 @@ function start({
   return { tables, meta: { opening: opening.buildOpeningDraft(st), siteCode, role } };
 }
 module.exports = { locations, locationRow, world, specs, catalog, rowObject, need, text, start, put, strategy };
+catalog.buildings = require('./buildings.cjs').presetSummary();

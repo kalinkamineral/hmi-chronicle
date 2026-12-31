@@ -110,16 +110,14 @@ export async function fetchModArtBootstrap() {
  */
 export async function bootstrapDataSources() {
   const api = connect('/api');
-  const modArtPromise = fetchModArtBootstrap();
+  const galleryReady = fetchModArtBootstrap();
   try {
     const health = await api.get('/health');
-    const [catalog, art, saves, modArt] = await Promise.all([
+    const [catalog, art, saves] = await Promise.all([
       api.get('/catalog'),
       api.get('/art'),
       api.get('/saves'),
-      modArtPromise,
     ]);
-    if (art && modArt) art.modArt = modArt;
     await attachLordLore(catalog);
     let examples = null;
     try {
@@ -134,21 +132,19 @@ export async function bootstrapDataSources() {
       health,
       catalog,
       art,
-      modArt,
+      galleryReady,
       saves,
       examples,
     };
   } catch {
-    const [exRes, artRes, modArt] = await Promise.all([
+    const [exRes, artRes] = await Promise.all([
       fetch('/preview-api/examples'),
       fetch('/preview-api/art'),
-      modArtPromise,
     ]);
     if (!exRes.ok || !artRes.ok) {
       throw new Error('无法读取本地交接包样例与美术资源，请通过 serve.mjs 启动预览');
     }
     const [examples, art] = await Promise.all([exRes.json(), artRes.json()]);
-    if (art && modArt) art.modArt = modArt;
     await attachLordLore(examples.catalog);
     return {
       mode: 'preview',
@@ -156,7 +152,7 @@ export async function bootstrapDataSources() {
       health: { name: examples.catalog.name, storage: 'handoff-sample', models: [] },
       catalog: examples.catalog,
       art,
-      modArt,
+      galleryReady,
       saves: [],
       examples,
     };

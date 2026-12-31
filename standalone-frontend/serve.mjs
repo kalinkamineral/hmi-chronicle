@@ -1,4 +1,5 @@
 import { travelAtlas } from './travel-atlas.mjs';
+import { renderIndexHtml } from './index-html.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -950,8 +951,13 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  const rel = pathname === '/' ? '/index.html' : pathname;
-  serveFromRoot(req, res, PUBLIC_DIR, rel, { mediaCache: 'private, max-age=600' });
+  if (pathname === '/' || pathname === '/index.html') {
+    const menuMusic = fs.existsSync(path.join(PUBLIC_DIR, 'assets/menu/the-dynasty.mp3'));
+    res.writeHead(200, { 'content-type': MIME['.html'], 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+    res.end(renderIndexHtml({ menuMusic }));
+    return;
+  }
+  serveFromRoot(req, res, PUBLIC_DIR, pathname, { mediaCache: 'private, max-age=600' });
 });
 
 server.listen(PORT, '127.0.0.1', () => {

@@ -9,6 +9,7 @@ import {
   formatGameDate,
   renderSafeParagraphs,
   resolveCharacterPortraitUri,
+  renderPortraitImage,
   getProtagonistInfo,
 } from './format.mjs';
 
@@ -40,9 +41,44 @@ export const ACTION_STAMP_MAP = {
   court: '宫廷营造',
   reform: '政体改制',
   relocate: '驻地迁移',
+  decision: '诏令决议',
+  rhodes: '罗德岛营造',
+  oath: '教堂誓约',
+  law: '敕令颁法',
+  defense: '守城军务',
+  deepsea: '深海警报',
+  activity: '行营雅集',
+  story_action: '故事抉择',
+  neoforce: '星海联络',
+  city_building: '城邑营造',
 };
 
 export const RECEIPT_BLOCK_HEADER = '【本轮行动回执】';
+export const DEFAULT_CHRONICLE_WINDOW = 20;
+export const CHRONICLE_EXPAND_STEP = 20;
+
+export function computeChronicleWindow(turns, visibleCount = DEFAULT_CHRONICLE_WINDOW, bodies = []) {
+  const list = Array.isArray(turns) ? turns : [];
+  const total = list.length;
+  const limit = Number.isFinite(Number(visibleCount)) && Number(visibleCount) > 0
+    ? Math.floor(Number(visibleCount))
+    : DEFAULT_CHRONICLE_WINDOW;
+  const start = Math.max(0, total - limit);
+  let skippedBodies = 0;
+  for (let i = 0; i < start; i += 1) {
+    if (list[i].type === 'turn') {
+      bodies.push(list[i].body);
+      skippedBodies += 1;
+    }
+  }
+  return {
+    start,
+    total,
+    hiddenCount: start,
+    visibleTurns: list.slice(start),
+    skippedBodies,
+  };
+}
 
 export function getActionStamp(entry) {
   if (!entry) return '敕令回执';
@@ -198,6 +234,10 @@ export class ChronicleView {
     this.lastSaveId = null;
     this.excludedReceiptRevs = new Set();
     this.pendingReceipts = [];
+    this.visibleTurnCount = DEFAULT_CHRONICLE_WINDOW;
+    this.mobileReceiptsOpen = false;
+    this.mobileOptionsOpen = false;
+    this._lastRenderArgs = null;
     this.syncPlugins=createPluginDock(this.streamEl,settings=>openPresets('write',settings?'plugins':false,this.displayContext));
     window.addEventListener('hmi:display',()=>this._displayBodies());
   }
@@ -212,6 +252,7 @@ export class ChronicleView {
 
   render({ mode, save, history, submittedReceiptRevs, activeDraft, streamState, modelsConfigured, busy, isWide = false }) {
     if (!save) return;
+    this._lastRenderArgs = { mode, save, history, submittedReceiptRevs, activeDraft, streamState, modelsConfigured, busy, isWide };
     const hero = getProtagonistInfo(save, this.catalog);
     this.displayContext={user:hero.name, location:hero.location};
     this.pluginSaveKey=mode+':'+save.id;
@@ -224,6 +265,9 @@ export class ChronicleView {
       this.lastSaveId = save.id || null;
       this.excludedReceiptRevs = new Set();
       this.inputText = '';
+      this.visibleTurnCount = DEFAULT_CHRONICLE_WINDOW;
+      this.mobileReceiptsOpen = false;
+      this.mobileOptionsOpen = false;
     }
 
     if (activeDraft?.id !== this.lastDraftId) {
@@ -284,8 +328,22 @@ export class ChronicleView {
 
     // 历史回执与正式正文
     const turns = (history || []).filter((h) => h.type !== 'create');
-    for (const entry of turns) {
+    const win = computeChronicleWindow(turns, this.visibleTurnCount, this.bodies);
+    if (win.hiddenCount > 0) {
+      const step = Math.min(CHRONICLE_EXPAND_STEP, win.hiddenCount);
+      itemsHtml.push(`
+        <div class="chronicle-fold-bar" data-hidden-count="${win.hiddenCount}">
+          <span class="chronicle-fold-info">已折叠更早的 ${win.hiddenCount} 条编年与回执</span>
+          <div class="chronicle-fold-actions">
+            <button type="button" class="action-pill-btn" data-chronicle-expand="step">展开更早 ${step} 条</button>
+            ${win.hiddenCount > step ? `<button type="button" class="action-pill-btn" data-chronicle-expand="all">全部展开</button>` : ''}
+          </div>
+        </div>
+      `);
+    }
+    for (const entry of win.visibleTurns) {
       if (entry.type === 'turn') {
+        const bodyIdx = this.bodies.length;
         this.bodies.push(entry.body);
         const directiveHtml = this._renderPlayerDirective(entry, hero, save.opening);
         if (directiveHtml) itemsHtml.push(directiveHtml);
@@ -295,7 +353,7 @@ export class ChronicleView {
               <span>${escapeHtml(formatGameDate(entry.date, { withTime: true }))}</span>
 ${entry.summary ? `<span>${escapeHtml(entry.summary)}</span>` : ''}
             </div>
-            <div class="prose-body" data-prose></div>
+            <div class="prose-body" data-prose="${bodyIdx}"></div>
 ${
               entry.events?.length
                 ? `<div class="badge-row" style="margin-top:4px">
@@ -332,20 +390,20 @@ ${
     }
 
     // 尚无正文且无活跃草稿时：展示开篇起笔卡片（不把 opening 指令伪装为对白）
-    const hasProse = turns.some((t) => t.type === 'turn');
+    const hasProse = this.bodies.length > 0;
     if (!hasProse && !activeDraft && !streamState?.active) {
       itemsHtml.push(`
         <div class="opening-ready-card">
           <h3>${escapeHtml(formatGameDate(globalRow.当前时间))} · 卷首未启</h3>
           <p>${escapeHtml(hero.name)}已立于${escapeHtml(hero.location)}。${
             inBattle
-              ? '当前正值战阵交锋，请先在右侧完成本场战局回合结算。'
+              ? '当前正值战阵交锋，请先在司署完成本场战局回合结算。'
               : mode === 'live'
                 ? modelsConfigured
                   ? pendingReceipts.length
                     ? `已记录 ${pendingReceipts.length} 项开局整备回执，可直接依局势启笔，或在下方点击「落笔推进」由正文 AI 承接演绎。`
                     : '可即刻依当前局势生成开场正文，或直接在下方落笔写下你的首步行动。'
-                  : '可以先行军、治理领地或举行圣建。在「更多 → API设置」配置模型后，即可生成正文。'
+                  : '可以先行军、治理领地或进行抽卡。在「更多 → API设置」配置模型后，即可生成正文。'
                 : '当前展示交接包真实存档快照。启动本地后端（端口 18670）并配置模型后，即可在此流式生成小说正文、逐项审核世界变动。'
           }</p>
           ${
@@ -374,8 +432,12 @@ ${
 
     // 活跃草稿：提案审核托盘
     if (activeDraft && !streamState?.active) {
-      if(activeDraft.body && !this.editingBody)this.bodies.push(activeDraft.body);
-      itemsHtml.push(this._renderActiveDraft(activeDraft, busy, save.opening));
+      let draftBodyIdx = null;
+      if (activeDraft.body && !this.editingBody) {
+        draftBodyIdx = this.bodies.length;
+        this.bodies.push(activeDraft.body);
+      }
+      itemsHtml.push(this._renderActiveDraft(activeDraft, busy, save.opening, draftBodyIdx));
     }
 
     // The edit textarea replaces the visual card, not the last completed message.
@@ -497,7 +559,7 @@ ${
     `;
   }
 
-  _renderActiveDraft(draft, busy, openingText = '') {
+  _renderActiveDraft(draft, busy, openingText = '', draftBodyIdx = null) {
     const hasFacts = Boolean(draft.facts);
     const proposals = draft.facts?.proposals || [];
 
@@ -539,7 +601,7 @@ ${
                 </div>
               </div>`
               : draft.body
-                ? `<div class="prose-body" data-prose style="margin-bottom:12px;padding:10px 12px;background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-sm)"></div>`
+                ? `<div class="prose-body" data-prose="${draftBodyIdx ?? ''}" style="margin-bottom:12px;padding:10px 12px;background:var(--bg-card);border:1px solid var(--border-light);border-radius:var(--radius-sm)"></div>`
                 : ''
         }
 
@@ -601,6 +663,19 @@ ${
   }
 
   _bindStreamEvents(draft, save) {
+    this.streamEl.querySelectorAll('[data-chronicle-expand]').forEach((btn) => {
+      btn.onclick = () => {
+        if (!this._lastRenderArgs) return;
+        const distFromBottom = Math.max(0, this.streamEl.scrollHeight - this.streamEl.scrollTop);
+        if (btn.dataset.chronicleExpand === 'all') {
+          this.visibleTurnCount = Number.MAX_SAFE_INTEGER;
+        } else {
+          this.visibleTurnCount = (this.visibleTurnCount || DEFAULT_CHRONICLE_WINDOW) + CHRONICLE_EXPAND_STEP;
+        }
+        this.render(this._lastRenderArgs);
+        this.streamEl.scrollTop = Math.max(0, this.streamEl.scrollHeight - distFromBottom);
+      };
+    });
     const openBtn = this.streamEl.querySelector('#btn-write-opening');
     if (openBtn) {
       openBtn.onclick = () => {
@@ -617,6 +692,8 @@ ${
     if (abortBtn) abortBtn.onclick = () => this.onAbortStream?.();
 
     if (!draft) return;
+    const editor = this.streamEl.querySelector('#draft-edit-textarea');
+    if (editor) editor.oninput = () => { this.editBuffer = editor.value; };
     this.streamEl.querySelectorAll('[data-approve-idx]').forEach((chk) => {
       chk.onchange = () => {
         const idx = Number(chk.dataset.approveIdx);
@@ -670,7 +747,7 @@ ${
           const favorText = stat && stat.好感度 !== '' ? `好感 ${stat.好感度}` : '';
           return `
             <button type="button" class="cast-chip" data-cast-name="${escapeHtml(c.姓名)}" ${inBattle ? 'disabled' : ''} title="点击向其致意或写入行止">
-              ${uri ? `<img src="${uri}" alt="" style="width:18px;height:18px;object-fit:cover;object-position:top;border-radius:2px;border:1px solid var(--strip-border)">` : ''}
+              ${renderPortraitImage(c.姓名, uri, { className: 'cast-portrait', decorative: true })}
               <strong>${escapeHtml(c.姓名)}</strong>
               ${favorText ? `<span class="num" style="color:var(--accent-seal);font-size:11px;font-weight:700">${escapeHtml(favorText)}</span>` : ''}
             </button>
@@ -687,10 +764,10 @@ ${
   }
 
   _getQuillPlaceholder({ inBattle, activeDraft, mode, modelsConfigured, selectedCount }) {
-    if (inBattle) return '当前正处战阵之中，请先在右侧完成战斗回合……';
+    if (inBattle) return '当前正处战阵之中，请先在司署完成战斗回合……';
     if (activeDraft) return '当前尚有一份未落档的草稿，请先完成上方审阅或暂收草稿……';
     if (mode !== 'live') return '交接包预览模式：启动本地后端并配置模型后，可在此写下你的言行、商议或角色扮演指令……';
-    if (!modelsConfigured) return '尚未配置模型，暂可先在右侧执行抽卡、治理、行军、演武等战略行动……';
+    if (!modelsConfigured) return '尚未配置模型，可先执行抽卡、治理、行军、演武等战略行动……';
     if (selectedCount > 0) {
       return `已附 ${selectedCount} 项行动回执，可直接点击「落笔推进」交给正文 AI，或补充你的言行指令（Ctrl+Enter）……`;
     }
@@ -719,13 +796,14 @@ ${
 
     const receiptsTrayHtml = showTray
       ? `
-        <div class="quill-receipts" id="quill-receipts">
+        <div class="quill-receipts" id="quill-receipts" data-mobile-open="${this.mobileReceiptsOpen ? '1' : '0'}">
           <div class="quill-receipts-head">
             <div class="quill-receipts-title">
               <span>本轮行动回执</span>
               <span class="quill-receipts-count num" id="quill-receipts-count">已附 ${selectedCount} / ${totalCount}</span>
             </div>
             <div class="quill-receipts-ops">
+              <button type="button" class="quill-receipt-op quill-mobile-toggle" data-receipts-collapse aria-expanded="${this.mobileReceiptsOpen ? 'true' : 'false'}">${this.mobileReceiptsOpen ? '收起回执' : '展开回执'}</button>
               <button type="button" class="quill-receipt-op" data-receipt-toggle="all" ${disabled ? 'disabled' : ''}>${selectedCount === totalCount ? '全不附入' : '全部附入'}</button>
             </div>
           </div>
@@ -752,8 +830,9 @@ ${
     this.deskEl.innerHTML = `
       ${receiptsTrayHtml}
       <textarea id="quill-input" class="quill-textarea" placeholder="${escapeHtml(placeholder)}" ${disabled ? 'disabled' : ''}>${escapeHtml(this.inputText)}</textarea>
-      <div class="quill-actions">
-        <div class="quill-options">
+      <div class="quill-actions" data-options-open="${this.mobileOptionsOpen ? '1' : '0'}">
+        <button type="button" class="action-pill-btn quill-mobile-toggle" id="btn-quill-options-toggle" aria-expanded="${this.mobileOptionsOpen ? 'true' : 'false'}">${this.mobileOptionsOpen ? '收起选项' : '推进选项'}</button>
+        <div class="quill-options" id="quill-options">
           <label class="quill-check" title="启用剧情推进预设，先梳理人物见闻与场景方向">
             <input type="checkbox" id="chk-plan" ${this.usePlan ? 'checked' : ''} ${disabled ? 'disabled' : ''}>
             <span>剧情推进</span>
@@ -775,6 +854,26 @@ ${
     const submitBtn = this.deskEl.querySelector('#btn-submit-turn');
     const countEl = this.deskEl.querySelector('#quill-receipts-count');
     const toggleAllBtn = this.deskEl.querySelector('[data-receipt-toggle="all"]');
+    const receiptsCollapseBtn = this.deskEl.querySelector('[data-receipts-collapse]');
+    const optionsToggleBtn = this.deskEl.querySelector('#btn-quill-options-toggle');
+    if (receiptsCollapseBtn) {
+      receiptsCollapseBtn.onclick = () => {
+        this.mobileReceiptsOpen = !this.mobileReceiptsOpen;
+        const tray = this.deskEl.querySelector('#quill-receipts');
+        if (tray) tray.dataset.mobileOpen = this.mobileReceiptsOpen ? '1' : '0';
+        receiptsCollapseBtn.textContent = this.mobileReceiptsOpen ? '收起回执' : '展开回执';
+        receiptsCollapseBtn.setAttribute('aria-expanded', String(this.mobileReceiptsOpen));
+      };
+    }
+    if (optionsToggleBtn) {
+      optionsToggleBtn.onclick = () => {
+        this.mobileOptionsOpen = !this.mobileOptionsOpen;
+        const actionsEl = this.deskEl.querySelector('.quill-actions');
+        if (actionsEl) actionsEl.dataset.optionsOpen = this.mobileOptionsOpen ? '1' : '0';
+        optionsToggleBtn.textContent = this.mobileOptionsOpen ? '收起选项' : '推进选项';
+        optionsToggleBtn.setAttribute('aria-expanded', String(this.mobileOptionsOpen));
+      };
+    }
 
     const refreshReceiptSummary = () => {
       const nextSelected = this._getSelectedPendingReceipts(pendingReceipts);

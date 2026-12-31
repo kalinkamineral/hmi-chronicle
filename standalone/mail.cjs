@@ -167,7 +167,7 @@ function buildContacts(state, historyRows = []) {
       group: 'companion',
       badge: poolRec
         ? poolRec.pool === 'ship'
-          ? [poolRec.nation, poolRec.hull].filter(Boolean).join('·') || '圣建舰娘'
+          ? [poolRec.nation, poolRec.hull].filter(Boolean).join('·') || '抽卡舰娘'
           : poolRec.pool === 'griffin'
             ? '格里芬人形'
             : '罗德岛干员'
@@ -741,4 +741,4 @@ class MailService {
   }
 }
 
-module.exports = { MailService, buildContacts, INITIAL_KNOWN_LORDS };
+module.exports = { MailService, buildContacts, INITIAL_KNOWN_LORDS, getInitialKnownLordNames };

@@ -1,4 +1,4 @@
-import { escapeHtml, formatGameDate, formatRealTime } from './format.mjs?v=f9ec0a55';
+import { escapeHtml, formatGameDate, formatRealTime } from './format.mjs?v=48ba2c5d';
 
 export async function showSaveBook({ store, openModal, closeModal, toast, load, onDelete, updateModeBadge }) {
   const { api } = store;

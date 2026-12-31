@@ -260,6 +260,40 @@ export function mountStoryTree(el, strongholds, view = {}, ctx = {}) {
         }<div class="hx-end ${endAlignClass(tree.layout)}">${tile(tree.end)}</div>`
       : '';
 
+    const sideNodes = Array.isArray(tree.sideNodes) ? tree.sideNodes : [];
+    const sideHtml = sideNodes.length
+      ? `<div class="hx-side-wrap" data-hx-side-wrap>${sideNodes
+          .map((sn) => {
+            const actionState = ctx.storyActions?.[sn.id] || null;
+            const isDone = Boolean(actionState?.done);
+            const canExec = Boolean(actionState?.canExecute) && ctx.mode === 'live' && !ctx.busy && !ctx.inBattle;
+            const stateCls = isDone ? 'is-done' : actionState?.canExecute ? 'is-ready' : '';
+            const statusText = isDone
+              ? `已于 ${actionState.doneDate || '先前'} 缔结 · 朱邪鞍山已携灵武归附为封臣`
+              : actionState?.canExecute
+                ? '河西五城已定，条件满足，可立即缔结「长鞍之缘」'
+                : actionState?.reason || '须先实控河西五城（瓜州、敦煌、酒泉、张掖、姑臧）';
+            return `<div class="hx-side-card ${stateCls}" data-side-action-card="${esc(sn.id)}">
+              <div class="hx-side-head">
+                <strong>${esc(sn.title)}</strong>
+                <span class="hmi-badge ${isDone ? 'good' : actionState?.canExecute ? 'seal' : 'gold'}">${esc(isDone ? '已归附 · 封臣' : sn.badge || '专属支线')}</span>
+              </div>
+              <p class="hx-side-desc">${esc(sn.summary || '')}</p>
+              <div class="hx-side-foot">
+                <span class="hx-state-note ${isDone ? 'is-confirmed' : actionState?.canExecute ? 'is-ready' : ''}">${esc(statusText)}</span>
+                <div class="badge-row">
+                  ${
+                    isDone
+                      ? `<button type="button" class="hx-confirm-btn is-replay" data-hx-side-replay="${esc(sn.id)}">重温事件</button>`
+                      : `<button type="button" class="hx-confirm-btn ${canExec ? 'is-claimable' : ''}" data-hx-side-exec="${esc(sn.id)}" ${canExec ? '' : 'disabled'}>触发长鞍之缘</button>`
+                  }
+                </div>
+              </div>
+            </div>`;
+          })
+          .join('')}</div>`
+      : '';
+
     el.dataset.storyTree = tree.id;
     el.setAttribute('aria-label', `${tree.lordName}任务树：${tree.title}`);
     el.innerHTML = `<header>
@@ -300,7 +334,7 @@ export function mountStoryTree(el, strongholds, view = {}, ctx = {}) {
       }
       ${routesHtml}
       ${endHtml}
-    </div><section class="hx-detail" aria-live="polite"></section></div>`;
+    </div><section class="hx-detail" aria-live="polite"></section>${sideHtml}</div>`;
 
     const body = el.querySelector('.hx-body');
     const fold = el.querySelector('.hx-fold');
@@ -403,6 +437,17 @@ export function mountStoryTree(el, strongholds, view = {}, ctx = {}) {
     }
     fold.onclick = () => collapse(!view.folded);
     body.onclick = (e) => {
+      const sideExec = e.target.closest('[data-hx-side-exec]');
+      if (sideExec && !sideExec.disabled) {
+        ctx.onAction?.('story_action', { id: sideExec.dataset.hxSideExec });
+        return;
+      }
+      const sideReplay = e.target.closest('[data-hx-side-replay]');
+      if (sideReplay) {
+        const sn = sideNodes.find((x) => x.id === sideReplay.dataset.hxSideReplay);
+        if (sn) showEventModal(tree, sn);
+        return;
+      }
       const btn = e.target.closest('[data-site]');
       if (btn) selectNode(nodes.find((n) => n.id === btn.dataset.site));
     };

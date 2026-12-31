@@ -47,6 +47,7 @@ export class OpeningController {
     this.siteCode = 's_jinchang';
     this.lastLordCode = 's_jinchang';
     this.busy = false;
+    this.mobileSheetState = 'half'; // 'collapsed' | 'half' | 'expanded'
 
     // 受召提督自定义状态
     this.admiralForm = {
@@ -75,6 +76,57 @@ export class OpeningController {
     this.renderBookmarks();
     this.selectBookmark('china', { keepSite: true });
     this.selectSite('s_jinchang', { pan: true });
+    this.syncMobileInsets();
+  }
+
+  destroy() {
+    cancelAnimationFrame(this.insetFrame);
+    this.bookmarksEl.onclick = null;
+    this.bookmarksEl.replaceChildren();
+    this.charterEl.replaceChildren();
+    this.epigraphEl.replaceChildren();
+  }
+
+  _isMobileUi() {
+    return document.getElementById('app-root')?.getAttribute('data-ui-mode') === 'mobile';
+  }
+
+  setMobileSheetState(nextState) {
+    const valid = ['collapsed', 'half', 'expanded'].includes(nextState) ? nextState : 'half';
+    this.mobileSheetState = valid;
+    if (this.charterEl) {
+      this.charterEl.dataset.mobileSheet = valid;
+      this.charterEl.querySelectorAll('[data-sheet-state]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.sheetState === valid);
+        btn.setAttribute('aria-pressed', String(btn.dataset.sheetState === valid));
+      });
+    }
+    cancelAnimationFrame(this.insetFrame);
+    this.insetFrame = requestAnimationFrame(() => this.syncMobileInsets());
+  }
+
+  cycleMobileSheetState() {
+    const order = ['collapsed', 'half', 'expanded'];
+    const next = order[(order.indexOf(this.mobileSheetState) + 1) % order.length];
+    this.setMobileSheetState(next);
+  }
+
+  syncMobileInsets() {
+    if (!this.mapView) return;
+    if (!this._isMobileUi()) {
+      this.charterEl?.removeAttribute('data-mobile-sheet');
+      this.mapView.setOpeningInsets({ top: null, bottom: null });
+      return;
+    }
+    if (this.charterEl) this.charterEl.dataset.mobileSheet = this.mobileSheetState;
+    const topbar = document.querySelector('#screen-opening .opening-topbar');
+    const topRect = topbar?.getBoundingClientRect();
+    const topPx = topRect && topRect.height > 20 ? Math.ceil(topRect.bottom + 6) : 96;
+    const charterRect = this.charterEl?.getBoundingClientRect();
+    const vh = window.innerHeight || 844;
+    const fallbackBottom = this.mobileSheetState === 'collapsed' ? 124 : this.mobileSheetState === 'expanded' ? Math.round(vh * 0.78) : Math.round(vh * 0.48);
+    const bottomPx = charterRect && charterRect.height > 40 ? Math.ceil(charterRect.height + 12) : fallbackBottom;
+    this.mapView.setOpeningInsets({ top: topPx, bottom: bottomPx });
   }
 
   setMode(mode) {
@@ -277,22 +329,22 @@ export class OpeningController {
   }
 
   refreshPortrait() {
-    const img = this.charterEl.querySelector('.lord-portrait-frame');
-    if (img) img.src = resolveLordPortraitUri(null, this.catalog.lords[this.siteCode], this.art, { mode: 'full', w: 224 });
+    const site = this.catalog.sites.find(s => s.code === this.siteCode);
+    this.charterEl.querySelector('[data-opening-art]').innerHTML = this._renderArt(site, this.catalog.lords[this.siteCode]);
+    this._bindArtEvents();
   }
 
   renderCharter() {
     const site = this.catalog.sites.find((s) => s.code === this.siteCode) || this.catalog.sites[0];
     const lord = this.catalog.lords[this.siteCode];
-    const portraitUri = resolveLordPortraitUri(site, lord, this.art, { mode: 'full', w: 224 });
     const validation = this.validateCurrentPayload();
     const lordCodes = Object.keys(this.catalog.lords || {});
 
     let bodyHtml = '';
     if (this.role === 'lord' && lord) {
-      bodyHtml = this._renderLordBody(site, lord, portraitUri, lordCodes);
+      bodyHtml = this._renderLordBody(site, lord, lordCodes);
     } else if (this.role === 'admiral' && lord) {
-      bodyHtml = this._renderAdmiralBody(site, lord, portraitUri, lordCodes);
+      bodyHtml = this._renderAdmiralBody(site, lord, lordCodes);
     } else {
       bodyHtml = this._renderAdventurerBody(site);
     }
@@ -305,8 +357,27 @@ export class OpeningController {
           ? '正在建档启程…'
           : '确认建档 · 启程 867'
         : '进入该身份样例预览';
+    const roleTitle = this.role === 'lord' && lord
+      ? `${lord.name} · 领主`
+      : this.role === 'admiral' && lord
+        ? `${this.admiralForm.heroName} · 受召提督`
+        : `${this.adventurerForm.heroName} · 无地冒险者`;
 
+    if (this._isMobileUi()) {
+      this.charterEl.dataset.mobileSheet = this.mobileSheetState;
+    }
     this.charterEl.innerHTML = `
+      <div class="charter-mobile-handle" id="opening-sheet-handle">
+        <button type="button" class="charter-handle-drag" data-sheet-cycle aria-label="切换敕令抽屉高度">
+          <span class="charter-handle-pill" aria-hidden="true"></span>
+          <span class="charter-handle-summary">${escapeHtml(site.name)} · ${escapeHtml(roleTitle)}</span>
+        </button>
+        <div class="charter-handle-states" role="group" aria-label="抽屉高度">
+          <button type="button" class="charter-state-btn ${this.mobileSheetState === 'collapsed' ? 'is-active' : ''}" data-sheet-state="collapsed">看图</button>
+          <button type="button" class="charter-state-btn ${this.mobileSheetState === 'half' ? 'is-active' : ''}" data-sheet-state="half">半屏</button>
+          <button type="button" class="charter-state-btn ${this.mobileSheetState === 'expanded' ? 'is-active' : ''}" data-sheet-state="expanded">展开</button>
+        </div>
+      </div>
       <div class="charter-header">
         <div class="charter-eyebrow">启程敕令 · 公元867年1月1日</div>
         <div class="role-segmented" role="tablist" aria-label="开局身份选择">
@@ -337,6 +408,8 @@ ${
     `;
 
     this._bindCharterEvents();
+    cancelAnimationFrame(this.insetFrame);
+    this.insetFrame = requestAnimationFrame(() => this.syncMobileInsets());
   }
 
   _renderLordQuickStrip(lordCodes) {
@@ -361,29 +434,29 @@ ${
     `;
   }
 
-  _renderLordBody(site, lord, portraitUri, lordCodes) {
-    const sixNames = this.catalog.stats || ['外交', '军事', '管理', '谋略', '学识', '勇武'];
-    const lands = Object.entries(lord.lands || {});
-    const armyEntries = Object.entries(lord.army || {});
-    const totalSquads = armyEntries.reduce((a, [, n]) => a + Number(n || 0), 0);
+  _renderArt(site, lord) {
+    if (this.role === 'adventurer') return renderCgThumbnail(resolveSiteCg(site, this.art));
+    const portraitUri = resolveLordPortraitUri(site, lord, this.art, { mode: 'full', w: 224 });
     const modChar = lookupModCharacter(lord.name, this.art);
     const lordCg = resolveEventCg(`lord_${lord.key}`, this.art);
 
     return `
-      ${this._renderLordQuickStrip(lordCodes)}
-
       ${renderCgThumbnail(lordCg)}
 
       <div class="lord-showcase">
         ${
           portraitUri
-            ? `<button type="button" class="portrait-btn" data-inspect-char="${escapeHtml(lord.name)}" ${modChar ? 'title="点击欣赏全幅立绘、切换装扮与誓约 CG"' : 'disabled'}>
+            ? `<button type="button" class="portrait-btn" data-inspect-char="${escapeHtml(lord.name)}" ${modChar ? 'title="点击欣赏全幅立绘与换装"' : 'disabled'}>
                 <img class="lord-portrait-frame" src="${portraitUri}" alt="${escapeHtml(lord.name)}">
                 ${modChar && modChar.sc > 1 ? `<span class="portrait-skin-pill num">${modChar.sc}装</span>` : ''}
               </button>`
             : ''
         }
         <div class="lord-identity">
+          ${this.role === 'admiral' ? `
+          <div style="font-size:11px;font-weight:700;color:var(--accent-port);letter-spacing:0.06em">召唤者仍在原职 · 委以协理军政</div>
+          <h4>${escapeHtml(lord.name)}</h4>
+          <div class="sub">${escapeHtml(lord.title)} · 驻守${escapeHtml(site.name)}</div>` : `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
             <h4>${escapeHtml(lord.name)}</h4>
             ${
@@ -392,10 +465,20 @@ ${
                 : ''
             }
           </div>
-          <div class="sub">${escapeHtml(lord.title)}</div>
+          <div class="sub">${escapeHtml(lord.title)}</div>`}
           <p class="appearance">${escapeHtml(lord.appearance)}</p>
         </div>
-      </div>
+      </div>`;
+  }
+
+  _renderLordBody(site, lord, lordCodes) {
+    const sixNames = this.catalog.stats || ['外交', '军事', '管理', '谋略', '学识', '勇武'];
+    const lands = Object.entries(lord.lands || {});
+    const armyEntries = Object.entries(lord.army || {});
+    const totalSquads = armyEntries.reduce((a, [, n]) => a + Number(n || 0), 0);
+    return `
+      ${this._renderLordQuickStrip(lordCodes)}
+      <div data-opening-art style="display:contents">${this._renderArt(site, lord)}</div>
 
 ${
         lord.bio
@@ -481,35 +564,14 @@ ${
     `;
   }
 
-  _renderAdmiralBody(site, lord, portraitUri, lordCodes) {
+  _renderAdmiralBody(site, lord, lordCodes) {
     const f = this.admiralForm;
     const sixNames = this.catalog.stats || ['外交', '军事', '管理', '谋略', '学识', '勇武'];
     const sum = Object.values(f.stats).reduce((a, b) => a + Number(b || 0), 0);
     const totalCap = this.catalog.creation?.total || 72;
-    const modChar = lookupModCharacter(lord.name, this.art);
-    const lordCg = resolveEventCg(`lord_${lord.key}`, this.art);
-
     return `
       ${this._renderLordQuickStrip(lordCodes)}
-
-      ${renderCgThumbnail(lordCg)}
-
-      <div class="lord-showcase">
-        ${
-          portraitUri
-            ? `<button type="button" class="portrait-btn" data-inspect-char="${escapeHtml(lord.name)}" ${modChar ? 'title="点击欣赏召唤者全幅立绘与换装"' : 'disabled'}>
-                <img class="lord-portrait-frame" src="${portraitUri}" alt="${escapeHtml(lord.name)}">
-                ${modChar && modChar.sc > 1 ? `<span class="portrait-skin-pill num">${modChar.sc}装</span>` : ''}
-              </button>`
-            : ''
-        }
-        <div class="lord-identity">
-          <div style="font-size:11px;font-weight:700;color:var(--accent-port);letter-spacing:0.06em">召唤者仍在原职 · 委以协理军政</div>
-          <h4>${escapeHtml(lord.name)}</h4>
-          <div class="sub">${escapeHtml(lord.title)} · 驻守${escapeHtml(site.name)}</div>
-          <p class="appearance">${escapeHtml(lord.appearance)}</p>
-        </div>
-      </div>
+      <div data-opening-art style="display:contents">${this._renderArt(site, lord)}</div>
 
       <div class="form-row">
         <div class="field-group">
@@ -573,10 +635,9 @@ ${
     const sum = Object.values(f.stats).reduce((a, b) => a + Number(b || 0), 0);
     const totalCap = this.catalog.creation?.total || 72;
     const isGuazhou = site.code === 's_jinchang';
-    const siteCg = resolveSiteCg(site, this.art);
 
     return `
-      ${renderCgThumbnail(siteCg)}
+      <div data-opening-art style="display:contents">${this._renderArt(site)}</div>
 
       <div class="data-card accent-left" style="padding:8px 10px;font-size:12.5px">
         起行据点：<strong>${escapeHtml(site.name)}</strong>
@@ -669,6 +730,12 @@ ${
   }
 
   _bindCharterEvents() {
+    const cycleBtn = this.charterEl.querySelector('[data-sheet-cycle]');
+    if (cycleBtn) cycleBtn.onclick = () => this.cycleMobileSheetState();
+    this.charterEl.querySelectorAll('[data-sheet-state]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.sheetState === this.mobileSheetState));
+      btn.onclick = () => this.setMobileSheetState(btn.dataset.sheetState);
+    });
     this.charterEl.querySelectorAll('[data-role]').forEach((btn) => {
       btn.onclick = () => this.setRole(btn.dataset.role);
     });
@@ -742,6 +809,10 @@ ${
     this.charterEl.querySelectorAll('[data-sample-jump]').forEach((btn) => {
       btn.onclick = () => this.onOpenSample?.(btn.dataset.sampleJump);
     });
+    this._bindArtEvents();
+  }
+
+  _bindArtEvents() {
     this.charterEl.querySelectorAll('[data-inspect-char]').forEach((btn) => {
       btn.onclick = () => this.onInspectCharacter({ name: btn.dataset.inspectChar, id: lookupModCharacter(btn.dataset.inspectChar, this.art).id });
     });

@@ -1,4 +1,11 @@
-import {escapeHtml as esc, formatGameDate as date, getProtagonistInfo, monthlySummary} from './format.mjs';
+import {escapeHtml as esc, formatGameDate as date, getProtagonistInfo, monthlySummary, ICONS} from './format.mjs';
+
+const SIEGE_TACTIC_ICONS = {
+  blockade: ICONS.blockade,
+  bombard: ICONS.artillery,
+  sap: ICONS.sap,
+  parley: ICONS.parley,
+};
 
 const cancel = '<button type="button" class="action-pill-btn" data-close>关闭</button>';
 function routeText(q) {
@@ -30,7 +37,7 @@ export function showTravel(ui, code) {
       <div class="exp-section">${routeText(q)}</div>
       <div class="exp-modes">${q.modes.map(m => `<label>
         <input type="radio" name="travel-mode" value="${m.id}" ${m.id==='normal'?'checked':''} ${m.cost && money<m.cost?'disabled':''}>
-        <span>${esc(m.label)}<small>${date(m.arrival)}抵达</small></span>
+        <span>${m.id==='railway' ? `${ICONS.nfRail} ` : ''}${esc(m.label)}<small>${date(m.arrival)}抵达</small></span>
         <b>${m.days} 日 · ${m.cost ? m.cost+' 金' : '免费'}</b></label>`).join('')}</div>
       <p>${q.carry?'行营和在建工程随行':'驻地留在原处'}，常备军留防。调兵请用「军事」。</p>
       ${people.length ? `<div class="exp-line">同行${people.map(c=>`<label class="quill-check"><input type="checkbox" data-person value="${esc(c.姓名)}" checked>${esc(c.姓名)}</label>`).join('')}</div>` : ''}
@@ -129,14 +136,33 @@ export function showDiplomacy(ui,focusCode='',last='') {
 }
 function localOrders(c,p) {
   const t=p.here.front;
-  if (p.issue) return `<div class="exp-section"><p>${esc(p.issue)}</p>${t.active && t.field ? orderBtn('field',`出阵迎敌 · ${p.costs.field.expenses} 金`,'is-seal') : ''}</div>`;
+  if (p.issue) return `<div class="exp-section"><p>${esc(p.issue)}</p>${t.active && t.field ? orderBtn('field',`${ICONS.sword}出阵迎敌 · ${p.costs.field.expenses} 金`,'is-seal') : ''}</div>`;
   const left=Math.ceil((100-(c.progress||0))/p.rate);
+  const ss=p.siegeState;
+  const tactics=Array.isArray(p.siegeTactics)?p.siegeTactics:[];
+  const siegeCost=p.costs.siege?.expenses || 0;
+  const siegeDetailHtml=ss?`
+    <div class="exp-siege-meta" data-siege-state>
+      <div><span>当前阶段</span><b>${esc(ss.stage)}${ss.breachLevel?` · 破壁${ss.breachLevel}阶`:''}</b></div>
+      <div><span>城防 / 守军士气</span><b class="num">${ss.wallIntegrity}% / ${ss.defenderMorale}%</b></div>
+      <div><span>城内存粮</span><b class="num">${ss.supplyDays} / ${ss.maxSupplyDays} 日</b></div>
+    </div>
+    ${ss.log?.length?`<div class="siege-log-box">${ss.log.slice(-3).map(line=>`<div>${esc(line)}</div>`).join('')}</div>`:''}`:'';
+  const tacticsHtml=tactics.length?`
+    <div class="exp-tactic-list" data-siege-tactics>
+      ${tactics.map(tc=>{ const ico = SIEGE_TACTIC_ICONS[tc.id] || ICONS.siege; return `<div class="exp-tactic-row">
+        <div class="exp-tactic-copy"><strong class="ico-heading">${ico}<span>${esc(tc.label)}${tc.extraCost?`（+${tc.extraCost} 金工程费）`:''}</span></strong><small>${esc(tc.desc)}</small></div>
+        <button type="button" class="strat-btn" data-order="siege_tactic" data-tactic="${esc(tc.id)}">${ico}执行 · ${siegeCost + (tc.extraCost||0)} 金</button>
+      </div>`; }).join('')}
+    </div>`:'';
   return `<div class="exp-section"><b>${esc(p.name)} · ${esc(p.defender)}</b>
     <progress aria-label="围城进度" value="${c.progress||0}" max="100"></progress>
     <p>围城 ${c.progress||0}% · 每月 +${p.rate}% · 还需 ${left} 月，军费约 ${left*p.costs.siege.expenses} 金</p>
-    <div class="exp-line">${orderBtn('siege_all','围至投降','is-gold')}${orderBtn('siege',`围城一月 · ${p.costs.siege.expenses} 金`)}
-      ${c.phase==='siege'?orderBtn('assault','强攻 · 进入战阵','is-seal'):''}</div>
-    ${c.phase==='siege'?`<small>强攻有实际战损。${p.wall>1?`残墙防御 ×${p.wall.toFixed(2)}，继续围城可削弱城防。`:''}</small>`:''}</div>`;
+    ${siegeDetailHtml}
+    <div class="exp-line">${orderBtn('siege_all',`${ICONS.siege}围至投降`,'is-gold')}${orderBtn('siege',`${ICONS.hourglass}围城一月 · ${p.costs.siege.expenses} 金`)}
+      ${c.phase==='siege'?orderBtn('assault',`${ICONS.sword}强攻 · 进入战阵`,'is-seal'):''}</div>
+    ${tacticsHtml}
+    ${c.phase==='siege'?`<small>强攻有实际战损。${p.wall>1?`残墙防御 ×${p.wall.toFixed(2)}，继续围城或炮击/掘道破壁可削弱城防。`:''}</small>`:''}</div>`;
 }
 function destinationPicker(save,catalog,target) {
   return `<div class="exp-section"><div class="exp-line"><label for="exp-destination">目标</label>
@@ -250,6 +276,7 @@ export function showStrategy(ui,target='',last='') {
       if (btn.hasAttribute('data-envoy')) return showDiplomacy(ui);
       const {order}=btn.dataset;
       const fields={order};
+      if (order==='siege_tactic' && btn.dataset.tactic) fields.tactic=btn.dataset.tactic;
       if (['march','expedition'].includes(order) && pick) fields.siteCode=pick.value;
       if (order==='expedition') {
         fields.declareFirst=!!$('[data-declare]')?.checked;
@@ -259,7 +286,8 @@ export function showStrategy(ui,target='',last='') {
       if ($('[data-return]')) fields.autoReturn=$('[data-return]').checked;
       closeModal();
       const result=await executeAction('strategy',fields);
-      if (store.save.id===save.id && !store.save.battle && store.screen==='main') {
+      const hasStoryEvent=Boolean(result?.conquestEvent || result?.storyEvents?.length);
+      if (!hasStoryEvent && store.save.id===save.id && !store.save.battle && store.screen==='main') {
         showStrategy(ui,order==='muster'?pick.value:'',result?.message);
       }
     };

@@ -1,12 +1,10 @@
 // 浏览器端完整存档存储层：替代 standalone/storage.cjs（零 SQLite 依赖）
 // 内存虚拟数据库严格实现后端全部 28 处查询语义，并通过 IndexedDB 持久化与 JSON 导入导出。
 
-export function createBrowserStorageModule({ specs, need, portNames, randomUUID }) {
-  const idPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
-  const encode = JSON.stringify;
-  const DB_NAME = 'hmi_chronicle_saves_v1';
-  const STORE_NAME = 'saves';
+import { current, readRows, idPattern, STORE_NAME, openBrowserSaves, listBrowserSaves } from './browser-save-index.mjs?v=48ba2c5d';
 
+const encode = JSON.stringify;
+export function createBrowserStorageModule({ specs, need, portNames, randomUUID }) {
   function normalizeSql(sql) {
     return String(sql).replace(/\s+/g, ' ').trim();
   }
@@ -32,16 +30,6 @@ export function createBrowserStorageModule({ specs, need, portNames, randomUUID 
     // 虚拟库默认始终包含 mail 表
   }
 
-  function current(db) {
-    const log = db._data.log;
-    if (!log.length) return undefined;
-    let best = log[0];
-    for (let i = 1; i < log.length; i++) {
-      if (log[i].revision > best.revision) best = log[i];
-    }
-    return { ...best };
-  }
-
   function record(db, revision, request, meta, receipt, delta) {
     if (db._data.log.some((r) => r.revision === revision || r.token === request.key)) {
       throw Object.assign(Error('日志版本或请求编号冲突'), { status: 409 });
@@ -56,14 +44,6 @@ export function createBrowserStorageModule({ specs, need, portNames, randomUUID 
       created: new Date().toISOString(),
     });
     db._dirty = true;
-  }
-
-  function readRows(db, s) {
-    const rows = db._data.tables[s.key] || [];
-    return rows
-      .slice()
-      .sort((a, b) => Number(a.row_id) - Number(b.row_id))
-      .map((r) => ({ ...r }));
   }
 
   function persist(db, tables) {
@@ -469,45 +449,19 @@ export function createBrowserStorageModule({ specs, need, portNames, randomUUID 
     return db;
   }
 
-  function openIndexedDb() {
-    if (typeof indexedDB === 'undefined') throw Error('当前浏览器不支持 IndexedDB，请允许站点存储后重试');
-    return new Promise((resolve, reject) => {
-      const req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) {
-          db.createObjectStore(STORE_NAME, { keyPath: 'id' });
-        }
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error || Error('无法打开浏览器 IndexedDB 存储'));
-    });
-  }
-
   class Storage {
     constructor(options = {}) {
-      this._saves = new Map();
-      this._idb = null;
       this._pending = Promise.resolve();
-      this._useIdb = options !== 'memory';
-      this._versions = new Map();
-      this._ready = this._init();
+      this._ready = this._init(options);
     }
 
-    async _init() {
-      if (!this._useIdb) return;
-      this._idb = await openIndexedDb();
-      const rows = await new Promise((resolve, reject) => {
-        const tx = this._idb.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).getAll();
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-      for (const { id, data, version } of rows) {
-        if (!idPattern.test(id) || !Array.isArray(data.log)) throw Error('浏览器存档记录损坏：' + id);
-        this._saves.set(id, data);
-        this._versions.set(id, version);
-      }
+    async _init(options) {
+      const state = options === 'memory'
+        ? { idb: null, saves: new Map(), versions: new Map() }
+        : options.browserSaves ?? await openBrowserSaves();
+      this._idb = state.idb;
+      this._saves = state.saves;
+      this._versions = state.versions;
     }
 
     async ready() { await this._ready; }
@@ -691,22 +645,7 @@ export function createBrowserStorageModule({ specs, need, portNames, randomUUID 
     }
 
     list() {
-      const items = [];
-      for (const id of this._saves.keys()) {
-        items.push(
-          this.withSave(id, (db) => {
-            const last = current(db);
-            return {
-              id,
-              revision: last.revision,
-              updated: last.created,
-              hero: readRows(db, specs.find((s) => s.key === 'protagonist'))[0]?.姓名 || '未命名',
-              date: readRows(db, specs.find((s) => s.key === 'global'))[0]?.当前时间 || '',
-            };
-          })
-        );
-      }
-      return items.sort((a, b) => b.updated.localeCompare(a.updated));
+      return listBrowserSaves(this._saves);
     }
   }
 

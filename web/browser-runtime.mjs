@@ -157,7 +157,7 @@ function normalizeModuleId(fromDir, req, FACTORIES, DATA_JSON) {
   return joined;
 }
 
-export async function createBrowserEngine({ getModels, storageMode } = {}) {
+export async function createBrowserEngine({ getModels, storageMode, browserSaves } = {}) {
   const cache = new Map();
   cache.set('node:crypto', { exports: { randomUUID: makeRandomUUID } });
   cache.set('node:util', { exports: { isDeepStrictEqual } });
@@ -205,7 +205,7 @@ export async function createBrowserEngine({ getModels, storageMode } = {}) {
     }
   }
 
-  const game = new Game(storageMode === 'memory' ? 'memory' : {});
+  const game = new Game(storageMode === 'memory' ? 'memory' : { browserSaves });
   await game.ready();
   const narrator = new Narrator(game);
   const mail = new MailService(game);

@@ -1,11 +1,14 @@
 // 原卡 867 旧大陆地图系统（output/map-only/showcase.html）同源宿主适配器
-// 零修改原地图源文件：通过 hmi:atlas 协议同步 115 据点实时领地、势力与易主光环，
+// 通过 hmi:atlas 协议同步 115 据点实时领地、势力与易主光环，
 // 并通过同源 DOM 桥接实现选点回传、当前驻地高亮与详卡快捷行动条。
 
-import { installDuchies } from './duchies.mjs?v=f9ec0a55';
-import { resolveLiveSiteStatus } from './format.mjs?v=f9ec0a55';
+import { installDuchies } from './duchies.mjs?v=48ba2c5d';
+import { resolveLiveSiteStatus } from './format.mjs?v=48ba2c5d';
 
-const ATLAS_URL = '/hmi-chronicle/map-only/showcase.html?travel=1';
+// Keep the iframe and its host on the same Pages build.
+const ATLAS_URL = new URL('/hmi-chronicle/map-only/showcase.html?travel=1', import.meta.url);
+const assetTag = new URL(import.meta.url).searchParams.get('v');
+if (assetTag) ATLAS_URL.searchParams.set('v', assetTag);
 
 const BOOKMARK_PRESETS = {
   china: 'hexi',
@@ -43,9 +46,16 @@ export class WorldMapView {
     this.pendingFocus = null;
     this.pendingPreset = null;
     this.pendingBounds = null;
+    this.paused = false;
+    this._uiMode = 'desktop';
+    this._openingBottomPx = null;
+    this._destroyed = false;
     this._suppressNotify = false;
     this._lastObservedSelected = null;
     this._observer = null;
+    this._epigraphObserver = null;
+    this._docCleanup = [];
+    this._cleanupFns = [];
     this._actionSlot = null;
     this.insets = { left: 14, right: 84, top: 66, bottom: 14, tight: false };
 
@@ -58,14 +68,24 @@ export class WorldMapView {
     frame.className = 'map-atlas-frame';
     frame.title = '867 旧大陆行旅图';
     frame.src = ATLAS_URL;
-    frame.addEventListener('load', () => this._onFrameLoad());
+    this._onLoadBound = () => this._onFrameLoad();
+    frame.addEventListener('load', this._onLoadBound);
     this.viewportEl.appendChild(frame);
     this.frame = frame;
   }
 
   _onFrameLoad() {
+    if (this._destroyed || !this.frame?.isConnected) return;
     this.loaded = true;
+    // Change only this view's focus targets, never the game's shared catalog.
+    for (const [code, xy] of Object.entries(this.frame.contentWindow.__atlas.chartPositions)) {
+      const site = this.siteByCode.get(code);
+      if (site) this.siteByCode.set(code, { ...site, xy });
+    }
     this._injectHostBridge();
+    this._applyUiModeToFrame();
+    this._applyPausedState();
+    this._applyOpeningBottomToFrame();
     installDuchies(this.frame, { surface: this.surface });
     this._syncAtlas();
 
@@ -103,7 +123,7 @@ export class WorldMapView {
   }
 
   /**
-   * 向同源原地图注入最小运行时桥接样式与事件监听（不修改 output/map-only/showcase.html 源文件）
+   * 向同源舆图注入宿主面板占位、桥接样式与事件监听。
    */
   _injectHostBridge() {
     const doc = this._getFrameDoc();
@@ -119,27 +139,139 @@ export class WorldMapView {
         opacity: 1 !important;
         background: rgba(18, 15, 12, 0.94) !important;
       }
+      html[data-hmi-ui="mobile"] :is(.preset-bar, .layer-btn, .layer-menu, .legend-box, .minimap-wrap, .realm-banner, .hover-info, .site-card, #duchyCard, #dLoading) {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      html[data-hmi-ui="mobile"] .layer-menu .lm-item { min-height: 36px; }
+      @media (pointer: coarse) {
+        :is(.preset-bar, .layer-btn, .layer-menu, .legend-box, .minimap-wrap, .realm-banner, .hover-info, .site-card, #duchyCard, #dLoading) {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+      }
       ${
         this.surface === 'opening'
           ? `
-        .preset-bar { top: 72px !important; left: auto !important; right: 506px !important; transform: none !important; }
+        :root { --charter-gap: 430px; }
+        #chartTable { inset: 72px var(--charter-gap) 12px 12px; }
+        @media (min-width: 1121px) {
+          /* 全境自带上沿留白，长题记只需让出超出的部分。 */
+          #chartTable { top: max(144px, calc(var(--epigraph-edge, 0px) - 5vh)); }
+          #vp[data-overview] ~ #legendBox:not(:hover,:focus-within) { width: 184px; }
+        }
+        @media (max-width: 1120px) {
+          :root {
+            --charter-gap: min(384px, calc(46vw + 24px));
+            --charter-bottom: 12px;
+            --map-tools-top: 72px;
+          }
+        }
+        .preset-bar {
+          top: 72px !important; left: auto !important; right: calc(var(--charter-gap) + 76px) !important;
+          max-width: calc(100vw - var(--charter-gap) - 88px); transform: none !important;
+          overflow-x: auto; scrollbar-width: none; white-space: nowrap;
+        }
         .realm-banner { top: 114px !important; left: calc(50% - 200px) !important; }
-        .layer-btn { top: 72px !important; right: 430px !important; }
-        .layer-menu { top: 112px !important; right: 430px !important; }
-        .legend-box { right: 430px !important; bottom: 14px !important; }
-        .minimap-wrap.with-card { right: 430px !important; }
+        .layer-btn { top: 72px !important; right: var(--charter-gap) !important; }
+        .layer-menu { top: 112px !important; right: var(--charter-gap) !important; }
+        .legend-box { right: var(--charter-gap) !important; bottom: 14px !important; }
+        .minimap-wrap.with-card { right: var(--charter-gap) !important; }
         .site-card { left: 14px !important; bottom: 14px !important; max-height: min(60vh, 430px) !important; }
         .hover-info { left: calc(50% - 200px) !important; max-width: calc(100vw - 540px) !important; }
-        @media (max-width: 1220px) {
-          .preset-bar { left: 12px !important; right: auto !important; transform: none !important; }
-          .layer-btn, .layer-menu, .legend-box, .minimap-wrap.with-card { right: 382px !important; }
+        @media (min-width: 1121px) and (max-width: 1360px) {
+          .preset-bar { max-width: 350px; }
+          .preset-bar button { padding-inline: 8px; }
         }
-        @media (max-width: 760px) {
-          .preset-bar { top: 96px !important; left: 8px !important; right: 88px !important; transform: none !important; }
-          .layer-btn { top: 96px !important; right: 8px !important; }
-          .layer-menu { top: 134px !important; right: 8px !important; max-height: calc(44vh - 138px) !important; overflow-y: auto; }
+        @media (max-width: 1120px) and (orientation: portrait) {
+          :root {
+            --charter-gap: 8px;
+            --charter-bottom: var(--hmi-opening-bottom, calc(min(55vh, 100vh - 292px) + 12px));
+            --map-tools-top: 96px;
+          }
+        }
+        html[data-hmi-ui="mobile"] {
+          --charter-gap: 8px;
+          --charter-bottom: var(--hmi-opening-bottom, 128px);
+          --map-tools-top: var(--hmi-opening-top, 96px);
+        }
+        html[data-hmi-ui="mobile"] #chartTable {
+          inset: calc(var(--map-tools-top) + 38px) 8px var(--charter-bottom) 8px !important;
+        }
+        html[data-hmi-ui="mobile"] .preset-bar {
+          top: var(--map-tools-top) !important;
+          left: 8px !important;
+          right: 84px !important;
+          max-width: none !important;
+        }
+        html[data-hmi-ui="mobile"] .layer-btn {
+          top: var(--map-tools-top) !important;
+          right: 8px !important;
+        }
+        html[data-hmi-ui="mobile"] .layer-menu {
+          top: calc(var(--map-tools-top) + 38px) !important;
+          right: 8px !important;
+          max-height: calc(100vh - var(--charter-bottom) - var(--map-tools-top) - 44px) !important;
+          overflow-y: auto;
+        }
+        html[data-hmi-ui="mobile"] .legend-box,
+        html[data-hmi-ui="mobile"] .minimap-wrap {
+          display: none !important;
+        }
+        html[data-hmi-ui="mobile"] #root #duchyCard,
+        html[data-hmi-ui="mobile"] .site-card {
+          left: 8px !important;
+          right: 8px !important;
+          bottom: var(--charter-bottom) !important;
+          width: auto !important;
+          max-width: none !important;
+          max-height: min(40vh, calc(100vh - var(--charter-bottom) - var(--map-tools-top) - 44px)) !important;
+          overflow-y: auto;
+        }
+        html[data-hmi-ui="mobile"] .site-card .sc-hero { height: 38px; min-height: 38px; aspect-ratio: auto; }
+        html[data-hmi-ui="mobile"] .site-card .sc-close { top: 5px; right: 5px; }
+        html[data-hmi-ui="mobile"] .site-card .sc-head { right: 112px; padding: 6px 9px; }
+        html[data-hmi-ui="mobile"] .site-card .sc-title h2 { font-size: 15px; }
+        html[data-hmi-ui="mobile"] .site-card :is(.sc-style,.sc-sub) { display: none; }
+        html[data-hmi-ui="mobile"] .site-card .sc-detail summary { position: absolute; top: 3px; right: 36px; padding: 6px 8px; }
+        html[data-hmi-ui="mobile"] .site-card .hmi-ext-actions { flex-wrap: nowrap; overflow-x: auto; padding: 5px 6px; gap: 5px; flex: none; }
+        html[data-hmi-ui="mobile"] .site-card .hmi-ext-btn { flex: none; padding: 5px 10px; }
+        @media (max-width: 1120px) {
+          #chartTable { inset: calc(var(--map-tools-top) + 38px) var(--charter-gap) var(--charter-bottom) 8px; }
+          #vp:has(~ #siteCard:not([hidden])) #chartTable { bottom: calc(var(--charter-bottom) + 76px); }
+          .preset-bar { top: var(--map-tools-top) !important; left: 8px !important; right: calc(var(--charter-gap) + 80px) !important; max-width: none; }
+          .layer-btn { top: var(--map-tools-top) !important; }
+          .layer-menu {
+            top: calc(var(--map-tools-top) + 38px) !important;
+            max-height: calc(100vh - var(--charter-bottom) - var(--map-tools-top) - 44px) !important;
+            overflow-y: auto;
+          }
+          .minimap-wrap.with-card { display: none; }
+          #root #duchyCard, .site-card {
+            left: 8px !important; bottom: var(--charter-bottom) !important;
+            width: min(420px, 100vw - var(--charter-gap) - 8px);
+            max-height: calc(100vh - var(--charter-bottom) - var(--map-tools-top) - 44px) !important;
+          }
+          .site-card { overflow-y: auto; }
+          .site-card .sc-hero { height: 36px; min-height: 36px; aspect-ratio: auto; }
+          .site-card .sc-close { top: 5px; right: 5px; }
+          .site-card .sc-head { right: 112px; padding: 6px 9px; }
+          .site-card .sc-title h2 { font-size: 15px; }
+          .site-card :is(.sc-style,.sc-sub) { display: none; }
+          .site-card .sc-detail { overflow-y: auto; }
+          .site-card .sc-detail summary { position: absolute; top: 3px; right: 36px; padding: 6px 8px; }
+          .site-card .hmi-ext-actions { flex-wrap: nowrap; overflow-x: auto; padding: 4px 6px; gap: 4px; flex: none; }
+          .site-card .hmi-ext-btn { flex: none; padding: 3px 7px; }
+        }
+        /* 矮窗口的全境已显示整幅地图，保留缩放键和可展开的图例。 */
+        @media (max-height: 900px) {
+          #vp[data-overview] ~ #minimapWrap #minimapBox { display: none; }
+          #vp[data-overview] ~ #legendBox:not(:hover,:focus-within) { width: auto; padding: 5px 10px; }
+          #vp[data-overview] ~ #legendBox:not(:hover,:focus-within) .legend-title { padding: 0; border: 0; }
+          #vp[data-overview] ~ #legendBox:not(:hover,:focus-within) .scale-row { display: none; }
+        }
+        @media (max-width: 940px), (max-width: 1120px) and (orientation: portrait) {
           .legend-box, .minimap-wrap { display: none !important; }
-          .site-card { bottom: 56vh !important; max-height: 35vh !important; }
         }
       `
           : `
@@ -148,6 +280,11 @@ export class WorldMapView {
           --hmi-left: 14px;
           --hmi-right: 84px;
           --hmi-bottom: 14px;
+        }
+        #chartTable { inset: var(--hmi-top) var(--hmi-right) var(--hmi-bottom) var(--hmi-left); }
+        html[data-hmi-tight="1"] #chartTable { inset: var(--hmi-top) 84px 14px 14px; }
+        @media (max-width: 760px) {
+          #chartTable { inset: min(var(--hmi-top), 30vh) 8px var(--hmi-bottom); }
         }
         .preset-bar {
           top: var(--hmi-top) !important;
@@ -200,7 +337,8 @@ export class WorldMapView {
           left: auto !important;
         }
         .legend-box {
-          right: var(--hmi-right) !important;
+          /* 给右侧默认位置的卷中笺留出一列，面板更宽时仍跟随面板。 */
+          right: max(144px, var(--hmi-right)) !important;
           bottom: var(--hmi-bottom) !important;
           width: 218px !important;
           padding: 8px 10px !important;
@@ -218,18 +356,43 @@ export class WorldMapView {
           max-width: calc(100vw - var(--hmi-left) - var(--hmi-right) - 40px) !important;
         }
         .sc-hero { min-height: 102px !important; aspect-ratio: 16/6.6 !important; }
-        @media (max-width: 760px) {
-          .preset-bar {
-            top: var(--hmi-top) !important;
-            left: 8px !important;
-            transform: none !important;
-            max-width: calc(100vw - 88px) !important;
-          }
-          .layer-btn { top: var(--hmi-top) !important; right: 8px !important; }
-          .layer-menu { top: calc(var(--hmi-top) + 36px) !important; right: 8px !important; }
-          .minimap-wrap, .legend-box { display: none !important; }
-          .site-card { left: 8px !important; bottom: 66px !important; width: calc(100vw - 16px) !important; max-height: 46vh !important; }
+        html[data-hmi-ui="mobile"] #chartTable {
+          inset: min(var(--hmi-top), 28vh) 8px var(--hmi-bottom) 8px !important;
         }
+        html[data-hmi-ui="mobile"] .preset-bar {
+          top: var(--hmi-top) !important;
+          left: 8px !important;
+          right: 84px !important;
+          transform: none !important;
+          max-width: none !important;
+        }
+        html[data-hmi-ui="mobile"] .realm-banner {
+          top: calc(var(--hmi-top) + 40px) !important;
+          left: 50% !important;
+          max-width: calc(100vw - 24px) !important;
+        }
+        html[data-hmi-ui="mobile"] .layer-btn { top: var(--hmi-top) !important; right: 8px !important; }
+        html[data-hmi-ui="mobile"] .layer-menu {
+          top: calc(var(--hmi-top) + 38px) !important;
+          right: 8px !important;
+          max-height: calc(100vh - var(--hmi-top) - var(--hmi-bottom) - 44px) !important;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+        }
+        html[data-hmi-ui="mobile"] .minimap-wrap,
+        html[data-hmi-ui="mobile"] .legend-box { display: none !important; }
+        html[data-hmi-ui="mobile"] .site-card,
+        html[data-hmi-ui="mobile"] #root #duchyCard {
+          left: 8px !important;
+          right: 8px !important;
+          bottom: var(--hmi-bottom) !important;
+          width: auto !important;
+          max-width: none !important;
+          max-height: 44vh !important;
+        }
+        html[data-hmi-ui="mobile"] .site-card .sc-hero { min-height: 68px !important; aspect-ratio: 16/5 !important; }
+        html[data-hmi-ui="mobile"] .site-card .hmi-ext-actions { flex-wrap: nowrap; overflow-x: auto; }
+        html[data-hmi-ui="mobile"] .site-card .hmi-ext-btn { flex: none; padding: 6px 10px; }
       `
       }
       .city-pin.is-hmi-current .ring {
@@ -302,6 +465,15 @@ export class WorldMapView {
       }
     `;
     doc.head.appendChild(style);
+    if (this.surface === 'opening') {
+      const epigraph = document.getElementById('opening-epigraph');
+      if (epigraph) {
+        this._epigraphObserver = new ResizeObserver(() => {
+          doc.documentElement.style.setProperty('--epigraph-edge', `${epigraph.getBoundingClientRect().bottom}px`);
+        });
+        this._epigraphObserver.observe(epigraph);
+      }
+    }
     this._applyViewportInsetsToFrame();
 
     // 在原地图 .site-card 底部挂载独立前端专属动作条（启程 / 选开局身份）
@@ -314,6 +486,7 @@ export class WorldMapView {
       this._actionSlot = slot;
 
       const notifyChange = () => {
+        if (this._destroyed) return;
         const cur = win.__atlas?.selected || null;
         if (cur === this._lastObservedSelected) return;
         this._lastObservedSelected = cur;
@@ -332,10 +505,16 @@ export class WorldMapView {
         this._observer.observe(scName, { childList: true, characterData: true, subtree: true });
       }
       // 兜底监听一次 pointerup 与键盘 Esc
-      doc.addEventListener('pointerup', () => setTimeout(notifyChange, 10));
-      doc.addEventListener('keydown', (e) => {
+      const onPointerUp = () => setTimeout(notifyChange, 10);
+      const onKeyDown = (e) => {
         if (e.key === 'Escape') setTimeout(notifyChange, 10);
-      });
+      };
+      doc.addEventListener('pointerup', onPointerUp);
+      doc.addEventListener('keydown', onKeyDown);
+      this._docCleanup.push(
+        () => doc.removeEventListener('pointerup', onPointerUp),
+        () => doc.removeEventListener('keydown', onKeyDown)
+      );
     }
   }
 
@@ -383,6 +562,9 @@ export class WorldMapView {
       realmOverrides: {},
       realmBanner: changedCount > 0 ? `格局已变 · ${changedCount} 城易主` : '',
       currentSite: this.save?.siteCode || '',
+      trade: this.options?.trade || [],
+      railways: this.options?.neoforce?.railways || null,
+      siteBuildings: this.options?.siteBuildings || this.catalog?.buildings?.siteMap || null,
       blocked: this.save?.campaign ? Object.keys(this.save.wars || {}) : [],
     };
   }
@@ -460,11 +642,91 @@ export class WorldMapView {
     this._applyViewportInsetsToFrame();
   }
 
+  setUiMode(mode) {
+    this._uiMode = mode === 'mobile' ? 'mobile' : 'desktop';
+    this._applyUiModeToFrame();
+    this._applyViewportInsetsToFrame();
+  }
+
+  _applyUiModeToFrame() {
+    const doc = this._getFrameDoc();
+    if (!doc?.documentElement) return;
+    doc.documentElement.setAttribute('data-hmi-ui', this._uiMode);
+  }
+
+  setPaused(paused) {
+    const next = Boolean(paused);
+    if (this.paused === next) return;
+    this.paused = next;
+    this._applyPausedState();
+  }
+
+  _applyPausedState() {
+    const doc = this._getFrameDoc();
+    if (!doc?.documentElement) return;
+    if (this.paused) doc.documentElement.setAttribute('data-hmi-paused', '1');
+    else doc.documentElement.removeAttribute('data-hmi-paused');
+  }
+
+  setOpeningInsets({ top = null, bottom = null } = {}) {
+    this._openingTopPx = top;
+    this._openingBottomPx = bottom;
+    this._applyOpeningBottomToFrame();
+  }
+
+  _applyOpeningBottomToFrame() {
+    if (this.surface !== 'opening') return;
+    const doc = this._getFrameDoc();
+    if (!doc?.documentElement) return;
+    if (Number.isFinite(this._openingTopPx)) {
+      doc.documentElement.style.setProperty('--hmi-opening-top', `${Math.max(48, Math.round(this._openingTopPx))}px`);
+    } else {
+      doc.documentElement.style.removeProperty('--hmi-opening-top');
+    }
+    if (Number.isFinite(this._openingBottomPx)) {
+      doc.documentElement.style.setProperty('--hmi-opening-bottom', `${Math.max(72, Math.round(this._openingBottomPx))}px`);
+    } else {
+      doc.documentElement.style.removeProperty('--hmi-opening-bottom');
+    }
+  }
+
+  destroy() {
+    if (this._destroyed) return;
+    this._destroyed = true;
+    this.setPaused(true);
+    this._observer?.disconnect();
+    this._observer = null;
+    this._epigraphObserver?.disconnect();
+    this._epigraphObserver = null;
+    for (const fn of this._docCleanup) fn();
+    this._docCleanup = [];
+    for (const fn of this._cleanupFns) fn();
+    this._cleanupFns = [];
+    if (this.frame) {
+      if (this._onLoadBound) this.frame.removeEventListener('load', this._onLoadBound);
+      this.frame.remove();
+      this.frame = null;
+    }
+    this.loaded = false;
+    this._actionSlot = null;
+    this.peopleMap = null;
+    this.refreshPeople = null;
+    this.refreshPortraits = null;
+  }
+
   _applyViewportInsetsToFrame() {
     if (this.surface !== 'main') return;
     const doc = this._getFrameDoc();
     if (!doc?.documentElement) return;
     const root = doc.documentElement.style;
+    if (this._uiMode === 'mobile') {
+      doc.documentElement.setAttribute('data-hmi-tight', '0');
+      root.setProperty('--hmi-top', `${this.insets.top || 60}px`);
+      root.setProperty('--hmi-left', '8px');
+      root.setProperty('--hmi-right', '8px');
+      root.setProperty('--hmi-bottom', `${this.insets.bottom || 72}px`);
+      return;
+    }
     const fullW = this.viewportEl.clientWidth || 1280;
     const leftPx = Math.max(14, Math.min(this.insets.left || 0, fullW - 320));
     const rightPx = Math.max(84, Math.min(this.insets.right || 84, fullW - leftPx - 240));
@@ -475,19 +737,6 @@ export class WorldMapView {
     root.setProperty('--hmi-left', `${leftPx}px`);
     root.setProperty('--hmi-right', `${rightPx}px`);
     root.setProperty('--hmi-bottom', `${this.insets.bottom || 14}px`);
-  }
-
-  _getRightReserve() {
-    const fullW = this.viewportEl.clientWidth || 1200;
-    if (fullW <= 760) return 0;
-    if (this.surface === 'opening') return 420;
-    return this.insets.right || 0;
-  }
-
-  _getLeftReserve() {
-    const fullW = this.viewportEl.clientWidth || 1200;
-    if (fullW <= 760 || this.surface === 'opening') return 0;
-    return this.insets.left || 0;
   }
 
   selectSite(code, { pan = false, notify = false, instant = false, scale = null } = {}) {
@@ -505,16 +754,13 @@ export class WorldMapView {
         win.__atlas.select(code);
         this._lastObservedSelected = code;
         if (site?.xy) {
-          const rightReserve = this._getRightReserve();
-          const leftReserve = this._getLeftReserve();
-          const minS = win.__atlas.minScale || 0.6;
+          const minS = win.__atlas.minScale;
           const targetS =
             scale ||
             (this.surface === 'opening'
               ? Math.max(minS * 1.6, 1.95)
               : Math.max(minS * 2.2, 1.85));
-          const shiftedX = site.xy[0] + ((rightReserve - leftReserve) / 2) / targetS;
-          win.__atlas.flyTo(shiftedX, site.xy[1], targetS, instant ? 1 : 480);
+          win.__atlas.flyTo(...site.xy, targetS, instant ? 1 : 480);
         }
       } finally {
         setTimeout(() => {
@@ -547,11 +793,8 @@ export class WorldMapView {
         win.__atlas.clear?.();
         this._lastObservedSelected = null;
         this.selectedCode = null;
-        const rightReserve = this._getRightReserve();
-        const leftReserve = this._getLeftReserve();
-        const targetScale = scale || Math.max((win.__atlas.minScale || 0.5) * 2.2, 1.75);
-        const shiftedX = site.xy[0] + ((rightReserve - leftReserve) / 2) / targetScale;
-        win.__atlas.flyTo(shiftedX, site.xy[1], targetScale, instant ? 1 : 480);
+        const targetScale = scale || Math.max(win.__atlas.minScale * 2.2, 1.75);
+        win.__atlas.flyTo(...site.xy, targetScale, instant ? 1 : 480);
       } finally {
         setTimeout(() => {
           this._suppressNotify = false;
@@ -599,15 +842,9 @@ export class WorldMapView {
     const cy = (minY + maxY) / 2;
     const spanX = Math.max(260, maxX - minX + 220);
     const spanY = Math.max(180, maxY - minY + 180);
-    const fullW = this.viewportEl.clientWidth || 1200;
-    const rightReserve = this._getRightReserve();
-    const leftReserve = this._getLeftReserve();
-    const vpW = Math.max(360, fullW - rightReserve - leftReserve);
-    const vpH = Math.max(240, this.viewportEl.clientHeight || 720);
-    const targetS = Math.max(win.__atlas.minScale || 0.6, Math.min(2.6, Math.min(vpW / spanX, vpH / spanY)));
-    // 抵消右侧开局敕令浮层占位，让书签核心区域落在左侧开阔视野正中
-    const shiftedCx = cx + ((rightReserve - leftReserve) / 2) / targetS;
-    win.__atlas.flyTo(shiftedCx, cy, targetS, instant ? 1 : 540);
+    const table = win.document.getElementById('chartTable');
+    const targetS = Math.max(win.__atlas.minScale, Math.min(2.6, table.clientWidth / spanX, table.clientHeight / spanY));
+    win.__atlas.flyTo(cx, cy, targetS, instant ? 1 : 540);
   }
 
   fitAll() {

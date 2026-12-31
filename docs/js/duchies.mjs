@@ -1,12 +1,24 @@
 // A read-only map lens. All camera, city selection and live realm events remain with the atlas.
-import { mountRealms } from './realm-layer.mjs?v=f9ec0a55';
-import { installRoads } from './roads.mjs?v=f9ec0a55';
-import { installTravelLife } from './travel-life.mjs?v=f9ec0a55';
+import { mountRealms } from './realm-layer.mjs?v=48ba2c5d';
+import { installRoads } from './roads.mjs?v=48ba2c5d';
+import { installTravelLife } from './travel-life.mjs?v=48ba2c5d';
 let dataset,realmData;
 async function readAsset(name) {
-  const response = await fetch('/hmi-chronicle/assets/duchies/' + name);
+  const response = await fetch('/hmi-chronicle/assets/duchies/' + name, { cache: 'no-cache' });
   if (!response.ok) throw Error(`${name}: HTTP ${response.status}`);
   return name.endsWith('.json') ? response.json() : response.text();
+}
+export async function loadTravelMap(win, options) {
+  const frame = win.frameElement;
+  const [roads, details, trails] = await Promise.all([readAsset('roads.json'), readAsset('road-details.json'), readAsset('trails.json')]);
+  if (frame && !frame.isConnected) return;
+  const roadCtrl = installRoads(win, roads, details, trails);
+  const state = options();
+  installTravelLife(win, { roadCtrl, ...state });
+  if (state.surface === 'main') {
+    roadCtrl.setTrade(state.trade);
+    if (state.railways) roadCtrl.setRailways(state.railways);
+  }
 }
 export function installDuchies(frame, { preview = false, surface = 'preview' } = {}) {
   const win = frame.contentWindow,
@@ -19,25 +31,101 @@ export function installDuchies(frame, { preview = false, surface = 'preview' } =
     king = $('chkKingdom');
   const css = doc.createElement('link');
   css.rel = 'stylesheet';
-  css.href = '/hmi-chronicle/css/duchies.css?v=f9ec0a55';
+  css.href = '/hmi-chronicle/css/duchies.css?v=48ba2c5d';
   doc.head.append(css);
   root.dataset.surface = surface;
-  const siteInfo = JSON.parse($('data-site-info').textContent);
-  const updateTownCard = () => {
-    const info = siteInfo[atlas.selected];
-    if (!info?.area) return;
-    $('scSub').textContent = info.area;
-    $('scFacts').replaceChildren();
-    const entries = [['所在地区', info.area], ['聚落类型', info.kind]];
-    if (info.inferred) entries.push(['图册推定', info.inferred]);
-    for (const [label, value] of entries) {
-      const dt = doc.createElement('dt'), dd = doc.createElement('dd');
-      dt.textContent = label;
-      dd.textContent = value;
-      $('scFacts').append(dt, dd);
+  let live;
+  const scTroop = $('scTroop');
+  let scBuildings = $('scBuildings');
+  if (!scBuildings && scTroop) {
+    scBuildings = doc.createElement('div');
+    scBuildings.id = 'scBuildings';
+    scBuildings.className = 'sc-buildings';
+    scBuildings.hidden = true;
+    scTroop.after(scBuildings);
+  }
+  const updateSiteBuildings = () => {
+    if (!scBuildings) return;
+    const code = atlas.selected;
+    const bInfo = code ? live?.siteBuildings?.[code] : null;
+    if (!bInfo || (!bInfo.specials?.length && !bInfo.generic?.length)) {
+      scBuildings.replaceChildren();
+      scBuildings.hidden = true;
+      return;
     }
+    scBuildings.replaceChildren();
+    const head = doc.createElement('div');
+    head.className = 'sc-bldg-head';
+    const title = doc.createElement('strong');
+    title.textContent = '城邑建筑与奇观';
+    head.append(title);
+    if (bInfo.coastal) {
+      const tag = doc.createElement('span');
+      tag.className = 'sc-bldg-tag is-coastal';
+      tag.textContent = '沿海港埠';
+      head.append(tag);
+    }
+    scBuildings.append(head);
+    if (bInfo.specials?.length) {
+      const list = doc.createElement('div');
+      list.className = 'sc-bldg-specials';
+      for (const sp of bInfo.specials) {
+        const row = doc.createElement('div');
+        row.className = `sc-bldg-special ${sp.built ? 'is-built' : 'is-slot'}`;
+        const top = doc.createElement('div');
+        top.className = 'sc-bldg-sp-top';
+        const name = doc.createElement('strong');
+        name.textContent = sp.name;
+        top.append(name);
+        const badges = doc.createElement('span');
+        badges.className = 'sc-bldg-badges';
+        const isHm = sp.source === 'hm_mod' || sp.source === '幻萌';
+        const srcTag = doc.createElement('em');
+        srcTag.className = `sc-bldg-tag ${isHm ? 'is-hm' : 'is-vanilla'}`;
+        srcTag.textContent = isHm ? '幻萌' : '原版';
+        const stTag = doc.createElement('em');
+        stTag.className = `sc-bldg-tag ${sp.built ? 'is-built' : 'is-slot'}`;
+        stTag.textContent = sp.playerBuilt ? '已落成' : sp.built ? '867 既有' : '可兴建';
+        badges.append(srcTag, stTag);
+        top.append(badges);
+        row.append(top);
+        if (sp.effectSummary) {
+          const eff = doc.createElement('div');
+          eff.className = 'sc-bldg-eff';
+          eff.textContent = sp.effectSummary;
+          row.append(eff);
+        }
+        if (sp.desc) {
+          const desc = doc.createElement('div');
+          desc.className = 'sc-bldg-desc';
+          desc.textContent = sp.desc;
+          row.append(desc);
+        }
+        list.append(row);
+      }
+      scBuildings.append(list);
+    }
+    if (bInfo.generic?.length) {
+      const glist = doc.createElement('div');
+      glist.className = 'sc-bldg-generics';
+      for (const g of bInfo.generic) {
+        const item = doc.createElement('div');
+        item.className = 'sc-bldg-generic';
+        const n = doc.createElement('span');
+        n.className = 'sc-bldg-g-name';
+        n.textContent = g.name;
+        const lv = doc.createElement('b');
+        lv.className = 'sc-bldg-g-lv';
+        lv.textContent = `Lv.${g.level}/${g.maxLevel}`;
+        item.append(n, lv);
+        glist.append(item);
+      }
+      scBuildings.append(glist);
+    }
+    scBuildings.hidden = false;
   };
-  new win.MutationObserver(updateTownCard).observe($('scName'), { childList: true });
+  new win.MutationObserver(updateSiteBuildings).observe($('scName'), { childList: true });
+  new win.MutationObserver(updateSiteBuildings).observe($('siteCard'), { attributes: true, attributeFilter: ['hidden'] });
   root.classList.add('ink-only');
   king.parentElement.insertAdjacentHTML(
     'beforebegin',
@@ -48,10 +136,11 @@ export function installDuchies(frame, { preview = false, surface = 'preview' } =
   );
   const toggle = $('chkDuchies'),
     kingdom = $('chkRegions'),politics=$('chkRealms');
-  let realmMode=false,realms,live;
+  let realmMode=false,realms;
   win.addEventListener('message',e=>{
     if(e.source!==win.parent||e.data?.type!=='hmi:atlas')return;
     live=e.data;
+    updateSiteBuildings();
     if(pins)syncPins();
     if(!realmMode)return;
     realms.update(live);clearHover();
@@ -86,19 +175,22 @@ export function installDuchies(frame, { preview = false, surface = 'preview' } =
     pins,
     sorted,
     active = false,
-    loadingMap = false;
+    loadingMap = false,
+    drawRaf = 0;
   const bySite = new Map();
+  function scheduleDraw() {
+    if (drawRaf || !active || !vp.isConnected || doc.documentElement.hasAttribute('data-hmi-paused')) return;
+    drawRaf = win.requestAnimationFrame(() => {
+      drawRaf = 0;
+      draw();
+    });
+  }
   const showError = (error) => {
     loading.hidden = false;
     loading.textContent = '地图图层加载失败：' + error.message;
     console.error(error);
   };
-  Promise.all([readAsset('roads.json'), readAsset('road-details.json')])
-    .then(([roads, details]) => {
-      const roadCtrl = installRoads(win, roads, details);
-      installTravelLife(win, { roadCtrl, preview, surface, currentSite: live?.currentSite, blocked:live?.blocked });
-    })
-    .catch(showError);
+  loadTravelMap(win, () => ({ preview, surface, currentSite: live?.currentSite, blocked: live?.blocked, trade: live?.trade || [], railways: live?.railways || null })).catch(showError);
   function clearHover() {
     hovered?.classList.remove('over');
     hovered = null;
@@ -128,10 +220,10 @@ export function installDuchies(frame, { preview = false, surface = 'preview' } =
       const town = doc.createElement('button');
       town.className = 'dk-town';
       town.innerHTML = `<strong>${label}</strong><span>${county[0]} · ${types[kind]}</span><b>⌖</b>`;
-      town.title = '定位区域城 · ' + label;
+      town.title = (kind === 'none' ? '定位岛屿 · ' : '定位次级城 · ') + label;
       town.onclick = () => atlas.flyTo(x, y, Math.max(4.5, atlas.cam.s), 420);
       card.querySelector('.dk-list').before(town);
-      if (kind !== 'none') {
+      if (kind !== 'none' && doc.querySelector(`.city-pin[data-city="${code}"]`)) {
         const visit = doc.createElement('button');
         visit.className = 'dk-visit';
         visit.textContent = '在行旅图查看' + label + ' ›';
@@ -163,13 +255,21 @@ export function installDuchies(frame, { preview = false, surface = 'preview' } =
         const info=realms.describe(id); const badge=doc.createElement('span');
         badge.className='dk-allegiance';badge.style.setProperty('--swatch',info.color);
         badge.textContent=info.name;badge.title=info.source;cities.append(badge);
+        if (info.note) {
+          const more = doc.createElement('details');
+          more.className = 'dk-evidence';
+          const summary = doc.createElement('summary');
+          summary.textContent = info.source === '多方' ? '分治明细' : '归属依据';
+          more.append(summary, info.source === '多方' ? '开局图册所载　' + info.note : info.note);
+          cities.append(more);
+        }
       }else if (kingMode && !sites.length) cities.textContent = regions[id].counties.length + ' 个伯爵领';
-      for (const [code, label, x, , , color] of sites) {
-        const node = doc.createElement(x === undefined ? 'span' : 'button');
+      for (const [code, label] of sites) {
+        const pin = pins.find((p) => p.code === code);
+        const node = doc.createElement(pin ? 'button' : 'span');
         node.textContent = label;
-        if (x !== undefined) {
-          const pin = pins.find((p) => p.code === code);
-          node.style.setProperty('--swatch', pin.el.style.getPropertyValue('--fc') || color);
+        if (pin) {
+          node.style.setProperty('--swatch', pin.el.style.getPropertyValue('--fc') || pin.color);
           node.dataset.marker = code;
           node.onclick = () => atlas.select(code);
         } else node.title = '仅有底册记录，暂无独立地图坐标';
@@ -183,17 +283,18 @@ export function installDuchies(frame, { preview = false, surface = 'preview' } =
       atlas.flyTo(
         (x + r) / 2,
         (y + b) / 2,
-        Math.min(6.5, (win.innerWidth * 0.55) / (r - x), (win.innerHeight * 0.55) / (b - y)),
+        Math.min((win.innerWidth * 0.55) / (r - x), (win.innerHeight * 0.55) / (b - y)),
         460
       );
     };
   }
   function draw() {
-    if (!active || !atlas.cam) return;
+    if (!active || !atlas.cam || doc.documentElement.hasAttribute('data-hmi-paused')) return;
     const { x, y, s } = atlas.cam,
       w = vp.clientWidth,
       h = vp.clientHeight,
-      dpr = Math.min(2, win.devicePixelRatio);
+      isCompact = doc.documentElement.getAttribute('data-hmi-ui') === 'mobile' || win.innerWidth <= 760 || Boolean(win.matchMedia?.('(pointer: coarse)').matches),
+      dpr = Math.min(isCompact ? 1.5 : 2, win.devicePixelRatio || 1);
     if (!w || !h) return;
     // Change the vector viewport rather than magnifying the atlas texture as a bitmap.
     vector.setAttribute('viewBox', `${-x / s} ${-y / s} ${w / s} ${h / s}`);
@@ -212,31 +313,40 @@ export function installDuchies(frame, { preview = false, surface = 'preview' } =
     const collision = (cx, cy, rx, ry) =>
       occupied.some(([a, b, c, d]) => Math.abs(a - cx) < c + rx + 3 && Math.abs(b - cy) < d + ry + 2);
     const showCities = vp.dataset.showCities === '1';
+    const visiblePins = [];
     for (const pin of pins) {
       const [wx, wy] = kingMode ? pin.kingXY : pin.xy;
       const px = x + s * wx,
         py = y + s * wy;
       const localPin = selected && selected === (kingMode ? owner.get(pin.code) : bySite.get(pin.code));
+      const focused = pin.code === atlas.selected || localPin;
       const hide =
         !showCities ||
-        (pin.town && (!kingMode || (realmMode && s<2.8 && !localPin))) ||
+        (pin.town && !kingMode) ||
+        (pin.secondary && !focused && (s < (realmMode ? 2.8 : 1.85) || collision(px, py, 5, 5))) ||
         px < 0 ||
         py < 0 ||
         px > w ||
         py > h ||
         (s < 1.38 && !pin.capital && !localPin && pin.code !== atlas.selected);
-      pin.el.hidden = hide;
+      pin.el.toggleAttribute('hidden', hide);
       if (hide) continue;
       pin.el.style.transform = `translate(${px}px,${py}px)`;
       pin.el.classList.toggle('picked', pin.code === atlas.selected);
-      const big = s >= (kingMode ? 3.25 : 3.7) || pin.code === atlas.selected || localPin;
-      const labelW = pin.name.length * 12 + 16;
+      occupied.push([px, py, 6, 6]);
+      visiblePins.push({pin, px, py, focused});
+    }
+    // Place names after reserving the points. A capital's name may change
+    // sides when zooming, but should never swallow an adjacent selectable town.
+    for (const {pin, px, py, focused} of visiblePins) {
+      const big = s >= (pin.secondary ? 4 : kingMode ? 3.25 : 3.7) || focused;
+      const labelW = pin.secondary ? pin.name.length * 11 + 12 : pin.name.length * 12 + 16;
       const right = big && px + labelW + 10 < w && !collision(px + labelW / 2 + 10, py, labelW / 2, 10);
       const left = big && !right && px > labelW + 10 && !collision(px - labelW / 2 - 10, py, labelW / 2, 10);
       const titled = left || right;
       pin.el.classList.toggle('left', left);
       pin.el.classList.toggle('titled', titled);
-      occupied.push(titled ? [px + ((left ? -1 : 1) * labelW) / 2, py, labelW / 2 + 10, 10] : [px, py, 6, 6]);
+      if (titled) occupied.push([px + (left ? -1 : 1) * (labelW / 2 + 10), py, labelW / 2, 10]);
     }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -348,20 +458,23 @@ export function installDuchies(frame, { preview = false, surface = 'preview' } =
       for (const [, , sites] of r.counties) {
         for (const [code, name, x, y, , color] of sites) {
           bySite.set(code, i);
-          if (x === undefined) continue;
+          if (x === undefined && !atlas.chartPositions[code]) continue;
           const source = doc.querySelector(`.city-pin[data-city="${code}"]`);
+          if (!source) continue;
           const el = doc.createElement('button');
           el.dataset.city = code;
           el.setAttribute('aria-label', name);
           el.innerHTML = '<i></i><span></span>';
           el.lastChild.textContent = name;
           const capital = source.classList.contains('is-capital');
+          const secondary = source.classList.contains('secondary');
           el.classList.toggle('capital', capital);
+          el.classList.toggle('secondary', secondary);
           el.addEventListener('click', (e) => {
             if (e.detail === 0) atlas.select(code);
           });
           markers.append(el);
-          pins.push({ el, code, name, x, y, color, source, capital });
+          pins.push({ el, code, name, x, y, color, source, capital, secondary });
         }
       }
     for (const [k, r] of Object.entries(blocks)) {
@@ -371,9 +484,9 @@ export function installDuchies(frame, { preview = false, surface = 'preview' } =
       const [code, name, x, y, , kind] = r.town;
       owner.set(code, k);
       const el = doc.createElement('button');
-      el.className = 'town';
+      el.className = 'town secondary';
       el.dataset.town = k;
-      el.title = `${name} · ${r.name}区域城 · ${types[kind]}`;
+      el.title = `${name} · ${r.name}${kind === 'none' ? '' : '次级城'} · ${types[kind]}`;
       el.setAttribute('aria-label', el.title);
       el.innerHTML = '<i></i><span></span>';
       el.lastChild.textContent = name;
@@ -384,28 +497,29 @@ export function installDuchies(frame, { preview = false, surface = 'preview' } =
         }
       };
       markers.append(el);
-      pins.push({ el, code, name, x, y, town: true, capital: false });
+      pins.push({ el, code, name, x, y, town: true, capital: false, secondary: true });
     }
     for (const pin of pins) {
-      pin.xy = [pin.x, pin.y];
-      pin.kingXY = blocks[owner.get(pin.code)].align?.[pin.code] || [pin.x + 0.5, pin.y + 0.5];
+      pin.xy = atlas.chartPositions[pin.code] || [pin.x, pin.y];
+      pin.kingXY = atlas.chartPositions[pin.code] || blocks[owner.get(pin.code)].align?.[pin.code] || [pin.x + 0.5, pin.y + 0.5];
     }
-    pins.sort((p, q) => Number(q.capital) - Number(p.capital));
+    pins.sort((p, q) => Number(p.secondary) - Number(q.secondary) || Number(q.capital) - Number(p.capital));
     syncPins();
     const highlights = new win.MutationObserver(syncPins);
     for (const p of pins)
       if (!p.town) highlights.observe(p.source, { attributes: true, attributeFilter: ['class'] });
-    const watch = new win.MutationObserver(draw);
+    const watch = new win.MutationObserver(scheduleDraw);
     watch.observe(relief, { attributes: true, attributeFilter: ['style'] });
     watch.observe(vp, { attributes: true, attributeFilter: ['data-show-cities'] });
-    new win.ResizeObserver(draw).observe(vp);
+    watch.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-hmi-paused', 'data-hmi-ui'] });
+    new win.ResizeObserver(scheduleDraw).observe(vp);
     const onSelection = () => {
       if (!active) return;
       if (atlas.selected) {
         choose(null);
         clearHover();
       }
-      draw();
+      scheduleDraw();
     };
     new win.MutationObserver(onSelection).observe($('siteCard'), {
       attributes: true,
@@ -421,7 +535,7 @@ export function installDuchies(frame, { preview = false, surface = 'preview' } =
         hovered = region;
         region.classList.add('over');
         const d = kingMode ? blocks[region.dataset.k||region.dataset.parent] : data[region.dataset.n];
-        tip.textContent = realmMode ? `${region.dataset.realm||'多方或待核'}　／　${d.name}地区` :kingMode
+        tip.textContent = realmMode ? `${region.dataset.caption}　／　${d.name}地区` :kingMode
           ? `${d.name}　·　${d.members.length} 个公爵领`
           : `${d.name}　·　${d.kingdom}　/　${d.counties.length} 个伯爵领`;
         tip.hidden = false;
@@ -436,7 +550,7 @@ export function installDuchies(frame, { preview = false, surface = 'preview' } =
     vp.addEventListener('pointerdown', (e) => {
       clearHover();
       down =
-        active && e.button === 0 && !e.target.closest('[data-city]')
+        active && e.isPrimary && e.button === 0 && !e.target.closest('[data-city]')
           ? {
               distance: 0,
               n: e.target.closest('[data-town]')?.dataset.town || e.target.dataset.parent || e.target.dataset.k || e.target.dataset.n,
@@ -477,11 +591,15 @@ export function installDuchies(frame, { preview = false, surface = 'preview' } =
       try{
         if(!regions){
           dataset??=Promise.all([readAsset('regions.json'),readAsset('plate.svg'),readAsset('kingdoms.json')]);
-          mount(...await dataset);
+          const data = await dataset;
+          if (!frame.isConnected) return;
+          mount(...data);
         }
         if(politics.checked&&!realms){
           realmData??=readAsset('realms.json');
-          realms=mountRealms(vector,await realmData,regions,blocks);
+          const realm = await realmData;
+          if (!frame.isConnected) return;
+          realms=mountRealms(vector,realm,regions,blocks);
         }
         loading.hidden=true;
       }catch(err){
@@ -497,7 +615,7 @@ export function installDuchies(frame, { preview = false, surface = 'preview' } =
     root.classList.toggle('dk-kingdom',kingMode);
     root.classList.toggle('dk-realms',realmMode);
     if(realmMode)realms.update(live);
-    if(preview)$('dkKey').innerHTML=realmMode?'<b></b>势力界　<i></i>地区界　<span class="dk-unresolved"></span>多方或待核':kingMode?'<b></b>王国界　<em></em>城市　<span class="key-town"></span>区域城':'<i></i>公爵领界　<b></b>王国界　<em></em>城市';
+    if(preview)$('dkKey').innerHTML=realmMode?'<b></b>势力界　<i></i>地区界　<span class="dk-unresolved divided"></span>分治　<span class="dk-unresolved"></span>上级待考':(kingMode?'<b></b>王国界':'<i></i>公爵领界　<b></b>王国界')+'　<em></em>主城　<span class="key-town"></span>次级城';
     $('chkCities').nextSibling.textContent=active?' 城市标记':' 像素城池';
     root.classList.toggle('duchies',active);$('dInkRow').hidden=!toggle.checked;
     if(active)draw();

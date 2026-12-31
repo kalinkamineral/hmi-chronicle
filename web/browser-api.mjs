@@ -1,6 +1,5 @@
+import { openBrowserSaves, listBrowserSaves } from './browser-save-index.mjs';
 // 浏览器独立运行引擎客户端适配器：零 HTTP 后端依赖，直接调度 browser-engine.mjs 与浏览器 localStorage 模型配置
-import { showSaveBook } from './save-book.mjs';
-import { createBrowserEngine } from './browser-engine.mjs';
 
 const CONFIG_STORAGE_KEY = 'hmi.web.model-config.v1';
 export const MODEL_STAGES = ['lore', 'plan', 'write', 'extract', 'world', 'mail'];
@@ -101,18 +100,21 @@ export function resolveModelsForEngine(cfg = readBrowserModelConfig()) {
   return out;
 }
 
-let enginePromise = null;
+let savesPromise, enginePromise;
+const getSaves = () => savesPromise ??= openBrowserSaves();
 
 export function getBrowserEngine() {
-  if (!enginePromise) {
-    enginePromise = createBrowserEngine({
-      getModels: resolveModelsForEngine,
-    });
-  }
-  return enginePromise;
+  return enginePromise ??= Promise.all([import('./browser-engine.mjs'), getSaves()]).then(
+    ([{ createBrowserEngine }, browserSaves]) => createBrowserEngine({ getModels: resolveModelsForEngine, browserSaves })
+  );
 }
 
 export { loadHistory } from './history.mjs';
+
+async function showSaveBook(options) {
+  const { showSaveBook: openBook } = await import('./save-book.mjs');
+  return openBook(options);
+}
 
 export function connect() {
   async function request(path, data, { signal, onDelta } = {}) {
@@ -155,22 +157,19 @@ async function loadGallery() {
 
 export async function bootstrapDataSources() {
   const api = connect();
-  const [health, catalog, art, saves, modArt] = await Promise.all([
-    api.get('/health'),
-    api.get('/catalog'),
-    api.get('/art'),
-    api.get('/saves'),
-    loadGallery(),
-  ]);
-  art.modArt = modArt;
+  const galleryReady = loadGallery();
+  const { saves } = await getSaves();
   return {
     mode: 'live',
     api,
-    health,
-    catalog,
-    art,
-    modArt,
-    saves,
+    galleryReady,
+    saves: listBrowserSaves(saves),
+    async loadGameData() {
+      const [health, catalog, art] = await Promise.all([
+        api.get('/health'), api.get('/catalog'), api.get('/art'),
+      ]);
+      return { health, catalog, art };
+    },
   };
 }
 

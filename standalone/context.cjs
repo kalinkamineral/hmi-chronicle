@@ -2,6 +2,10 @@
 const { briefing } = require('./fronts.cjs');
 const vassals = require('./vassals.cjs');
 const { world, need, locationRow } = require('./rules.cjs');
+const laws = require('./laws.cjs');
+const deepsea = require('./deepsea.cjs');
+const neoforce = require('./neoforce.cjs');
+const buildings = require('./buildings.cjs');
 // v0.3 uses conjunctions of task cells and parenthesised seed alternatives. Never eval card text.
 function gate(cond, quests, seed) {
   if (cond.includes(' & ')) return cond.split(' & ').every((x) => gate(x, quests, seed));
@@ -117,12 +121,19 @@ function context(db, state, draft, selecting = false) {
   const relevant = (r) => names.some((n) => r.关联角色?.split(/[;；、,，]\s*/).includes(n));
   const domains = b.domains.map(({建筑日税加成, 日税折算, ...rest}) => ({...rest, 建筑月税加成:建筑日税加成, 月税折算:日税折算}));
   const vassalList = (state.vassals || []).length ? vassals.buildVassalOverview(b, state, require('./commerce.cjs').network(b.strongholds)).vassals.map((v) => ({ code: v.code, name: v.name, holder: v.holder, kind: v.kind, devLabel: v.devLabel, grossTax: v.grossTax, tributeTax: v.tributeTax, levySquads: v.levySquads, levyRaised: v.levyRaised })) : undefined;
+  const activeLaws = laws.summaryForContext(state).filter((x) => !x.isDefault);
+  const dsInfo = deepsea.deepseaState(b, state);
+  const activeSieges = dsInfo.activeSieges.length ? dsInfo.activeSieges.map((s) => ({ site: s.siteName, attacker: s.attackerName, wall: s.wallIntegrity, morale: s.garrisonMorale, supplyDays: s.supplyDays, months: s.monthsUnderSiege })) : undefined;
+  const activeNpcRaids = dsInfo.npcRaids.length ? dsInfo.npcRaids.map((r) => ({ site: r.siteName, lord: r.lordName, attacker: r.attackerName, assisted: r.assisted })) : undefined;
+  const activeActivity = state.activity ? { kind: state.activity.kind, title: state.activity.title || state.activity.academyName, phase: state.activity.phase, site: state.activity.hostSiteName || state.activity.siteName, focusStat: state.activity.focusStat, guests: state.activity.guests?.map((g) => ({ name: g.name, arrived: g.arrived, daysLeft: g.daysLeft })), endDate: state.activity.endDate } : undefined;
+  const nfSummary = neoforce.summaryForContext(b, state);
+  const bldgSummary = buildings.summaryForContext(b, state);
   const background = draft.kind === 'world';
   if (background)
     return {
       date: b.global[0].当前时间,
       sites: b.strongholds.map((s) => [s.据点编号, s.据点名称, s.直属领主, s.据点类型, s.实行政体, s.地产改建]),
-      domains, ...(vassalList ? { vassals: vassalList } : {}), lastSettlement: state.lastSettlement,
+      domains, ...(vassalList ? { vassals: vassalList } : {}), ...(activeLaws.length ? { laws: activeLaws } : {}), ...(activeSieges ? { defensiveSieges: activeSieges } : {}), ...(activeNpcRaids ? { deepseaWorldRaids: activeNpcRaids } : {}), ...(activeActivity ? { activity: activeActivity } : {}), ...(nfSummary ? { neoforce: nfSummary } : {}), lastSettlement: state.lastSettlement,
       campaign: state.campaign, fronts: state.wars || state.proclamation ? briefing(b,state) : undefined,
       events: db
         .prepare(
@@ -169,6 +180,12 @@ function context(db, state, draft, selecting = false) {
     camp: b.camp[0],
     facilities: b.facilities,
     domains, ...(vassalList ? { vassals: vassalList } : {}), lastSettlement: state.lastSettlement,
+    ...(activeLaws.length ? { laws: activeLaws } : {}),
+    ...(activeSieges ? { defensiveSieges: activeSieges } : {}),
+    ...(activeNpcRaids ? { deepseaWorldRaids: activeNpcRaids } : {}),
+    ...(activeActivity ? { activity: activeActivity } : {}),
+    ...(nfSummary ? { neoforce: nfSummary } : {}),
+    ...(bldgSummary ? { buildings: bldgSummary } : {}),
     army: b.regiments,
     campaign: state.campaign, fronts: state.wars || state.proclamation ? briefing(b,state) : undefined,
     tasks: b.quests,

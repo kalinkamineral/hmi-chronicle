@@ -1,0 +1,221 @@
+/* 两套布局共用一棵视图树。模式由 ui-mode.mjs 判定，宽度查询只调整密度。 */
+.mobile-tabbar, .charter-mobile-handle, .mail-mobile-thread-bar, .quill-mobile-toggle,
+.ledger-subdrawer-backdrop, .mobile-more-backdrop:not([open]) { display: none; }
+.chronicle-fold-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:12px 0; margin-bottom:12px; color:var(--text-sub); font-size:13px; border-block:1px solid var(--border-light); }
+.chronicle-fold-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.app-root[data-ui-mode="mobile"] {
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --tab-height: calc(60px + var(--safe-b));
+  --shadow-soft: none;
+  --shadow-table: 0 2px 6px #160e071a;
+  height:100dvh;
+  transition:none;
+}
+.app-root[data-ui-mode="mobile"] :focus-visible { outline:2px solid var(--accent-port); outline-offset:-3px; }
+.app-root[data-ui-mode="mobile"] :is(button, summary, select) { touch-action:manipulation; }
+.app-root[data-ui-mode="mobile"] :is(textarea, input:not([type=checkbox],[type=radio]), select) { font-size:16px; }
+.app-root[data-ui-mode="mobile"] :is(.action-pill-btn, .strat-btn, .role-tab, .quill-receipt-op, .quill-check) { min-height:44px; }
+.app-root[data-ui-mode="mobile"] :is(.opening-topbar, .opening-epigraph, .opening-charter, .ck-top-hud, .mail-shell, .ledger-dock,
+  .ledger-subdrawer, .strat-unit-pill, .u-stat, .map-hud, .map-legend, .site-inspector, .modal-backdrop, .menu-gallery-exit),
+body:has(.app-root[data-ui-mode="mobile"]) .hx-fallback-dialog::backdrop {
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+@media (pointer:coarse) {
+  .app-root :is(.opening-topbar, .opening-epigraph, .opening-charter, .ck-top-hud, .ck-right-dock, .mail-shell,
+    .ledger-dock, .ledger-subdrawer, .strat-unit-pill, .u-stat, .map-hud, .map-legend, .site-inspector, .modal-backdrop, .menu-gallery-exit),
+  .hx-fallback-dialog::backdrop { -webkit-backdrop-filter:none; backdrop-filter:none; }
+}
+
+/* 两种模式都保留可点按的菜单入口和开局确认键。 */
+.menu-mini-btn, #btn-confirm-start { min-height:44px; }
+@media (max-height:480px) {
+  .menu-screen .menu-btn { min-height:44px; }
+}
+
+/* 主菜单保留原画，缩减持续缩放与背景合成。 */
+.app-root[data-ui-mode="mobile"] .menu-slide img { transform:none; transition:none; animation:none; }
+.app-root[data-ui-mode="mobile"] .menu-slide { transition:opacity .32s ease; will-change:auto; }
+.app-root[data-ui-mode="mobile"] .menu-chrome {
+  justify-items:center; gap:16px; padding:calc(var(--safe-t) + 7dvh) calc(var(--safe-r) + 12px) calc(var(--safe-b) + 12px) calc(var(--safe-l) + 12px);
+}
+.app-root[data-ui-mode="mobile"] .menu-title { font-size:min(7.5vw,46px); white-space:nowrap; }
+.app-root[data-ui-mode="mobile"] .menu-actions { width:min(72vw,320px); gap:12px; }
+.app-root[data-ui-mode="mobile"] .menu-btn { min-height:clamp(48px,7dvh,62px); }
+.app-root[data-ui-mode="mobile"] .menu-bottom { width:min(100%,480px); flex-flow:column nowrap; gap:8px; }
+.app-root[data-ui-mode="mobile"] .menu-footer-row { display:flex; justify-content:center; flex-wrap:wrap; gap:4px; }
+.app-root[data-ui-mode="mobile"] .menu-mini-btn { justify-content:center; font-size:13px; padding:6px 10px; min-height:44px; gap:4px; }
+.app-root[data-ui-mode="mobile"] .menu-slide-dots { display:none; }
+.app-root[data-ui-mode="mobile"] .menu-slide-hud { padding:0 12px; }
+.app-root[data-ui-mode="mobile"] .menu-ctrl-btn { width:44px; height:44px; border:none; background:none; }
+
+/* 开局上方留出书签行。抽屉本身不滚动，正文和长表单独立滚动。 */
+.app-root[data-ui-mode="mobile"] .opening-topbar {
+  inset:0 0 auto; border:0; border-radius:0; padding:var(--safe-t) calc(var(--safe-r) + 8px) 2px calc(var(--safe-l) + 8px);
+  flex-flow:column nowrap; align-items:stretch; gap:0; background:var(--bg-elevated);
+}
+.app-root[data-ui-mode="mobile"] :is(.brand-crest, .opening-epigraph, .opening-topbar-right .mode-badge, .charter-eyebrow) { display:none; }
+.app-root[data-ui-mode="mobile"] .opening-topbar-right { margin:0; width:100%; justify-content:space-between; gap:4px; }
+.app-root[data-ui-mode="mobile"] .opening-topbar-right button { min-width:44px; min-height:44px; justify-content:center; padding:4px 8px; font-size:13px; }
+.app-root[data-ui-mode="mobile"] .bookmark-strip { max-width:100%; flex:0 0 auto; overflow-x:auto; gap:4px; border:0; padding:0; }
+.app-root[data-ui-mode="mobile"] .bookmark-strip button { flex:none; border:0; background:transparent; color:var(--text-sub); font-size:13px; padding:0 8px; }
+.app-root[data-ui-mode="mobile"] .bookmark-strip .is-active { color:var(--accent-seal); box-shadow:inset 0 -2px var(--accent-seal); }
+.app-root[data-ui-mode="mobile"] .opening-charter {
+  inset:auto 0 0; width:100%; max-width:none; height:52dvh; max-height:calc(100% - var(--safe-t) - 92px);
+  padding:0 var(--safe-r) var(--safe-b) var(--safe-l); border:0; border-top:2px solid var(--accent-gold);
+  border-radius:var(--radius-md) var(--radius-md) 0 0; background:var(--bg-elevated);
+}
+.app-root[data-ui-mode="mobile"] .opening-charter[data-mobile-sheet=collapsed] { height:auto; }
+.app-root[data-ui-mode="mobile"] .opening-charter[data-mobile-sheet=collapsed] > :not(.charter-mobile-handle) { display:none; }
+.app-root[data-ui-mode="mobile"] .opening-charter[data-mobile-sheet=expanded] { height:88dvh; }
+.app-root[data-ui-mode="mobile"] .charter-mobile-handle { display:flex; align-items:center; flex:none; gap:4px; padding:2px 8px; background:var(--bg-quill); }
+.app-root[data-ui-mode="mobile"] .charter-handle-drag { display:grid; min-width:0; justify-items:start; gap:4px; flex:1; background:none; border:0; color:var(--text-main); }
+.app-root[data-ui-mode="mobile"] .charter-handle-pill { width:32px; height:3px; background:var(--accent-gold); border-radius:2px; }
+.app-root[data-ui-mode="mobile"] .charter-handle-summary { max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; font-weight:700; }
+.app-root[data-ui-mode="mobile"] .charter-handle-states { display:flex; }
+.app-root[data-ui-mode="mobile"] .charter-mobile-handle button { min-height:44px; }
+.app-root[data-ui-mode="mobile"] .charter-state-btn { min-width:44px; font-size:13px; border:none; background:none; color:var(--text-sub); }
+.app-root[data-ui-mode="mobile"] .charter-state-btn.is-active { color:var(--accent-seal); font-weight:bold; box-shadow:inset 0 -2px currentColor; }
+.app-root[data-ui-mode="mobile"] .charter-header { padding:6px 12px; }
+.app-root[data-ui-mode="mobile"] .charter-body { padding:8px 12px; min-height:0; overflow:auto; overscroll-behavior:contain; }
+.app-root[data-ui-mode="mobile"] .charter-footer { padding:8px 12px; max-height:38%; overflow:auto; flex:none; }
+.app-root[data-ui-mode="mobile"] .role-tab { font-size:13px; padding:4px; }
+
+/* 顶部资源条与底部五栏 */
+.app-root[data-ui-mode="mobile"] :is(.ck-right-dock, .hmi-top-tools, #btn-ribbon-mail, .strip-label, .strip-badge:not(.is-deficit), .hud-name span, .ck-win-controls) { display:none; }
+.app-root[data-ui-mode="mobile"] .ck-top-hud { inset:0 0 auto; padding:var(--safe-t) var(--safe-r) 0 var(--safe-l); border:0; border-bottom:1px solid var(--border-container); border-radius:0; background:var(--bg-elevated); }
+.app-root[data-ui-mode="mobile"] .ck-top-hud .situationStrip { border:0; padding:2px 8px; background:none; }
+.app-root[data-ui-mode="mobile"] .ck-top-hud .strip-main { display:flex; flex-wrap:nowrap; justify-content:space-between; gap:8px; overflow-x:auto; scrollbar-width:none; }
+.app-root[data-ui-mode="mobile"] .strip-main > * { flex:none; white-space:nowrap; }
+.app-root[data-ui-mode="mobile"] .strip-main button { min-height:44px; min-width:44px; }
+.app-root[data-ui-mode="mobile"] .strip-main .strip-hero-chip { max-width:120px; padding-right:8px; gap:5px; }
+.app-root[data-ui-mode="mobile"] .strip-hero-chip strong { font-size:13px; }
+.app-root[data-ui-mode="mobile"] .strip-main .strip-value { font-size:13px; }
+.app-root[data-ui-mode="mobile"] #btn-ribbon-loc { max-width:8em; min-width:44px; color:var(--accent-port); }
+.app-root[data-ui-mode="mobile"] .mobile-tabbar {
+  position:absolute; inset:auto 0 0; height:var(--tab-height); z-index:var(--z-ribbon);
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); padding:0 var(--safe-r) var(--safe-b) var(--safe-l);
+  background:var(--bg-elevated); border-top:1px solid var(--border-container);
+}
+.app-root[data-ui-mode="mobile"] .mobile-tabbar button {
+  position:relative; display:grid; place-content:center; justify-items:center; gap:3px;
+  font-size:13px; line-height:1.15; font-weight:700; color:var(--text-sub); background:none; border:0;
+}
+.app-root[data-ui-mode="mobile"] .mobile-tabbar svg { width:22px; height:22px; }
+.app-root[data-ui-mode="mobile"] .mobile-tabbar [aria-current=page] { color:var(--accent-seal); background:var(--accent-seal-soft); box-shadow:inset 0 2px currentColor; }
+.app-root[data-ui-mode="mobile"] .mobile-tabbar b { position:absolute; left:calc(50% + 6px); top:4px; padding:2px 4px; min-width:16px; border-radius:10px; background:var(--accent-seal); color:var(--bg-elevated); font-size:10px; }
+.app-root[data-ui-mode="mobile"] .mobile-more-backdrop[open] { position:fixed; inset:0; width:100%; max-width:none; height:100dvh; max-height:none; margin:0; padding:0; display:flex; justify-content:center; align-items:flex-end; background:none; border:none; color:var(--text-main); }
+.app-root[data-ui-mode="mobile"] .mobile-more-backdrop::backdrop { background:#130e0a80; }
+.app-root[data-ui-mode="mobile"] .mobile-more-sheet { width:min(100%,620px); max-height:calc(100% - var(--safe-t) - 12px); overflow:auto; overscroll-behavior:contain; border-top:2px solid var(--accent-gold); background:var(--bg-folio); border-radius:var(--radius-lg) var(--radius-lg) 0 0; padding:8px calc(16px + var(--safe-r)) calc(20px + var(--safe-b)) calc(16px + var(--safe-l)); }
+.app-root[data-ui-mode="mobile"] .mobile-more-sheet header { display:flex; align-items:center; justify-content:space-between; font-size:18px; }
+.app-root[data-ui-mode="mobile"] .mobile-more-sheet header button { min-width:44px; min-height:44px; color:var(--text-main); background:none; border:0; }
+.app-root[data-ui-mode="mobile"] .mobile-orders, .app-root[data-ui-mode="mobile"] .mobile-tools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.app-root[data-ui-mode="mobile"] .mobile-orders { padding:12px 0; margin-bottom:12px; border-bottom:1px solid var(--border-container); }
+.app-root[data-ui-mode="mobile"] .mobile-commands { display:contents; }
+.app-root[data-ui-mode="mobile"] .mobile-more-sheet :is(.action-pill-btn, .strat-btn) { justify-content:center; white-space:normal; font-size:14px; padding:8px 4px; }
+.app-root[data-ui-mode="mobile"] .mobile-tools select { grid-column:1/-1; min-height:44px !important; min-width:0; }
+
+.app-root[data-ui-mode="mobile"] .toast-stack { pointer-events:none; bottom:calc(var(--tab-height) + 10px); max-width:calc(100% - 32px); overflow-wrap:anywhere; }
+.app-root[data-ui-mode="mobile"] #screen-main:has(#win-chronicle.is-closed) :is(.helper-dock, .helper-panel) { display:none; }
+
+/* 全屏工作区。桌面拖拽位置与庄园居中宽度只在桌面生效。 */
+.app-root[data-ui-mode="mobile"] .ck-overlay-layer .ck-window {
+  inset:var(--ck-hud-bottom) var(--safe-r) var(--tab-height) var(--safe-l);
+  width:auto; height:auto; max-width:none; max-height:none; border-radius:0;
+  box-shadow:none; transform:none; transition:none; background:var(--bg-elevated);
+}
+.app-root[data-ui-mode="mobile"] .ck-window.is-closed { display:none; }
+.app-root[data-ui-mode="mobile"] .ck-drag-handle { cursor:default; touch-action:auto; }
+.app-root[data-ui-mode="mobile"] :is(.chronicle-folio,.ledger-dock,.mail-shell) { border:none; border-radius:0; }
+.app-root[data-ui-mode="mobile"] :is(.ledger-content,.folio-stream,.mail-messages-stream,.mail-sidebar,.subdrawer-body) { min-height:0; overscroll-behavior:contain; }
+.app-root[data-ui-mode="mobile"] .ledger-nav-shell { padding:4px 8px; flex-wrap:nowrap; }
+.app-root[data-ui-mode="mobile"] .nav-bar { flex:1; overflow-x:auto; flex-wrap:nowrap; gap:4px; touch-action:pan-x; }
+.app-root[data-ui-mode="mobile"] .nav-btn { flex:1 0 auto; padding:6px 8px; min-height:44px; gap:3px; font-size:13px; justify-content:center; }
+.app-root[data-ui-mode="mobile"] .nav-btn svg { width:16px; height:16px; }
+.nav-label-short { display:none; }
+@media (max-width:620px) {
+  .app-root[data-ui-mode="mobile"] .nav-btn { flex:1 0 0; flex-direction:column; gap:1px; padding:2px; font-size:14px; line-height:1.2; }
+  .app-root[data-ui-mode="mobile"] .nav-btn svg { display:none; }
+  .app-root[data-ui-mode="mobile"] .nav-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .app-root[data-ui-mode="mobile"] .nav-label-short { display:inline; }
+  .app-root[data-ui-mode="mobile"] .nav-btn-count { font-size:11px; padding:1px 3px; }
+}
+.app-root[data-ui-mode="mobile"] .ledger-content { padding:10px; overflow:auto; }
+.app-root[data-ui-mode="mobile"] .ledger-subdrawer-backdrop.is-open { position:absolute; inset:0; display:block; background:#130e0a70; z-index:5; }
+.app-root[data-ui-mode="mobile"] .ledger-subdrawer.is-overlay { inset:auto 0 0; width:auto; max-height:88%; border:0; border-top:2px solid var(--accent-gold); border-radius:var(--radius-md) var(--radius-md) 0 0; background:var(--bg-elevated); box-shadow:none; transition:none; }
+.app-root[data-ui-mode="mobile"] .subdrawer-body { overflow:auto; }
+.app-root[data-ui-mode="mobile"] [data-subdrawer-close] { min-width:44px; min-height:44px; }
+
+/* 编年与笔砚 */
+.app-root[data-ui-mode="mobile"] .folio-head { padding:4px 12px; flex:none; gap:4px; }
+.app-root[data-ui-mode="mobile"] .folio-head-left { display:grid; gap:2px; }
+.app-root[data-ui-mode="mobile"] .folio-head-left > * { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.app-root[data-ui-mode="mobile"] .folio-head .action-pill-btn { padding:4px 8px; }
+.app-root[data-ui-mode="mobile"] .folio-stream { padding:12px 16px 16px; overflow-anchor:none; }
+.app-root[data-ui-mode="mobile"] .folio-measure { max-width:42rem; margin-inline:auto; overflow-wrap:anywhere; }
+.app-root[data-ui-mode="mobile"] .prose-body { font-size:16px; line-height:1.9; }
+.app-root[data-ui-mode="mobile"] .chronicle-fold-actions { width:100%; }
+.app-root[data-ui-mode="mobile"] .chronicle-fold-actions button { flex:1; justify-content:center; }
+.app-root[data-ui-mode="mobile"] .scene-cast-bar { flex:none; max-height:56px; overflow:auto; }
+.app-root[data-ui-mode="mobile"] .quill-desk { flex:none; padding:6px 12px; max-height:45%; overflow:auto; }
+.app-root[data-ui-mode="mobile"] .quill-textarea { min-height:54px; height:8dvh; max-height:150px; padding:8px; }
+.app-root[data-ui-mode="mobile"] .quill-actions { display:flex; gap:6px; flex-wrap:wrap; justify-content:space-between; margin-top:4px; }
+.app-root[data-ui-mode="mobile"] .quill-options { order:1; width:100%; justify-content:space-around; }
+.app-root[data-ui-mode="mobile"] .quill-mobile-toggle { display:inline-flex; align-items:center; justify-content:center; }
+.app-root[data-ui-mode="mobile"] .quill-actions[data-options-open="0"] .quill-options,
+.app-root[data-ui-mode="mobile"] .quill-receipts[data-mobile-open="0"] :is(.quill-receipts-list, [data-receipt-toggle]) { display:none; }
+.app-root[data-ui-mode="mobile"] .quill-receipts-head { padding:0 6px; gap:4px; flex-wrap:wrap; }
+.app-root[data-ui-mode="mobile"] .quill-receipt-item { min-height:44px; }
+
+/* 频段列表与来信详情共享选中联系人和草稿。 */
+.app-root[data-ui-mode="mobile"] .mail-workspace { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
+.app-root[data-ui-mode="mobile"] [data-mobile-pane=list] .mail-thread-pane,
+.app-root[data-ui-mode="mobile"] [data-mobile-pane=thread] .mail-sidebar,
+.app-root[data-ui-mode="mobile"] .mail-shell:has([data-mobile-pane=thread]) .mail-head,
+.app-root[data-ui-mode="mobile"] .mail-profile-id { display:none; }
+.app-root[data-ui-mode="mobile"] .mail-sidebar { border:0; padding:8px 12px; }
+.app-root[data-ui-mode="mobile"] .mail-group-hd { font-size:13px; padding:10px 4px; }
+.app-root[data-ui-mode="mobile"] .mail-contact-item { min-height:64px; padding:10px; }
+.app-root[data-ui-mode="mobile"] .mail-contact-name { font-size:15px; }
+.app-root[data-ui-mode="mobile"] .mail-contact-sub { font-size:13px; }
+.app-root[data-ui-mode="mobile"] .mail-mobile-thread-bar { display:flex; flex:none; align-items:center; gap:12px; padding:4px 12px; background:var(--bg-quill); }
+.app-root[data-ui-mode="mobile"] .mail-mobile-thread-title { display:flex; align-items:baseline; gap:8px; min-width:0; }
+.app-root[data-ui-mode="mobile"] .mail-mobile-thread-title span { font-size:12px; color:var(--text-sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.app-root[data-ui-mode="mobile"] .mail-profile-card { padding:4px 12px; max-height:34%; overflow:auto; }
+.app-root[data-ui-mode="mobile"] .mail-profile-actions { width:100%; justify-content:space-between; }
+.app-root[data-ui-mode="mobile"] .mail-messages-stream { padding:10px 12px; }
+.app-root[data-ui-mode="mobile"] .mail-msg { margin-inline:0; overflow-wrap:anywhere; }
+.app-root[data-ui-mode="mobile"] .mail-msg-body { font-size:15px; }
+.app-root[data-ui-mode="mobile"] .mail-composer { padding:8px 12px; max-height:40%; overflow:auto; }
+.app-root[data-ui-mode="mobile"] .mail-composer-row { align-items:stretch; }
+.app-root[data-ui-mode="mobile"] .mail-input { min-width:0; min-height:56px; }
+.app-root[data-ui-mode="mobile"] .mail-send-btn { width:68px; }
+
+.app-root[data-ui-mode="mobile"] .modal-backdrop { padding:var(--safe-t) var(--safe-r) 0 var(--safe-l); place-items:end center; }
+.app-root[data-ui-mode="mobile"] .modal-backdrop .modal-sheet { width:min(100%,700px); min-width:0; max-height:calc(96dvh - var(--safe-t)); padding:16px 14px calc(16px + var(--safe-b)); border-radius:var(--radius-lg) var(--radius-lg) 0 0; overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere; }
+.app-root[data-ui-mode="mobile"] .modal-sheet .form-row { grid-template-columns:minmax(0,1fr); }
+@media (max-width:440px) {
+  .app-root[data-ui-mode="mobile"] .strip-hero-chip .hud-name { display:none; }
+  .app-root[data-ui-mode="mobile"] .quill-receipts-title { flex-wrap:wrap; gap:4px; }
+  .app-root[data-ui-mode="mobile"] .menu-mini-btn { padding-inline:7px; }
+}
+@media (max-height:560px) {
+  .app-root[data-ui-mode="mobile"] { --tab-height:calc(46px + var(--safe-b)); }
+  .app-root[data-ui-mode="mobile"] .mobile-tabbar button { display:flex; align-items:center; gap:6px; }
+  .app-root[data-ui-mode="mobile"] .menu-chrome { padding-block:8px; gap:8px; }
+  .app-root[data-ui-mode="mobile"] .menu-title { font-size:min(6vw,28px); }
+  .app-root[data-ui-mode="mobile"] .menu-actions { display:flex; width:100%; justify-content:center; gap:6px; }
+  .app-root[data-ui-mode="mobile"] .menu-btn { min-width:0; flex:1; max-width:192px; font-size:16px; }
+  .app-root[data-ui-mode="mobile"] .menu-btn::before, .app-root[data-ui-mode="mobile"] .menu-btn::after { display:none; }
+  .app-root[data-ui-mode="mobile"] .opening-topbar { flex-direction:row; }
+  .app-root[data-ui-mode="mobile"] .opening-topbar-right { width:auto; flex:none; margin-left:auto; }
+  .app-root[data-ui-mode="mobile"] .bookmark-strip { flex:1 1 0; }
+  .app-root[data-ui-mode="mobile"] .opening-charter { height:64dvh; max-height:calc(100% - var(--safe-t) - 48px); }
+  .app-root[data-ui-mode="mobile"] .charter-header { padding-block:0; }
+  .app-root[data-ui-mode="mobile"] .charter-footer { padding-block:2px; max-height:52px; }
+  .app-root[data-ui-mode="mobile"] .quill-desk { max-height:36%; }
+  .app-root[data-ui-mode="mobile"] .scene-cast-bar { max-height:36px; }
+  .app-root[data-ui-mode="mobile"] .mail-profile-card { max-height:48px; }
+}

@@ -1,6 +1,8 @@
 'use strict';
 const { catalog, locationRow, need, put, strategy } = require('./rules.cjs');
 const commerce = require('./commerce.cjs');
+const laws = require('./laws.cjs');
+const neoforce = require('./neoforce.cjs');
 
 const atlas = new Map(catalog.sites.map((s) => [s.code, s]));
 const SIX_STATS = strategy.SIX_STATS || ['外交', '军事', '管理', '谋略', '学识', '勇武'];
@@ -96,7 +98,9 @@ function computeDomainLimit(tables, meta, snapshot) {
   const base = 3;
   const stewardshipBonus = Math.floor(Math.max(0, stewardship - 8) / 4);
   const manorBonus = (home.manor && mainLv >= 2 ? 1 : 0) + (home.court && home.stage >= 2 ? 1 : 0);
-  const limit = Math.max(2, base + stewardshipBonus + manorBonus);
+  const lawBonus = laws.lawModifiers(meta).domainLimitDelta || 0;
+  const nfBonus = neoforce.neoforceModifiers(meta, tables).domainLimitDelta || 0;
+  const limit = Math.max(2, base + stewardshipBonus + manorBonus + lawBonus + nfBonus);
   const current = domains.length;
   const overLimit = Math.max(0, current - limit);
   const penaltyPct = Math.min(OVER_LIMIT_MAX_PCT, overLimit * OVER_LIMIT_STEP_PCT);
@@ -110,6 +114,8 @@ function computeDomainLimit(tables, meta, snapshot) {
     stewardship,
     stewardshipBonus,
     manorBonus,
+    lawBonus,
+    nfBonus,
   };
 }
 
@@ -178,7 +184,7 @@ function pickLevyUnit(site, kind, milScore) {
   return '轻步兵';
 }
 
-function calculateYield(site, scale, kind, profile, trade) {
+function calculateYield(site, scale, kind, profile, trade, lawMods = null) {
   const prosperity = Math.max(0, Number(site.繁荣度) || 0);
   const effScale = clamp(Number(scale) || defaultScaleForKind(site.据点类型), 1, 5);
   const kindTaxW = KIND_TAX_WEIGHT[site.据点类型] ?? 0.7;
@@ -216,12 +222,17 @@ function calculateYield(site, scale, kind, profile, trade) {
     kind === 'autonomous'
       ? AUTONOMOUS_TAX_RATE
       : clamp(30 + Math.floor((profile.favor + profile.trust - 80) / 15), 25, 40);
-  const tributeTax = grossTax <= 0 ? 0 : Math.max(1, Math.round((grossTax * taxRatePct) / 100));
+  const vassalTaxMult = lawMods?.vassalTaxMult ?? 1;
+  const tributeTax =
+    grossTax <= 0
+      ? 0
+      : Math.max(1, Math.round((grossTax * taxRatePct * vassalTaxMult) / 100));
 
   const devPower = (effScale * 1.4 + prosperity * 0.9 + (specialBonus ? 0.5 : 0)) * kindMilW;
   const milMult = clamp(0.65 + (milScore - 6) * 0.075, 0.55, 1.85);
   const orgMult = kind === 'autonomous' ? 0.72 : 1.0;
-  const rawSquads = (devPower * milMult * orgMult) / 2.5;
+  const vassalLevyMult = lawMods?.vassalLevyMult ?? 1;
+  const rawSquads = (devPower * milMult * orgMult * vassalLevyMult) / 2.5;
   const canMusterAtZeroPros = ['堡垒', '关隘'].includes(site.据点类型);
   const levySquads =
     prosperity === 0 && !canMusterAtZeroPros ? 0 : clamp(Math.round(rawSquads), 1, 8);
@@ -286,7 +297,7 @@ function isVassalSite(meta, code) {
 function evaluateVassal(tables, meta, vassal, trade) {
   const site = locationRow(tables, vassal.code);
   const profile = getCharacterProfile(tables, vassal.holder, vassal.kind);
-  const calc = calculateYield(site, vassal.scale, vassal.kind, profile, trade);
+  const calc = calculateYield(site, vassal.scale, vassal.kind, profile, trade, laws.lawModifiers(meta));
   const raisedReg = vassal.levyRaised
     ? (tables.regiments || []).find((r) => r.row_id === vassal.levyRegimentId)
     : null;
@@ -373,7 +384,7 @@ function buildGrantCandidates(tables, meta) {
 }
 
 function previewEstimatesForSite(tables, site, scale, candidates, trade, opts = {}) {
-  const { isReassign = false, currentKey = '' } = opts;
+  const { isReassign = false, currentKey = '', lawMods = null } = opts;
   const strongholds = tables?.strongholds || [];
   const isUrban = ['城市', '城镇'].includes(site.据点类型);
   const otherCounts = { 港区制: 0, 共和制: 0 };
@@ -411,7 +422,7 @@ function previewEstimatesForSite(tables, site, scale, candidates, trade, opts = 
       const hasLink = Boolean(sys && otherCounts[sys] > 0);
       simTrade = new Map([[site.据点编号, { links: hasLink ? ['sim'] : [] }]]);
     }
-    const calc = calculateYield(simSite, scale, cand.kind, profile, simTrade);
+    const calc = calculateYield(simSite, scale, cand.kind, profile, simTrade, lawMods);
     out[cand.id] = {
       grossTax: calc.grossTax,
       taxRatePct: calc.taxRatePct,
@@ -428,6 +439,7 @@ function previewEstimatesForSite(tables, site, scale, candidates, trade, opts = 
 
 function buildVassalOverview(tables, meta, trade) {
   syncVassalLevies(tables, meta);
+  const lawMods = laws.lawModifiers(meta);
   const candidates = buildGrantCandidates(tables, meta);
   const items = (meta?.vassals || []).map((v) => {
     const item = evaluateVassal(tables, meta, v, trade);
@@ -438,6 +450,7 @@ function buildVassalOverview(tables, meta, trade) {
       estimates: previewEstimatesForSite(tables, site, item.scale, candidates, trade, {
         isReassign: true,
         currentKey,
+        lawMods,
       }),
     };
   });

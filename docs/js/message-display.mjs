@@ -1,5 +1,5 @@
-import { renderSafeParagraphs } from './format.mjs?v=f9ec0a55';
-import { applyDisplayRules, readerHelper } from './display-rules.mjs?v=f9ec0a55';
+import { renderSafeParagraphs } from './format.mjs?v=48ba2c5d';
+import { applyDisplayRules, readerHelper } from './display-rules.mjs?v=48ba2c5d';
 
 // 这里的代码只在无同源权限的 srcdoc 内运行。仅这段内置脚本有 CSP nonce。
 function mountCard(html, helper) {
@@ -109,7 +109,7 @@ export function displayMessage(host,context,preview=false) {
     catch (error) {result({error:error.message});}
     return;
   }
-  const worker=new Worker(new URL('./display-worker.mjs?v=f9ec0a55',import.meta.url),{type:'module'});
+  const worker=new Worker(new URL('./display-worker.mjs?v=48ba2c5d',import.meta.url),{type:'module'});
   const done=data=>{clearTimeout(timer);worker.terminate();result(data);};
   const timer=setTimeout(()=>done({error:'正则执行超时，请检查显示规则'}),1200);
   worker.onmessage=e=>done(e.data);
@@ -133,9 +133,12 @@ export function bindMessages(root,bodies,{user,location},display) {
     }
   },{root,rootMargin:'160px'});
   for(const [id,host] of [...root.querySelectorAll('[data-prose]')].entries()) {
-    host.dataset.prose=id;
-    host.innerHTML=renderSafeParagraphs(bodies[id]);
-    if(display.enabled && (rules.length || isRich.test(bodies[id])))observer.observe(host);
+    const rawIdx = host.dataset.prose;
+    const bodyId = rawIdx !== '' && rawIdx !== undefined && Number.isInteger(Number(rawIdx)) ? Number(rawIdx) : id;
+    if (bodyId < 0 || bodyId >= bodies.length) continue;
+    host.dataset.prose = bodyId;
+    host.innerHTML = renderSafeParagraphs(bodies[bodyId]);
+    if (display.enabled && (rules.length || isRich.test(bodies[bodyId]))) observer.observe(host);
   }
   return ()=>{observer.disconnect();cancel.forEach(stop=>stop());};
 }

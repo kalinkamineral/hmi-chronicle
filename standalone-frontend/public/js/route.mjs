@@ -82,6 +82,8 @@ export function roadGraph(cities, roads, details) {
     }
     if (!prev.has(toId)) return null;
     const edges = [];
+    const edgeKeys = [];
+    const edgeDaysList = [];
     const stops = [toId];
     let totalKm = 0;
     let totalDays = 0;
@@ -93,6 +95,8 @@ export function roadGraph(cities, roads, details) {
     while (cur !== fromId) {
       const step = prev.get(cur);
       edges.push(step.edge.index);
+      edgeKeys.push(step.from < cur ? `${step.from}|${cur}` : `${cur}|${step.from}`);
+      edgeDaysList.push(step.days);
       totalKm += step.km;
       totalDays += step.days;
       if (step.edge.biome === 'wild') wildDays += step.days;
@@ -103,9 +107,13 @@ export function roadGraph(cities, roads, details) {
       stops.push(cur);
     }
     edges.reverse();
+    edgeKeys.reverse();
+    edgeDaysList.reverse();
     stops.reverse();
     return {
       edges,
+      edgeKeys,
+      edgeDays: edgeDaysList,
       stops,
       duration: totalDays, wildDays,
       totalKm: Math.max(10, Math.round(totalKm / 10) * 10),

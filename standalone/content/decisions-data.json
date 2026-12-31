@@ -1,0 +1,2303 @@
+{
+  "arkOriginEvents": [
+    {
+      "id": "ark_bookmark.0001",
+      "kind": "ark_origin",
+      "kicker": "明日方舟起源 · 序章",
+      "title": "黑暗时代",
+      "paragraphs": [
+        "巨大的陆行舰撞击在城门上，城里城外都发出了呼叫。不过，一个是欢呼，而另一个却是充满了绝望。",
+        "无穷无尽的诡异武士从陆行舰中跃出，领头的是那些头戴插满管子的面具的可怕怪物，他们割下杀死的敌人的首级，并撕下他们的脸皮，王国最英勇的武士则被他们钉死在了城墙上，很快，连呼喊声都已经稀疏了，一个穿着蓝色兜帽，看不清性别的人出现在了城墙上，很快，黑色的长矛遮天蔽日一般向他飞来——",
+        "在长矛刺穿身体之前，我从噩梦中醒来了，最近的日子里，我总是做同样的噩梦，看上去像是北方邪魔化身的敌人入侵了我的王国，杀死了我的人民，把一切付诸毁灭。",
+        "我为什么会做这样的梦？",
+        "似乎是因为响动太大的缘故，在门外候着的卫兵以为我提前起床了，很称职地向我汇报情报。如果是平时我一定会赶走他好睡个回笼觉，但今天我决定让他说一下",
+        "“殿下，一位女性泰拉人希望与您会面，她手上有拉特兰宫的教宗敕令，她说有很要紧的事情找您。”",
+        "你皱了皱眉头。"
+      ],
+      "confirmLabel": "带我去见她吧。",
+      "cg": {
+        "mod": "2839796643",
+        "path": "gfx/interface/illustrations/event_scenes/ark_opening_background.dds"
+      }
+    },
+    {
+      "id": "ark_bookmark.0002",
+      "kind": "ark_origin",
+      "kicker": "明日方舟起源 · 契约",
+      "title": "生于黑夜",
+      "paragraphs": [
+        "稀稀疏疏的月光中，我见到了那个来访的女性泰拉人，那是一个年轻而较小的美少女，但是眼神却非常坚毅，我过早的来访似乎让她有些意外，我示意侍从去煮一壶热茶，示意她坐在我的对面。",
+        "阿米娅小姐，我非常好奇，在这样一个晚上，您究竟有什么要事和我相商呢？",
+        "“如果不做预防措施，您的世界会毁灭。”名为阿米娅的少女用很轻但很坚定的声音说着“您愿意相信吗？”",
+        "我示意她继续说下去。",
+        "“在我们的世界，存在一种名为邪魔的怪物，就在不久前，邪魔复制了一辆罗德岛，并且冲向了萨米的星门，从那时开始，就会有前往塔卫二的冒险者被亚空间的乱流卷走，进而来到这里。”",
+        "这是很难让人接受的设定，但泰拉人已经是被接受了几百年的设定了，所以其他事情似乎，也没有那么不好接受？“所以你的意思是，是你说的叫邪魔的生物，开启了我们世界的大门吗？”",
+        "阿米娅点了点头，“因为至今没有人能从这里回到泰拉，凯尔希医生就提前启动了准备用在终末地上的装置，用方便您理解的话说，就是用魔法受肉（制造没有心智的克隆人送入星门），再注入准备好的灵魂”",
+        "“而我最重要的那个人（博士）自愿成为了第一个实验对象，但是在实验后，博士他却消失了。凯尔希医生很确定的说博士的灵魂还留在这边的世界，所以”小兔子忽然握住了我的手“我很确定，您的身上有博士的味道，所以，您能帮助我，再一次，去拯救这片大地吗？”"
+      ],
+      "confirmLabel": "荣幸之至。",
+      "cg": {
+        "mod": "2839796643",
+        "path": "gfx/interface/illustrations/event_scenes/ark_choosing_background.dds"
+      }
+    }
+  ],
+  "rhodesCatalog": [
+    {
+      "id": "base",
+      "label": "罗德岛陆行舰",
+      "role": "主舰船体",
+      "isMain": true,
+      "unlocksArknights": false,
+      "desc": "先史文明所持有的巨大陆地战舰，因其位于罗德岛，而被称为罗德岛。基地车现在处于基本废弃的状态，开起来需要大量的时间进行检修。",
+      "upgradedDesc": "先史文明所持有的巨大陆地战舰，因其位于罗德岛，而被称为罗德岛。基地进行了检修后，可以重新使用了。",
+      "maxLevel": 6,
+      "levels": [
+        {
+          "level": 1,
+          "name": "废弃的基地车（罗德岛陆行舰 Lv.1）",
+          "cost": 0,
+          "effect": "废弃的基地车已接入行营（独立栏位，不占庄园外位）",
+          "income": 0
+        },
+        {
+          "level": 2,
+          "name": "整修好的基地车（罗德岛陆行舰 Lv.2）",
+          "cost": 80,
+          "effect": "基地车整修完毕，允许各舱室升至 Lv.3",
+          "income": 0
+        },
+        {
+          "level": 3,
+          "name": "罗德岛陆行舰",
+          "cost": 120,
+          "effect": "船体结构强化，允许各舱室升至 Lv.4",
+          "income": 0
+        },
+        {
+          "level": 4,
+          "name": "罗德岛陆行舰",
+          "cost": 160,
+          "effect": "动力甲板扩建，允许各舱室升至 Lv.5",
+          "income": 0
+        },
+        {
+          "level": 5,
+          "name": "罗德岛陆行舰",
+          "cost": 220,
+          "effect": "全舰管线贯通，允许各舱室升至 Lv.6",
+          "income": 0
+        },
+        {
+          "level": 6,
+          "name": "罗德岛陆行舰",
+          "cost": 300,
+          "effect": "陆行舰完全体运转",
+          "income": 0
+        }
+      ]
+    },
+    {
+      "id": "office",
+      "label": "人事办公室",
+      "role": "干员寻访",
+      "isMain": false,
+      "unlocksArknights": true,
+      "desc": "负责泰拉干员联络与档案调度。点出 Lv.1「准时下班」后解锁抽卡栏中的「罗德岛寻访」。",
+      "upgradedDesc": "",
+      "maxLevel": 6,
+      "levels": [
+        {
+          "level": 1,
+          "name": "准时下班",
+          "cost": 50,
+          "effect": "解锁抽卡栏「罗德岛寻访」",
+          "income": 0
+        },
+        {
+          "level": 2,
+          "name": "书写简历",
+          "cost": 85,
+          "effect": "寻访联络顺畅，罗德岛寻访费用 -5 金",
+          "income": 0
+        },
+        {
+          "level": 3,
+          "name": "B-girl",
+          "cost": 115,
+          "effect": "扩大简历筛查，罗德岛寻访费用 -10 金",
+          "income": 0
+        },
+        {
+          "level": 4,
+          "name": "人事管理",
+          "cost": 155,
+          "effect": "完善人事制度，罗德岛寻访费用 -15 金",
+          "income": 0
+        },
+        {
+          "level": 5,
+          "name": "洞悉人性",
+          "cost": 200,
+          "effect": "洞悉干员志向，罗德岛寻访费用 -20 金",
+          "income": 0
+        },
+        {
+          "level": 6,
+          "name": "天灾信使",
+          "cost": 260,
+          "effect": "天灾信使通联，罗德岛寻访费用 -25 金",
+          "income": 0
+        }
+      ]
+    },
+    {
+      "id": "control_center",
+      "label": "控制中枢",
+      "role": "舰桥调度",
+      "isMain": false,
+      "unlocksArknights": false,
+      "desc": "统筹罗德岛各舱室运转与对外通联，提升全舰后勤调度收益。",
+      "upgradedDesc": "",
+      "maxLevel": 6,
+      "levels": [
+        {
+          "level": 1,
+          "name": "试验性控制中枢",
+          "cost": 60,
+          "effect": "试验性控制中枢启用，罗德岛月收 +1 金",
+          "income": 1
+        },
+        {
+          "level": 2,
+          "name": "控制中枢1.0",
+          "cost": 90,
+          "effect": "中枢联网，罗德岛月收 +2 金",
+          "income": 2
+        },
+        {
+          "level": 3,
+          "name": "控制中枢2.0",
+          "cost": 120,
+          "effect": "多舱协同，罗德岛月收 +3 金",
+          "income": 3
+        },
+        {
+          "level": 4,
+          "name": "控制中枢3.0",
+          "cost": 160,
+          "effect": "舰桥自动化，罗德岛月收 +4 金",
+          "income": 4
+        },
+        {
+          "level": 5,
+          "name": "控制中枢4.0",
+          "cost": 210,
+          "effect": "全域调度，罗德岛月收 +5 金",
+          "income": 5
+        },
+        {
+          "level": 6,
+          "name": "控制中枢5.0",
+          "cost": 270,
+          "effect": "终极中枢，罗德岛月收 +6 金",
+          "income": 6
+        }
+      ]
+    },
+    {
+      "id": "factory",
+      "label": "发电站",
+      "role": "能源供给",
+      "isMain": false,
+      "unlocksArknights": false,
+      "desc": "为罗德岛陆行舰提供持续能源与工坊动力。",
+      "upgradedDesc": "",
+      "maxLevel": 6,
+      "levels": [
+        {
+          "level": 1,
+          "name": "人力发电站",
+          "cost": 50,
+          "effect": "人力发电起步，罗德岛月收 +1 金",
+          "income": 1
+        },
+        {
+          "level": 2,
+          "name": "畜力发电站",
+          "cost": 75,
+          "effect": "畜力并网，罗德岛月收 +2 金",
+          "income": 2
+        },
+        {
+          "level": 3,
+          "name": "水力发电站",
+          "cost": 105,
+          "effect": "水力轮机运转，罗德岛月收 +3 金",
+          "income": 3
+        },
+        {
+          "level": 4,
+          "name": "风力发电站",
+          "cost": 140,
+          "effect": "风力阵列发电，罗德岛月收 +4 金",
+          "income": 4
+        },
+        {
+          "level": 5,
+          "name": "热力发电站",
+          "cost": 185,
+          "effect": "热力机组满载，罗德岛月收 +5 金",
+          "income": 5
+        },
+        {
+          "level": 6,
+          "name": "米诺夫斯基发电站",
+          "cost": 240,
+          "effect": "米诺夫斯基反应炉，罗德岛月收 +7 金",
+          "income": 7
+        }
+      ]
+    },
+    {
+      "id": "workshop",
+      "label": "制造站",
+      "role": "作战物资",
+      "isMain": false,
+      "unlocksArknights": false,
+      "desc": "加工赤金、作战记录与精密构件，稳定贴补军费。",
+      "upgradedDesc": "",
+      "maxLevel": 6,
+      "levels": [
+        {
+          "level": 1,
+          "name": "制造站基础",
+          "cost": 55,
+          "effect": "基础产线投产，罗德岛月收 +2 金",
+          "income": 2
+        },
+        {
+          "level": 2,
+          "name": "制造站1.0",
+          "cost": 80,
+          "effect": "标准产线 1.0，罗德岛月收 +3 金",
+          "income": 3
+        },
+        {
+          "level": 3,
+          "name": "制造站2.0",
+          "cost": 110,
+          "effect": "产线扩充 2.0，罗德岛月收 +5 金",
+          "income": 5
+        },
+        {
+          "level": 4,
+          "name": "制造站3.0",
+          "cost": 150,
+          "effect": "精密产线 3.0，罗德岛月收 +7 金",
+          "income": 7
+        },
+        {
+          "level": 5,
+          "name": "制造站4.0",
+          "cost": 195,
+          "effect": "自动产线 4.0，罗德岛月收 +9 金",
+          "income": 9
+        },
+        {
+          "level": 6,
+          "name": "制造站5.0",
+          "cost": 250,
+          "effect": "巅峰产线 5.0，罗德岛月收 +12 金",
+          "income": 12
+        }
+      ]
+    },
+    {
+      "id": "trading_post",
+      "label": "贸易站",
+      "role": "龙门商贸",
+      "isMain": false,
+      "unlocksArknights": false,
+      "desc": "依托龙门纸币与跨地域订单变现制造产出，提升月度进项。",
+      "upgradedDesc": "",
+      "maxLevel": 6,
+      "levels": [
+        {
+          "level": 1,
+          "name": "贸易站基础",
+          "cost": 60,
+          "effect": "基础商单对接，罗德岛月收 +2 金",
+          "income": 2
+        },
+        {
+          "level": 2,
+          "name": "龙门纸生产设施",
+          "cost": 85,
+          "effect": "龙门纸生产流通，罗德岛月收 +4 金",
+          "income": 4
+        },
+        {
+          "level": 3,
+          "name": "龙门纸设施",
+          "cost": 120,
+          "effect": "龙门商路拓展，罗德岛月收 +6 金",
+          "income": 6
+        },
+        {
+          "level": 4,
+          "name": "龙门纸高级设施",
+          "cost": 160,
+          "effect": "高级商馆运作，罗德岛月收 +8 金",
+          "income": 8
+        },
+        {
+          "level": 5,
+          "name": "龙门纸消费设施",
+          "cost": 210,
+          "effect": "跨区消费网络，罗德岛月收 +10 金",
+          "income": 10
+        },
+        {
+          "level": 6,
+          "name": "龙门纸5.0",
+          "cost": 270,
+          "effect": "龙门贸易 5.0，罗德岛月收 +14 金",
+          "income": 14
+        }
+      ]
+    },
+    {
+      "id": "dormitory",
+      "label": "宿舍",
+      "role": "休整疗养",
+      "isMain": false,
+      "unlocksArknights": false,
+      "desc": "为泰拉干员与随行人员提供起居居所，改善远征休整条件。",
+      "upgradedDesc": "",
+      "maxLevel": 6,
+      "levels": [
+        {
+          "level": 1,
+          "name": "八人间",
+          "cost": 45,
+          "effect": "八人间整备完毕",
+          "income": 0
+        },
+        {
+          "level": 2,
+          "name": "六人间",
+          "cost": 70,
+          "effect": "六人间改善作息",
+          "income": 0
+        },
+        {
+          "level": 3,
+          "name": "四人间",
+          "cost": 95,
+          "effect": "四人间清净舒适",
+          "income": 0
+        },
+        {
+          "level": 4,
+          "name": "三人间",
+          "cost": 130,
+          "effect": "三人间私密安适",
+          "income": 0
+        },
+        {
+          "level": 5,
+          "name": "二人间",
+          "cost": 170,
+          "effect": "二人间雅致居所",
+          "income": 0
+        },
+        {
+          "level": 6,
+          "name": "单人间",
+          "cost": 220,
+          "effect": "单人间顶级休养",
+          "income": 0
+        }
+      ]
+    },
+    {
+      "id": "drawing_room",
+      "label": "会客室",
+      "role": "线索情报",
+      "isMain": false,
+      "unlocksArknights": false,
+      "desc": "接待各方访客与情报掮客，搜集旧大陆线索动向。",
+      "upgradedDesc": "",
+      "maxLevel": 6,
+      "levels": [
+        {
+          "level": 1,
+          "name": "会客室",
+          "cost": 50,
+          "effect": "开辟会客室",
+          "income": 0
+        },
+        {
+          "level": 2,
+          "name": "情报掮客",
+          "cost": 75,
+          "effect": "联络情报掮客",
+          "income": 0
+        },
+        {
+          "level": 3,
+          "name": "通讯员",
+          "cost": 105,
+          "effect": "设立常驻通讯员",
+          "income": 0
+        },
+        {
+          "level": 4,
+          "name": "传讯者",
+          "cost": 140,
+          "effect": "织就传讯者网络",
+          "income": 0
+        },
+        {
+          "level": 5,
+          "name": "秘密搜查",
+          "cost": 185,
+          "effect": "展开秘密搜查",
+          "income": 0
+        },
+        {
+          "level": 6,
+          "name": "杀手的假期",
+          "cost": 240,
+          "effect": "情报网遍及四方",
+          "income": 0
+        }
+      ]
+    },
+    {
+      "id": "processing_station",
+      "label": "材料加工站",
+      "role": "精炼合成",
+      "isMain": false,
+      "unlocksArknights": false,
+      "desc": "提纯矿石与珍稀素材，保障罗德岛持续改修。",
+      "upgradedDesc": "",
+      "maxLevel": 6,
+      "levels": [
+        {
+          "level": 1,
+          "name": "材料加工站1",
+          "cost": 50,
+          "effect": "材料加工站 1 级运转",
+          "income": 0
+        },
+        {
+          "level": 2,
+          "name": "材料加工站2",
+          "cost": 75,
+          "effect": "材料加工站 2 级运转",
+          "income": 0
+        },
+        {
+          "level": 3,
+          "name": "材料加工站3",
+          "cost": 105,
+          "effect": "材料加工站 3 级运转",
+          "income": 0
+        },
+        {
+          "level": 4,
+          "name": "材料加工站4",
+          "cost": 140,
+          "effect": "材料加工站 4 级运转",
+          "income": 0
+        },
+        {
+          "level": 5,
+          "name": "材料加工站5",
+          "cost": 185,
+          "effect": "材料加工站 5 级运转",
+          "income": 0
+        },
+        {
+          "level": 6,
+          "name": "材料加工站6",
+          "cost": 240,
+          "effect": "材料加工站 6 级运转",
+          "income": 0
+        }
+      ]
+    },
+    {
+      "id": "training_room",
+      "label": "训练室",
+      "role": "专精演武",
+      "isMain": false,
+      "unlocksArknights": false,
+      "desc": "供干员与麾下将士磨砺技艺的战术演练场。",
+      "upgradedDesc": "",
+      "maxLevel": 6,
+      "levels": [
+        {
+          "level": 1,
+          "name": "训练室1",
+          "cost": 55,
+          "effect": "基础战术训练",
+          "income": 0
+        },
+        {
+          "level": 2,
+          "name": "训练室2",
+          "cost": 85,
+          "effect": "中阶协防演练",
+          "income": 0
+        },
+        {
+          "level": 3,
+          "name": "训练室3",
+          "cost": 115,
+          "effect": "高阶阵型研习",
+          "income": 0
+        },
+        {
+          "level": 4,
+          "name": "剑与手炮",
+          "cost": 155,
+          "effect": "剑与手炮专精",
+          "income": 0
+        },
+        {
+          "level": 5,
+          "name": "斗争渴望",
+          "cost": 205,
+          "effect": "斗争渴望激发",
+          "income": 0
+        },
+        {
+          "level": 6,
+          "name": "红刀哥",
+          "cost": 265,
+          "effect": "红刀哥实战特训",
+          "income": 0
+        }
+      ]
+    }
+  ],
+  "navyDecision": {
+    "id": "hm_activate_holysite_decision",
+    "title": "建立强大的海军",
+    "desc": "也许索米尼亚的旧秩序已经灭亡，但是在血海之中走出来的是一个新造的索米尼亚信仰，我们将用自己的武器夺回旧日遗产。",
+    "confirmLabel": "为了新世界的梦想！",
+    "cost": 120,
+    "monthlyTaxBonus": 6,
+    "cg": {
+      "mod": "2224124758",
+      "path": "gfx/interface/illustrations/event_story/super_union_fleet.dds"
+    }
+  },
+  "holySiteDecisions": [
+    {
+      "id": "restore_qingdao_decision",
+      "siteCode": "s_jimo",
+      "siteName": "即墨",
+      "subGroup": "navy",
+      "title": "建立青岛要塞",
+      "desc": "对于中华帝国而言，青岛是重要的海军基地，尽管大部分王朝的知识不足以让他们了解这座城市的重要意义，相信时间会给我们答案。",
+      "confirmLabel": "颁行诏令",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/districts/hm_qingdao_brewery.dds"
+      }
+    },
+    {
+      "id": "restore_pula_decision",
+      "siteCode": "s_piran",
+      "siteName": "皮兰",
+      "subGroup": "navy",
+      "title": "夺回皮兰",
+      "desc": "R计划的发源地已经掌握在我们的手中，是时候让这个世界聆听这座美丽的城市真正的名字了",
+      "confirmLabel": "颁行诏令",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/districts/hm_piran_tartini_square.dds"
+      }
+    },
+    {
+      "id": "restore_shanghai_decision",
+      "siteCode": "s_huating",
+      "siteName": "魔都·华亭",
+      "subGroup": "navy",
+      "title": "重返幻萌总部",
+      "desc": "幻萌网络的总部在我们的地界，她必须开门",
+      "confirmLabel": "颁行诏令",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/great_projects/hm_blue_port.dds"
+      }
+    },
+    {
+      "id": "restore_byzantion_decision",
+      "siteCode": "s_constantinople",
+      "siteName": "君士坦丁堡",
+      "subGroup": "navy",
+      "title": "舰娘不生于紫宫",
+      "desc": "伟大而繁荣的君士坦丁堡掌握在我们的手中，这是索米尼亚人的伟大胜利，荣光永远不会因此而黯淡",
+      "confirmLabel": "颁行诏令",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/great_projects/hm_conquer_holysite_west.dds"
+      }
+    },
+    {
+      "id": "restore_guangzhou_decision",
+      "siteCode": "s_nanhai",
+      "siteName": "广州",
+      "subGroup": "navy",
+      "title": "开始广府早茶",
+      "desc": "三点几啦，饮茶先啦",
+      "confirmLabel": "颁行诏令",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/great_projects/hm_conquer_holysite_east.dds"
+      }
+    },
+    {
+      "id": "restore_jingzhao_decision",
+      "siteCode": "s_changan",
+      "siteName": "长安",
+      "subGroup": "holy",
+      "title": "开发长安旅游区",
+      "desc": "这个时代还没有回民街",
+      "confirmLabel": "开发长安旅游区——",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/districts/hm_the_great_city_changan.dds"
+      }
+    },
+    {
+      "id": "restore_hangzhou_decision",
+      "siteCode": "s_qiantang",
+      "siteName": "钱塘",
+      "subGroup": "holy",
+      "title": "加固雷峰塔",
+      "desc": "传言有叙利亚军官遁入灵隐寺的空门，为了避免潮神，我们有必要重新加固雷峰塔",
+      "confirmLabel": "加固雷峰塔——",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/great_projects/hm_conquer_holysite_east.dds"
+      }
+    },
+    {
+      "id": "restore_shazhou_decision",
+      "siteCode": "s_dunhuang_2",
+      "siteName": "敦煌",
+      "subGroup": "holy",
+      "title": "开凿新的索米尼亚石窟",
+      "desc": "对于石窟艺术而言，河西是一片宝库，作为重新奠定索米尼亚信仰的措施之一，没有理由不在这里留下真正的偶像崇拜者的象征物",
+      "confirmLabel": "臣检校兵部尚书，定难，归义，河西军节度使长春奉上-",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/great_projects/hm_conquer_holysite_asia.dds"
+      }
+    },
+    {
+      "id": "restore_khotan_decision",
+      "siteCode": "s_khotan",
+      "siteName": "于阗",
+      "subGroup": "holy",
+      "title": "重新划分于阗社群",
+      "desc": "于阗是南疆地区最重要的领地，也是佛教与伊斯兰部落不断作战的战场，伴随着我们在旧帝国西域边陲的最新进展，我们有办法平息这些冲突，让于阗焕发新的生机。",
+      "confirmLabel": "在索米尼亚和平下——",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/great_projects/hm_conquer_holysite_asia.dds"
+      }
+    },
+    {
+      "id": "restore_lhasa_decision",
+      "siteCode": "s_lhasa",
+      "siteName": "逻些",
+      "subGroup": "holy",
+      "title": "入主世界屋脊",
+      "desc": "尽管雪域高原不是索米尼亚人最重要的目标，但也绝非最不重要的，随着世界最高城插上索米尼亚的旗帜，为了人类的幸福，索米尼亚人仍然在继续进军",
+      "confirmLabel": "在索米尼亚和平下——",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/great_projects/hm_conquer_holysite_asia.dds"
+      }
+    },
+    {
+      "id": "restore_jerusalem_decision",
+      "siteCode": "s_jerusalem",
+      "siteName": "耶路撒冷",
+      "subGroup": "holy",
+      "title": "弥合圣墓山无限制格斗大赛",
+      "desc": "作为三教圣地的耶路撒冷，其宗教冲突总是愈演愈烈的，作为三教之外的崭新实力，我们有必要缔造一个穆斯林卖门票，基督教徒搞卫生，犹太教徒卖纪念品的全新风景。",
+      "confirmLabel": "颁行诏令",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/districts/hm_jerusalem_council.dds"
+      }
+    },
+    {
+      "id": "restore_cordoba_decision",
+      "siteCode": "s_cordoba",
+      "siteName": "科尔多瓦",
+      "subGroup": "holy",
+      "title": "改建科尔多瓦清真寺",
+      "desc": "科尔多瓦清真寺是个适合办展子的好地方，我们应该花一笔钱进行拆迁工作。这会让我们受益良多。",
+      "confirmLabel": "颁行诏令",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/great_projects/hm_conquer_holysite_west.dds"
+      }
+    },
+    {
+      "id": "restore_isfahan_decision",
+      "siteCode": "s_isfahan",
+      "siteName": "伊斯法罕",
+      "subGroup": "holy",
+      "title": "改建星期五清真寺",
+      "desc": "星期六草莓only展馆，或称伊斯法罕的草莓百分百同好交流会，修建于萨法维王朝时期。据说第一任沙阿伊斯玛仪亲自制作了展馆的一根大梁。正是在这里，他迎娶了自己的干妹妹，锡斯坦的王公大淀。在成为展馆之前，据说这里曾是穆斯林的礼拜场所。",
+      "confirmLabel": "颁行诏令",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/great_projects/hm_conquer_holysite_middle_east.dds"
+      }
+    },
+    {
+      "id": "restore_cologne_decision",
+      "siteCode": "s_cologne",
+      "siteName": "科隆",
+      "subGroup": "holy",
+      "title": "重新装修科隆大教堂",
+      "desc": "哥特式建筑就是要配合哥特女仆",
+      "confirmLabel": "颁行诏令",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/great_projects/hm_conquer_holysite_west.dds"
+      }
+    },
+    {
+      "id": "restore_ile_de_france_decision",
+      "siteCode": "s_paris",
+      "siteName": "巴黎",
+      "subGroup": "holy",
+      "title": "重新装修巴黎圣母院",
+      "desc": "巴黎圣母院也被称为“巴黎圣母”，这座宏伟的座堂专献给童贞玛利亚。座堂以哥特式风格建造，以大量雕像和巨大的玫瑰花窗而给人留下深刻印象。\n\n在外部，座堂覆盖着的雕塑生动地讲述了圣经故事，让甚至是目不识丁的农民也能理解天主的荣耀！现在该讴歌索米尼亚信仰了",
+      "confirmLabel": "颁行诏令",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/great_projects/hm_conquer_holysite_west.dds"
+      }
+    },
+    {
+      "id": "restore_mecca_and_medina_decision",
+      "siteCode": "s_makka",
+      "siteName": "麦加",
+      "subGroup": "holy",
+      "title": "成为两圣地监护人",
+      "desc": "如今麦加与麦地那，伊斯兰世界最重要的两个圣地都已经进入了我们的庇护之中，现在是时候重启阿拉伯帝国时代未完成的酒店项目，让停顿的朝圣产业重新正常成长，用经济的力量遏制住本地的原教旨主义思潮，促进各民族的蓬勃发展吧。",
+      "confirmLabel": "宣誓成为两圣地的监护者——",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/great_projects/hm_conquer_holysite_middle_east.dds"
+      }
+    },
+    {
+      "id": "restore_tigre_decision",
+      "siteCode": "s_aksum",
+      "siteName": "阿克苏姆",
+      "subGroup": "holy",
+      "title": "建立阿克苏姆阵线",
+      "desc": "在所罗门王朝的城市之中，索米尼亚人正获得胜利，尽管我们手中的是约柜的复制品，但也足够获得那统御红海的无上荣耀了。",
+      "confirmLabel": "在索米尼亚和平下——",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/great_projects/hm_conquer_holysite_middle_east.dds"
+      }
+    },
+    {
+      "id": "restore_phiti_decision",
+      "siteCode": "s_anuradhapura",
+      "siteName": "楞迦",
+      "subGroup": "holy",
+      "title": "为拉加拉塔大学增加新学院",
+      "desc": "伴随着安史残党们的入侵，旧的拉加拉塔佛学院被改造为黄蜂的藏书馆，意图在这里复原旧日中华帝国的武器和设备，但是这些尝试大部分都失败了，随着新的锡兰王国被重新建立，大学恢复了她原本的部分职能，但是现在已经被同人作者们占据了。是时候重新修建新的分馆，恢复拉加拉塔佛学院的历史了",
+      "confirmLabel": "期待能吸引新的玄奘——",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/great_projects/hm_conquer_holysite_india.dds"
+      }
+    },
+    {
+      "id": "clover_mermaidport",
+      "siteCode": "s_venezia",
+      "siteName": "威尼斯",
+      "subGroup": "clover",
+      "title": "重建人鱼港圣地",
+      "desc": "在威尼斯设立人鱼港圣地。运河交错的水城再适合不过——毕竟，四叶草剧团的故事就是从天降团长和水上歌剧院开始的。\n\n旧日典籍中记载着四叶草剧团走遍索米尼亚大陆的七处名胜。如今这片新世界里风貌相似的领地已落入索米尼亚人之手——是时候在各地重新搭起舞台、设立圣地，让剧团的巡演故事也成为索米尼亚信仰的一部分。",
+      "confirmLabel": "让巡演继续下去！",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2224124758",
+        "path": "gfx/interface/super_event/clover_theater.dds"
+      }
+    },
+    {
+      "id": "clover_waveforest",
+      "siteCode": "s_vienna",
+      "siteName": "维也纳",
+      "subGroup": "clover",
+      "title": "重建波光森林圣地",
+      "desc": "在维也纳设立波光森林圣地。多瑙河畔的茂密林地恰好重现了剧团早年探索与救援的起点，只是这里大概找不到会说话的魔物娘。\n\n旧日典籍中记载着四叶草剧团走遍索米尼亚大陆的七处名胜。如今这片新世界里风貌相似的领地已落入索米尼亚人之手——是时候在各地重新搭起舞台、设立圣地，让剧团的巡演故事也成为索米尼亚信仰的一部分。",
+      "confirmLabel": "让巡演继续下去！",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2224124758",
+        "path": "gfx/interface/super_event/clover_theater.dds"
+      }
+    },
+    {
+      "id": "clover_valcino",
+      "siteCode": "s_bukhara",
+      "siteName": "布哈拉",
+      "subGroup": "clover",
+      "title": "重建瓦尔其诺圣地",
+      "desc": "在布哈拉设立瓦尔其诺圣地。丝路绿洲古城早已车水马龙，顺势把大名鼎鼎的“瓦尔其诺武斗会”搬进中世纪，想必没人会拒绝。\n\n旧日典籍中记载着四叶草剧团走遍索米尼亚大陆的七处名胜。如今这片新世界里风貌相似的领地已落入索米尼亚人之手——是时候在各地重新搭起舞台、设立圣地，让剧团的巡演故事也成为索米尼亚信仰的一部分。",
+      "confirmLabel": "让巡演继续下去！",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2224124758",
+        "path": "gfx/interface/super_event/clover_theater.dds"
+      }
+    },
+    {
+      "id": "clover_hotwind",
+      "siteCode": "s_tabriz",
+      "siteName": "大不里士",
+      "subGroup": "clover",
+      "title": "重建热风崖圣地",
+      "desc": "在大不里士设立热风崖圣地。高原赤岩间常年劲风呼啸，用来纪念那场平息神鸟之乱的旧事再合适不过。\n\n旧日典籍中记载着四叶草剧团走遍索米尼亚大陆的七处名胜。如今这片新世界里风貌相似的领地已落入索米尼亚人之手——是时候在各地重新搭起舞台、设立圣地，让剧团的巡演故事也成为索米尼亚信仰的一部分。",
+      "confirmLabel": "让巡演继续下去！",
+      "cost": 100,
+      "monthlyTaxBonus": 4,
+      "cg": {
+        "mod": "2224124758",
+        "path": "gfx/interface/super_event/clover_theater.dds"
+      }
+    }
+  ],
+  "conquests": {
+    "s_roma": {
+      "id": "hm_conquest.0001",
+      "siteCode": "s_roma",
+      "siteName": "罗马",
+      "title": "{realm}{conqueror}占领罗马",
+      "desc": "伟大的罗马，世俗与神权的永恒冠冕，终究在{conqueror}麾下索米尼亚人的隆隆重锤下蒙上了厚重的尘埃。尽管历代宗座在与米斯特人的往来中素来偏袒这些不可救药的异教徒，但狂妄的索米尼亚人显然毫不领情——她们踏破奥勒良城墙，突入这座古老的七丘之城，将沿途的荣光尽数拖入战火与毁灭。如今，征服者的大军已在旧日的圣徐文堡前整队阅兵，在无数教士与罗马市民惊疑交加的目光中昂首穿过成宫宽贵大门，将一面面代表大王的崭新旗帜高高升上往昔仇敌的塔楼。",
+      "confirmLabel": "伟大属于罗马，罗马属于您。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_roma.dds"
+      }
+    },
+    "s_venezia": {
+      "id": "hm_conquest.0003",
+      "siteCode": "s_venezia",
+      "siteName": "威尼斯",
+      "title": "{realm}{conqueror}占领威尼斯",
+      "desc": "称霸地中海的最大商业共和国、威尼斯总督的富庶老巢，如今已被{conqueror}收入囊中。聚集在总督宫的门阀贵族们痛定思痛，普遍认为威尼斯之所以会在这场海上霸权的争夺中败下阵来，归根结底是因为索米尼亚人比威尼斯人还要有钱。可她们凭什么比垄断东方商路的威尼斯更有钱？一位十人委员会的长老绞尽脑汁，终于参透了其中的奥秘——因为索米尼亚人会卖周边！刹那间，整座泻湖城的威尼斯商铺纷纷闻风而动，连夜赶制并兜售起盗版战舰少女周边，逼得{conqueror}不得不紧急抽调人手组建市场部，在圣马可广场开展轰轰烈烈的版权专项整治。",
+      "confirmLabel": "我想卖他们绞死自己的绳索——",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_roma.dds"
+      }
+    },
+    "s_baghdad": {
+      "id": "hm_conquest.0004",
+      "siteCode": "s_baghdad",
+      "siteName": "巴格达",
+      "title": "{realm}{conqueror}占领巴格达",
+      "desc": "伊斯兰世界最璀璨的明珠、哈里发的荣耀居城巴格达，如今已陷落于索米尼亚人之手。{conqueror}率领得胜之师趾高气扬地踏过古老的泰西封拱门遗址，在满城巴格达市民狐疑与敬畏的注视下检阅部队。为纪念这一历史性的日子，{conqueror}特意传令城内所有阿訇与毛拉，今日必须给安拉的信众放假一天。然而，当阅兵队伍行进至智慧宫大图书馆门前时，前任巴格达“市长”私下豢养的一批娈童与奴兵却突然从暗处暴起发难。在经历了一场冷酷而迅速的镇压后，打扫战场的士兵们惊讶地发现——这群袭击者生前竟然都饮用了过量的美酒，哦不，是发酵过头的甜味葡萄汁。",
+      "confirmLabel": "狂热而不虔诚，虔诚却不狂热。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_midle_east.dds"
+      }
+    },
+    "s_isfahan": {
+      "id": "hm_conquest.0005",
+      "siteCode": "s_isfahan",
+      "siteName": "伊斯法罕",
+      "title": "{realm}{conqueror}占领伊斯法罕",
+      "desc": "波斯高原的宏伟帝都伊斯法罕，已彻底落入索米尼亚人的掌控之中。{conqueror}入城后当即颁布了全面宗教和平令，并废除了向城内摩尼教徒征收的严苛血税。这一怀柔举措令本地波斯市民受益匪浅，却深深触怒了昔日高高在上的突厥军事贵族。当{conqueror}移步视察著名的三十三孔桥时，一伙死硬的突厥刺客骤然从桥洞下暴起行刺，但很快便被随行亲卫悉数斩杀于河滩之上。惊魂未定的{conqueror}在匆匆抛出“丝绸之路全线免税”的安抚提议后，便由重兵簇拥着退回了戒备森严的离宫。",
+      "confirmLabel": "伊斯法罕，天下之半！",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_midle_east.dds"
+      }
+    },
+    "s_london": {
+      "id": "hm_conquest.0006",
+      "siteCode": "s_london",
+      "siteName": "伦敦",
+      "title": "{realm}{conqueror}占领伦敦",
+      "desc": "英格兰最富庶的王城伦敦，如今已在{conqueror}的铁腕下俯首称臣。尽管不列颠向来被视作孤悬于欧洲大陆之外的偏远海岛，但在索米尼亚人的经营下，这座城市正以前所未有的速度化作坚不可摧的海上堡垒。无数新式船坞与深水码头沿着泰晤士河两岸拔地而起，志得意满的{conqueror}正兴致勃勃地筹备一场空前盛大的泰晤士河阅舰式，并打算在万舰齐鸣的礼炮声中加冕为不列颠至高王。传说在古老而幽暗的卡美洛时代，便曾有神秘的索米尼亚人辅佐亚瑟王拔出石中剑、登顶至高王座；而今，历史的齿轮再度迎来了奇妙的轮回。",
+      "confirmLabel": "亚瑟王不可能是女孩，哦不，索米尼亚人！",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_england.dds"
+      }
+    },
+    "s_paris": {
+      "id": "hm_conquest.0007",
+      "siteCode": "s_paris",
+      "siteName": "巴黎",
+      "title": "{realm}{conqueror}占领巴黎",
+      "desc": "法兰西岛最瑰丽的冠冕、被世人誉作“唯一之城”的巴黎，终究没能抵挡住{conqueror}的锋芒。尽管英勇的巴黎市民发扬传统艺能，早早用马车、酒桶与铺路石在塞纳河两岸筑起了教科书般标准的高耸街垒，但在索米尼亚人绝对的武力碾压面前仍旧独木难支。随着周边心怀鬼胎的法兰西领主们明里暗里地倒戈相助，索米尼亚人最终踏破西岱岛的防线，攻入烟火弥漫的巴黎内城，并在市政厅广场上将数名自治市民反抗组织的领袖高高吊上了绞架。",
+      "confirmLabel": "巴黎，被我们攻陷了。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_fra.dds"
+      }
+    },
+    "s_alexandria": {
+      "id": "hm_conquest.0008",
+      "siteCode": "s_alexandria",
+      "siteName": "亚历山大",
+      "title": "{realm}{conqueror}占领亚历山大",
+      "desc": "尼罗河三角洲最耀眼的明珠、古老的知识殿堂亚历山大港，已被索米尼亚人的大军攻克。{conqueror}入城后做的第一件事，便是调遣大批全副武装的士兵将亚历山大图书馆团团围住。就在白发苍苍的馆长绝望地以为古籍即将化作灰烬时，{conqueror}却严肃地下达了军令——全军放下武器、拿起鹅毛笔，原地开始手抄馆内藏书！然而这片诡异的学术祥和很快被一场骚乱打破：一支不甘失败的马穆鲁克残军趁夜突袭了图书馆广场，并在混乱的火攻中不小心失手烧掉了好几卷珍贵的圣训。",
+      "confirmLabel": "丝路的终点已经在我的手中。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_midle_east.dds"
+      }
+    },
+    "s_kanyakubja": {
+      "id": "hm_conquest.0009",
+      "siteCode": "s_kanyakubja",
+      "siteName": "曲女城",
+      "title": "{realm}{conqueror}占领曲女城",
+      "desc": "历代印度次大陆霸主竞相争夺的恒河要冲曲女城，如今已落入索米尼亚人的掌握之中。{conqueror}的大军在高耸的无忧王塔下耀武扬威地集结，当众处决了大批企图煽动暴乱、破坏治安的婆罗门僧侣。与此同时，一场轰轰烈烈的解放贱民运动也在街头巷尾强行铺开，然而激化的种姓仇恨很快演变成了无差别的血腥清洗——无数贱民与昔日奴隶主的尸骸混杂在一起，顺着浑浊的恒河水浩浩荡荡地漂流而下。古老的印度次大陆，正面临着来自异域偶像崇拜者最严峻的挑战。",
+      "confirmLabel": "我们和他们不同！",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_south_east.dds"
+      }
+    },
+    "s_lhasa": {
+      "id": "hm_conquest.0011",
+      "siteCode": "s_lhasa",
+      "siteName": "逻些",
+      "title": "{realm}{conqueror}占领拉萨",
+      "desc": "雪域高原的日光之城拉萨，已在{conqueror}大军的铁蹄下宣告陷落。从巍峨的布达拉宫广场出发，一队队全副武装的士兵络绎不绝地开进拉萨城内的大小僧俗寺院。一旦发现仍有寺院违抗军令私下蓄养农奴，带队军官便会毫不犹豫地破门而入、强行解救。然而在旧农奴主阶层的拼死反扑下，这场解放巡礼迅速演变成了一场惨烈的流血冲突，随着最后一名四水六岗卫教军倒在血泊中，大批无辜农奴也在混战中惨遭屠戮。{conqueror}麾下的一名随军参谋全程目睹了这场高原悲剧，事后将其撰成了一部震动世人的纪实文学——《雪白血红》。",
+      "confirmLabel": "我们已经站上世界之巅！",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_chinese.dds"
+      }
+    },
+    "s_makka": {
+      "id": "hm_conquest.0012",
+      "siteCode": "s_makka",
+      "siteName": "麦加",
+      "title": "{realm}{conqueror}占领麦加",
+      "desc": "伊斯兰世界至高无上的第一圣城、克尔白天房所在地麦加，已被{conqueror}的大军强行踏破。惨烈的攻防战在酷热的骄阳下持续了整整十数个昼夜，在索米尼亚人突破干涸之谷的进军路上，无数由沙漠牧民组成的虔诚守卫者前赴后继地用血肉之躯阻挡刀锋，殷红的鲜血几乎将干涸的河床彻底填满。\n\n最终，{conqueror}抵达了神圣的克尔白天房前，接受了麦加谢里夫的体面投降，并留任其继续主持每年的朝觐事务。然而令人尴尬的是，一队死硬的突厥奴兵趁乱窜入天房负隅顽抗，生怕砸坏重点文物的索米尼亚人投鼠忌器，只能选择在外面死死围困。偏偏{conqueror}一时脑抽，令人往天房里扔了两袋大肉作为羞辱挑衅——结果悲愤交加的突厥人干脆靠着这两袋肉，硬生生在天房里多坚守了两个星期。",
+      "confirmLabel": "现在还是我们比较强！",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_midle_east.dds"
+      }
+    },
+    "s_jerusalem": {
+      "id": "hm_conquest.0013",
+      "siteCode": "s_jerusalem",
+      "siteName": "耶路撒冷",
+      "title": "{realm}{conqueror}占领耶路撒冷",
+      "desc": "三大亚伯拉罕宗教共同仰望的至圣之城、耶稣受难与先知夜行登霄之地耶路撒冷，已被索米尼亚人攻陷。{conqueror}在圣殿山上重申了港区特有的“物理宗教和平原则”：城内一切教派信众必须无条件服从占领军政府的领导，谁敢私斗闹事，直接由宪兵队逮捕下狱。在这种极具说服力的高压统治下，绝大多数主教、阿訇与拉比都表现出了惊人的克制与顺从。唯一的乱子出在圣墓教堂门口——为了争夺圣墓教堂可观的门票收入分成，一名马龙派主教与一名德鲁兹派阿訇当街大打出手，随后十几个不同宗派的神职人员纷纷撩起长袍加入混战。最终，忍无可忍的宪兵队把所有人统统拘留，改派一位同人作者坐在教堂大门口临时充当收费员。",
+      "confirmLabel": "三洲五海之地的中心！",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_midle_east.dds"
+      }
+    },
+    "s_antiocheia": {
+      "id": "hm_conquest.0014",
+      "siteCode": "s_antiocheia",
+      "siteName": "安条克",
+      "title": "{realm}{conqueror}占领安条克",
+      "desc": "随着索米尼亚人的征服浪潮席卷黎凡特，被誉为“东方王后”的千年巨城安条克也在{conqueror}的猛攻下轰然陷落。为了攻克这座以最伟大的亚历山大继业者之名命名、依山傍海筑起百里巨墙的雄城，攻守双方都在奥龙特斯河畔付出了尸山血海般的惨重代价。连日不休的攻城重锤与巷战烈火彻底摧毁了城内古老的引水渠与市政设施，绝望的幸存市民们踏着满地瓦砾，哭喊着涌入残破的修道院中祈求天主的庇护。",
+      "confirmLabel": "东地中海的明珠！",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king.dds"
+      }
+    },
+    "s_damascus": {
+      "id": "hm_conquest.0016",
+      "siteCode": "s_damascus",
+      "siteName": "大马士革",
+      "title": "{realm}{conqueror}占领大马士革",
+      "desc": "世人常说“人间若有天堂，大马士革必在其中”，然而如今这半座人间天堂已被{conqueror}的大军硬生生捅进了无底地狱。一场接一场惨烈至极的街巷拉锯战将著名的古塔绿洲与倭马亚集市化作了焦土，城内缺水少粮、生存条件急剧恶化；但那些不甘屈服的穆斯林抵抗武装依旧化整为零，死死盘踞在城外错综复杂的果园与郊区村落中，随时准备在暗夜里向不信真主的占领者发起悍不畏死的袭扰。围绕这座千年古都的血腥较量，显然还远未到落幕之时。",
+      "confirmLabel": "我们逐渐取得优势。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_midle_east.dds"
+      }
+    },
+    "s_athens": {
+      "id": "hm_conquest.0017",
+      "siteCode": "s_athens",
+      "siteName": "雅典",
+      "title": "{realm}{conqueror}占领雅典",
+      "desc": "孕育了古典哲学与戏剧的智慧海洋、光荣的雅典城，已在{conqueror}的兵锋下易主。尽管纪律严明的索米尼亚人主力部队刻意绕开了卫城山巅的古老神庙与先贤遗迹，但城内收藏的大批珍贵古典卷轴与孤本文书却依旧在战乱中不翼而飞。许多痛心疾首的罗马学者坚信，有一群贼眉鼠眼的意大利投机商正混在所谓“希腊同盟者”的队伍后面趁火打劫——要不了多久，这批失踪的亚里士多德与柏拉图手稿就会被摆上威尼斯黑市的拍卖台。",
+      "confirmLabel": "进展顺利——",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_roma.dds"
+      }
+    },
+    "s_cordoba": {
+      "id": "hm_conquest.0018",
+      "siteCode": "s_cordoba",
+      "siteName": "科尔多瓦",
+      "title": "{realm}{conqueror}占领科尔多瓦",
+      "desc": "伊比利亚半岛最耀眼的文化明珠、曾拥有数十万人口与无数街灯的“世界之城”科尔多瓦，已被{conqueror}的大军攻克。然而城内骄傲的市民对这群索米尼亚入侵者抱有极度的敌意，世代仇杀的摩尔人与卡斯蒂利亚基督徒竟然罕见地摒弃前嫌，手挽着手走上街头串联抗议{conqueror}的统治。面对愈演愈烈的全城罢市与游行浪潮，焦头烂额的占领军当局最终失去了耐心，悍然下令重装骑兵部队沿街冲锋驱散人群，在大清真寺门前的石板路上留下了斑斑血迹。",
+      "confirmLabel": "怎么能在大街上动用骑兵部队呢？",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_fra.dds"
+      }
+    },
+    "s_milano": {
+      "id": "hm_conquest.0019",
+      "siteCode": "s_milano",
+      "siteName": "米兰",
+      "title": "{realm}{conqueror}占领米兰",
+      "desc": "伦巴第平原最富庶的霸主、坚城米兰，终于在漫长的围困后被粗暴的{conqueror}及其大军死死按在了身下。作为昔日伦巴第城市同盟的灵魂核心，米兰市民向来拥有桀骜不驯的城邦自治传统与强大的行会武装；深知强扭的瓜容易炸膛，{conqueror}在入城后主动表示愿意保留米兰作为北意大利行政首府的特殊地位，但同时也将寒光凛凛的刀剑拍在市政议会桌上，严厉警告城内的执政官与贵族门阀切勿有任何轻举妄动的非分之想。",
+      "confirmLabel": "我们撕破了伦巴第结界。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_roma.dds"
+      }
+    },
+    "s_palermo": {
+      "id": "hm_conquest.0020",
+      "siteCode": "s_palermo",
+      "siteName": "巴勒莫",
+      "title": "{realm}{conqueror}占领巴勒莫",
+      "desc": "西西里岛的金色盆地之冠、汇聚了诺曼、希腊与阿拉伯三重风情的繁华首府巴勒莫，已在近日为{conqueror}所攻取。见风使舵的当地守军很快便放下了武器停止反抗，让兴致勃勃的占领军高官们得以优哉游哉地游览城内华丽的金碧礼拜堂与修道院回廊。在赞叹之余，占领军当局当即拍板决定：要在巴勒莫现有的复合建筑风格基础上，再大张旗鼓地加上一批艾拉与铃兰的巨型大理石塑像——只要巴勒莫正式并入版图，这项别开生面的市政改造工程便会立刻破土动工。",
+      "confirmLabel": "西西里岛的美丽传说。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_roma.dds"
+      }
+    },
+    "s_piran": {
+      "id": "hm_conquest.0021",
+      "siteCode": "s_piran",
+      "siteName": "皮兰",
+      "title": "{realm}{conqueror}占领普拉",
+      "desc": "亚得里亚海北端要冲、伊斯特拉半岛的普拉港，向来被许多虔诚的索米尼亚人视作神圣的先祖聚居地；而今随着{conqueror}的得胜之师踏破古罗马圆形剧场外的防线、将普拉港彻底收入囊中，那座仅存于隐秘圣典与都市传说中的终极圣地——“皮兰母港”，已然近在咫尺！空气中仿佛已经传来了异次元船坞轰鸣的震颤，一股比以往任何时候都更加庞大的舰队虫群正在海岸线上孕育成型。试问这漫天神佛与世间列国，还有谁能阻止她们的脚步？",
+      "confirmLabel": "向着皮兰前进！",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_roma.dds"
+      }
+    },
+    "s_tunis": {
+      "id": "hm_conquest.0024",
+      "siteCode": "s_tunis",
+      "siteName": "突尼斯",
+      "title": "{realm}{conqueror}占领突尼斯",
+      "desc": "扼守地中海咽喉的北非第一雄城突尼斯，终于在{conqueror}水陆大军的夹击下宣告失守。随着古老的迦太基城废墟上高高竖起象征铃兰的猎猎旌旗，索米尼亚人在阿非利加行省的影响力赫然恢复到了昔日东罗马皇帝希拉克略的全盛时代。海风依旧吹拂着突尼斯湾的断壁残垣，只是不知道这一次，沙漠深处是否还会走出另一位力挽狂澜的“真主之剑”来将她们驱逐下海？",
+      "confirmLabel": "哈哈哈哈哈哈（威斯康辛的笑声）",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_midle_east.dds"
+      }
+    },
+    "s_barcelona": {
+      "id": "hm_conquest.0026",
+      "siteCode": "s_barcelona",
+      "siteName": "巴塞罗那",
+      "title": "{realm}{conqueror}占领巴塞罗那",
+      "desc": "加泰罗尼亚最富庶的贸易良港巴塞罗那，已在{conqueror}大军的猛烈炮火与强攻下化作一片火海。随着蒙锥克山巅的浓烟遮蔽了地中海的晴空，当地市民们关于“踢球娱乐”与“邦国独立”的浪漫梦想恐怕只能无限期地往后推一推了——此时此刻，冷酷无情的偶像崇拜者正踏着燃烧的街垒，全面接管这座昔日骄傲的港口城市。",
+      "confirmLabel": "不客观的报道！",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_fra.dds"
+      }
+    },
+    "s_aachen": {
+      "id": "hm_conquest.0029",
+      "siteCode": "s_aachen",
+      "siteName": "亚琛",
+      "title": "{realm}{conqueror}占领亚琛",
+      "desc": "哪怕是神圣的亚琛——伟大的查理曼大帝昔日加冕称帝、统御加洛林帝国的王座所在，如今也已彻底坠入索米尼亚人投下的恐怖阴影之中。长眠于帕拉蒂尼礼拜堂地宫中的大帝英灵，无疑正在为城墙内上演的残酷暴行而悲泣。{conqueror}的大军在踏破这座帝国古都后，毫不留情地向负隅顽抗的日耳曼贵族倾泻了所有的雷霆怒火，连不远处的尤里希城堡也在漫天火光中化作焦土。",
+      "confirmLabel": "大仇得报。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_germanic.dds"
+      }
+    },
+    "s_vienna": {
+      "id": "hm_conquest.0030",
+      "siteCode": "s_vienna",
+      "siteName": "维也纳",
+      "title": "{realm}{conqueror}占领维也纳",
+      "desc": "扼守阿尔卑斯山东麓门户的多瑙河明珠维也纳，如今正在{conqueror}压倒性的大军铁蹄下熊熊燃烧。昔日繁华的河畔集市与坚固的边境堡垒已化作断壁残垣，无数阵亡守军与市民的尸骸顺着浑浊的多瑙河水漂流而下，令人作呕的血腥与焦臭味随风飘散百里，令整个奥地利东方边区都在刺骨的寒意中瑟瑟发抖。",
+      "confirmLabel": "这只是一点小小的代价。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_germanic.dds"
+      }
+    },
+    "s_genoa": {
+      "id": "hm_conquest.0032",
+      "siteCode": "s_genoa",
+      "siteName": "热那亚",
+      "title": "{realm}{conqueror}占领热那亚",
+      "desc": "尽管“骄傲之城”热那亚在漫长的地中海霸权争夺战中向来与宿敌威尼斯杀得难解难分，但在席卷而来的异端风暴面前，这座利古里亚海湾的商业巨擘同样在劫难逃。{conqueror}的大军已踏碎灯塔下的海防锁链、长驱直入热那亚内城；昔日战舰云集的港湾内烈焰冲天，失去了利剑护佑的繁华都市只能在铁蹄下瑟瑟发抖，向着阴沉的苍穹无声哭诉着偶像崇拜者们的暴行。",
+      "confirmLabel": "打倒地中海霸权！",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_roma.dds"
+      }
+    },
+    "s_constantinople": {
+      "id": "hm_conquest.0036",
+      "siteCode": "s_constantinople",
+      "siteName": "君士坦丁堡",
+      "title": "{realm}{conqueror}占领君士坦丁堡",
+      "desc": "屹立千年不倒的狄奥多西三重城墙——这面已知世界最为坚不可摧的巨石防线，终究在{conqueror}麾下索米尼亚人的狂暴攻势下轰然洞开！狂热的异教军团踏着漫天硝烟与碎石，从金角湾与陆墙的巨大缺口处如潮水般蜂拥而入，在圣索菲亚大教堂与君士坦丁广场的每一条街巷间与绝望的帝国守军展开寸土必争的白刃血战。紫袍的荣光正在烈火中凋零，“世界渴望之城”的彻底沦陷，显然只剩下最后的时间问题了。",
+      "confirmLabel": "握住君士坦丁的城市！",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_roma.dds"
+      }
+    },
+    "s_kiev": {
+      "id": "hm_conquest.0037",
+      "siteCode": "s_kiev",
+      "siteName": "基辅",
+      "title": "{realm}{conqueror}占领基辅",
+      "desc": "根据罗马教廷连夜发往基督教世界各方的紧急通传：凶残的索米尼亚人大军已经撞碎了基辅罗斯的宏伟金门，将这座罗斯诸城之母、第聂伯河畔最繁荣的贸易中心彻底血洗！通传中声称，昔日金顶辉煌的基辅如今只剩下冒烟的废墟，宽阔的第聂伯河水已被遇难市民的鲜血染得通红，而统帅大军的{conqueror}更是如同地狱爬出的魔王一般以畅饮人血为乐……消息传开后，整个西方世界都陷入了真假难辨的巨大哗然之中。",
+      "confirmLabel": "你们这样乱讲，是要负责任的。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_east_slavic.dds"
+      }
+    },
+    "s_mosul": {
+      "id": "hm_conquest.0039",
+      "siteCode": "s_mosul",
+      "siteName": "摩苏尔",
+      "title": "{realm}{conqueror}占领摩苏尔",
+      "desc": "坐落于古亚述帝国尼尼微遗址对岸、扼守底格里斯河上游的繁华坚城摩苏尔，如今已被{conqueror}的大军一举攻克。昔日所向披靡的真主利刃终究未能庇护它的信众，溃不成军的穆斯林守军正丢盔弃甲地向着沙漠深处仓皇逃窜——按照占领军筑垒固守的速度来看，即便未来有一天穆斯林大军想要卷土重来，恐怕也得花上足足四倍于今日的时间与血汗才能收复这座重镇了。",
+      "confirmLabel": "胜负难料。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_midle_east.dds"
+      }
+    },
+    "s_dublin": {
+      "id": "hm_conquest.0045",
+      "siteCode": "s_dublin",
+      "siteName": "都柏林",
+      "title": "{realm}{conqueror}占领都柏林",
+      "desc": "翡翠岛爱尔兰最富庶的海港重镇都柏林，已被{conqueror}率领的索米尼亚人大军攻克。在利菲河阴冷潮湿的浅滩渡口旁，成百上千名衣衫褴褛的当地守军在绝望中放下了手中的长矛与圆盾，只求能从占领军刀下换取一条生路。本就贫瘠分裂的爱尔兰诸部根本无力抵御这群跨海而来的狂热偶像崇拜者，阴云密布的凯尔特大地之上，无人知晓拯救的曙光究竟在何方。",
+      "confirmLabel": "都柏林已然在手。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_england.dds"
+      }
+    },
+    "s_praha": {
+      "id": "hm_conquest.0052",
+      "siteCode": "s_praha",
+      "siteName": "布拉格",
+      "title": "{realm}{conqueror}占领布拉格",
+      "desc": "波西米亚王冠上最璀璨的宝石、百塔之城布拉格，已被{conqueror}率领的索米尼亚人大军攻克。宽阔的伏尔塔瓦河面上战船云集，高悬异教旗帜的巡逻艇日夜穿梭于查理大桥之下，逼得惊恐的市民只敢蜷缩在紧闭门窗的居室之中。然而令人意想不到的是，深受索米尼亚人带来的激进平权主义思潮感召，当地原本已沉寂许久的狂热组织“女性血色十字军”竟然死灰复燃，正挥舞着钉头锤与链枷再度活跃在波西米亚的街头巷尾。",
+      "confirmLabel": "我们的事业正得到各种支持。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_west_slavic.dds"
+      }
+    },
+    "s_aksum": {
+      "id": "hm_conquest.0059",
+      "siteCode": "s_aksum",
+      "siteName": "阿克苏姆",
+      "title": "{realm}{conqueror}占领阿克苏姆",
+      "desc": "埃塞俄比亚高原最古老的王权圣地、阿比西尼亚帝国的璀璨明珠阿克苏姆，已被{conqueror}率领的索米尼亚人大军攻占。这座矗立着无数神秘方尖碑的古城曾在漫长岁月中历经劫难，却从未遭遇过今日这般诡异的战局——由于臭名昭著的“华华斧斧团”残党化整为零潜入城内打游击，索米尼亚人不得不调集重兵对城内每一座隐秘的石窟修道院展开拉网式清剿。激烈的抵抗导致大批科普特修士在混战中丧生，也让索米尼亚信仰在当地平民百姓中的风评一落千丈。",
+      "confirmLabel": "这只是一个意外——",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_midle_east.dds"
+      }
+    },
+    "s_aden": {
+      "id": "hm_conquest.0060",
+      "siteCode": "s_aden",
+      "siteName": "亚丁",
+      "title": "{realm}{conqueror}占领亚丁",
+      "desc": "扼守红海与阿拉伯海交汇咽喉的繁华良港亚丁城，最终被{conqueror}率领的索米尼亚人收入囊中。这座背靠死火山口的天然深水港向来是索米尼亚人在东方最钟爱的战略母港，占领军工程部门刚一入城便铺开了宏大的扩建蓝图，甚至还贴心地为远在挪威极北之地的“卑尔根NEOFORCE”专门规划了一座专属远洋泊位——从今往后，这群北欧同好终于能从亚丁港顺畅登船，一路扬帆远征整个印度洋沿岸了。",
+      "confirmLabel": "好个据点。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_midle_east.dds"
+      }
+    },
+    "s_basra": {
+      "id": "hm_conquest.0061",
+      "siteCode": "s_basra",
+      "siteName": "巴士拉",
+      "title": "{realm}{conqueror}占领巴士拉",
+      "desc": "坐落于底格里斯河与幼发拉底河交汇入海处、素有“东方威尼斯”美誉的两河流域南部商贸中枢巴士拉港，已在近日迎来{conqueror}麾下的索米尼亚人大军。当占领军将士踏入这座纵横交错的运河之城时，就连见多识广的她们也不禁为城内千帆竞发、万商云集的繁华景象所震撼。好在这场迅速的夺城战并未对港口设施造成太大破坏，唯有一些宁死不屈的死硬派阿訇在绝望中纵火焚毁了几座清真寺，在晴空中留下了几缕刺眼的黑烟。",
+      "confirmLabel": "雄伟的巴士拉。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_midle_east.dds"
+      }
+    },
+    "s_samarkand": {
+      "id": "hm_conquest.0062",
+      "siteCode": "s_samarkand",
+      "siteName": "撒马尔罕",
+      "title": "{realm}{conqueror}占领撒马尔罕",
+      "desc": "横贯欧亚大陆的丝绸之路心脏、河中地区最璀璨的碧蓝之城撒马尔罕，已被{conqueror}率领的索米尼亚人大军攻陷。尽管入城的占领军并未犯下如昔日乌古斯蛮族那般屠城灭种的骇人暴行，但冷酷的索米尼亚人依旧付之一炬了数座抵抗据点，并在全城范围内大肆搜捕、处决那些平日里欺压米斯特人的乌古斯突厥权贵。残酷的清算很快激起了突厥余党的困兽犹斗，如今整座撒马尔罕城内杀声震天、乱作一团，甚至有暴徒趁乱在宏伟的大唐宫旧址纵起了冲天大火。",
+      "confirmLabel": "伟哉帖木儿。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_midle_east.dds"
+      }
+    },
+    "s_lahur": {
+      "id": "hm_conquest.0064",
+      "siteCode": "s_lahur",
+      "siteName": "拉合尔",
+      "title": "{realm}{conqueror}占领拉合尔",
+      "desc": "扼守兴都库什山脉南下通道与五河之地门户的雄城拉合尔，已被{conqueror}率领的索米尼亚人大军一举攻陷。古老的地方传说曾宣称，在这片群山深处封印着一支“以钢铁作战马、流淌着黑色鲜血”的远古魔军；城破之际，一些不甘心失败的狂热婆罗门祭司果真偷偷潜入北方的崇山峻岭，企图举行血祭冲破古老封印以同归于尽，但最终还是被闻讯赶来的港区宪兵队精准锁定、顺手轰成了渣滓。",
+      "confirmLabel": "我们当然要继续向东进发。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_south_east.dds"
+      }
+    },
+    "s_jiuquan": {
+      "id": "hm_conquest.0066",
+      "siteCode": "s_jiuquan",
+      "siteName": "酒泉",
+      "title": "{realm}{conqueror}占领酒泉",
+      "desc": "扼守河西走廊咽喉、连接塞外大漠与中原腹地的丝路重镇酒泉城，已被{conqueror}率领的索米尼亚人大军攻陷。自从中原王朝的赫赫威仪在战乱中不可避免地走向衰落，这片古老的汉唐边塞自吐蕃叩关以来便屡遭兵燹之灾；而今面对这群从西方席卷而来的可怕“舰女人”，风雨飘摇的中华帝国究竟还能否寻得克敌制胜的良策？又或者说，唯有召唤出另一群更加可怕的“舰女人”，方能与之抗衡？",
+      "confirmLabel": "此去泉台招旧部。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_midle_east.dds"
+      }
+    },
+    "s_lingwu": {
+      "id": "hm_conquest.0068",
+      "siteCode": "s_lingwu",
+      "siteName": "灵武",
+      "title": "{realm}{conqueror}占领兴庆府",
+      "desc": "背靠巍峨贺兰山、面朝滔滔黄河水的塞上雄城兴庆府，在索米尼亚人排山倒海般的猛烈攻势下轰然洞开。伴随着响彻云霄的进军号角，{conqueror}统帅的索米尼亚人精锐如入无人之境般越过日渐崩溃的夯土城防，将象征胜利的崭新战旗高高插上了兴庆府皇城的中央宫阙。这不仅宣告了河套与灵州沃野的易主，更成为了索米尼亚信仰叩开中华帝国西北边疆最具标志性的辉煌胜利时刻。",
+      "confirmLabel": "塞上江南！",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_chinese.dds"
+      }
+    },
+    "s_novgorod": {
+      "id": "hm_conquest.0070",
+      "siteCode": "s_novgorod",
+      "siteName": "诺夫哥罗德",
+      "title": "{realm}{conqueror}占领诺夫哥罗德",
+      "desc": "统御北罗斯广袤森林与水道、富甲一方的商业共和国首府诺夫哥罗德，已在{conqueror}麾下索米尼亚人的凌厉攻势下宣告陷落。沃尔霍夫河畔著名的市民议会大钟已被强行摘下，城内囤积珍贵紫貂皮与蜜蜡的富商大贾大半被杀气腾腾的占领军团驱逐出境，正顶着凛冽的寒风狼狈逃往荒凉的乌拉尔山与西伯利亚方向。占领军当局似乎正着手在这片冰天雪地的贸易重镇重建秩序，但面对四周虎视眈眈的森林部落与严寒，一切显然才刚刚开始。",
+      "confirmLabel": "要小心楚德湖的冰面。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_east_slavic.dds"
+      }
+    },
+    "s_changan": {
+      "id": "hm_conquest.0071",
+      "siteCode": "s_changan",
+      "siteName": "长安",
+      "title": "{realm}{conqueror}占领京兆",
+      "desc": "千古帝都、万国来朝的长安城，如今已彻底臣服于{conqueror}的铁蹄之下。虽然大明宫含元殿的丹漆辉煌已染上了些许岁月与战火的斑驳，但这丝毫不妨碍{conqueror}意气风发地策马踏过宽阔的朱雀大街，并对长安西市里那些令人眼花缭乱的波斯邸店与胡姬酒肆表现出浓厚的兴趣。甚至坊间有传言说，由于嫌弃慈恩寺大雁塔现有的建筑加成属性太过鸡肋，{conqueror}正打算把大雁塔改建成更加适合发展大众旅游业的形态——这骇人的消息吓得慈恩寺方丈这几天连山门都不敢出。",
+      "confirmLabel": "冲天香阵透长安。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_chinese.dds"
+      }
+    },
+    "s_luoyang": {
+      "id": "hm_conquest.0072",
+      "siteCode": "s_luoyang",
+      "siteName": "洛阳",
+      "title": "{realm}{conqueror}占领洛阳",
+      "desc": "神都洛阳，这座被姚黄魏紫的牡丹花海所簇拥的天下之中，终于向{conqueror}敞开了定鼎门。得胜的军队驻扎在伊水之畔的龙门石窟对岸，无数士卒仰望着卢舍那大佛的宏伟法相惊叹不已；然而军中一位名叫“哥尔赞”的蛮族百夫长，竟然坚称山崖上的佛像是远古“光之巨人”石化的身躯，并强烈要求趁其复苏前加以捣毁，此事在军营里一时传为笑谈。至于{conqueror}本人，则正忙着在紫微城宫廷秘阁里翻箱倒柜，寻找传说中则天武后时期有关“洛水献瑞”与神异力量的机密记载。",
+      "confirmLabel": "唯有牡丹真国色。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_chinese.dds"
+      }
+    },
+    "s_chengdu": {
+      "id": "hm_conquest.0074",
+      "siteCode": "s_chengdu",
+      "siteName": "成都",
+      "title": "{realm}{conqueror}占领成都",
+      "desc": "水旱从人、不知饥馑的天府之国锦官城，现在已经是{conqueror}的囊中之物了。“难于上青天”的秦蜀栈道没能阻挡征服者南下的脚步，但成都城内那股慵懒安逸的空气却差点做到了——入城还不到三天，{conqueror}麾下最彪悍的先锋部队就已经全员学会了如何在竹椅茶铺里捧着盖碗茶消磨整整一个下午，甚至还有几个脑洞大开的军官对着蜀山竹林里一种圆滚滚、黑白相间的“食铁兽”流口水，萌生了想把它训练成重装冲锋坐骑的荒谬念头。",
+      "confirmLabel": "我在春熙路等你。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_chinese.dds"
+      }
+    },
+    "s_changsha": {
+      "id": "hm_conquest.0076",
+      "siteCode": "s_changsha",
+      "siteName": "长沙",
+      "title": "{realm}{conqueror}占领潭州",
+      "desc": "惟楚有材，于斯为盛。潇湘重镇、长沙之险如今已被{conqueror}彻底征服。岳麓山麓精舍与道林古寺的朗朗读书声被铁骑的马蹄声生生打断；虽然{conqueror}对城里那些喜欢引经据典、高谈阔论的湘中名士没什么耐心，但却对湘江中心那座绿树成荫的橘子洲情有独钟。湘江北去，随军掌勺的火头军厨师们却在这座城市遭遇了职业生涯的重大打击——因为他们骇然发现，当地特产的某种著名兰花鲜奶茶饮，哪怕在兵荒马乱的今天，居然仍在倔强地坚持排队限购与饥饿营销！",
+      "confirmLabel": "层林尽染。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_chinese.dds"
+      }
+    },
+    "s_kaifeng": {
+      "id": "hm_conquest.0077",
+      "siteCode": "s_kaifeng",
+      "siteName": "开封",
+      "title": "{realm}{conqueror}占领汴州",
+      "desc": "咽喉江淮的繁华巨埠、通济渠漕运的核心枢纽宣武军汴州，如今在{conqueror}的铁蹄下瑟瑟颤抖。尽管高大的大梁城防已被攻破，但汴水两岸水门夜市与夷门酒肆的摊贩们似乎完全不打算停业休市，这种抓紧一切时间做生意的敬业精神深深震撼了{conqueror}。入城的士兵们惊叹于梁园故地与河畔酒楼的灯火通明，甚至在横跨汴水的州桥上造成了严重的交通堵塞——只为了趴在石栏杆上看一眼那无边无际的江南漕运船队是如何收起桅杆、灵巧地穿过桥洞的。",
+      "confirmLabel": "千里河烟接大梁。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_chinese.dds"
+      }
+    },
+    "s_jiangning": {
+      "id": "hm_conquest.0081",
+      "siteCode": "s_jiangning",
+      "siteName": "江宁",
+      "title": "{realm}{conqueror}占领江宁",
+      "desc": "“王濬楼船下益州，金陵王气黯然收。”六朝古都、十里秦淮，在历经无数次兴亡更替之后，如今再次见证了新主人的入城式。{conqueror}缓步策马走过朱雀桥畔与秦淮河岸，两岸酒家画舫里传来的商女歌声似乎带着几分《玉树后庭花》的亡国哀怨，又似乎只是见惯了改朝换代的单纯商业演出。钟山之巅的风云变幻莫测，石头城下的惊涛拍岸依旧；对于这座早已习惯了在历史长河里被南北大军轮番征服的古老都城而言，今日的易帜不过是又一次寻常的历史轮回罢了。",
+      "confirmLabel": "钟山风雨起苍黄。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_chinese.dds"
+      }
+    },
+    "s_nanzheng": {
+      "id": "hm_conquest.0082",
+      "siteCode": "s_nanzheng",
+      "siteName": "南郑",
+      "title": "{realm}{conqueror}占领汉中",
+      "desc": "北依秦岭、南屏巴山的汉中盆地，这处自楚汉与三国以来便让无数统帅魂牵梦萦的兵家必争之地，如今已被{conqueror}牢牢握在掌心。这里的每一寸土地都浸透着两汉与三国的英雄传说，得胜的士兵们在定军山下安营扎寨，围着篝火激烈地争论着当年老将军黄忠究竟是在哪棵古树下生生劈死了夏侯渊。虽然幕府里也有人学着曹操的腔调抱怨汉中群山环绕、不过是一块“食之无味，弃之可惜”的鸡肋，但{conqueror}深知此地进可取关中、退可吞巴蜀的分量——这里绝不会成为{realm}秋风五丈原的星落之地。",
+      "confirmLabel": "假如诸葛亮看到今天的我们。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_chinese.dds"
+      }
+    },
+    "s_jincheng_1": {
+      "id": "hm_conquest.0085",
+      "siteCode": "s_jincheng_1",
+      "siteName": "金城",
+      "title": "{realm}{conqueror}占领兰州",
+      "desc": "黄河在这里穿城而过，金城兰州终于插上了{conqueror}的旗帜。作为丝绸之路的咽喉，这里混杂着来自西域的香料味和本地的羊肉汤味。攻城战刚结束，饥肠辘辘的士兵们就迫不及待地涌入城内的面馆，毕竟传说这里有一清二白三红四绿五黄的绝世美味，连{conqueror}都忍不住想来一碗。",
+      "confirmLabel": "再加个蛋，要二细。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_chinese.dds"
+      }
+    },
+    "s_nanchang": {
+      "id": "hm_conquest.0088",
+      "siteCode": "s_nanchang",
+      "siteName": "南昌",
+      "title": "{realm}{conqueror}占领洪州",
+      "desc": "落霞与孤鹜齐飞，秋水共长天一色。滕王阁上的歌舞被战鼓声打断，{conqueror}的军队涌入了这座英雄之城。虽然没有王勃当年的盛会，但胜利者的庆功宴同样热闹。士兵们在赣江边洗刷着战马，而{conqueror}则在思考是不是该把滕王阁修缮一下，顺便把自己的名字刻在最高层。",
+      "confirmLabel": "在这里锻造天下最强的军队！",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_chinese.dds"
+      }
+    },
+    "s_jiangdu": {
+      "id": "hm_conquest.0090",
+      "siteCode": "s_jiangdu",
+      "siteName": "江都",
+      "title": "{realm}{conqueror}占领扬州",
+      "desc": "腰缠十万贯，骑鹤下扬州——只不过{conqueror}是骑着战马带着刀剑来的。城内富可敌国的盐商们战战兢兢地献上了账本，希望破财免灾。看着堆积如山的金银，{conqueror}终于理解了为什么古人总想在烟花三月来这里，以及邗沟为什么总是覆船了",
+      "confirmLabel": "天下三分明月夜，二分无赖是扬州。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_chinese.dds"
+      }
+    },
+    "s_pengcheng": {
+      "id": "hm_conquest.0091",
+      "siteCode": "s_pengcheng",
+      "siteName": "彭城",
+      "title": "{realm}{conqueror}占领徐州",
+      "desc": "自古兵家必争之地，徐州今日易主。这里是南北锁钥，历来大战不断。被击败的守军将领神情恍惚，在被俘前嘴里还念叨着什么“六十万对八十万，优势在我”之类的胡话，让{conqueror}感到这实在是一锅夹生饭。无论如何，控制了这里的枢纽，无论徐州是不是中原的第一雄关，中原的大门都完全敞开了。",
+      "confirmLabel": "主力会战，什么叫主力会战。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_chinese.dds"
+      }
+    },
+    "s_jinjiang": {
+      "id": "hm_conquest.0093",
+      "siteCode": "s_jinjiang",
+      "siteName": "晋江",
+      "title": "{realm}{conqueror}占领泉州",
+      "desc": "东方的第一大港，向{conqueror}展示了世界的广阔。港口里停泊着万国商船，街上行走着波斯人、阿拉伯人和各色番客。清净寺的尖塔与开元寺的佛塔遥相呼应。面对这个宗教博物馆般的城市，{conqueror}只下达了一个命令：交税。",
+      "confirmLabel": "把港区警备队的规模再扩充一倍。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_chinese.dds"
+      }
+    },
+    "s_nanhai": {
+      "id": "hm_conquest.0094",
+      "siteCode": "s_nanhai",
+      "siteName": "广州",
+      "title": "{realm}{conqueror}占领广州",
+      "desc": "岭南都会，天子南库。广州城的陷落意味着南方的财富尽入{conqueror}囊中。这里闷热的天气和满街的异域香料让大家感到新奇，而当地人那种“什么都敢吃”的饮食习惯则让士兵们大受震撼。尽管城头变幻大王旗，但早茶店的生意似乎完全没受影响，这种淡定令人敬佩。",
+      "confirmLabel": "三点几啦，饮茶先啦。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_chinese.dds"
+      }
+    },
+    "s_dali_1": {
+      "id": "hm_conquest.0103",
+      "siteCode": "s_dali_1",
+      "siteName": "大理",
+      "title": "{realm}{conqueror}占领大理",
+      "desc": "苍山负雪，洱海流金。妙香佛国大理，如今换了人间。崇圣寺三塔依旧巍峨，但段氏皇族已不见踪影。{conqueror}漫步在古城街头，试图寻找传说中的六脉神剑秘籍，结果只找到了一堆风花雪月的诗词和好吃的乳扇。这里的人似乎不太关心谁是皇帝，只要不耽误他们晒太阳就行。",
+      "confirmLabel": "我也可以学六脉神剑。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_chinese.dds"
+      }
+    },
+    "s_taiyuan": {
+      "id": "hm_conquest.0104",
+      "siteCode": "s_taiyuan",
+      "siteName": "太原",
+      "title": "{realm}{conqueror}占领太原",
+      "desc": "龙城太原，自古便是帝王起家之地，如今也不得不向{conqueror}低头。控制了太原，就等于扼住了山西的咽喉，{conqueror}并不希望任何人在三个鸡蛋上跳舞，任何五百完人之类的愚蠢表演都将被直接碾碎。",
+      "confirmLabel": "存在并不是一切。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_chinese.dds"
+      }
+    },
+    "s_hakata": {
+      "id": "hm_conquest.0109",
+      "siteCode": "s_hakata",
+      "siteName": "博多",
+      "title": "{realm}{conqueror}占领筑前",
+      "desc": "九州的行政中心，如今日落西山。太宰府天满宫的梅花依然盛开，但主管官员已经换成了{conqueror}的人。这里曾是防备外敌的最前线，也是贬谪官员的流放地。中华帝国的影响从这里登录，而今某种更加强烈的影响直接从这里袭来。",
+      "confirmLabel": "隐秘的群岛不再隐秘。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_japonic.dds"
+      }
+    },
+    "s_kyo": {
+      "id": "hm_conquest.0110",
+      "siteCode": "s_kyo",
+      "siteName": "平安京",
+      "title": "{realm}{conqueror}占领京都",
+      "desc": "平安京，这座模仿长安建造的城市，如今被真正的征服者{conqueror}所占据。公卿们涂着黑牙、画着蝉眉，用优雅但颤抖的声音乞求和平，而今，日本的洛阳已经再一次被风暴所吞没",
+      "confirmLabel": "上洛，上市，上茶。",
+      "cg": {
+        "mod": "2973143830",
+        "path": "gfx/interface/illustrations/event_story/conquest_king_japonic.dds"
+      }
+    }
+  },
+  "oath": {
+    "titleTemplate": "与{name}的誓约仪式",
+    "descTemplate": "{name}已经应允了你的请求，你和她在教堂举办了誓约的仪式。",
+    "confirmLabel": "执子之手，与子偕老！",
+    "fallbackCg": {
+      "mod": "3009113176",
+      "path": "gfx/interface/illustrations/event_scenes/oath.dds"
+    },
+    "baseCgIds": [
+      "wsg_andreadoria",
+      "wsg_kongou",
+      "wsg_renown",
+      "wsg_alaska",
+      "wsg_guam",
+      "wsg_langley",
+      "wsg_ranger",
+      "wsg_lexington",
+      "wsg_saratoga",
+      "wsg_prinzeugen",
+      "wsg_quincy",
+      "wsg_chungking",
+      "wsg_fubuki",
+      "wsg_z16",
+      "wsg_glowworm",
+      "wsg_gearing",
+      "wsg_gyatt",
+      "wsg_changchun",
+      "wsg_lefantasque",
+      "wsg_mutsu",
+      "wsg_washington",
+      "wsg_vittorioveneto",
+      "wsg_taihou",
+      "wsg_grafzeppelin",
+      "wsg_princeton",
+      "wsg_emden",
+      "wsg_yatsen",
+      "wsg_laffey",
+      "wsg_archerfish",
+      "wsg_u505",
+      "wsg_northcarolina",
+      "wsg_missouri",
+      "wsg_caioduilio",
+      "wsg_imperatritsamariya",
+      "wsg_shinano",
+      "wsg_hiyou",
+      "wsg_junyou",
+      "wsg_york",
+      "wsg_exeter",
+      "wsg_baltimore",
+      "wsg_z17",
+      "wsg_claxton",
+      "wsg_guadalcanal",
+      "wsg_minsk",
+      "wsg_edgardoferrati",
+      "wsg_newlexington",
+      "wsg_u1405",
+      "wsg_constellation",
+      "wsg_canarias",
+      "wsg_nautilus",
+      "wsg_stgeogre",
+      "wsg_garibaldi",
+      "wsg_dzerzhinsky",
+      "wsg_clausewitz",
+      "wsg_t23",
+      "wsg_bc1913",
+      "wsg_m296",
+      "wsg_dantealighieri"
+    ],
+    "lines": {
+      "wsg_Hood": "那么，就请多指教，让我们一同去面对未来的坎坷与荣耀。",
+      "wsg_Fusou": "我知道，就算是厄运缠身，也有苦尽甘来的那一天。我等到了您，等来了今天。往日的忧愁，终于可以化为泡影，迎接初生的朝阳——",
+      "wsg_Yamashiro": "能陪伴在您的身边，是我一生的夙愿。手与手相牵，心与心相连。原来，梦想成真的感觉是这样的——",
+      "wsg_Ise": "因为您，我才在这世间有了存在的意义。此身，为“守护”而成。为了您而存在的我，此刻，与您订下誓约。",
+      "wsg_Hyuuga": "几度徘徊，不知归路。是您，救赎了陷入迷途中的我。我于此订下誓约：此身，不乱；此心，不改。",
+      "wsg_Bismarck": "一起度过的这段时光，我渐渐感受到了长官的心意。即使是军人的我，也被其感染。这份誓约，将永远铭刻在我心中。",
+      "wsg_Tirpitz": "时间会影响它所探寻的一切，这也正是它的魅力所在。但我与长官之间的羁绊，谁也无法令其改变。Ich verspreche dir…",
+      "wsg_Nelson": "请放心，纳尔逊一定恪尽职守保护阁下，毕竟这已经是吾辈一生的责任了。吾即阁下之利刃，愿为阁下开辟一片光明的未来。",
+      "wsg_Rodney": "与阁下一起经历的时光是罗德尼一生的宝物，既然您都如此努力了，我也不能落后。下一场战斗，请期待我出色的表现。",
+      "wsg_PrinceofWales": "过去的我总是不明白，为什么一张薄纸能够如此约束两人，然而我们肩并肩、心连心的此时此刻，我终于明白了其中原因。",
+      "wsg_Nevada": "看来，今天是我一辈子运气最好的一天了呢。谢谢你哟少年……啊，哈…以后就要换个称呼了！",
+      "wsg_Oklahoma": "能陪伴在司令官身边是我的荣幸，愿太阳神一直指引我们前行。",
+      "wsg_AndreaDoria": "唔！唔唔哦…原，原来如此，司令官也被我的魅力给迷得神魂颠倒了吗…哼，早就预料到了。不…不过看你的态度还诚恳，我我我可以答答答答应——不许花心哦！",
+      "wsg_Kongou": "这身衣服会不会太紧了一些——啊呀~在这种时候还说这些煞风景的话，我该不会是紧张了吧？那么…您能抱紧我吗？这样子我就会安心了~My darling~",
+      "wsg_Hiei": "这个的意思是…不会离开我了吗？太好了，比叡终于不用担心自己会被抛弃了呢。",
+      "wsg_Haruna": "在此刻萌生的情愫，无疑是我心中最真挚的感情。能够得到您的赏识，能够伴您左右，能够一起站在这里…榛名，真是无比幸运。",
+      "wsg_Kirishima": "难得看到您如此认真的表情，看来是为了今天下了不少功夫哟~不过嘛……还是平时的提督更加可爱些，嘻嘻。",
+      "wsg_Renown": "主人，看来您已经相当稳重了，声望也非常高兴呢。那么，今后就请多指教了。",
+      "wsg_Repulse": "终于等到了这一天……一直以来的努力收获了果实。这枚戒指，是我梦寐以求的宝物。能够陪伴在您身边，真是太好了……",
+      "wsg_Alaska": "我已经准备好了，为您、为这片大海、为这片蓝天下的每个人，献出自己的一切。",
+      "wsg_Guam": "呼——演唱会结束了，快给我点水…嗯？你说什么？…好好好，来，跟我去舞台上，二次安可来了。你准备好接受臭鸡蛋、矿泉水瓶和祝福了吗？",
+      "wsg_Akagi": "您的身影，为我照亮了这片漆黑的深渊，指引我走出这虚无。今后，就让我伴您左右，一同守护这片蔚蓝天空下的家园。",
+      "wsg_Kaga": "那些繁文缛节的话语，想必您也不爱听吧。握住我的手，感受那传来的心跳声——这便是我的心意。……握得太紧了，余、我快喘不过气了……",
+      "wsg_Shouhou": "啊，还是选择了我吗？一直以来都很受您的特殊关照呢，那么，今后不为您加倍努力可不行了呢，哈哈！",
+      "wsg_Zuihou": "这柄剑就如同我本身。现在，我将这柄剑赠与您，作为你我的见证。此生，伴您左右，永不离弃。",
+      "wsg_Argus": "那之前未完成的心愿与未能够承担起的期盼，就让指挥官与我一同去完成吧。",
+      "wsg_Langley": "虽然有那么多人的质疑，但是只有司令官您是从一开始就对我信任有加呢，从今往后，就请让我为您全力以赴地战斗吧。",
+      "wsg_Ranger": "司令官您竟然向我告白了……好开心啊……不过，您认可的目光，在我眼里远比全世界的瞩目更加闪亮。",
+      "wsg_Lexington": "我很高兴能和司令官缔结契约~不过工作上您可不能松懈，否则我会生气的…我只是开个玩笑，不要那么灰心丧气嘛——但是说真的，为了我们的将来，司令官还请多多加油哦！",
+      "wsg_Saratoga": "那么，从今以后，萨拉托加就是司令官心中最重要的人了。你看到了吗？象征着幸福的蝴蝶，正向我们飞来……",
+      "wsg_Hornet": "尽头？前路永远没有尽头。就像我们的未来。",
+      "wsg_Takao": "能与您在此缔结誓约，对于我而言，实在是莫大的荣幸。我将付出所有，来报答您的恩赐。",
+      "wsg_Atago": "其实这一天我早有预感了，只是一直不敢确信我能被您所认可…不过现在，我的自信又回来了。一起努力吧，提督大人。",
+      "wsg_Maya": "从不拐弯抹角，我喜欢的就是你这一点。作为眷属来说，你已经合格了。为此而感到荣幸吧，提督哟。",
+      "wsg_Choukai": "正因为您的教导，才有现在的我。正因为有您在身边，我才获得了诸多荣耀。今后，还请让我继续陪伴在您左右。这是我——唯一的愿望。",
+      "wsg_AdmiralHipper": "就喜欢和长官这样强大的人。跟你在一起，肯定能有无尽的乐子，你说是不是？",
+      "wsg_Blucher": "有了长官的嘉奖，任何敌人都无法阻挡我们的前进，下次作战我一定会立下赫赫战功，让所有人都知道我才是最强的。",
+      "wsg_PrinzEugen": "选这个时候这种场合，长官坏心眼！明明不想在您面前表露出软弱的一面的…真、真是拿长官一点办法都没有…",
+      "wsg_Wichita": "哈哈，司令就拜倒在我的魅力之下吧，威奇塔在任何一个方面都不会输给别人的（挺胸）",
+      "wsg_Quincy": "对于昆西而言，这顶帽子可是很重要的哦，不过如果司令官给了我如此宝贵的礼物的话，就让我把这顶帽子，亲手为您戴上吧……嘻嘻~真好看。",
+      "wsg_Tenryuu": "提督…难道说，你犯下了什么需要上军事法庭的严重错误？贿赂我是没用的，请尽快坦白错误，争取宽大处理…嗯…“我喜欢你”吗…没有听过的问题呢…唉？！",
+      "wsg_Tatsuta": "将我培育到如此强度，真的感激不尽，今后也希望可以一起呢，在各种各样的事情上。",
+      "wsg_Kitakami": "从今以后，可以把一切都托付给你吗？这时候就应该直截了当地答应下来才对吧…真是的，没想到你是这样迟钝的人呢。不过——这也不坏~之后的事情，就由我来教您吧~",
+      "wsg_Ooi": "这时候穿上白无垢会不会更好一点呢？起码…也能让仪式感更加浓郁一些。不过仅仅是待在您的身侧，就让我感受到了从未有过的幸福…那些表面功夫，就随它去吧。只要有您在，我便无比满足。",
+      "wsg_Isuzu": "能够重用我到这种地步，五十铃真的非常感谢呢…绝不辜负提督的一片用心。",
+      "wsg_Yuubari": "比起战斗，和提督在一起的时光，夕张觉得更开心呢！要陪我做更多试验哦？",
+      "wsg_Konigsberg": "长官精妙的指挥与我出色的实力，真是完美的搭配。",
+      "wsg_Karlsruhe": "与您一同战斗，是我无上的荣光，今后也请让我为您更好的效力，请下令吧。",
+      "wsg_Koln": "虽然不如两位姐姐那样能干，但是长官对我意外的温柔呢……果然，命运的女神并没有抛弃我呀，长官，请闭上眼睛，我要送你一个小礼物~❤",
+      "wsg_Sirius": "指挥官的意思…天狼星明白了。您一直信任着我，等待着我…现在，轮到天狼星来邀请您了，您是否做好准备，与我一起，共度余生？",
+      "wsg_Arethusa": "愿月神永远守护着这片港湾，这个海域，而我将永远与指挥官相伴。",
+      "wsg_Galatea": "这场战争结束后，海浪汹涌的大洋就能恢复平静了吧，到那时候，就和指挥官一起……没什么！",
+      "wsg_Penelope": "诶？…嗯，这也是意料之中的事，请不要期待我有啥惊讶的神态…真是的。",
+      "wsg_ChungKing": "无论身在何方，我都将是您可以依靠的港湾。您将是港湾中唯一的船舶。",
+      "wsg_Omaha": "（小声）嘘~让我悄悄靠近指挥官，然后从背后…啊，被发现啦，指挥官好厉害。",
+      "wsg_Atlanta": "您的心意……我已经全部都接收到了哦，这可不是什么超能力，只是因为您生活中的一点一滴，都被我牢牢看在眼里，记在心里。",
+      "wsg_Juneau": "慢着，停下来，一个戒指可不够，没看到我这里还有两条尾巴的吗？难不成你想偷懒…啊…啊…别，别握住我尾巴…我答应，我答应你啦！",
+      "wsg_OHiggins": "唉？司令官居然会向我告白？我一直以为我才是主动的那一方呢，不过无论是害羞的司令官，还是努力的司令官我都很喜欢呢。",
+      "wsg_Helena": "在这战争年代，无论是怎样的结局，海伦娜都已经有所觉悟。能得到您的承认，已经是我这一生最幸福的事情了。",
+      "wsg_NingHai": "宁海与提督一起走过的岁月，仿佛是璀璨星河中的点点繁星，一直闪耀着温暖的光芒。这份誓约，就让星空一起见证吧。",
+      "wsg_PingHai": "其实心中一直忐忑不安呢，无论是对于提督，还是对于这个港湾，对不起，我真没想到渺小如我也可以……那么，平海，从今天开始就得更加努力才行了！要成为能够与提督相称的人！",
+      "wsg_Roberts": "指挥官，不要走得那么快嘛，未来的路还很长，就让我们迈着一致的步调前进，好不好？",
+      "wsg_Abercrombie": "还记得第一次见到您时我对您的那个请求吗？如今，我已经可以轻松背负这个大家伙。不过，接下来与指挥官的生活，或许比这还要有挑战性呢~",
+      "wsg_Fubuki": "胸口的这份悸动，从最初相遇的那一刻就开始了。现在，吹雪终于明白了这份悸动的意义。提督大人——今后吹雪也会用自己的力量，保护这个属于大家的家园。请您与吹雪一道，见证这一切吧。",
+      "wsg_Shirayuki": "您的光芒实在太过耀眼，仿佛要将白雪融化一般…能守护着这样的您，是白雪此生最大的荣幸。",
+      "wsg_Hatsuyuki": "您现在的心情是怎样的呢？换作是我的话，现在已经是公主抱的时间了。您还在犹豫什么呢？再这么迟钝下去的话，我可就要反悔——呜啊！什么嘛，终于开窍了呀~那么，现在我就是您的人了~",
+      "wsg_Miyuki": "与大家生活在一起的每一天，都填补着我的“空白”。我存在于此的证明，想必已经嵌入了您的意识之海吧……您，就是填补那“空白”的最后一块拼图。我终于，不再是“空白”了……",
+      "wsg_Akatsuki": "哼哼，被完美的晓大人给迷住了吗？如果你真的这么想的话，晓大人破例接受你也没有关系哦！",
+      "wsg_Verniy": "对我来说，您就像是面包和空气一样重要，但是给我的这个戒指需要消耗不少资源吧，这是在破坏祖国的建设哦…",
+      "wsg_Ikazuchi": "提督还真是缠人啊…就算逃到这里也还是跟上来了。诶？！戒指！？跟我吗？！哼…也不是不行，你可要变得比我更强哦！",
+      "wsg_Inazuma": "难道提督是离开我就不行的类型吗？嘻嘻，这样子的话不是就无法拒绝了嘛。提督~接下来要做什么呢~",
+      "wsg_Ayanami": "非常感谢，提督。这下子就更有利于日后的战斗了，诶？本意不是这个吗？那是什么？",
+      "wsg_Shikinami": "这样子很困扰啊…提督一直以来都是按照自己的想法行事，完全没有考虑我的感受。提督——你真的，是个笨蛋呢。",
+      "wsg_Z1": "这个亮闪闪的东西是什么？哈欸！？跟Z1缔结契约吗！？司令官承认了Z1的努力！Z1非常的幸福！接受！接受啦~",
+      "wsg_Z16": "嗯哼，长官被我的魅力吸引了吗？我以后会更加漂亮的！",
+      "wsg_Z21": "您的信任是我前进的不竭动力，您真是一位温柔的人，即便是再冰冷的心，你也一定能将其融化…为了大家，我可要更加努力…还用问吗？当然是保护您。",
+      "wsg_Z22": "相信我，你刚刚做出的选择将会是你人生中最正确的决定，而我将会从下一秒开始证明。",
+      "wsg_Z24": "呃，这个……应该不是在做梦吧？那个，该怎么说，我……我愿意！",
+      "wsg_Z28": "诶？等一下，计划里不是这样的，你应该先……",
+      "wsg_Z31": "同伴们的梦想指引我成长，今后，这份追逐梦的道路就请长官您与我一同前进吧。",
+      "wsg_Amethyst": "从曾经整日幻想，到今天终于能够接受平凡的自己，无论我成为什么样的人，都有指挥官您在身边呢……这，真是最幸福的事了。",
+      "wsg_Glowworm": "你真是个厉害的指挥官呢。正因为您的关注与鼓励，我才能变得像现在这样勇敢。我心中洋溢的暖流，就是您那爱的魔法吧！",
+      "wsg_Javelin": "这么重要的东西……真的，不是在做梦吗？！指，指挥官，标枪一定会对您永远毫无保留的，您、您也会永远信任标枪的，对吗？",
+      "wsg_Juno": "其实从一开始，我们的命运红线，就交错编织在一起了呢…可不要逃跑哟~",
+      "wsg_Jackal": "从那次空袭重伤后，指挥官就一直陪伴在我的身侧，您的每一次关心我都看在眼里……那么，从今往后，请多关照。",
+      "wsg_Cossack": "从现在开始，你的一切都属于我——哥萨克人啦！嘿嘿，不要担心！我会替你撑腰的！要是有谁敢欺负你，我手里的武器可不会答应！",
+      "wsg_Eskimo": "不要拘泥于形式，只要你有这份爱我的心就够了。话虽如此，还是希望你能亲手为我戴上戒指——快点快点，一直干站着很尴尬的！",
+      "wsg_Punjabi": "这个时候要做的可不仅仅是这些，无论是向主祷告还是请求他人的祝福都是必不可少的，不过，在这之前，先让我对您的爱做出一点回应。（亲吻）",
+      "wsg_Fletcher": "心头溢出的这份情感，就像钻石一样闪耀夺目。以这份誓约为引子，让我们一起书写今后的美好篇章吧——",
+      "wsg_CassinYoung": "诶？那么突然？…我还没准备好呐！你是认真的吗？",
+      "wsg_Anthony": "那么，以后每一次打飞机，司令官都要陪我一起哟~",
+      "wsg_Braine": "就算站在了这里，我还是有些不敢相信…自己竟然能获得您的真心……如果，不，不需要如果了！我、我喜欢您！请、请和我——",
+      "wsg_Gearing": "司令官，无论未来你前往何处，无论你是否一无所有，我会永远站在港区门口，高举灯火，等待着您的归来。",
+      "wsg_Gyatt": "别再说以前的事情了……好丢人好羞耻的。希望你能记住现在的我——一个可靠、成熟、干练的基阿特。",
+      "wsg_FrankKnox": "如果未来人们问起我因何而战斗，我会和他们讲述我曾看到的一切悲剧；而如果有人问我如何在这样艰苦的环境中坚持下去，我会向他们介绍您——在我心中，您和老狮子一样，值得尊敬。",
+      "wsg_Power": "啊~真的吗？这件事可千万别被笨蛋姐姐们知道了，不然的话……谁知道会出什么事情的。",
+      "wsg_Changchun": "或许从相遇那刻起就已经注定这一刻了吧，无论是寒冷的大彼得湾，还是温暖的舟山群岛，无论到哪里，您都会陪伴我走下去。未来，请不要忘记今天你我之间的约定哦！",
+      "wsg_Vauquelin": "这……这是给我的吗？太好了，沃克兰一定会好好珍惜的！",
+      "wsg_LeFantasque": "一直追求最快的速度，可是今天也要开始……嘻嘻，我才不会放慢脚步呢，将军要跟上我，不然就会被我甩开啦！",
+      "wsg_Lion": "被世人提起，又被世人遗忘，我的曾经如同幻象一般。如今，与您的誓言，才让妾身感觉到了一丝活着的实感。",
+      "wsg_Nagato": "即使坐拥最强之名，也不能避免被时代淘汰的命运。唯有与提督的牵绊，随着时间流逝而更为可靠。",
+      "wsg_Mutsu": "提督终于不是那么木讷了，不过可以别用奇怪的眼神看着我了吗？嘻嘻，脸红了呢。好可爱。",
+      "wsg_RoyalOak": "从今以后就可以和指挥官一起安心的睡午觉了呢，很高兴哦（睡）。",
+      "wsg_Warspite": "久经沙场终不沉，这片四叶草送给您，就让我的幸运永远伴随阁下吧。",
+      "wsg_Vanguard": "每一次演习都幻想自己能够上阵杀敌，每一次见到您都梦想能够永远陪伴您，直到今天，我终于得以实现，就算这只是幻想，也应该会是最美丽的梦。",
+      "wsg_Tennessee": "在战场上，我一直以碾压对手为自己的行动信条，可是如果有了司令官在身边的话……似乎不能那么肆无忌惮了呀，真头疼。",
+      "wsg_California": "上天注定能与我同台演出的，世界上只有您。今后也请多多关照了，让我们的舞台更加闪耀吧。",
+      "wsg_Colorado": "天气不错，心情也很好，不如……指挥官随身携带戒指这件事还真是熟练呢。",
+      "wsg_Maryland": "“好斗的玛丽”？如果您喜欢这样称呼我的话，倒是没什么。",
+      "wsg_WestVirginia": "这枚戒指亮晶晶的，我会好好珍惜的哦~谁要也不给！",
+      "wsg_Washington": "真正的友谊，是一株成长缓慢的植物。我深信，与司令官的羁绊之苗，已经成长为参天大树了呢。",
+      "wsg_VittorioVeneto": "这些琐碎的仪式代表不了什么，与您在一起的时光早已见证了一切…不过，唯独这个步骤不可以忽略…喏，您该不会连戒指应当戴在哪个手指上都不知道吧？",
+      "wsg_Richelieu": "对不起，曾经的我一直被怀疑和复仇的情绪蒙蔽了双眼，其实…您一直都在努力吧，努力等待着我能够战胜那个冷漠的自己。现在，世界虽然依旧保持着真实且残忍的面貌，但只要我们在一起，就终会证明这份羁绊的力量，足以斩断这个世间所有的枷锁。",
+      "wsg_Scharnhorst": "长官，这太突然了，一直以来都只会战斗的我也能如此幸福吗？啊，请您现在先不要看我的脸，一定很红的，啊啊…",
+      "wsg_Gneisenau": "能够为长官奉献我的力量，就是我一生中最幸福的事情。这份誓约，已将我们牢牢地联系在了一起。",
+      "wsg_Goeben": "传奇依旧在书写，里面有你的名字和我一起。",
+      "wsg_Taihou": "呐~写好了，这爱的符咒可是只属于你我的，要好好记下来哦。",
+      "wsg_GrafZeppelin": "你这样子真可爱，让我想想给你什么样的奖赏比较合适。还是说，你只要有我就满足了？",
+      "wsg_ArkRoyal": "我的一生击退了无数敌人，经历了无数战事。我见到了诸国因战争化为焦土，也曾因愤怒而迷失自我，然而这一切都过去了……您的港区，就是我最终的归宿。",
+      "wsg_Yorktown": "我想想，我想想…这种事情还真没遇见过，该不会你是想趁我睡着看我揭掉眼罩的样子吧？…好奇心太重可不是好事哦。",
+      "wsg_Enterprise": "我也想像个普通女孩子一样兴奋地戴上戒指，幻想着未来。但这个世界不会给我们做这些事情的时间，准备好了吗？我们共赴战场。",
+      "wsg_Ryuujou": "戒指，好漂亮…这是特地为咱准备的，提督和咱之间的见证之物吗？咱…十分的高兴…已经，想不到能说的话了啦……！",
+      "wsg_Bogue": "诶诶？这种时候该怎么处理啊？笔记里没有记…我我我、我明白了！指挥官大人！十分感谢您的认可！这、这样子可以吗？",
+      "wsg_Chaser": "我终于…也赶上前辈们了吗？一直以来的努力…您都看在眼里呢…您见证了我的成长，今后，就让我陪伴您，谱写这人生的乐章吧。",
+      "wsg_Arromanches": "从南半球的大洋洲岸边，到北大西洋的岛屿山脉，都见证了你我之间那牢不可破的感情。无论是曾经的巨像，还是现如今的埃罗芒什，都不会因为名字、国籍的改变而有丝毫变化。",
+      "wsg_Princeton": "要给我看魔术吗？嘻嘻，真是难得，就让我好好欣赏…这、这算什么魔术嘛！突、突然就亲了上来，真过分，可我的脸为什么这么烫，这弄不懂的感觉…能、能再表演一下吗？",
+      "wsg_Unicorn": "我和指挥官的羁绊，就如永远开放的幽深花园一样永恒呢。",
+      "wsg_Deutschland": "说过啦不要小瞧我，不过战斗的时候带上你也没事啦，毕竟只要有我在，不管是冲锋还是逃跑，我都可以保护你的。",
+      "wsg_AdmiralScheer": "战场上我可是会吸引大批敌人前来的哟~长官你不怕吗？嘻嘻~那就把我手中的鱼雷给长官您吧，如果必要的时候，丢出去可以防身。",
+      "wsg_AdmiralGrafSpee": "曾经许下的誓言，在今日成为了现实的光景。这样的人生，已经没有了遗憾。Das Edelste an der Liebe ist das Vertrauen.",
+      "wsg_Furutaka": "此时此刻，要说些怎样的话语才能抒发自己内心中真实的情感呢？装腔作势的话……是不好的……月色，真美呀——",
+      "wsg_Kako": "就想着也该到这个时候了，您莫非已经看穿了我的心思？既然您已经洞悉了我的所有，那自然要负起责任咯~在此许下的誓言，绝无虚假。我是您的伴侣，自此刻，直至永远——",
+      "wsg_Aoba": "只要两人在一起，无论做什么事情，最后获得的喜悦都是双份的。今后也要相互扶持，一起开创新的未来。提督，为了我们的幸福哦~",
+      "wsg_Kinugasa": "提督，为什么要那么闷闷不乐的呢？与其愁眉苦脸不如开开心心地面对！既然只选择一个人，没法让所有人幸福的话，那么提督你干脆就选择所有人吧！",
+      "wsg_London": "嗯？如果是指挥官的决定的话，伦敦我就欣然接受了。就让我今天为您下厨吧。",
+      "wsg_Kent": "呜，居然不嫌弃我装甲那么薄弱，指挥官您真是大好人！",
+      "wsg_Portland": "为了这一刻，我已经准备了好久…虽然还只是短暂的和平，但只要您在，一定能让这和平成为永恒。我会为您护航，任谁也无法分开我们哦。",
+      "wsg_Indianapolis": "鹰的眼睛，豹的速度，熊的力量，这些我都没有…但是我有你哦，这就够了呢。",
+      "wsg_Pensacola": "就算木讷如您，也终于开窍了，看来我的努力没有白费…嘻嘻，以后的日子，要加油哦！",
+      "wsg_SaltLakeCity": "一直幻想，有一天我也能像主力舰那样得到司令官的青睐…没想到，您从来没有轻视过我呢。",
+      "wsg_Northampton": "司令官，今天的护航任务依旧很多吗？我会马上去……护航，司令您吗？！好的，不过我还没接受过需要这么长时间的任务呢，那么，就交给我吧。",
+      "wsg_Houston": "荣誉勋章什么的，其实不是很重要，只要能够得到您的信赖，我就心满意足了。",
+      "wsg_NewOrleans": "带着如此幸福的心情和您相见还是第一次，以后，就让我继续抱着这样的心情去战斗吧。已经没有什么好怕的了。",
+      "wsg_Kirov": "给我的戒指？谢谢，下一场战斗，我会活着回来的，放心吧。",
+      "wsg_Sendai": "现在讨论这些会不会太早了呢？战争还没有结束，那些孩子——开玩笑的~您动摇了吗？好，现在去准备盛大的晚宴吧！您也要跟着一起来哦~",
+      "wsg_Jintsuu": "浓浓的爱意都快要溢出来了哦！提督，别站在那里傻笑了！过来抱住我吧~快点快点~！无论做什么，主动才会给人留下好印象啦！",
+      "wsg_Naka": "我能感觉到，这些话是您在内心中演练了无数次的成果。我也…有些话一直想对您说，就是…就是那个……啊！忘记了！！抱歉~等想起来再补上吧~嘿嘿~",
+      "wsg_KreuzerM": "哦！您的心意，我确实的感受到了！那就让我们更加亲近彼此吧！嘿~就是这样~",
+      "wsg_Emden": "……教官我还以为自己够沉稳了，没想到来到了这里，听着您的话语，还是感动得哭了出来。让女孩子流泪了，您可要负起责任啊！",
+      "wsg_Emerald": "两个人的话，遇到问题，总会有解决方法的。所以，希望您不会嫌弃我。不管是卫士还是伴侣，我都会努力做到最好。所以——约、好、了？",
+      "wsg_ENEnterprise": "跟您在一起的这些日子，我那些幼稚的愿望都已成为了现实。无论是恩情，还是这在心中萦绕的“爱”，都是我最真实的情感。这一生，我已经无法离开您了。",
+      "wsg_Edinburgh": "哇哈哈，指挥官您在开玩笑吧？…诶诶诶？！居然是真的吗？非常感谢！",
+      "wsg_Belfast": "非常感谢，希望我的好运能与您一起分享，给您带来更多的胜利。",
+      "wsg_Courageous": "您、您这样做是想趁我没有准备让我在慌乱的情况下不知所措就随随便便答应您吗？我告诉你，我已经看破了你的计划，所以……我答应你了，嘻嘻，这就是我的反突袭计划。",
+      "wsg_Glorious": "啊…不行！我是说，现在场合不对。您的心意，我并没有反对意见啦…",
+      "wsg_Furious": "我确认下，您刚刚说的话，都可以作为纸质条文记录在案吗？…好的，我明白了，那么请签字吧，之后我将会把这条文装裱起来，挂在您的办公室里。这样，所有人就会知道你我之间的感情有多么牢不可破。",
+      "wsg_SanDiego": "喵呜~早就想试着趴在司令官的腿上睡午觉（跳）……啊，被抱起来了……司令官的怀抱，出人意料的温暖呢。",
+      "wsg_SanJuan": "猫咪的心情很难猜哦。可能前一秒答应了您，后一秒突然就——所以说，快给我戴上这个亮闪闪的“项圈”吧。这代表，我是属于您的。而您呀，也休想甩开我了。",
+      "wsg_Somers": "亮闪闪的东西～很配我的星光勋章！您还有多的吗？我想两只手都戴满——哈哈，开玩笑的～要有那么多的话，您岂不是对每个人都说过相同的话？哎，您怎么流汗了？",
+      "wsg_Murmansk": "咳咳——你确定你没有搞错？没有把要给奥马哈的情书错给了我？…不错不错，这感觉真不错，今晚，不醉不归，走，我们喝酒去！",
+      "wsg_DeRuyter": "命运让我们走到了一起，今后我也会一直陪伴您身边。",
+      "wsg_YatSen": "数十载光阴匆匆，夤夜回顾，相逢却总是梦中。君未曾弃我，我幸不辱君。若是可以，还请让我继续侍奉您左右，无论生死……生当复来归，死当长相思。",
+      "wsg_Vainamoinen": "哇，是戒指耶！我一直想要这个~您对我太好了，我该怎么报答您呢？嗯！只要是能够做到的，我都会答应您~！",
+      "wsg_Akizuki": "因为有您在，我才明白——即使是微小的力量，能够守护挚爱的人，那就足够了。",
+      "wsg_Suzutsuki": "于脑中回响的，你的名字——是如此地清晰。我还记得，和你度过的每一天。我还记得，和你走过的每一处。这里，就是家。有你，有我。",
+      "wsg_Kagerou": "您的心中果然只有我啊~哼哼，这也是当然的。谁让我是主角呢！这下子我们就“有情人终成眷属”了~",
+      "wsg_Shiranui": "在下的命运，早已与您联系在了一起。您即是在下的“世界”，蕴藏着数不尽的幸福。在下，已沉浸在这幸福当中，无法自拔了。",
+      "wsg_Kuroshio": "是您告诉我，绝不可以食言。我应该有好好地证明了自己吧？所以说，之后就轮到您了。誓约的证明……",
+      "wsg_Yukikaze": "愿我如星君如月，夜夜流光相皎洁。",
+      "wsg_Z3": "在浩淼的夜空中，您就如同那最明亮的星辰，指引着我回到这片港湾，回到您的身边——依偎在您的臂弯之中，直到永远……",
+      "wsg_Z46": "临行之前，故人送了我一支蓝色矢车菊，之后我就遇到了你。现在，让我把它送给你，象征着我们相遇。",
+      "wsg_Ardent": "战斗，日常，一切的生活，热心都要和您一起，无论是去战斗，还是去郊游，都不许扔下我哦。",
+      "wsg_Acasta": "阁下的航路由我开辟，我的梦想由阁下领航。而我将把梦想托付于你，期待你的表现！",
+      "wsg_Saumarez": "无论过去的人生如何，相信您自选择我的那一刻开始，便拥有信仰了吧！那么，无论是什么样的信仰，我都会支持您的，您也一样会支持我吧。",
+      "wsg_Venus": "这天地间的美丽与爱皆归于我，而我愿意将其赐予你。我的一切，与你同在。",
+      "wsg_Legion": "好啊好啊，让指挥官的房间更加热闹一点吧！咦？只有我一个人吗？",
+      "wsg_Thatcher": "嗯！以后要好好听我的话！每天都要给我买零食！",
+      "wsg_TheSullivans": "老实说，我也不知道英雄到底应该是什么样子的，但是我知道，您是我心中最最伟大的英雄。",
+      "wsg_Sigsbee": "先是救了我，然后又向我…这个剧本不会是司令官您早就设计好的吧？嘻嘻~我什么都没说哦~",
+      "wsg_OBannon": "有您的鼓励，遇到再强大的敌人我也不会退缩。不要担心，奥班农的弹药可是非~常充足的哦！",
+      "wsg_WilliamDPorter": "司令官，威利最近是不是乖了许多？有没有对威利我刮目相看呢？嘻嘻，好啦，我知道您离不开我的，因为我可是幸运的威利！",
+      "wsg_Porter": "我啊…一直幻想着，能有朝一日和心爱的人一起步入这个殿堂。这个看起来遥不可及的幻想，在今天成为了现实。啊啊~好激动呢，司令官…不，应该是“亲爱的”，这才对呢~",
+      "wsg_Laffey": "可别以为拉菲是一只温和的小猫咪~拉菲可是一只厉害的大老虎！做好被我吃掉的准备吧~（晃胳膊）",
+      "wsg_oldLaffey": "哦？您真是做了一个明智的决定，那么敌人该因为我们两人的携手而畏惧了…呵呵，真想看看她们的表情。",
+      "wsg_Lyogkyy": "这一天，终于来了，无论是作为卡米契亚，还是作为机灵，我都会好好珍惜这份感情，我已经发过誓，不会再逃避任何事情。",
+      "wsg_Aviere": "嗯！？…对于我来说感觉太早了…其实我比卡米契亚和维内托姐姐还小…所以您的心意…能否再等待下…",
+      "wsg_AntoniodaNoli": "领巾、蝴蝶结还有……衣服、帽子，嗯，这一切，安东尼奥的一切，都交给你啦~！",
+      "wsg_UgolinoVivaldi": "哎呀——真没想到您也会如此温柔…乌戈里尼要化掉了，真的要化掉了哦~哎呀，长官大人，这种时候就快点来扶住我，嘿嘿，让我就这样融化在您的臂弯里……",
+      "wsg_Amagi": "起起伏伏，就跟过山车一样的倒霉日子总算到头了。我的人生，也算是圆满了。接下来，就让我来帮你实现理想吧。这样子咱俩就算扯平了，哈哈！",
+      "wsg_Tosa": "……我不知道自己是否还有被爱的资格。但您若是选择了我，我会试着敞开心扉，为您讲述一段往事。在那之后，您再做定夺也不迟…戒指，就暂时寄存在您那……",
+      "wsg_A150": "真没想到你竟然对我抱有这样的想法…哈哈，挺有趣的！不是吗？那我就入乡随俗，收下你的心意了。别担心，我可不会亏欠你~等我找到合适的东西，会给你回礼的！",
+      "wsg_Tashkent": "我本来只是一个置身局外的摄影师，可你偏偏让我成为了镜头的主角，那么…要不要试试看自拍呢，来，靠过来，近一点，再近一点，我要准备拍了~（亲）",
+      "wsg_Engels": "同…同志，祝…祝…贺你，你…你通过了组织的考验，呜哇，别把我抱起来。快放我下来…",
+      "wsg_Albacore": "哎，这亮晶晶的是……喂喂喂，干嘛一脸坏笑地看着我，再这样我可就要把它装到鱼雷上送人了哦！！……嘻嘻，骗你的啦~谢谢司令官。",
+      "wsg_Archerfish": "嘻嘻~这次就不要捉迷藏啦，司令官的心意已经被我发现了哦，那么，就罚你——陪我一起环游世界吧。",
+      "wsg_M1": "螳螂捕蝉黄雀在后，总觉得执行任务的时候有谁在盯着我…唉唉！长官带着奇怪的眼神出现了！",
+      "wsg_U47": "嘿嘿，喜欢上我了吗？如果哪天找不到我的话，只要在大海上呼喊我的名字，我就会第一时间出现在你面前哦~不要忘记了。",
+      "wsg_U505": "从今天开始，我就不再是大难不死的潜艇，而是最幸福的潜艇了。谢谢你，长官。",
+      "wsg_Surcouf": "来，上来，为了庆祝这个美妙的瞬间，我们去大海上冲浪吧！",
+      "wsg_Hindenburg": "您的笑容，真是迷人…在征服这个世界之前，先让我来征服您吧。",
+      "wsg_ProjectV": "从今以后，帝国的双头鹰将与你同在，亚得里亚海将是我们共同的荣光的起点！",
+      "wsg_Illinois": "这是…我当然知道了，是象征着誓约的戒指。所以，您真的选择我了吗？不，不是不愿意，只是有种…不真实的感觉。谢谢您，因为您的存在，我的人生变得完整了。",
+      "wsg_QueenElizabeth": "您赋予了妾身存在的意义。在这个港区，妾身找到了归宿。日后还请与妾身一道，见证胜利之光。",
+      "wsg_DukeofYork": "这份荣誉太过沉重，但我会尽力证明自己配得上您的青睐，为您的胜利奉献一切。",
+      "wsg_NorthCarolina": "我很欣赏你，跟我走吧，我说过的，我将忠于你，永不分离。而你，也将与我在一起，相守相依。",
+      "wsg_SouthDakota": "这朵迎风花，见证了你我的相识、相知、相恋，我很期待哦，与你在一起的每一天。",
+      "wsg_Massachusetts": "说够了吗？…真是的，自顾自说这么多也不先问问我的感受…答应了答应了，如果再多说废话我就拒绝了哦！所以，我问你，这时候该做什么？知道吗？",
+      "wsg_Missouri": "准备好了？这可是很重要的约定，不可反悔，不可忘记，你……那么接下来，轮到我了。",
+      "wsg_Iowa": "今天的阳光真刺眼，风也不太舒服，你看我的眼睛，都进了沙…那么，带我去休息一下吧，我想在你的肩膀上回忆一下，我们第一次见面时的景象。",
+      "wsg_CaioDuilio": "卡约，没有辜负与您的约定哦。变得更强……然后，来到了这里。现在的我，一定……能成为与您相称的伴侣。对吧……？",
+      "wsg_Littorio": "誓言…不是用嘴说出来的。谁都会说漂亮话，又有几个能真的做到？你会证明给我看…？好啊，让我看看你的决心…能让这条道路延伸到何处吧。",
+      "wsg_Roma": "嘿！哈——！长官还是那么不中用，又输给我了吧？按照罗马的规矩，胜者可以随心所欲支配战败的一方…不过我给你一次选择的机会，你是否愿意接受我的爱意？",
+      "wsg_SovetskySoyuz": "我亲爱的指挥官同志，你的攻势完美地突破了我内心的防线，请必须收下这个戒指，蜜月地点我已经选定在了黑海岸边。",
+      "wsg_ImperatritsaMariya": "这场仪式没能在弗雷登斯堡宫进行真是遗憾。不过，只要有你在身边，我的家就在我身边。",
+      "wsg_Dunkerque": "有命令吗？请说吧，我会…戴、戴上这个戒指…呼——我明白了，那就重新定义一下我的誓言吧…我爱你。",
+      "wsg_Strasbourg": "这份誓约，将铭刻于血脉之中。等到这个世界迎来解放的那天，让我们在故国重新举办盛大的仪式——为这份誓约，书写最完美的一笔。",
+      "wsg_GustavV": "唔……原谅我不太会主动表达感情，我只是希望能够像当初守卫着波罗的海一样守卫着这个港区，守护着您……（小声）一直，一直陪伴在您身边。",
+      "wsg_Zuikaku": "硝烟之后，第一眼见到的便是您的脸庞，和那始终不变的微笑。也许……这就是我努力至今所得到的“幸运”吧。彼此的心跳，如同在琴弦上律动的音符一般，蕴育出了完美的和弦。今后，也一起携手走过这漫漫长路吧。",
+      "wsg_Shoukaku": "今后的旅途，可能会充满艰险，可能会遍布阴霾，但只要有您相伴——这一切不过是过眼云烟。为了与您在一起，哪怕夺走我全部的“幸运”也无妨。因为，还有您在。您，即是我的幸运。",
+      "wsg_Hiryuu": "我渐渐明白了为何会与您相遇，为何你我之间的纽带日益增长——这一切，都是为了此刻的到来。这份誓言，便是我失去的“梦想”。",
+      "wsg_Souryuu": "你的那些小心思都被你身体的小动作出卖了，真是个单纯的家伙啊。为了避免你支支吾吾搞得事情更加麻烦，戒指我就收下了哦~嗯，对于这个日子来说，是非常不错的纪念品呢~",
+      "wsg_Shinano": "我走上了一条全新的道路，这一路上也曾有过迷惘，也曾有过失落——还好，这一路上还有您陪着我。唔……我、我想说谢谢您！是您给予了我勇气！我、我今后也要报答您才行！现在，要、要做什么呢？！",
+      "wsg_Formidable": "接下来……需要战胜的东西只有一个了。我绝对不允许任何人将你从我身边夺走，哪怕是时间……也一样。",
+      "wsg_Wasp": "黄蜂号，永远忠诚于您。无论多少次，无论未来您到了哪里，我都会回到您的身边。因为…我可是一只倔强的黄蜂。",
+      "wsg_Essex": "不需要战斗的未来，您可以一直微笑的未来……这才是我追求的，我们的明天。只要握紧双手，就没有什么事可以难倒我们。我，与您同在。",
+      "wsg_Hiyou": "心底潜藏着的心愿，终于在此刻成为了现实。这一切，比我在梦中所见的更为臻美。长久以来的等待，看来并不是徒劳之举。我，会将此时铭刻在心……也许，这正是我存在的证明。",
+      "wsg_Junyou": "您心中所想的，正是我一路走来为之奋斗的动力。这份誓约，不仅仅是你我的见证。它，是通往未来的钥匙。一切迷雾都将消散，而那未来，正在徐徐升起的朝日之中。",
+      "wsg_Houshou": "能获得您的赏识，小女子真是无以为报。嗯，为了您，也为小女子自己，从今天开始一刻也不能松懈了。",
+      "wsg_Hermes": "您的心意，我已经感受到了。这份感情甚至超越了你我对于胜利的渴望。遇见你，我真的很幸运呢…",
+      "wsg_Randolph": "大姐以前说，我沉迷于战斗是因为还没见到那个特别的人。过去我对此嗤之以鼻，直到见到了你才知道，她说的一点都没错。",
+      "wsg_Bearn": "一时的胆怯，会错过幸运在刹那间递来的芬芳，而陷入长久的痛苦中。您与我，都不是胆怯的人，对吗？所以，我在此宣誓：此生绝不放开您的手。",
+      "wsg_Mogami": "没想到我也会有被攻略的一天呢。提督，能再给我说一遍吗？当初表白时，你曾经说过的话——我想让那些话，再次见证我们的感情。再一次，成为我们之间的“纽带”。",
+      "wsg_Mikuma": "一会儿陪我去一个地方吧，有件重要的东西要给你看。嘻嘻嘻。",
+      "wsg_Suzuya": "仪式结束之后的行动计划……提督跟我想的一样对吧？",
+      "wsg_Kumano": "吼！既然是提督的命令，那就没办法啦。人、人家会加油的……",
+      "wsg_Suffolk": "没人能逃过我的眼睛，包括你的心…其实，我也是，我的心早已是您的俘虏了。",
+      "wsg_York": "儿女私情比起拯救世界的宏伟目标来说，显得有些小家子气了。不过话又说回来，连“小家”都不曾拥有，又该如何去拯救“大家”呢？咳咳…我说的应该够明白了吧。",
+      "wsg_Exeter": "既然来了这里，就先把剑放到一边吧。神圣的场所，可不能被用来厮杀的武器玷污啊。而且，不丢掉武器的话，我又该怎么握住您的手，看着您为我戴上戒指呢？",
+      "wsg_SanFrancisco": "看来您的心意依然没有变…那我也一样，与您一起，永不变心，永不分离。",
+      "wsg_Baltimore": "人生的精彩瞬间总是来得如此突然，没有时间彩排了，来，司令官，我们一起迎接舞台下的祝福与掌声。",
+      "wsg_Card": "诶，我吗？……好吧，既然你都这么诚恳的问了，其实我也……总之，以后我会继续帮你的。",
+      "wsg_DesMoines": "司令官——请住口！战士绝对不能放下她的武器，即便是在休息的时候也要保持警惕。这个礼物……等到和平真的降临时，我会接受的。而现在，我只需要保护您，让你我都可以在未来实现彼此的承诺。",
+      "wsg_Soobrazitel": "好巧啊，原来你也有这种想法？那就不用多说什么了，一起干了这杯蜂蜜酒吧！",
+      "wsg_Zara": "你我的故事只是刚刚书写了开头，未来还有大片空白等着你我去填补，我很好奇，你会写出一个什么样的故事。不要让我失望。",
+      "wsg_Algerie": "哦？你是什么时候下的决心？…让我猜猜看，是相遇的时候，还是昨天？",
+      "wsg_Katori": "嗯？有什么事情吗？…什么？最喜欢我呀？我知道了，等我…等等，您说…慢着！我让人帮我监督下午的训练，您就在这里稍微等一下，我很快就回来！…要、要再说一遍给我听哦！",
+      "wsg_Ooyodo": "天空的彼端，是你我的缘起之地。我们之间的牵绊，犹如无垠的青空般，无论多么遥远，也不会分离——接下来，该为我戴上戒指了吧。",
+      "wsg_Leipzig": "这枚小小的戒指不过是一个形式罢了，这种东西怎么能经得起时间的考验啦~只有您与我之间的这份爱情，才能称得上是“永恒”。把握当下的每一分每一秒，一同构筑属于我们的——崭新的世界吧~",
+      "wsg_Worcester": "当初听说你是一位经历丰富的司令官我才选择了这一身装扮，希望能够给你一个惊喜…没想到完全不用装扮，我自己就能迷住你了，这么想来…我比自己认知中的我更强大！",
+      "wsg_Oakland": "天空逐渐安静了下来呢，平时的我有些脾气暴躁，似乎给您添了不少麻烦…今后，您会一直陪伴在我身边吧？……嗯，还是请您等一下再回答我，似乎又有讨厌的蚊子了。",
+      "wsg_Cleveland": "我以“克利夫兰”之名起誓：无论任何艰险磨难，我都将陪伴在您的身边，与您一同攻克所有难关——克利夫兰，永远爱着您。",
+      "wsg_YingSwei": "应瑞…真的很高兴呢，谢谢您，提督。",
+      "wsg_ChaoHo": "嗯，提督不嫌弃我吗？！以后我会听话的！！！",
+      "wsg_Caroline": "下一个百年，让我们一起携手度过。",
+      "wsg_Blake": "您所说的话语，犹如旗帜一般指引着我前进。而那誓言将我们紧紧地结合在一起，再也无法割离。在上天的见证下，我在此宣誓：此生只为您挥剑。您的意志，便是我前进的动力。",
+      "wsg_Albion": "啊……诶？我吗？呜……能让您主动提出这样的要求，我真是不胜荣幸。",
+      "wsg_Takanami": "就是看在这个戒指的份上我也会答应的~哈哈，开个玩笑。我还以为只有我有这个想法呢，原来真的是两情相悦呢。",
+      "wsg_Thonburi": "啊咧？！提督也被我的勇武迷住了吗？那么以后就请跟在我身后吧，我会保护好你的。",
+      "wsg_Mutsuki": "唔…睦月也很开心呢…提督不会让我去执行危险任务吧？",
+      "wsg_Shiratsuyu": "这条蜿蜒曲折的人生道路，因为有您的加入而变得开阔起来。接下来的路，希望您能陪我一起走下去。",
+      "wsg_Shigure": "正是这平凡的一切，铸就了今日的我们。佐世保的时雨，从今天起拥有了新的归宿。唔……比想象中还要难为情，已、已经可以了吧……",
+      "wsg_Murasame": "诶呀~这算是精心为村雨准备的吗？没想到一向木讷的您，还有这么机灵的时候呢~那么，村雨也应该给您奖励才对。接下来，闭上眼睛吧——",
+      "wsg_Yuudachi": "这个戒指是给我的吗？谢谢~那我就收下——哎呀？戒指怎么不见了？哪里哪里去哪里了——锵锵~在您的口袋里！感谢您，提督君~这枚戒指，就是对我最大的嘉奖！",
+      "wsg_Arashi": "即使身处黑暗之中，我也能无比清晰地看见，站在港口等待着我归来的您的身影。一度迷失方向的我，终于找到了最终的归宿……我回来了，提督。",
+      "wsg_Hatsunatsu": "被红绳缠绕，成功结缘的我们，是缘分吗？是命运吗？不，是我们自己争取来的。红绳，是见证，不是理由。我们的幸福，是由我们亲手缔造的。您与我，紧密相连——",
+      "wsg_Shimakaze": "“我喜欢您”这句话都说了好多好多遍了，光是写下来就能绕港区一圈…应该还不止？这个先放到一边~我们继续！宣誓~岛风会一辈子和您在一起~穿过山和大海~到达幸福的彼岸！",
+      "wsg_Minekaze": "如果是提督大人的要求…峰风我一定会答应。因为，能够常伴我身边的，只有提督大人您而已。您，就是峰风现在的全部……",
+      "wsg_Z17": "那些靠着词组堆砌的华丽词藻，光是听着就觉得浑身发麻。我想要听到的，只是您发自内心的声音。我想要的，是最真实的您……",
+      "wsg_Z18": "您的光芒，驱散了夜晚所有的阴霾。在返航的途中，我将再也不会被那些礁石所困扰——我会沐浴着星光，回到属于我们的“舞台”~",
+      "wsg_Vampire": "唔唔，虽然订立了契约，不过还不代表我就认同您了哦！先让我取一点点血，看看您的内心是什么样的吧（笑）",
+      "wsg_Haida": "按照我族的规定，只有最强大的勇士才有资格与我缔结这份契约。今天，就请您在契约上签字吧。",
+      "wsg_Selfridges": "一次也许是运气，可能够下定决心再次说出这些话来，足以证明您的真心。当然了，要是选择了逃避，我都不会来这里。所以，接下来就听您安排了。",
+      "wsg_X1": "主人，我好感动！竟然能跟您一起在神像下宣誓——我会更努力的，要成为完美的女仆！绝不会给您添麻烦了！接下来要做什么呀？是不是该亲亲了~",
+      "wsg_Converse": "爱，并不拘泥于形式。无言的心声，早就宣告了答案。现在，直到遥远的未来——我都将陪伴在您身边。猫…可是很执着的。",
+      "wsg_Dyson": "这股满溢而出的爱意，终于在今天找到了归宿。真是的！您就不能早点察觉吗？就跟个木头人似的！不过…现在的我，已经非常满足了。只要有您在身边……",
+      "wsg_Claxton": "这幅画上的留白，是我的小心思。这代表着，故事还没有结束。我们的未来，拥有无限的可能性。但不变的，是无论经历怎么样的挫折，我们都会在一起，携手并进。有您在的地方，就是“Eden”——",
+      "wsg_Hoel": "你终于肯向我表达心意…我可是等了有点久，久到…我其实早就把自己当成是你的伴侣了…大木头，你居然没发现吗？",
+      "wsg_SamuelBRoberts": "这就是你给我的答案吗？好的，我明白了。我曾以为我到达了自己的极限，现在看来，我还有不少余力，与你在一起，我就觉得力量源源不断涌上来。",
+      "wsg_Johnston": "既然如此，我就赖在你身边不走了。就算身陷地狱我都杀回来了，还会有比那更难做到的事情吗？",
+      "wsg_Gremyashchiy": "那请给我戴上吧（伸出手），哈哈，瞧你惊讶的样子，我都快笑出声了，你的心思我能通过与生俱来的能力感应到哦，不是正想跟我表白心意吗，我们来交换戒指吧。",
+      "wsg_U120": "这这这……！？我还以为是来这里念书的！？太突然了吧，我都没做好心理准备…而且也没通知父母，这样唐突他们肯定会骂死我的！哎呀！不管了！之后再跟他们讲吧！到时候老师您也要一起去！",
+      "wsg_U121": "哎呀，没想到管理员的“等级”比我还高，这下被您给拿捏了。哈哈，我可是个闯祸鬼，今后有的你受啦～现在反悔也来不及咯，人生可没有倒退键哦～",
+      "wsg_oldBlucher": "我其实没有看上去那么干脆…即便这样，您也能接受吗？这……看来有时慢几拍，反而能碰上对的人呢。",
+      "wsg_Project85": "来，给你花。让我们一起给无名烈士墓献上一束，纪念这独一无二的日子。",
+      "wsg_BcIndomitable": "能够得到您的认可是我的荣幸，我一定不会辜负您的期望。",
+      "wsg_Yingtan": "想要我答应你的话，倒不需要你做太多事，把这碗牛肉粉全吃了就行。放心，我只放了半辣，而且没撒辣椒粉，你应该受得住。",
+      "wsg_U552": "不愧是您，不仅能跟魔鬼同行，甚至想跟魔鬼来一场交易吗？代价，可是一生的时间哦！哈哈，您还是这么爽快！如此一来，契约成立了。您，是我的所有物了。",
+      "wsg_U81": "三个小家伙也很喜欢你呢，看来长官已经通过考核了。那么，从此以后就让我们一起来照顾它们吧！",
+      "wsg_U96": "我要去执行任务咯，等我从水里出来回港的那一刻，我第一眼就要看到你。说定了哦！",
+      "wsg_U2540": "诶，我还以为你会在水下办呢；但是无论在哪，我的答案都是愿意。",
+      "wsg_U156": "作为一个军人，我会努力去歼灭敌人；作为海洋上的一员，我会努力去挽救每一个生命。现在我又多了一个身份，这份誓约，就让我与您一起去完成。",
+      "wsg_U1206": "哼哼~果然注意到我散发出的成熟魅力了吗？眼光不错嘛。那作为对长官的奖励，就、就破例允许你以后和我共享美食吧！",
+      "wsg_Tang": "真正的实力不会因为运气多少而被否定，真正的感情也不会因为时间推移而褪色，你我这份誓约，就是最好的证明。",
+      "wsg_S56": "同志，无需多言，我们之间早就已经形成了牢不可破的牵绊。我们为了共同的理想走到一起，也必将因此取得最终的胜利。",
+      "wsg_BelleauWood": "非常荣幸能被您选中。我会把今天当作是最重要的日子，远比自己的生日还要重要。这枚戒指，就是我的宝藏。",
+      "wsg_GeorgiosAverof": "您就像赋予了我名字的人一样伟大，也与他一样平凡，传奇从不属于你我，但幸福就在此间。",
+      "wsg_Sukhbaatar": "“有一个东方古老故事，让我来告诉你，有一个将军，太伟大了不起，美丽的少女们，都想嫁给他——”我还没唱完呢，不要走呀~~~~",
+      "wsg_JeanBart": "这一天来得，可比我预想中的要慢哦。不过咱们事实上早就是一对了嘛，所以原谅将军啦~从今往后，每年的今天都值得好好庆祝一番！",
+      "wsg_Malta": "这是不是意味着以后吃饭都不用我自己付账了？开玩笑的啦，你这份心意可比其他那些什么的贵重多了，我会好好珍惜的。",
+      "wsg_Mahan": "大海蕴藏着无数的财宝，正如同我对您的爱一样，永远也数不清～这才不是肉麻的话，我可是想了好久才想到的！讨厌！我不理你了哦？！",
+      "wsg_StLouis": "和司令官在一起的日子，逐渐都已成了习惯，看来今后也无法离开您了……放心啦，我会保护您的。",
+      "wsg_Odin": "指挥官，你肚子饿不饿？我给你鳕鱼吃哦。这可是骄傲的人民努力抗争得来的权利，你想知道这个故事吗？我讲给你听……",
+      "wsg_JeannedArc": "吾主，如果这是您的决定，我愿意接受。在您的身边，我才能确实的感受到自身的存在。也许…这才是我一直所追求的结局。",
+      "wsg_KingGeorgeV": "您所立下的战功就算是整个王国的财富与权力也无法与之匹敌…请原谅吾的自负，将吾赠与你，如何？",
+      "wsg_Barfleur": "虽然这样的誓约很不合礼节，但我喜欢的就是这样的你。那么，我没有别的要求，下次出门，你要帮我打伞提裙子。",
+      "wsg_Vestal": "如果可以的话，我也很想和您牵牵手试试看……嘻嘻，其实也不是那么讨厌啦，以后可不准这样和别人牵手哦！我会监督你的！",
+      "wsg_Gotland": "指挥官，怎么今天穿得这么正式呀……嘻嘻，看来你私下偷偷练习的表白技巧完全没能用上哦！……别傻站着了，我叫了其它姐妹们，让她们一起来见证这一时刻。",
+      "wsg_Novgorod": "尽管有时候我不大分得清方向，但是将军您所在的方向我倒是看的很准呢，来，伸出手拿住这个面包，再蘸上盐……",
+      "wsg_Cushing": "这这这就是您的心意吗？…啊~（深呼吸—），嘿嘿，仅仅有心意对于库欣大王我来说可是远远不够的哦。来来，快跑啊！——您能跟得上我的速度吗？",
+      "wsg_Guadalcanal": "时代在变，但有些感情却不会因此而改变。未来需要我们一起创造，你准备好了吗司令官？",
+      "wsg_Nurnberg": "即使是世界上最优美的语言，也比不上此时此刻您对我诉说的话语。简单的几个字，却凝炼了我们一路走来的风风雨雨…是的，我愿意——",
+      "wsg_Ajax": "正因为在战争年代，保护每一个热爱和平的人才显得尤为重要，嘿嘿…我知道我做事冒冒失失的，总会让人觉得不靠谱，所以，您一定要陪在我身边，这样，我们就能保护更多的人了！",
+      "wsg_GotaLejon": "哈哈哈哈，这时候就是要放开一切的束缚去创作一首歌才过瘾，你别害怕，这首歌可是为你写的，我一定会倾注全部的情感！",
+      "wsg_Yoizuki": "您的港口，是我此生不离的依靠。您的这份温暖，不需要触碰也能感受得到。因为，我们早已心意合一，不分彼此。",
+      "wsg_Minsk": "亲爱的同志，你的心意我明白了，我命令你收下这个戒指。什么？！我，我才没有脸红。来，撒盐吧。",
+      "wsg_M2": "虽然我知道您喜欢的是我，可是，也不准亏待了鱼鱼哦！这可是我最重要的伙伴！",
+      "wsg_Moltke": "这次不再只是临时的任命了吗？那就请让我重新自我介绍一下：我是您最忠实的伴侣，毛奇。接下来，轮到您了……",
+      "wsg_Indomitable": "总是这么心急火燎，您这是无法良好地控制自己的情绪呢……嘻嘻，好啦好啦，礼堂的钟声就要敲响，我已经准备好，品~尝~您~了~！",
+      "wsg_Sparviero": "如此混乱的时代……即便继承了奥古斯塔的名号，也不过只是一个徒有虚名的神。与其这样，还不如与你一起，普普通通地，一起赏花、经商、周游世界……",
+      "wsg_EdgardoFerrati": "以水天为证，以海浪为花，在众神的注视下，我们于此缔结神圣的誓约。我们将共同面对命运的挑战，直到时间的尽头。",
+      "wsg_Heermann": "你说的这一大通话是什么意思呀？什么“喜欢”啊“爱”啊…听起来很难懂的样子。不过我的直觉告诉我，这个时候只要答应就好啦！所以呢，我答应啦！之后要好好解释你之前说的那些话的含义哦~",
+      "wsg_Kiev": "光有戒指可不够喔，证明一下你的心意吧……",
+      "wsg_Tuscaloosa": "还记得第一次见面时说过的话吗？在下正是担任此次护航任务的塔斯卡卢萨。牛仔说过的话可不会反悔，既然说要为您护航，那这就是我一生的职责。",
+      "wsg_newLexington": "誓言无声，它已流入了我们的血液之中，成为我们的一部分。司令官，可以牵起我的手吗？一起感受这份脉动，交织、共鸣。",
+      "wsg_Norfolk": "就跟北冰洋的冰川也会融化一样，没有人是一成不变的。这颗爱的种子，在您的呵护下，已然长成了参天大树。",
+      "wsg_Sterett": "早就猜到你会被我惊艳的表现迷住了，这个地方已经太久没有掀起波澜，你可以为自己的幸运欢呼了，我会让你在我身边近距离欣赏的。",
+      "wsg_Myoukou": "在您的身上，我看到了化不可能为可能的力量。未来，或许是可以改变的。这份誓约，将成为改变世界的契机。",
+      "wsg_Augusta": "有文件要我签字？这么正式呀，我看看……后勤物资清单、友方港区援助计划还有结婚誓约……嘻嘻，发什么呆呀？我都签好了……别装傻了，戒指呢？快为我戴上吧。",
+      "wsg_Defender": "什么时候我才能看着您在众人的簇拥下享受胜利的喜悦呢？……当然，无论是否有那一刻，我都是您的卫士，永远守护着您的，卫士。",
+      "wsg_Incomparable": "我这份真挚而热烈的感情，成为煤灰也属于你，直到地狱结冰也属于你，直到木炭发芽也属于你……",
+      "wsg_Shinyou": "散落的花瓣，最终会归于何处呢？我是有一个答案。那么，您愿意成为一捧黄土，承载我的所有吗？嗯，完美的答复。您果然是我值得托付终身的那个人。",
+      "wsg_DeGrasse": "我等这一天已经太久太久，谢谢您还记得我，还牵挂着我…姐妹们说的没错。您，果然是一个伟大的人。",
+      "wsg_Neustrashimy": "这地方好大！是用来做什么的啊？哎哎哎哎哎！？誓约？！我和同志吗？！当然，当然——非常高兴！高兴到好像是喝了一整瓶伏特加那样！同志同志！抱抱我！让我知道这一切都是真的！我不是在做梦耶！",
+      "wsg_Volta": "没想到我居然会经历如此美妙的人生…这可能是我这一生做过最大胆的决策了，我会…不，我的一切，都属于您。",
+      "wsg_Take": "吾主哟！我想住在大大的城堡里！就像是公主那样，无忧无虑地和您生活在一起~没有任何人可以打扰我们！",
+      "wsg_Pompeo": "我曾经成就了凯撒，用自己的失败宣告了新时代的降临；我曾经成就了历史，让维苏威火山的灰烬将我彻底掩埋…现在，执政官大人说需要我…嘻嘻，真是一位伟大而又可爱的人…这场战争，您赢定了，因为有我。而我，拥有了您，便已知足。",
+      "wsg_Aquila": "还好这次我没有迟到，不然也许现在与您誓约的就不是我了。嘻嘻，开玩笑的，快开始仪式吧。",
+      "wsg_Impero": "落日的余晖，是如此美丽。就像是你我之间的爱情，渡过激流，走向平静的陆地。爱，也能是平淡而温馨的。哎~本来就是这样嘛~",
+      "wsg_Bolzano": "大家都说情场如战场，所以在这个特殊的战场上我也不会手下留情的，做好准备哦~",
+      "wsg_Dragon": "啊啊啊啊啊啊？？？诶！？你，你怎么知道我喜欢你的，啊？！一眼就能看出来？",
+      "wsg_KangWon": "我可不喜欢拖沓的人，干脆利落一点，都这么大的人了，应该不需要我教你要怎么做了吧？",
+      "wsg_Ulsan": "现在的我已经可以挺起胸膛、堂堂正正地回应您的感情了。提督阁下，蔚山对您的感情不只是爱恋和仰赖，还有矢志不渝的忠诚之心！",
+      "wsg_ChungMu": "历史上的先贤，无不为了自己的信念奋勇向前。如今有你在我身边，我相信，我也可以做到。",
+      "wsg_Wisconsin": "您这是什么意思？舍不得我不想让我走了？…原来姐姐我这么有魅力呀，现在我都要怀疑总是让我重新服役一定是有人迷上了我…嘻嘻，别紧张，我承认，您是我最喜欢的，我答应了，与您誓约，永不分离。",
+      "wsg_Sheffield": "被我的美丽迷住了？是呢，这都在我的预料之中~被“闪耀的谢菲”盯上的“猎物”，怎样也跑不掉哦~My darling——",
+      "wsg_Montpelier": "这是这么久以来，你作出的最果断的决定，真是让我刮目相看呢。既然做出了决定，可就没反悔的余地了。况且，你要是敢反悔的话，我会把你轰成碎片的！哈！怕了吗？那还愣着干什么，把手伸出来啊！",
+      "wsg_Denver": "从相遇的那一天起，我便将一切托付给了您。我的全部，都属于司令官您。这份誓约，只是缩短了我们之间的距离。您即是我的荣誉，我存于此世的证明。",
+      "wsg_Hatsuzuki": "是因缘赐予了我们相遇的机会~但在那之后发生的种种，都是我们自己所促成的。这份真挚的感情，并没有夹杂其他的因素在里面~提督大人，帮我把这个千纸鹤戴上去~这下子，又实现了一个愿望呢！",
+      "wsg_Phelps": "该去太平洋的哪里比较好呢？毕竟是难得的休息时间，一定要留下这一生最美好的记忆才行。那么，蜜月的地点，就…交给您了哦~",
+      "wsg_U1405": "还是一如既往的卑微与冲动，但你居然会喜欢上我这种毒舌女，真是一个彻头彻尾的大笨蛋。知道真相了也没有用，不准反悔！",
+      "wsg_Moskva": "等待猎物上钩的时间还真是漫长…不过，物超所值。你说对不对？同志。",
+      "wsg_Sverdlov": "能俘获您的心意和青睐，胜过万般荣耀。我马上叫上妹妹们一起来替我挑婚纱……已经等不及想看到您穿礼服的样子了。",
+      "wsg_AlbertodiGiussano": "怎么？又要雇佣我做什么吗？…嗯？誓约？预定的报酬带来了吗？…戒指倒也不错，帮我戴上去看看好不好看…还不错嘛，我答应你了。不过…这个戒指只能做定金，之后，你还要给我更多，记住了吗？",
+      "wsg_ViribusUnitis": "余承认你的能力，将军。从今往后，你就是余的代理人。余的一切，就全权托付你了。来，收下这枚戒指，余的荣光与你同在。",
+      "wsg_Elli": "无论是叫我爱丽，还是叫我飞鸿，都可以哦！无论未来我们是分开还是相伴，你我的心，也永远在一起。",
+      "wsg_Haguro": "……有什么任务必须在这里执行吗？打开这个？哎…哎哎哎哎？！戒戒戒，戒指？！我……我可以——啊不是！也不是不愿意！是是是什么都无所谓啦！我戴上了！您不许反悔……！",
+      "wsg_Amatsukaze": "天之意志告诉我，我的漂泊之旅已经结束了。领主哟，您愿意接纳我吗？天际的风，想要常伴您左右。接、接受嘛！点点头就好了呀！",
+      "wsg_Ro34": "诶诶诶？！发生什么了？！天上掉下来的是什么东西？！提督，救救我——啊呀？指环？哦我懂了！那这个护目镜就送给您了！嗯！是最珍贵的信物！我永远——",
+      "wsg_Tiger": "你有认真考虑过了吧…我脾气一点也不好，还喜欢摆出高高在上的架子来，根本就不是什么理想的伴侣……连这样的我都能接纳的你，真是个不折不扣的笨蛋啊——哼！那你以后你都得听我的！我、我我我可是正妻！听到了没有！？",
+      "wsg_K1": "其实，我一直都很喜欢你…今天我也知道了你喜欢我，果然…我们很适合在一起。",
+      "wsg_Constellation": "不要和我聊过去，也不需要畅想未来。我需要的是和你在一起，就在现在，就是现在。",
+      "wsg_Zhguchiy": "哎，这么突然吗？我还没准备好呢……不过，我也很愿意。",
+      "wsg_Canarias": "即使无法记住您的名字，我也深深地爱着您。您教会我的事情，我永远也不会遗忘。正是这份爱，使我变得完整。“亲爱的”——终于……可以这样称呼您了，只属于我的——您的名字。",
+      "wsg_MendezNunez": "经过我的仔细观察，您是一位有能力的将军。不错，我们很合适。强者就应该与强者结伴，接下来，请完整地念出我的名字，然后，让我们一起走入殿堂。",
+      "wsg_Nautilus": "这么值得纪念的照片，当然得是我亲手来拍。看镜头，3，2，1，茄子！",
+      "wsg_UlrichvonHutten": "无论今生遭遇何种困难，身处何种险境，这颗心永远属于您。有您在的地方，就是我的归宿。我——乌尔里希·冯·胡滕，在此宣誓：今生，只为您而存在。",
+      "wsg_Seydlitz": "一群美丽的猫在身侧，波塞冬之戟已经握在你我手中，接下来，就看你的选择了。",
+      "wsg_LordClive": "虽然你只是一位平民，但我可以感受到你火热的心，不错不错，我很满意。就这样吧，以后这里就归我管辖。",
+      "wsg_Illustrious": "天空中飘舞零落的星曜，她们可曾孤独？还好我有你在身边，哪怕是朝着无法临近的彼端前进，我也不会再感到寂寞。",
+      "wsg_Neptune": "会有这一刻真是让人意想不到…我想想，如果这时候选择拒绝你，会不会太不浪漫了…还是让一切如你所料吧，让我来认可你所做的一切。",
+      "wsg_Hayaharu": "我曾经说过，“最美的相遇，即是重逢”。现在，我想我错了。最美的相遇，即是醒来的第一眼，看见您在我身边。燕子，再也不想要分离了——永远，永远留在这名为“港区”的家园中。永远，陪在您身旁。",
+      "wsg_LeonardoDaVinci": "这是给我的表彰吗？…果然只有亲手拿在手里才能感受到这份礼物的重量。以后，每一次夸奖，每一次表彰，都要当面告诉我。",
+      "wsg_Hancock": "以此宣言作为见证，签下你我的姓名…我也终于在这里留下了痕迹。",
+      "wsg_SanJacinto": "“复仇”的气焰在您的日夜陪伴下已经连一点火星也不剩了。您要负起责任来，让名为“爱”的火种重新点燃我的人生才行。别搞错了，这不是我的请求，而是您的义务！",
+      "wsg_EdgarQuinet": "让我把你的名字书写在我的日记里，这样未来的人都会选择赞美你。",
+      "wsg_Kiso": "这就是“爱情”吗？真是非常有趣！跟您在一起，似乎就能发现更多有趣的事情。我决定了，将永远跟随您。谁要是敢说个“不”字，我就用这双拳头把他化为灰烬！",
+      "wsg_Split": "同志你可真大胆，我喜欢。真挚的感情就要像鲜花一样热烈绽放……",
+      "wsg_Columbia": "我向这个新世界起誓：我的名字是哥伦比亚，我愿意将自己的一切与你分享。我将珍惜我们的一切，一同欢笑，一同哭泣。无论是过去、现在还是将来，你我今天所许下的誓言将永久生效。",
+      "wsg_StGeogre": "我有非常多可靠的战友，但唯独你不一样。我引导众人走向光明，而你陪伴我不再孤独。",
+      "wsg_Indiana": "走吧，出去兜个风。未来的路还有很长，可没有时间让我们在这里停留！",
+      "wsg_Cumberland": "我真的能够获得您的青睐吗……？这现实，宛如梦境一般呢。对、对了，请一位画师来为我们画一幅画像吧！将这美好的光景，浓缩在画布上！然后——锁在你我的心间。",
+      "wsg_DucadAosta": "那么，我总算有了可以称之为家的地方。而你，就是我最亲的人。谢谢你，长官，奥斯塔公爵，为这片港区而战！",
+      "wsg_FaadiBruno": "誓约…那以后我是不是就不用出远门了？…如果是这样的话，我答应你。",
+      "wsg_S113": "跟你相处的这段时间里，我大概明白了自己的心意。所以才会理所当然地站在这里，等着你的那句话。终于，我被这个世界——被你所接纳了。现在，该由你来为这段漫长的旅途，划下完美的句点了。",
+      "wsg_U2365": "害怕我的人都称我为莉安湖水怪，所以我平时都不敢浮出水面…害怕吓到大家。还好，这个港区的各位都不怕我，莉安夕很喜欢这里，很喜欢大家。",
+      "wsg_HaiChi": "这样吧，老规矩，如果你能让这只小猫乖乖躺在你的怀里，那么，我会和它一起与你相伴。",
+      "wsg_NewportNews": "喂！先来个约法三章吧。你我之间不准提往事，不准随便许诺未来，不准…嗯，暂时还没想好，就先这样，最后一条等我想到了就告诉你。",
+      "wsg_Rurik": "历史应该不会记录这段誓约？…也说不定呢，你是我选中的人，不允许变心哦~",
+      "wsg_Kutuzov": "将军你真够浪漫的，居然在战场上求婚（脸红）同志你也太紧张了，可不像一个指挥官的样子。到时候请多准备一些礼服，我还有十几位姐妹……",
+      "wsg_CharlesFAdams": "从今往后，你我二人就要踏入一个无人知晓未来的世界，未来的我们会经历什么呢…我有点害怕，你呢？",
+      "wsg_Amagiri": "儿女情长太小家子气了！我觉得您应该抱有更远大的志向。哎哎哎！！我没说不同意啊！不要把戒指拿走呀——提督！我错了，我不该装深沉的——！！！",
+      "wsg_CharlesAusbrne": "猜猜看我的背后藏了什么？…猜对的话，我就答应你哦…嘻嘻，看，是一朵玫瑰…这样的话，就又是我赢了呢，那么…就是你必须答应我了。",
+      "wsg_Taylor": "多亏了你，我今天心情很好，刚好外面风还挺大，走，和我一起冲浪吧！有专业救生员在，你很安全的！",
+      "wsg_Blyskawica": "光速远胜于音速，因此你不需要说什么甜言蜜语，我只需要从你的眼中看到光芒，就知道了你的心意。接下来，该你了。",
+      "wsg_NewMexico": "好好好，戒指我收下了。至于答应不答应你…要看你的表现…我可不是那么随便就答应别人的人，至少，可以先请我吃个烛光晚宴吗？",
+      "wsg_Stalingrad": "同志，我的心早就被你夺走了，来交换戒指（脸红）。只有戒指还不够，亲爱的请准备一台原子钟记录和见证我们的情谊吧……",
+      "wsg_Delhi": "愿皇家的荣耀永远照耀你我，让你我这段感情的未来上充满光明。我，德里，在此向女王起誓，无论风雨险阻，都将与您同在。",
+      "wsg_DucadegliAbruzzi": "这种感觉……就是“恋爱”吗？还是说，这是“爱情”——无论哪一种，都是我从未品尝过的幸福。感谢你，团长。让我们一起，迎来这名为“爱情”的冒险吧。",
+      "wsg_Zevenprovincien": "啊？真的假的啊？不过既然是你提出的，那我也愿意答应你。",
+      "wsg_Bravyy": "这也是执行任务的一环，接下来我会一直跟着你，绝不会跟丢了。",
+      "wsg_U35": "虽说骑士的战斗法则里没有规定是否可以缔结誓约，但既然是你，应该没有问题。不过，你也要和我一样，拯救落水的人，无论是朋友，还是敌人。",
+      "wsg_Glamorgan": "格拉摩根，寓意为人民的选择，时代的选择。无论这个世界再怎么风云变化，也改变不了这个名字所包含的深意。就这样吧…现在我选择与您在一起，共同迎接这个时代的开始与结束。",
+      "wsg_Implacable": "怨恨是丑恶的感情，它伴随人们一生，无法消散。但还好有爱，还好我们会发现自己所爱之人，让我们的内心有了栖息之所。谢谢你，指挥官，总算，我的人生不仅仅只有怨恨了。",
+      "wsg_GeorgesLeygues": "请原谅我的失态，我从未想过能够……嗯。我知道。这份誓约——它就像是一粒种子，在最完美的时机绽放，孕育出了只属于你我的花儿。这段记忆，永不褪色。这朵花儿，永不凋零——",
+      "wsg_Hammann": "我的所作所为在某些人眼里很可笑吧？…没关系，我知道你理解我，这就够了。也许，我们都是可笑的人，但也许我们能改变有些可悲的命运，你觉得呢？",
+      "wsg_Lutjens": "感谢您还记得我，还对我委以重任。我定不会辜负您的期待，为您带来最光荣的胜利。",
+      "wsg_Barb": "曾经的我只知道不断提升作战技巧，但唯独在司令官这，我才真正找到了战斗的意义。感谢您的选择与厚爱，从今往后，鲃鱼都会继续与您为伴。",
+      "wsg_NewJersey": "结束了，一切都结束了。没想到你居然会喜欢我这样性格的女生啊，该怎么说呢？也许哪天我不开心就会突然失踪云游四海，你愿意陪着我吗？",
+      "wsg_Salem": "你相信我吗？你相信我并不是传说中那个带来不详的女巫吗？…我还见证过家乡更多有趣的故事，今后会一一讲给你听。",
+      "wsg_Dido": "丘比特，去狂欢吧，去告密吧。我找到了我所爱之人，美与爱的歌声，即将显于四方。",
+      "wsg_Canberra": "没想到我还有这种机会……我还以为我会一直跟荒野为伴呢。感谢您！能抱抱我吗？我想知道这一切都是真的，不是我在——嗯……这就是幸福的感觉啊。",
+      "wsg_Garibaldi": "呼——该怎么说呢，迎来了梦寐以求的改造，得到了朝思暮想的装备，结果却是这样的现实……不过，还好有你在我身边，这是我最大的慰藉。",
+      "wsg_Kelly": "凯利是不会离开你的，所以指挥官你也不能离开我哦！",
+      "wsg_England": "嗯，这真是有趣的提议。不仅能变得更强，还能与您的关系更进一步——当然，不存在“不行”这个选项啊。接着，一切都由您来主导吧~",
+      "wsg_Proekta47": "亲爱的同志你的这份心意，让我以前所受的孤独和痛苦全部都烟消云散了。虽然过程很曲折，但是我现在觉得很幸福。请为我戴上誓约之戒吧。",
+      "wsg_LeTerrible": "接下来的生活可不比战斗轻松，你准备好了吗？…看来你早就准备好了。很好，我喜欢能跟上我行事节奏的人。",
+      "wsg_Agincourt": "是你真挚的感情使得我站在这里，我也会以同样的感情来回应你。我发誓不管什么情况我们都会风雨同舟。请为我戴上王冠吧。",
+      "wsg_Santee": "我如果喜欢上你，那可是很麻烦的事情。还好我精明，能处理一切。",
+      "wsg_Argonaut": "雅典娜或许会为我的决定感到愤怒，但我并不懊悔。相伴于你的日子里，我理解了爱为何物，只是，我需要你立下誓言，决不可背叛于我。",
+      "wsg_Savannah": "战斗还没结束就想这些杂事？看来你的小脑瓜还需要我来管教一下，怎么样，准备好了吗？",
+      "wsg_Phoneix": "遇见你的那一天，太阳很舒适地照着港区，你我在同一片阳光下呼吸着同一片空气。那一刻起，我就知道，太阳指引我来到这里，是因为你。",
+      "wsg_Staling": "我曾经以为像这样的誓约是枷锁。但现在我明白了，誓约其实是“桥梁”——它连接了你我，从此再也不分彼此。现在，我该怎样称呼您呢？我的爱人——",
+      "wsg_Timmerman": "我能听到您心中正在奏鸣的心之旋律。那段旋律中，有包容，有理解，而更多的，则是“爱”。我想，已经不需要答复了。让我们一起唱出那段旋律——一起，走向未来。",
+      "wsg_Smith": "您直率了很多呢~非常好非常好！史密斯我呀，最喜欢您了~您的位置排在冰淇淋之上哦！也就是说，是金字塔的塔尖！那么，接下来~也该来个誓约之吻了吧~",
+      "wsg_PeterStrasser": "能够得到长官大人的认可，对我来说非常重要。从今天开始，我会做你的守护神，直到永远。",
+      "wsg_Saipan": "当初见面时说的那句久仰大名可不是奉承话，我是经过深思熟虑才来到了这里，因为您的名声早已传向四海，在我心中，您就是最伟大的人。",
+      "wsg_Nicholas": "糟糕……我们已经发展到这个地步了吗？我完全都没有察觉到……是不是，只要像往常一样，顺其自然就好了？嗯，我会把这也视作一项荣誉，好好的记住的。",
+      "wsg_MailleBreze": "理念的碰撞，交织出了爱的火花。心中的声音告诉我，就是现在了。我不想品尝后悔的滋味，也不愿放弃近在眼前的，誓约的证明。所以，这就是我的答案——爱，是和您在一起。",
+      "wsg_Dzerzhinsky": "你真是执着啊，同志。如此炽热的情感火焰，即便是西伯利亚的寒冬也无法浇灭。很好！我所渴求的，正是像你这样的人！从小爱见大爱！前途一片光明！",
+      "wsg_Shropshire": "曾经那份“沉重”的爱，已经化作沁人心脾的花香，萦绕在你我身边。每一分，每一秒，都有您的陪伴。我们会一起走下去……一起见证，更加美好的世界。",
+      "wsg_Boston": "居然敢对我说出这种话，不怕我把你送到法庭上吗？…哼，虽然腿在发抖，但还算是勇敢。好了，跟我来，你的罪行，就由我来单独审判吧。",
+      "wsg_Ticonderoga": "嗯？你这是什么意思？！大庭广众之下居然暴露我的身份…如果这是当年，我一定会送你上军事法庭，不过这次就算了。我答应你，不过，下不为例。",
+      "wsg_Huntington": "嘿嘿嘿，一想到今后能独占您的一切，我就高兴到快要飘起来了！都到这里了，您可不许反悔呀！快点快点，把戒指戴上！嘻嘻，现在，您是属于我的了~",
+      "wsg_Kurohime": "“没有眼里所无法看见的花朵，更无心中所不愿思慕的明月”——在下，已寻到了答案。",
+      "wsg_Ariake": "岁月，已夺走了我太多的回忆。我真的好怕……害怕您也……啊啊，是呢。以后，这就不是我的事了。来吧，牵住我的手——由我们创造，属于我们的未来。",
+      "wsg_Kurama": "这是……我长久以来的梦想终于实现了，如果说我的梦想是做个好太太，会很老土吗？提督，感谢您让我圆梦。所以现在，能否为我戴上戒指呢？很合适吗？……真的？啊哈哈，太好了……",
+      "wsg_Macon": "天父创造了这世界的万物，而在这交错的时空中，你我的相遇是天父最精妙的一笔，所有的一切，皆是为了这一刻。",
+      "wsg_Fuyutsuki": "我都搞不懂这是我的梦还是现实了……不过……您的温度，您的气息，都是那样真实。我终于能和您在一起了！这下子，再也没有人能欺负我了~！哇啊啊！别捏我的脸呀——",
+      "wsg_Alvisedamosto": "誓约吗？我其实也挺喜欢你的。不过有一点需要从誓约删掉，我看看，比如这句同生共死，比如这里的互相依存。我们的关系，应该是互相保护，我们的誓言应该是让对方活下来。",
+      "wsg_Togo": "呵呵，你有没有注意到自己的言行有些过分。也罢，原谅你了。但是，接下来，你要听我的。",
+      "wsg_Lyon": "这里的风景正好，正适合见证你我的约定。我的故乡养育了我，而如今，你给了漂泊的我第二个家。我在说什么啊……来，为了庆祝这一刻，让我们举杯庆祝。",
+      "wsg_Agano": "我那平淡的人生旅途，因为遇见了您，而变得多姿多彩。有您在的世界，就像是一幅美丽的画卷。所有的一切，都是那样自然与和谐。我，深爱着您——深爱着，改变了我的世界的，您。",
+      "wsg_KrasnyKavkaz": "同志你可真大胆，我现在脸上幸福得发烫。来吧，亲爱的同志，来完成这个仪式，只能用嘴拿到喔（把戒指放到了装满酒的玻璃杯里）",
+      "wsg_Halford": "居然是长官的直球吗？！啊，没法冷静了，原本应该是我先说出口的，现在就只能接下这一击啦！诶嘿，今天的我真的很幸福呢……",
+      "wsg_oldLion": "加入这里的时候可没有告诉我说要做到这样……罢了罢了，就让我代表皇家海军认可你的实力，认可你的心意。我，愿为你而战。",
+      "wsg_Duquesne": "我很喜欢这个地方，有强大的伙伴和敌人，还有温柔的你。今后，我会继续像之前一样无法无天的，你可别后悔啊！",
+      "wsg_Flander": "如果说有什么阴差阳错的事情，那就是与您的相遇。是您发现了我们的可能性，而正是这种可能性与偏差，引导我们走向了概率几乎为0的胜利。",
+      "wsg_Mogador": "你这个戒指掏出的时间刚刚好，如果再迟钝下去，要主动告白的就是我了。我可不喜欢想那么多有的没的，只要时候到了，就是故事的开始。",
+      "wsg_L20": "是你赋予了我名字，赋予了我生存的意义。我不会什么浪漫的话，但我将为你而战，直到永远。",
+      "wsg_Ibuki": "我会收下这枚戒指。这之上，不仅凝聚了您的心意，也承载了过往的点点滴滴……抱歉，我太过激动了。请给我一些时间……或者，给我一个拥抱……？",
+      "wsg_Surrey": "啊……若不是有港区和您的收留，我甚至不曾有生存的资格，这份誓言太让人欣喜了。就请让今日的仪式与戒指一起，成为我侍奉您一生的见证吧，我所爱慕的主人。",
+      "wsg_Nowaki": "渴望得到爱的这份心情，或许终有一日会消逝，但在那之前……提督，谢谢你这么喜欢我。",
+      "wsg_Conqueror": "想要征服我，还早呢！不过，我可以给你个机会，让我看看，你到底够不够格。",
+      "wsg_newArkRoyal": "你认真的吗？不过，我也觉得你很有趣，和你在一起很开心。走，一般这时候不都要蜜月旅行吗？你想去哪里？",
+      "wsg_Petropavlovsk": "酝酿了那么多话语，紧张得脑子一片空白呢。同志你真是可爱。来，握住我的手吧……",
+      "wsg_Ushio": "这个一定很贵吧……我值得您这样付出吗？虽然，我也想和您……那个，就是那个！誓约的时候都会做的那个！您，能够答应我的请求吗？",
+      "wsg_U14": "叫我居里就好了。只有您可以这么称呼我，毕竟，我此生的归宿就只有您这里一处。",
+      "wsg_Detroit": "啊啊啊——要迟到了，不过，只要我们两个在一起，在哪里誓约都无所谓，现在让我们一起许下永远的约定吧！",
+      "wsg_Pennsylvania": "说起来我也确实有这样的感觉，你的可爱令我着迷、令我兴奋，司令官，成为我的宠物吧。",
+      "wsg_Invincible": "这样吗？很好，我了解了……也许这么说不够浪漫，但——如今的我，已经天下无敌！",
+      "wsg_Tama": "就像是好吃的东西要留到最后再吃一样，最甜蜜的誓言也要留到最后再讲。等到仪式结束，我会好好地告诉您——爱、的、告、白。",
+      "wsg_Orzel": "没想到，我两个终极的心愿今天居然提前实现了一个。那么从现在起，敬爱的长官，请和我一起为祖国的光复而努力吧？",
+      "wsg_OldSouthDakota": "来到这里我见识到了很多有趣的人和事，嗯……该怎么说呢，这里面最有趣的就是你。怎么样，有兴趣做我的人吗？我保证不会让你失望。",
+      "wsg_Java": "哇哦，我的“旅途规划”出现意外了诶。从今天起，远洋船票就得准备两人份的了~和最亲爱的人相伴全球旅行，那不是最浪漫的事吗？啊啊啊，蜜月旅行，我已经等不及了！",
+      "wsg_Anshan": "哎，你怎么又变小孩了？搞得像我在欺负你一样。好啦，我答应。你明明知道我不会拒绝，还要故意这样…是挺可爱的，放过你了。",
+      "wsg_Orion": "怎么样？跟我在一起是不是受益匪浅？没什么没什么，接下来我还会教你更多有趣的内容，可别走神哦！",
+      "wsg_Bennington": "你要和我说的只有这些吗？接下来，请推掉一切琐事，我有好多好多话想和你说，也许要说……一辈子。",
+      "wsg_Gambier": "接下来，该喝交杯酒了吧？那么，请吧，让我们在酒香里享受彼此的爱。",
+      "wsg_Europa": "请容许我再在这里稍作停留，至少……陪你这一辈子。下一辈子的事情，留着下次说吧。",
+      "wsg_Joffre": "此刻，应有祝福的曲目。愿我们之间的誓约长存，愿这世间可享太平安宁。",
+      "wsg_ScipioneAfricano": "看样子你很喜欢我，那我也不能隐藏自己的内心了。没错，我，阿非利加征服者西庇阿，我愿意接纳你、承认你，与你共度此生。",
+      "wsg_Project72": "你犯下了大罪，居然让我厌倦了漂泊，喜欢上了你。同志，你必须对我负责，明白吗？",
+      "wsg_U2511": "这是命令？还是请求？或者这其实是你与我共同的心声？我很开心哦，毕竟，我一直在等待这一刻。",
+      "wsg_Kortenaer": "啊，这是？！虽然我一直梦想常伴将军左右，但希望更成熟一些之后再对您说出口，但没想到居然被抢先一步，会不会太早了点？这太、太让人感动了！",
+      "wsg_Margottini": "这太、太超乎我预料了！居然是猎人变成猎物的戏码。长官，您为这一刻究竟酝酿了多久？我的回答，当然是乖乖束手就擒了，诶嘿……",
+      "wsg_Alfonso": "看来在你心里，我是不可或缺之人。能与我誓约，这是你莫大的荣幸。",
+      "wsg_Sampson": "如我这般的平凡之辈，也能让长官欣赏到闪耀夺目的一面吗？那我终于知道自己追逐的最大幸福何在了。",
+      "wsg_U459": "真的吗？你真是个大好人！我当然同意了！为了庆祝，我会在港区摆一桌丰盛的宴席，等着吧！",
+      "wsg_Niyodo": "为了能够跟上提督您，更好的适应这边的生活，我必须要做出改变——诶？现在这样就很好了，很可爱！？不、不要在这种时候说羞羞话啊……",
+      "wsg_mistOyodo": "现在感觉如何呢？不过之后要一起度过一段很长的时间了，还是更加在乎一点比较好哦~大淀的未来，就交付给你了，指挥官。",
+      "wsg_Victorious": "请您挽起我的手，让我们一同步入这殿堂。遵循内心中的那道声音，于此缔结彼此的誓约。",
+      "wsg_Anson": "我们是不是在做蠢事？听好了，想用誓约束缚住心怀四海的我可不现实……当然反过来，您哪天改变心意，愿陪安森环游大洋的话，我会去精心布置下船长休息室的，嗯哼……",
+      "wsg_Ingraham": "这一定是对我能力的最高认可了，我当然很开心！因为我也一直仰慕着您，司令官。今后无论是作为助手还是爱侣，英格拉姆都永远伴您左右！",
+      "wsg_G15": "我相信此时此刻，彼此的心跳声，就是最好的答案。话语，不过是多余的修饰。您说……对吗？",
+      "wsg_VeinticincdeMayo": "“马孔多在下雨”，当我喃喃自语几乎迷失陷落的时刻，您就是我翘首以盼的艳阳。原来除了孤身战斗，还可以让两个灵魂互相依靠来消解寂寞……那么，革命的道路上请与我彼此搀扶吧？",
+      "wsg_U556": "在此向海神起誓，我U-556与长官将恪守相伴终身的誓言，无论巨浪和风暴，都不能让彼此分离，Ich liebe dich……请回答我，这、这个真的是我应得的幸福吗？！（流泪）",
+      "wsg_Opitniy": "有亲爱的同志在一起，我感觉可以克服任何挫折。",
+      "wsg_Clausewitz": "爱一个人，就要勇敢地说出来。犹豫不决的话，对双方都是煎熬。我都说到这份上了，您再不给点反应，尴尬的人就是我了。所以说……戒指！宣誓！",
+      "wsg_Chapayev": "我亲爱的同志，你这紧张的样子可不像指挥员应有的风度。您这进攻组织的不怎么样啊，接下来可轮到我的进攻波次了。（伸出手）请给我戴上吧……",
+      "wsg_Superb": "其实从相见的第一眼起，壮丽就认定非您莫属了哟。但我还是想让达令先开口，还好没有让人家久等呢~",
+      "wsg_K21": "唔……同志你的攻势太热情了，我都快喘不过气来了，脸好烫，心脏跳的好快，压力表乱转。我需要新鲜氧气！",
+      "wsg_G6": "您的选择，造就了这段因缘。而那不断收束的红线，将我们带到了这里。勾指起誓……这一生，只为你。",
+      "wsg_mistGlorious": "不是部长也不是黎塞留大人，却选择了小孩子气的我……将军，这就是您的心意？那依偎在您庇佑下的我，还能继续任性下去吗？",
+      "wsg_dLNorfolk": "我是舰队中独一无二的孤品，也是寂寞的研究人……被这种气质吸引的话，您的精神状况也很成问题哟~但现在，我们依靠在一起，就是完满而幸福的……",
+      "wsg_U441": "处理伤口我早已娴熟于心，可只要和指挥官在一起，胸口就有无法言明的痛感。您也有这种感觉吗？那么从今开始，就让我们为彼此治愈吧？",
+      "wsg_Reprisal": "您要做、做什么？！这奇怪的…仪式，是恶作剧还是…有什么坏心思？这可吓不…到我，我会一直等，等到你…露出破绽，然后…“复仇”就会……",
+      "wsg_Clemenceau": "被珍视着……原来是这样的感觉。要是能更早地遇见您，我的人生……应该大变样了吧。但现在也不晚，对吗？将军，挽起我的手。接下来，该步入——",
+      "wsg_Vulcan": "这是，提督愿与我长相厮守的证明么？我一直将自己爱慕之情藏在心中，不敢奢求回应……太好了，两人能心意相通，便胜过千言万语。",
+      "wsg_Laforey": "这不是命令吗？拉弗雷，好像无法理解。但是，跟您待在一起的话，会很开心。所以，请不要离开拉弗雷……拉弗雷，讨厌苦涩的滋味。",
+      "wsg_JiNan": "“任何个人与单位，都应当响应时代召唤，挺身而出……”，我圆满完成过许多任务，也屡受褒奖。但您今日许诺给我带来的喜悦之情，甚至连舰装上挂满旗都难比……",
+      "wsg_T23": "哈哈，轻松赢下这场恋爱“战争”！按理说，获胜的那一方可以自行挑选战利品~我选择——您！怎么样？是不是很不甘心呀~",
+      "wsg_Philadelphia": "这份协议是……终身有效的对吧？明智之选，现在精明的法务咨询可是很难找的。除此之外，嗯，我相信与您结伴一定是……请原谅我实在不会抒情，哈哈！",
+      "wsg_Kiji": "我有在电视里看过这样的场景耶！伴侣们在此宣誓，然后相拥热吻～难道说，我们也是来做这个的？提督同志好大胆！那我也不能输呀，啾——！",
+      "wsg_BB1938": "哇哦~无需多言了司令官！您的热情与信念，我已经完全感受到了！从此刻起，由我们开始，迈出大舰巨炮主义复兴之路的第一步吧？！",
+      "wsg_Eidsvold": "这份印刻在无名指上的誓约？了然，艾斯沃尔德在此起誓，定当以护卫阁下——是你想要守护我到永远？！我……我还没有体会过这种被爱的，为什么眼泪在止不住地流淌？！",
+      "wsg_Project986": "诶嘿？指挥官终于坐不住要主动出击了吗？那好，我也得拿出干劲了。就从我们两个开始，重现Armada的往日荣光吧！",
+      "wsg_Skromny": "诶？啊，这个……这时候该说什么才好，快想想……",
+      "wsg_G14": "我的过去，封存在了坚冰之中。也许，那是痛苦的。但如今……随风飘荡的雪花，拥入了您的怀抱。即使消融，也不会后悔……我坚信着，与您共度的时光，绝不会遗忘。",
+      "wsg_Devonshire": "呜哇，真是天助我也！一定是德文郡无微不至的辛劳侍奉博得了您的赏识吧？！以后做料理和下午茶就更有幸福感了！主人，做好被美食和甜点塞满肚子的准备了么？！",
+      "wsg_Colombo": "您的肯定，是对我工作最大的认可。可是您理应配上更好的人，却选择了我……答案，在心里吗？我明白了，指挥官。誓约，就此成立。",
+      "wsg_Intrepid": "这还真是意想不到的结局。看来，属于我的故事已经结束了。接下来，让我们一同书写属于我们的全新篇章吧。",
+      "wsg_Omi": "嗯？你手里拿着的是什么？闪闪的，看起来还不错。要我戴上？虽然搞不懂，但既然你都这么说了，我当然不会拒绝。",
+      "wsg_Voroshilov": "亲爱的指挥员同志，你身上的优秀品质让我着迷……这个重要的时刻，请让舰队的成员们一起见证吧。",
+      "wsg_Zhdanov": "通向未来的道路坎坷而漫长，但是你的存在足以成为继续前行的理由。",
+      "wsg_Lubeck": "哎呀呀，还是被抢先了吗？早知道在去进修之前就应该把这话说出来的~",
+      "wsg_IIIA": "呜呜，太让人感动了！我明明还没做出过什么贡献，却得到了您如此的偏爱，实在——诶啊，为了督促我更努力干活？那、那是肯定的，可是长官就没其它要说的了吗？！",
+      "wsg_T995": "哎，不用再准备新的“合同”了，上一回的有效期可长得很呢。所以，嗯……让我想想，走个过场就好了。比如说，你亲我一口……这样？咿呀？！也太快了吧？！",
+      "wsg_Montana": "刻录完毕，现在起您的信息将无法被抹除。在死亡将我们分开之前，这份独占协议将永远有效——另外，指挥官刚才说了“心跳不已”，让我很在意您的健康问题。请把这套体征传感器永远佩戴在手上，来——",
+      "wsg_BC1913": "妾身不曾面世以响应时代之号召，亦不能如愿助威强化国之海军，抵御外辱。而此时此刻，提督了却我一心愿。誓约既成，愿有情人长相厮守，永不分离……",
+      "wsg_Fargo": "市场有风险，亏损亦是常态。那么，您这一次冒险的“投资”会不会被骗惨呢？哈哈哈——相信时间，把一切都交给法戈吧~",
+      "wsg_Alabama": "请允许我提问：您选择的，是否是真实的我？无关那些电影，无关那些偶像——褪去光环的，寻常的我…就让您的行动，告诉我答案吧。",
+      "wsg_Hawaii": "来，和我一起念“Aloha Au Ia 'Oe”，学会了吗？接下来的话——请把这朵花戴到另一侧吧？我这颗焦躁不安的心脏，只为你怦然跳动……",
+      "wsg_Naganami": "世人皆说陪伴是最长情的告白，这么说来提督你从很久以前陪我一起看书的时候就想这么做了吗？可以哦，因为这也是我想做的。",
+      "wsg_Juneau119": "你是认真的吗？！有点吓到我了，还以为这辈子都不会有希望……不不，我什么都没说！还有这个戒指，请再给我点时间，我会给您挑一个更好的。",
+      "wsg_CNT": "得您青睐，好似春风拂面，一扫旧日蹉跎。你我在此立下誓言，将今后的人生托付于彼此。今日恩，百世缘。芳华白首，与君共度。",
+      "wsg_Chicago": "这就是我完成“挑战”的最高奖励了吧~虽然早就料到了司令官的意图，可是这一天来得太晚啦，难道说是因为你害羞了？来嘛，抱一个~",
+      "wsg_Kashinfu": "这样的话，就是说我们已经超越了朋友的关系，变得更加亲密了吧？好耶！我一直在等这样的机会！拉勾勾～要永远在一起哦！",
+      "wsg_M296": "您刚才的长篇大论总结下来，就是“喜欢我”。非常不错，同志。能够毫不遮掩地表露真心，好感度+100哦。那么，也该把戒指拿出来了吧？",
+      "wsg_Melpomene": "墨尔波墨涅，拿到新的里程碑奖励了~这戒指好好看耶！将军~有了这枚戒指，就意味着我们之间可以无话不说了吧？墨尔波墨涅，想告诉将军很多事——",
+      "wsg_DanteAlighieri": "爱情，是一剂良药。能够抚平心伤，能够重燃信念。感谢您的青睐，今后的人生，让我们一起将心中的理想，传遍世界的每一个角落吧。",
+      "wsg_Grozny": "我能理解，这不但是荣誉的勋章，也见证着我和您之间无比坚深的情谊……指挥官同志，请与格罗兹尼携手，向伟大的明日共同迈进吧！",
+      "wsg_Project24": "我无法理解这样做的意义。我并不是人类，无法拥有人类的情感。您的选择，或许只是被这具身躯所迷惑了。我…是数字生命，不属于这个世界。即便如此，您的选择依旧不变？您的程序…也出错了吗？",
+      "wsg_Z32": "只有亲身体会过才会明白，姐姐对您的评价原来丝毫没有夸大，就连我自己也在不知不觉间认可了您。以后的时间里还请多多指教，长官。",
+      "wsg_Cabot": "原来你说的勋章与假期一次满足是这个意思吗？那，既然你的心意如此，我就毫不客气的收下了。",
+      "wsg_Pola": "今天的我又征服了一个挑战，名为“爱情”的挑战。什么嘛…我也不知道说什么话才合适啊！别再笑了，都到这里了可不许反悔！把戒指给我！",
+      "wsg_I25": "咱也是成长了，差不多能摸清您在想什么了。况且，“主动”是加分项——咱都说到这份上了，也该把戒指拿出来了吧！",
+      "wsg_SKR6": "同志，我学到了一个新词哦！用在这里正合适～我们会一直“长相厮守”下去！我发自内心的期望！",
+      "wsg_Izmail": "我已经厌倦了颠沛流离，希望指挥官你能给我一个温暖的港湾。请牵起我的手吧。",
+      "wsg_Fire": "我觉得不需要这些繁琐的仪式，只需要一个拥抱。因为我心里孤独的坚冰，已经被同志你春天般的温暖给融化了。",
+      "wsg_Charybdis": "这可真是……出乎我的意料呢。既然您愿意接纳我的话，以后的路就让我们一起走吧。",
+      "wsg_Z2": "表白的时候要表现得自然一点。挺胸收腹！嗯嗯，很好，就得这样。噗哈哈，您还真的照做呀——哎呀呀！别生气，我是开玩笑的，我是在害羞啦——",
+      "wsg_Murakumo": "或许现在说彼此心意相通，还有些太早了。但是，牵起的手，一辈子都不会放下。手与手，心与心，构建起桥梁——让我们再也不分离。",
+      "wsg_Weser": "那就说好了哦，要两个人一起，迎接新时代的到来。",
+      "wsg_ClDeutschland": "我接受的教育没有说明在面对这种情况时该做什么……我，我认输了。接下来，就交给您了。请您引导我，让这场仪式继续下去。",
+      "wsg_Bourgogne": "俗世的牵绊，只会消磨人的意志…就连我也深受其害。我不会说我深爱着您，但你我都知道，那是事实。",
+      "wsg_Ryuho": "因您而延续的梦想，此刻终于羽翼丰满，到了可以自由翱翔的瞬间。请抱紧我，提督。接下来，要一起去领略全新的世界了。",
+      "wsg_oldShimakaze": "有礼物要送给我吗？这个是——我真的可以收下吗？嗯！我会更加努力的！要让大家都能感受到海洋的魅力！要让梦想随着无形的轨道一起，无限的延伸下去——",
+      "wsg_Herr": "这是对我的嘉奖。我会变得更强，不辜负您对我投入的心血——要让这份强大，映入每个人的眼帘之中。",
+      "wsg_Honmyo": "咕……这是我最不擅长的地方。等等，这么一来我自己成为了素材……！一举两得！我仿佛看到了白金殿堂在向我招手——！！！",
+      "wsg_Suffren": "贴身护卫？嗯，我很乐意。需要我的时候，我会永远在你身边的。",
+      "wsg_Nagata": "原来小说里的情节是真的！在这里互相透露心声，然后缔结不变的誓约——多么浪漫呀～！我好期待！咳咳…我是不是该安静一点？接下来，就交给您啦～",
+      "wsg_Gorizia": "世人都说我是幸运者，那么从今天起这份幸运将由我们二人共享。你一定不会离我而去的，对吧？",
+      "wsg_QueenMary": "你的光芒真是耀眼，让我一刻都不想移开目光。我会支持你的，直到我们一起长眠的那一天。",
+      "wsg_Wakatsuki": "誓约文书上的印章也好好看！不不不，我可不是为了这个才跟您誓约的！我发誓！喜欢您！我比天底下的任何人都要喜欢您！",
+      "wsg_Hatsuharu": "别以为我很好搞定呀，我的标准可是很——呜哇！好漂亮的戒指！这是私人设计吗？边缘翘起的部分就像是猫耳一样！什么嘛~您的眼光也很不赖。我们一定合的来~",
+      "wsg_oldChicago": "明明备好了戒指，婚纱却没给人家准备呢……我演技不错吧？没有，我不在意~您有这份心意就足够了…是不是还要再挤点眼泪出来？嘿嘿，不逗您玩啦~",
+      "wsg_Impavido": "你脑子里转着这种念头多久了？如实招来的话，我说不定可以考虑一下答应你。",
+      "wsg_SchleswigHolstein": "这一次，我能更积极的回应您的感情了，说不定比您的感情更炽热哦。",
+      "wsg_GiulioGermanico": "这个……是给我的吗？是，如果您愿意接纳我的话，我会跟随在您身边，直到永远。",
+      "wsg_Inflexible": "姐姐…你在看着吗？如今的我，已经不是一个人了。我也拥有了…幸福的人生。因为您，我的手中不再是空无一物……还有什么能比这更幸福吗？",
+      "wsg_Cornwall": "看来你最终还是选择了为帝国服务嘛，明智的决定。既然如此的话，让我陪你一起也不是不可以。",
+      "wsg_Z60": "您都不计较我之前骗了您，还想要跟我订下人生中最重要的契约……呜呜，我好感动……是的！我百分百同意！唷咻——戒指！我想要戴上戒指——！",
+      "wsg_newSevastopol": "钢铁的坚韧离不开合金元素的支撑，我的意志也因为这份感情而更加坚定。",
+      "wsg_Wicher": "这是要做什么？我……无法理解其中的含义。但是，很奇怪…心里，有种从未感受过的情感，正在迅速生根发芽。我眼中的您，好像变得不一样了。您能告诉我…发生什么了吗？",
+      "wsg_CommencementBay": "那就这么说定了。让我们一起，向着未来启航。",
+      "wsg_MarshalSoult": "能从这么多人之中挑中我，你的眼光值得称赞一番。先说好了，我可不会做家务，基本等于废人一个，这样子也没问题吗？哎呀，你也是一样，打从一开始就不打算放手呢~哼哼~我很满意，就依你啦。",
+      "wsg_BubnovProjectGUKBattleship": "这顶王冠只有你有资格为我戴上，而你的王冠也只能由我来授予。来，跟我一起念：主我们的上帝，请以尊崇和荣耀为我们加冕，使我们的配合永不分离。",
+      "wsg_Chitose": "托付人生…真是沉重的话语。我能拥有这样的资格吗？虽说不上会给您添麻烦，但我能做到的也很有限……都说到这份上了，我再不答应就太矫情了。今后，请您多多指教了。",
+      "wsg_Vincennes": "这个也是要我做的吗？哎呀呀，既然长官你这么说了，那我自然会照做的。",
+      "wsg_Suruga": "如果您认为这是必要的，那我便没有拒绝的理由。我相信您做出的决定，是无比正确的。所以，请不要顾及我的感受…那并不重要。",
+      "wsg_Project71": "你尽可注视别人的脸，但请信任我这颗心。我会理解你的激情，然后用更炽热的感情作为回应。",
+      "wsg_Texas": "哟，这是给我的？谢了年轻人，那我就毫不客气的收下了~",
+      "wsg_ddBravyy": "重叠的心意，正是你我坚定革命事业的证明。这份誓约并不会放慢我们的脚步，只有了解彼此，接纳彼此，才能摒除隔阂，向着同一个目标前进。",
+      "wsg_Midway": "如果有人对这场仪式有异议的话，请把那些意见憋在心里，然后永远闭嘴。这场战争的全面胜利终将到来，所以就让我预支一些未来的幸福吧。",
+      "wsg_Naiad": "连这个也需要我的协助吗？好吧，作为山泉的主人，我想你也确实有资格提这个要求。",
+      "wsg_Reeves": "这还真是巧了，我最近刚好想找个足够优秀的助手，帮我的超人类基因开枝散叶，而备选名单里的唯一一个名字就是你。既然你也有意，那我们还在等什么？",
+      "wsg_I201": "恋爱的滋味，就跟和果子一样。虽然表现出的形态各异，但一口咬下去，唯有甜蜜。说好了哦，要一辈子在一起~这份甜蜜，只想让您一人品尝。",
+      "wsg_Trento": "这就是命运吧，令人无法抗拒。有你的存在，是我最大的幸福。",
+      "wsg_KPSevastopol": "能得到您的认可，是一种无上的荣誉。让我们一起前进吧，向着那拥有无限可能的未来。",
+      "wsg_H43": "吾，格茨·冯·伯利欣根，现在以封印着赤焰的左手起誓，在群星的见证下，与命定之人缔结跨越时空的契约——既然说好雇佣本小姐一辈子，那可就不能反悔了哦。",
+      "wsg_Caracciolo": "人生的道路不止一条，但我相信每一条道路的途中，你我都会相遇，然后携手而行。誓约，是心中的日月。交替往复，从不缺席。为我们送来美好的祝福，为我们照亮未来的路途。",
+      "wsg_IvS177": "一纸婚书，上表天庭，下鸣地府，晓禀众圣，通喻三界，诸天祖师见证：天地为鉴，日月同心，良缘永结，匹配同称。",
+      "wsg_Triggerfish": "在此之前，你先大声念十遍我的名字吧，念对了我就收下这个戒指。",
+      "wsg_A3": "……我的心跳加快了。这种感觉很奇妙，那股一直缠着我的修正力，似乎正在剥离我的身体。难道说，这就是“爱”的力量……爱，胜过一切。我选择相信你，相信自己的心跳。新的未来，有你，有我。",
+      "wsg_Cowpens": "嘿，没想到让你抢在我前面了。既然如此，那我们就快点把这些仪式都过完吧。",
+      "wsg_PLAN422": "喜欢是骗不了人的！让我们手拉手，跟着直觉走～走呀走，不撒手～一起一起长长久久～",
+      "wsg_Hadley": "什么，居然是我吗？呃……我还没准备好呢，等我一下让我换件衣服！",
+      "wsg_Kinburn": "哎呀，您刚才说什么？我太激动了没听清楚！怎么说呢……我现在想亲您几口，以表达我内心毫不掩饰的爱意！当然是真的！您别跑啊，让我亲一下——有什么关系嘛！",
+      "wsg_Calcutta": "诶？啊？等一下，这可不在计划里啊……等下，这个时候该做些什么，是不是应该……",
+      "wsg_Leopard": "诶？居然选我吗？嗯……看在你天天给我吃肉的份上，我就答应你了。",
+      "wsg_Yugiri": "我一定是被好运所眷顾了吧。能来到这里，能获得您的青睐，哪像是靠我个人的努力就能做到的事情？不过，这样也不赖。跟着感觉走，能省去不少弯路呢。今后，还请多指教了。",
+      "wsg_NewWasp": "哇，我吗？这可真是不得了……那个，这种时候只要微笑点头就好了对吧？",
+      "wsg_Eastwind": "曾几何时，我还在思考自己的旅途会不会有一天画上句号。现在看来，这个终点早就已经在不知不觉间找到了啊。",
+      "wsg_JiuJiang": "亮闪闪的圆环！莫非是什么新式武器？哎，戴上就知道了？好——你还真当我傻啊？这能是什么，当然是私订终身的信物！咱们就此绑定了，谁也别想离开谁哈。",
+      "wsg_Ocean": "海洋之心，早已心有所属。在此，不需要过多的言语。只需要在一开始的契约上，再添上一条——永远在一起。",
+      "wsg_AnsaldoModifie": "我踏遍了五大洲七大洋，却没想到黄金城一直以来就在我的眼下。或许，我从一开始就追求错了财宝，不过现在认识到这一点也不晚，对吧？",
+      "wsg_Meredith": "这么说，你也认同我的道路了？太好了，接下来我们就一起走吧。",
+      "wsg_PLAN303": "你选择了我吗？也好，看来之后的征途不会孤单了。",
+      "wsg_U4501": "果然，那个一直在我的梦中呼唤我的人就是你啊。再喊一次我的名字吧，这次要多带点爱意。",
+      "wsg_PLAN351": "这有么斯问题！嘿嘿，有人喜欢我，我高兴还来不及咧。让我好好看看戒指～哇，真灵醒！快帮我戴上！这以后啊，谁哪个想拆散我们，我直接把他轰到天上克！",
+      "wsg_Mississippi": "咦，你是知道我今天也有一样的打算才特意挑的这一天吗？算了，不管怎么样，这也算是有情人终成眷属了吧。",
+      "wsg_Kersaint": "其实不仅仅是你在想我，我也会想你的哦。当然，以后光是想可不行，你懂的吧？",
+      "wsg_Audacity": "我都不知道自己有这么大的魅力耶！难不成是您天天夸我然后真的发掘出我的优点了？嘿嘿，快告诉我~是外表吗？还是性格？还是~~都超棒！我也爱您~每一分每一秒，爱意都在升温~",
+      "wsg_FerdinandoCassonesBattleship": "背负着他人的命运前行吗？真是不错的挑战。我想是你的话，也不会拒绝吧。呵呵，我们都有一颗不服输的心呢。我开始期待了——今后的旅程，我还能从你身上看到怎样的闪光点呢。",
+      "wsg_Hamburg": "其实呢，我早就想这么做了，不过直到现在才有机会光明正大的说出来，应该还不算太晚吧？",
+      "wsg_Nicholson": "这么隆重的仪式是要……？哎，我吗？！我还有好多要学习的地方，说不定还会给您添很多麻烦，如果这样您都能包容，那我当然……没有拒绝的理由啦。闪亮亮的，我喜欢！",
+      "wsg_Upholder": "我以为自己在阴影中呆了那么久之后已经不会再看到光明了，你又何必要闯进来呢……不过既然来，那就不许走了。",
+      "wsg_Shangrila": "听说有大事要商量，是什么事要跑到这里来？哇！绝版的香格里拉船模！您怎么知道我缺这个！嗯？铭牌这里怎么在发光？戒指……！？您怎么不早说！我都没换衣服……嘿嘿，戴起来真好看。",
+      "wsg_Turbulent": "我嗅到了香甜的气味～您竟然躲在这吃东西～分我一点——哎呀！什么东西这么硬？戒指？该不会这都在您的计算中~“鱼鱼”上钩了~耶！",
+      "wsg_DuguayTrouin": "哇，这可真是出人预料。让我想想……算了也没什么可想的，既然是你的话~",
+      "wsg_Bagley": "诶诶诶，原来外面那些烟火是为了这个才放的吗？既然你都这么有诚意了，那我就答应你~",
+      "wsg_Musashi": "与您初见时，我就隐约觉得，眼前的这个人并不简单。时间验证了我的猜想，也让我的心被其俘获。一段自懵懂中牵连的因缘，终于在今天绽开了绚丽的花朵——无论晴雨霜雪，这花儿，始终为您一人绽放。",
+      "wsg_Bretagne": "没想到我一直在寻找的主君原来就在我的身边呢。虽然你跟神话传说中那些完美的主君还有差距，但我也不是什么能被写入史诗的骑士，所以我们两个才是最佳组合啊~",
+      "wsg_Impetuoso": "喂喂喂，你是因为看我看多了所以喜欢上了吗？哎呀无所谓了，喜欢就是喜欢，哪有那么多这这那那的。",
+      "wsg_Sagiri": "我的天，你就这么直接啊？按照什么浪漫故事来走，一般不都要挑个好日子，再来制造一些突发事件，最后在关键时刻亮出戒指——！噔噔～满分！算你走运，我不喜欢弯弯绕绕的！哈哈～把你吓到了？哎哟，别揪我的脸——",
+      "wsg_Nanjing": "哇，这可是一等一的人生大事！我考虑一下…我考虑好了！哎呀，我怕我想个一天半会的，您就反悔了。所以，我要来个出其不意！这戒指归我了，不会还给您的～",
+      "wsg_Mitscher": "既然你都这么诚心诚意的来求我了，那我就勉为其难地答应你好了。为了你的安全，以后可要听我的话哦！",
+      "wsg_FranklinDRoosevelt": "我们所做的一切都是为了这个社会的未来。现在，我们也应该开始创造未来的见证者了。",
+      "wsg_IronDuke": "看来即使是在这个战场上，也是我笑到了最后。既然如此，你准备好做我的俘虏了吗？",
+      "wsg_Lance": "给我的吗？哇，谢谢！我会好好珍惜的！",
+      "wsg_Dupleix": "哦，看来我的魅力又有了一个新俘虏啊。不过既然是你的话，那答应下来倒也无妨，毕竟你也挺可爱的~",
+      "wsg_Temeraire": "我们于此立下誓约，风雨同路，白首偕老。我知道，现在的我或许无法成为您的唯一，但我的心里只容得下您。有个目标也好，我会用行动来填满那些不足之处，占据您心房中最大的那块位置。",
+      "wsg_Bulwark": "在这个场合，按照传统我应该说些什么，但是我想说的话已经被你抢先说掉了。既然如此，那就让我们直接进行最后一步吧。",
+      "wsg_Cassard": "这……这可真是……出人意料。不，我很开心，谢谢你。",
+      "wsg_I17": "……第一次有人给我送这么重要的东西。糟糕，都想不到怎么回应您了！呃……总之先把戒指戴上，剩下的肉麻发言留到回去再讲！",
+      "wsg_Oriskany": "哎？这……咳咳，能重新来一次吗，我刚才的表情好像不太对……",
+      "wsg_LongIsland": "闪得我眼睛好痛……您稍等一下。哎……？啊！？怎么会是戒指！？这种超级惊喜至少让我提前有个准备…噫！心脏好痛……激动过头了！",
+      "wsg_Sangamon": "哦，原来你看着我的时候是这么个想法啊~不过既然是你的话，那答应了好像也不亏嘛，嘿嘿嘿~",
+      "wsg_U3008": "也就是说，之后常驻在这里吗？我知道了，那么以后请多指教。",
+      "wsg_KW45": "你之前说有一封转隶通知书需要我签字？让我看看……等等等等等一下，申请理由居然是配偶？！可我们还没……我不是那个意思啦！我，我……（脸红）也就是说以后我不用一直戴着面具了对吧？",
+      "wsg_Jaime1": "哦吼吼，看来我又有了一件新的战利品~当然啦，我也不是不懂礼数的人。喏，这个是给你的。",
+      "wsg_S49": "哦，我还在想你什么时候会来说这个呢。虽然比我预期的晚了一些，但还不算太晚~",
+      "wsg_Gordy": "咦，你这个开价……坏了，这下我只有把自己赔给你了怎么办，还是说这就是你想要的？",
+      "wsg_Project10581": "等一下，居然在这个时候？这个……那个……я люблю тебя（小声）",
+      "wsg_Boykiy": "哎？怎么这次反而让你抢先了，我还想着给你来个惊喜呢！",
+      "wsg_I400": "要我说，您算是押对宝了。我的优点，就是不会以身犯险。这意味着，我们在一起绝对安全。安全，可是人生的第一准则。",
+      "wsg_TigreDD": "哇哦，这是不是意味着以后每天都能闻到你的味道了？好呀好呀。",
+      "wsg_Argo": "在往后的时光里我可要好好地盯着你，别，别误会了，我是怕你忘掉我教给你的那些东西……",
+      "wsg_Coventry": "好浪漫的展开……共同宣誓，交换戒指，携手并进——这样的情节我只在电视剧里见过，没想到有一天也会发生在我自己身上！那么，按照通常剧情来走的话，下一步是不是该接吻了？我早就准备好了~",
+      "wsg_Project21": "按照传统，这个时候我们是不是该互相喂一杯酒？嘛，既然是传统的话那就没办法了，来吧，啊——",
+      "wsg_StLo": "这套流程比我想象中的要简短，某种意义上来说真是帮大忙了。我喜欢直来直去的人，我们一定合得来。剩下的步骤是……拥抱，然后转圈？",
+      "wsg_Lively": "这里该不会是我想的那个……真是的，早点把惊喜端上来呀！我又不会拒绝，还搞得这么神神秘秘——好高兴！你真有心~哈哈，吓到你了？没事，我们继续~",
+      "wsg_CVAQueenElizabeth": "光芒，一直伴我左右。这意味着我的言行举止，都要遵循古板的条例。而在您的臂弯里，我终于可以放下顾虑，说一声我累了。您是为我遮风避雨的，温馨的港湾。我，可以一直待在这吗？",
+      "wsg_U103": "什么，这是给我的？真的假的？那……我就收下了？",
+      "wsg_AttilioRegolo": "哇，好漂亮的戒指，给我的吗？诶，让我想想哦……那就这样！（吻）",
+      "wsg_Yahagi": "哇，这么激烈的攻势！让人感觉仿佛又回到了全国大会的赛场上！很好，您投出的爱意球，就由我来接住~曾经的明星捕手，可不是说说而已哦！",
+      "wsg_Arkhangelsk": "哦~这倒是个不错的惊喜。那么，你是想跟我一起戴8天头冠呢，还是跟我一起找点蓝的东西来？",
+      "wsg_U177": "把这里设做起点，让我们向着更广阔的地方前进~真好啊，再也不用一个人上路了。有可以依靠的人，睡觉也能变得更安心了。戒指我收下啦~我会给您返礼的！",
+      "wsg_Martin": "哦呀，你这是被我的魅力折服了吗？哎，真拿你没办法呀。",
+      "wsg_Casabianca": "原来你之前说的惊喜就是这个呀？嗯，我当然同意啦。",
+      "wsg_Ohio": "爱情，从不是一个人的独角戏。相互吸引的两颗心，最终步入了宣誓的殿堂。永远，不再是虚无缥缈的概念。永远，是我们的爱情终将抵达的彼方。",
+      "wsg_LeCorse": "什么什么，叫我来干嘛……诶？我如果答应的话有什么好处吗？",
+      "wsg_S189": "哎——竟然发展得这么快！？您的行动力也太超群了！没有没有！我只是感叹一下，怎么可能不愿意！我也……早就爱上您了！接下来是不是该……亲亲了？",
+      "wsg_Vesikko": "你……确定不需要再考虑一下吗？我是说，我……不，这样就很好。",
+      "wsg_Bristol": "独占的气派就是不一样~今后有您的爱意做认证，看谁还敢说我是倒霉蛋！嘿嘿~我是非常贪心的哦，我要您百分百的爱加上百分百的浪漫~您的全部，都是属于我的啦！",
+      "wsg_NewCoralsea": "原来你说的不把我当小孩就是这个意思吗……哼，看在你准备得还算用心的份上，就勉强算你及格了吧！",
+      "wsg_Melbourne": "这是您带给我的好运……我的人生，又拥有了靓丽的色彩。共同承担，一同分享……这，就是爱的意义吧。",
+      "wsg_Visby": "原来你也被我迷住了？哎呀呀，这可是我最大的一份战利品呢。那么，我该怎么奖励你呢……",
+      "wsg_U10": "这个时候，该做什么，我，不知道。但是，这种感觉，很开心。",
+      "wsg_Incomparable1915": "多么浪漫的场景，多么动听的旋律。想到这一切都是为了我准备的，心情就格外…有点说不上来了~对了！人们常说，“心声”是不会撒谎的。你来帮我听听看~现在的我，到底在想什么呢？",
+      "wsg_KarelDoorman": "这，我吗？……是，我知道了，我会继续努力的！",
+      "wsg_U1308": "这份奖励，是否有些过于沉重了……还有，您是怎么看穿我的想法的？我明明一直保持着沉默……能被您的光芒所照耀，我很幸福。",
+      "wsg_Roanoke": "没想到，我在时光的长河里还能找到一位同行者，这可真是幸运。那么，接下来的路，就让我们一起走吧。"
+    }
+  }
+}

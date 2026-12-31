@@ -2,8 +2,6 @@
 
 import { escapeHtml, ICONS, THEME_META } from './format.mjs';
 
-import { drawEstate } from './inland-estate.mjs';
-
 export const ESTATE_SLIDES = [
   {landscape:'market',title:'长安 · 月下提督府'},
   {landscape:'desert',title:'瓜州 · 大漠落日'},
@@ -109,18 +107,22 @@ export class MenuController {
   constructor({
     visible,
     initialSlide,
+    onLoadError,
     onNewGame,
     onContinue,
     onOpenSaves,
     onOpenSettings,
     onCycleTheme,
+    onCycleUiMode,
     onOpenAbout,
   }) {
+    this.onLoadError = onLoadError;
     this.onNewGame = onNewGame;
     this.onContinue = onContinue;
     this.onOpenSaves = onOpenSaves;
     this.onOpenSettings = onOpenSettings;
     this.onCycleTheme = onCycleTheme;
+    this.onCycleUiMode = onCycleUiMode;
     this.onOpenAbout = onOpenAbout;
 
     this.screenEl = document.getElementById('screen-menu');
@@ -128,6 +130,8 @@ export class MenuController {
     this.continueBtn = document.getElementById('btn-menu-continue');
     this.themeIconEl = document.getElementById('menu-theme-icon');
     this.themeLabelEl = document.getElementById('menu-theme-label');
+    this.uiModeBtn = document.getElementById('btn-menu-ui-mode');
+    this.uiModeLabelEl = document.getElementById('menu-ui-mode-label');
     this.galleryExitBtn = document.getElementById('btn-menu-gallery-exit');
 
     this.slideIndexEl = document.getElementById('menu-slide-index');
@@ -146,6 +150,7 @@ export class MenuController {
     if(this.music)this._bindMusic();
     this._buildSlides();
     this._bindEvents();
+    document.addEventListener('visibilitychange', () => this._resetTimer());
     this.goTo(initialSlide);
     this._resetTimer();
   }
@@ -157,6 +162,7 @@ export class MenuController {
     this.music.onplaying = () => { musicBtn.textContent = '暂停音乐'; };
     this.music.onpause = () => { musicBtn.textContent = '播放音乐'; };
     this.music.onerror = () => {
+      this.musicEnabled = false;
       musicBtn.textContent = '音乐不可用';
       musicBtn.disabled = true;
     };
@@ -190,13 +196,22 @@ export class MenuController {
 
   _bindEvents() {
     const btnNew = document.getElementById('btn-menu-new');
-    if (btnNew) btnNew.onclick = () => this.onNewGame?.();
-
-    if (this.continueBtn) {
-      this.continueBtn.onclick = () => {
-        if (this.latestSaveId) this.onContinue?.(this.latestSaveId);
-      };
-    }
+    const enter = async (button, action) => {
+      const label = button.textContent;
+      button.textContent = '载入中…';
+      this.screenEl.inert = true;
+      try {
+        await action();
+      } catch (error) {
+        this.onLoadError(error);
+      } finally {
+        this.screenEl.inert = false;
+        button.textContent = label;
+        if (this.visible) button.focus();
+      }
+    };
+    btnNew.onclick = () => enter(btnNew, this.onNewGame);
+    this.continueBtn.onclick = () => enter(this.continueBtn, () => this.onContinue(this.latestSaveId));
 
     const btnSaves = document.getElementById('btn-menu-saves');
     if (btnSaves) btnSaves.onclick = () => this.onOpenSaves?.();
@@ -206,6 +221,8 @@ export class MenuController {
 
     const btnTheme = document.getElementById('btn-menu-theme');
     if (btnTheme) btnTheme.onclick = () => this.onCycleTheme?.();
+
+    if (this.uiModeBtn) this.uiModeBtn.onclick = () => this.onCycleUiMode?.();
 
     const btnGallery = document.getElementById('btn-menu-gallery');
     if (btnGallery) btnGallery.onclick = () => this.setGallery(true);
@@ -231,7 +248,7 @@ export class MenuController {
     };
 
     window.addEventListener('keydown', (e) => {
-      if (!this.visible) return;
+      if (!this.visible || this.screenEl.inert) return;
       if (e.key === 'Escape' && this.gallery) {
         this.setGallery(false);
       } else if (e.key === 'ArrowRight' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
@@ -254,7 +271,9 @@ export class MenuController {
           const canvas = document.createElement('canvas');
           canvas.width = 560; canvas.height = 350;
           img.className = 'estate-cover';
-          img.estateReady = drawEstate(canvas,slide.landscape,true).then(()=>{img.src=canvas.toDataURL();});
+          img.estateReady = import('./inland-estate.mjs')
+            .then(({ drawEstate }) => drawEstate(canvas, slide.landscape, true))
+            .then(() => { img.src = canvas.toDataURL(); }, this.onLoadError);
         } else if (slide.src && !img.hasAttribute('src')) img.src = slide.src;
       }
     }
@@ -324,7 +343,7 @@ export class MenuController {
       clearInterval(this.timer);
       this.timer = null;
     }
-    if (this.paused || !this.visible) return;
+    if (this.paused || !this.visible || document.hidden) return;
     this.timer = setInterval(() => {
       this.goTo(this.index + 1);
     }, INTERVAL_MS);
@@ -334,6 +353,11 @@ export class MenuController {
     const meta = THEME_META[theme] || THEME_META.light;
     if (this.themeIconEl) this.themeIconEl.innerHTML = ICONS[meta.iconKey] || ICONS.themeLight;
     if (this.themeLabelEl) this.themeLabelEl.textContent = meta.label;
+  }
+
+  updateUiMode({ label, title }) {
+    if (this.uiModeLabelEl && label) this.uiModeLabelEl.textContent = label;
+    if (this.uiModeBtn && title) this.uiModeBtn.title = title;
   }
 
   updateStatus({ mode, saves = [] }) {

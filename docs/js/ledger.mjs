@@ -1,23 +1,21 @@
-import { isShipRow } from './map-people.mjs?v=f9ec0a55';
+import { isShipRow } from './map-people.mjs?v=48ba2c5d';
 // 原卡状态栏 UI 基底司署卷册：
-// 1) 人物与圣建（10 格六维刻度卡 + 三池圣建 + 结识人物）
+// 1) 人物与抽卡（10 格六维刻度卡 + 三池抽卡 + 结识人物）
 // 2) 领地与税账（城市风评条 + 控制/民心双进度条 + 治理/升阶）
 // 3) 军籍与战阵（原卡全幅大图兵种卡 + 纯图标攻防克制条 + 战中回合面板）
-// 4) 行营与庄园（CK3 像素全景画布 + 10 菱形槽位 + 右侧深漆建筑详情与开工抽屉）
-// 5) 任务与委托（已知人物任务 + 佣兵布告栏）
+// 4) 行营与庄园（CK3 像素全景画布 + 10 菱形槽位 + 右侧深漆建筑详情与开工抽屉 + 罗德岛独立栏位）
+// 5) 任务与委托（特殊舰娘任务树 + 国家与特殊决议 + 已知人物任务 + 佣兵布告栏）
 
-import { mountStoryTree } from './story-tree.mjs?v=f9ec0a55';
-import { capitalPlots } from './capital-estate.mjs?v=f9ec0a55';
-import { drawEstate } from './inland-estate.mjs?v=f9ec0a55';
-import { courtText } from './court-text.mjs?v=f9ec0a55';
-import { scenery } from './residence.mjs?v=f9ec0a55';
-import { BattleStageController } from './battle-stage.mjs?v=f9ec0a55';
+import { capitalPlots } from './capital-estate.mjs?v=48ba2c5d';
+import { courtText } from './court-text.mjs?v=48ba2c5d';
+import { scenery } from './residence.mjs?v=48ba2c5d';
 import {
   escapeHtml,
   formatGameDate,
   getProtagonistInfo,
   resolveHeroPortraitUri,
   resolveCharacterPortraitUri,
+  renderPortraitImage,
   findRegimentDef,
   findFacilityDef,
   getRegimentArtUri,
@@ -31,14 +29,14 @@ import {
   signedGold,
   ICONS,
   SIX_STAT_ICONS,
-} from './format.mjs?v=f9ec0a55';
+} from './format.mjs?v=48ba2c5d';
 
 const TABS = [
-  { id: 'overview', label: '人物与圣建', icon: ICONS.navHero },
-  { id: 'domains', label: '领地与税账', icon: ICONS.navDomain },
-  { id: 'army', label: '军籍与战阵', icon: ICONS.navArmy },
-  { id: 'manor', label: '行营与庄园', icon: ICONS.navCamp },
-  { id: 'quests', label: '任务与委托', icon: ICONS.navQuests },
+  { id: 'overview', label: '人物与抽卡', short: '人物', icon: ICONS.navHero },
+  { id: 'domains', label: '领地与税账', short: '领地', icon: ICONS.navDomain },
+  { id: 'army', label: '军籍与战阵', short: '军籍', icon: ICONS.navArmy },
+  { id: 'manor', label: '行营与庄园', short: '庄园', icon: ICONS.navCamp },
+  { id: 'quests', label: '任务与委托', short: '任务', icon: ICONS.navQuests },
 ];
 
 const MEMO_PLACEHOLDER_RE = /^(无|暂无|none|null|n\/a|-|—|--)$/i;
@@ -363,6 +361,7 @@ export class LedgerView {
     onTabChange,
     onDismissBattle,
     onCampaignOrders,
+    onLoadError,
     onPreviewRound,
     onResetPreviewBattle,
     openModal,
@@ -380,6 +379,7 @@ export class LedgerView {
     this.onTabChange = onTabChange;
     this.onDismissBattle = onDismissBattle;
     this.onCampaignOrders = onCampaignOrders;
+    this.onLoadError = onLoadError;
     this.onPreviewRound = onPreviewRound;
     this.onResetPreviewBattle = onResetPreviewBattle;
     this.openModal = openModal;
@@ -387,13 +387,25 @@ export class LedgerView {
 
     this.winEl = document.getElementById('win-ledger');
     this.tabsEl = document.getElementById('ledger-tabs');
+    this.dockEl = this.winEl.querySelector('.ledger-dock');
     this.contentEl = document.getElementById('ledger-content');
+    this.tabsEl.onkeydown = event => {
+      const index = TABS.findIndex(t => t.id === this.activeTab);
+      const next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: TABS.length - 1 }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      this.tabsEl.children[(next + TABS.length) % TABS.length].click();
+    };
     this.subdrawerEl = document.getElementById('ledger-subdrawer');
+    this.subdrawerBackdropEl = document.getElementById('ledger-subdrawer-backdrop');
+    if (this.subdrawerBackdropEl) {
+      this.subdrawerBackdropEl.onclick = () => this.clearSubdrawer();
+    }
     this.activeTab = 'overview';
 
     // 军籍页招募目录展开态与左侧二级详情抽屉选中项
     this.recruitOpen = false;
-    this.recruitFilter = 'common'; // 'common' | 'regional'
+    this.recruitFilter = 'common'; // 'common' | 'port' | 'regional'
     this.selectedArmyItem = null; // { kind: "active", rowId } | { kind: "catalog", name }
 
     // 庄园/行营全景与右侧抽屉状态
@@ -402,9 +414,38 @@ export class LedgerView {
     this.manorCatalogId = '';
     this.courtPreview = null;
 
+    // 活动中心（宴会与港区研学）表单状态
+    this.activityTab = 'feast'; // 'feast' | 'study'
+    this.feastTier = 'elegant';
+    this.feastSelectedGuests = null; // Set<string> | null
+    this.studyAcademy = 'guazhou_naval';
+    this.studyFocusStat = '';
+    this.studyCompanion = '';
+    this.activitySaveId = '';
+
+    // NEOFORCE 联络处表单状态
+    this.nfTab = 'gifts'; // 'gifts' | 'boons'
+    this.nfArtifactRowId = '';
+    this.nfSaveId = '';
+    this.domainBldgOpen = new Map();
+
     this._lastState = null;
     this.hexiView = {};
-    this.battleStage = new BattleStageController();
+    this.decisionHolyFilter = 'owned'; // 'owned' | 'all' | 'navy' | 'holy' | 'clover'
+    this.battleStage = null;
+    this._battleStagePromise = null;
+    this._renderGen = 0;
+  }
+
+  async _ensureBattleStage() {
+    if (this.battleStage) return this.battleStage;
+    if (!this._battleStagePromise) {
+      this._battleStagePromise = import('./battle-stage.mjs?v=48ba2c5d').then(({ BattleStageController }) => {
+        this.battleStage = new BattleStageController();
+        return this.battleStage;
+      });
+    }
+    return this._battleStagePromise;
   }
 
   setTab(id) {
@@ -413,18 +454,22 @@ export class LedgerView {
       this.activeTab = id;
       if (id !== "army") {
         this._hideSubdrawer();
-        this.battleStage.unmount();
+        this.battleStage?.unmount();
       }
     }
   }
 
   pauseBattleStage() {
-    this.battleStage.unmount();
+    this.selectedArmyItem = null;
+    this._hideSubdrawer();
+    this._renderGen += 1;
+    this.battleStage?.unmount();
   }
 
   resetBattleStage() {
-    this.battleStage.unmount();
-    this.battleStage.reset();
+    this._renderGen += 1;
+    this.battleStage?.unmount();
+    this.battleStage?.reset();
   }
 
   hasSubdrawerOpen() {
@@ -432,23 +477,45 @@ export class LedgerView {
   }
 
   clearSubdrawer() {
+    const origin = this.contentEl.querySelector('[data-army-select][aria-pressed="true"]');
     this.selectedArmyItem = null;
     this._hideSubdrawer();
-    if (this.activeTab === "army" && this._lastState) {
-      this.render(this._lastState);
+    if (origin) {
+      origin.classList.remove('is-selected');
+      origin.setAttribute('aria-pressed', 'false');
+      origin.focus({ preventScroll: true });
     }
   }
 
   _hideSubdrawer() {
     if (!this.subdrawerEl) return;
+    this.dockEl.inert = false;
     this.subdrawerEl.classList.remove("is-open", "is-overlay");
     this.subdrawerEl.setAttribute("aria-hidden", "true");
     this.subdrawerEl.innerHTML = "";
+    if (this.subdrawerBackdropEl) {
+      this.subdrawerBackdropEl.classList.remove("is-open");
+      this.subdrawerBackdropEl.setAttribute("aria-hidden", "true");
+    }
   }
 
   syncSubdrawerPosition() {
     if (!this.subdrawerEl || !this.winEl) return;
     if (!this.subdrawerEl.classList.contains("is-open")) return;
+    const isMobile = document.getElementById('app-root')?.getAttribute('data-ui-mode') === 'mobile';
+    this.dockEl.inert = isMobile;
+    if (isMobile) {
+      this.subdrawerEl.classList.add("is-overlay");
+      if (this.subdrawerBackdropEl) {
+        this.subdrawerBackdropEl.classList.add("is-open");
+        this.subdrawerBackdropEl.setAttribute("aria-hidden", "false");
+      }
+      return;
+    }
+    if (this.subdrawerBackdropEl) {
+      this.subdrawerBackdropEl.classList.remove("is-open");
+      this.subdrawerBackdropEl.setAttribute("aria-hidden", "true");
+    }
     const navShell = document.getElementById("ledger-drag-handle");
     if (navShell) {
       const navH = Math.ceil(navShell.getBoundingClientRect().height);
@@ -460,6 +527,10 @@ export class LedgerView {
   }
 
   render(state) {
+    const renderGen = ++this._renderGen;
+    const onSceneError = error => {
+      if (this._renderGen === renderGen) this.onLoadError(error);
+    };
     if (this._lastState?.save?.id !== state.save?.id ||
         this._lastState?.options?.residence.courtStage !== state.options?.residence.courtStage) {
       this.courtPreview = null;
@@ -490,20 +561,27 @@ export class LedgerView {
         }
       } else if (t.id === 'army') {
         const squads = sumTotalSquads(save);
+        const defCount = (options?.defensiveSieges || []).length;
         countHtml = inBattle
           ? '<span class="nav-btn-count" style="background:var(--accent-seal);color:#fff">战中</span>'
-          : `<span class="nav-btn-count num">${squads}队</span>`;
+          : defCount > 0
+            ? `<span class="nav-btn-count" style="background:var(--accent-seal);color:#fff">守城${defCount}</span>`
+            : `<span class="nav-btn-count num">${squads}队</span>`;
       } else if (t.id === 'manor') {
         const built = save.tables?.facilities?.length || 0;
         const camp = save.tables?.camp?.[0];
         const cap = camp ? outerSlotCapacity(camp.主建筑, camp.主建筑等级) : 4;
         countHtml = `<span class="nav-btn-count num">${built}/${cap}</span>`;
       } else if (t.id === 'quests') {
-        const count = (save.tables?.quests?.length || 0) + (save.tables?.contracts?.length || 0);
+        const decReady =
+          (options?.decisions || []).filter((d) => d.canExecute).length +
+          (options?.oathCandidates || []).filter((c) => c.canOath).length;
+        const count = (save.tables?.quests?.length || 0) + (save.tables?.contracts?.length || 0) + decReady;
         if (count > 0) countHtml = `<span class="nav-btn-count num">${count}</span>`;
       }
       const active = this.activeTab === t.id;
-      return `<button type="button" role="tab" class="nav-btn" aria-pressed="${active}" data-tab="${t.id}">${t.icon}<span>${escapeHtml(t.label)}</span>${countHtml}</button>`;
+      return `<button type="button" role="tab" class="nav-btn" aria-pressed="${active}" aria-selected="${active}" aria-controls="ledger-content" tabindex="${active ? 0 : -1}" data-tab="${t.id}">
+        ${t.icon}<span class="nav-label">${escapeHtml(t.label)}</span><span class="nav-label-short" aria-hidden="true">${t.short}</span>${countHtml}</button>`;
     }).join('');
 
     this.tabsEl.onclick = (e) => {
@@ -513,6 +591,7 @@ export class LedgerView {
       this.activeTab = btn.dataset.tab;
       this.render(this._lastState);
       this.onTabChange?.(this.activeTab);
+      this.tabsEl.querySelector('[aria-selected="true"]').focus({ preventScroll: true });
     };
 
     if (this.activeTab === 'overview') {
@@ -532,40 +611,61 @@ export class LedgerView {
       const displayBattle = save.battle || (battlePlayback?.battle || null);
       const stageMount = this.contentEl.querySelector('[data-battle-stage-mount]');
       if (displayBattle && stageMount) {
-        this.battleStage.mount(stageMount);
-        this.battleStage.syncBattle(displayBattle, battlePlayback?.event || null);
+        this._ensureBattleStage().then((stage) => {
+          if (this._renderGen !== renderGen || this.activeTab !== 'army' || !stageMount.isConnected) return;
+          stage.mount(stageMount);
+          stage.syncBattle(displayBattle, battlePlayback?.event || null);
+        }, onSceneError);
       } else {
-        this.battleStage.unmount();
+        this.battleStage?.unmount();
       }
     } else if (this.activeTab === 'manor') {
       this.contentEl.innerHTML = this._renderManor({ mode, save, options, busy, inBattle });
       const scene = this.contentEl.querySelector('canvas[data-landscape]');
-      if (scene) drawEstate(scene, scene.dataset.landscape, options.residence.isPortSettlement);
+      if (scene) {
+        const landscape = scene.dataset.landscape;
+        const isPort = options.residence.isPortSettlement;
+        import('./inland-estate.mjs?v=48ba2c5d').then(({ drawEstate }) => {
+          if (this._renderGen !== renderGen || !scene.isConnected) return;
+          drawEstate(scene, landscape, isPort);
+        }, onSceneError);
+      }
     } else {
       this.contentEl.innerHTML = this._renderQuests({ mode, save, options, busy, inBattle });
-      mountStoryTree(this.contentEl.querySelector('.hexi-tree'), save.tables.strongholds, this.hexiView, {
-        save,
-        catalog: this.catalog,
-        vassals: save.vassals || [],
-        openModal: this.openModal,
-        closeModal: this.closeModal,
-        art: this.art,
-        saveKey: resolvedSaveKey,
-      });
+      const treeHost = this.contentEl.querySelector('.hexi-tree');
+      if (treeHost) {
+        import('./story-tree.mjs?v=48ba2c5d').then(({ mountStoryTree }) => {
+          if (this._renderGen !== renderGen || this.activeTab !== 'quests' || !treeHost.isConnected) return;
+          mountStoryTree(treeHost, save.tables.strongholds, this.hexiView, {
+            save,
+            catalog: this.catalog,
+            vassals: save.vassals || [],
+            openModal: this.openModal,
+            closeModal: this.closeModal,
+            art: this.art,
+            saveKey: resolvedSaveKey,
+            onAction: this.onAction,
+            storyActions: options?.storyActions || {},
+            mode,
+            busy,
+            inBattle,
+          });
+        }, onSceneError);
+      }
     }
 
     if (this.activeTab === 'army') {
       this._renderArmySubdrawer({ mode, save, options, busy, inBattle });
     } else {
       this._hideSubdrawer();
-      this.battleStage.unmount();
+      this.battleStage?.unmount();
     }
 
     this._bindContentEvents({ mode, save, options, busy });
   }
 
   /* =====================================================================
-     1. 人物与圣建（10 格六维刻度卡 + 三池召集 + 人物档案与行囊）
+     1. 人物与抽卡（10 格六维刻度卡 + 三池抽卡 + 人物档案与行囊）
      ===================================================================== */
   _renderOverview({ mode, save, options, busy, inBattle }) {
     const hero = getProtagonistInfo(save, this.catalog);
@@ -573,6 +673,16 @@ export class LedgerView {
     const sixNames = this.catalog.stats || ['外交', '军事', '管理', '谋略', '学识', '勇武'];
     const effects = options?.effects || {};
     const holyCost = effects.holyBuildCost ?? 100;
+    const drawPools = options?.drawPools || {};
+    const shipCost = drawPools.ship?.cost ?? holyCost;
+    const griffinCost = drawPools.griffin?.cost ?? 100;
+    const arkPool = drawPools.arknights || {
+      unlocked: false,
+      cost: 100,
+      reason: '请先在「任务与委托 → 决议」中开启「明日方舟起源」',
+    };
+    const rhodesActive = Boolean(options?.rhodes?.active);
+    const oathByName = new Map((options?.oathCandidates || []).map((c) => [c.name, c]));
     const chars = save.tables?.characters || [];
     const items = save.tables?.items || [];
     const canAct = mode === 'live' && !busy && !inBattle;
@@ -583,7 +693,7 @@ export class LedgerView {
       <div class="panel-section">
         <div class="data-card accent-left">
           <div style="display:flex;gap:12px;align-items:flex-start">
-            ${portraitUri ? `<img class="lord-portrait-frame" style="width:72px;height:92px" src="${portraitUri}" alt="${escapeHtml(hero.name)}">` : ''}
+            ${renderPortraitImage(hero.name, portraitUri, { className: 'lord-portrait-frame ledger-hero-portrait', w: 360 })}
             <div style="flex:1;min-width:0">
               <div class="card-head" style="margin-bottom:4px">
                 <div>
@@ -647,29 +757,45 @@ export class LedgerView {
 
       <div class="panel-section">
         <div class="panel-section-title">
-          <span>召集 · 派遣 · 寻访</span>
-          <span class="section-meta num">港口圣建 ${holyCost} 金 · 初始好感 ${effects.holyBuildInitFavor ?? 20} / 信任 ${effects.holyBuildInitTrust ?? 25}</span>
+          <span>抽卡 · 派遣 · 寻访</span>
+          <span class="section-meta num">舰娘抽卡 ${shipCost} 金 · 初始好感 ${effects.holyBuildInitFavor ?? 20} / 信任 ${effects.holyBuildInitTrust ?? 25}</span>
         </div>
         <div class="grid-3">
           <div class="data-card accent-left">
-            <div class="card-head"><div class="card-title">${ICONS.anchor} 港口圣建</div><span class="hmi-badge gold num">${holyCost}金</span></div>
-            <div class="card-muted-text" style="margin-bottom:8px">以资材举行圣建，迎接舰娘。学识享减免。</div>
-            <button type="button" class="strat-btn is-gold" style="width:100%" data-open-draw="ship" >开启圣建池</button>
+            <div class="card-head"><div class="card-title">${ICONS.anchor} 舰娘抽卡</div><span class="hmi-badge gold num">${shipCost}金</span></div>
+            <div class="card-muted-text" style="margin-bottom:8px">以资材进行单抽，迎接舰娘入队。学识享减免。</div>
+            <button type="button" class="strat-btn is-gold" style="width:100%" data-open-draw="ship">${ICONS.dice}<span>开启抽卡池</span></button>
           </div>
           <div class="data-card port-left">
-            <div class="card-head"><div class="card-title">格里芬支援</div><span class="hmi-badge info num">100金</span></div>
+            <div class="card-head"><div class="card-title">${ICONS.griffin} 格里芬支援</div><span class="hmi-badge info num">${griffinCost}金</span></div>
             <div class="card-muted-text" style="margin-bottom:8px">委托格里芬派遣战术人形担任随队顾问。</div>
-            <button type="button" class="strat-btn is-primary" style="width:100%" data-open-draw="griffin" >选择派遣</button>
+            <button type="button" class="strat-btn is-primary" style="width:100%" data-open-draw="griffin">${ICONS.griffin}<span>选择派遣</span></button>
           </div>
-          <div class="data-card accent-left">
-            <div class="card-head"><div class="card-title">罗德岛寻访</div><span class="hmi-badge gold num">100金</span></div>
-            <div class="card-muted-text" style="margin-bottom:8px">经商路书信联络流落旧大陆的泰拉干员。</div>
-            <button type="button" class="strat-btn is-primary" style="width:100%" data-open-draw="arknights" >干员寻访</button>
+          <div class="data-card accent-left ${arkPool.unlocked ? '' : 'is-pool-locked'}">
+            <div class="card-head">
+              <div class="card-title">${ICONS.arknights} 罗德岛寻访</div>
+              <span class="hmi-badge ${arkPool.unlocked ? 'gold' : 'norm'} num">${arkPool.unlocked ? `${arkPool.cost}金` : '未解锁'}</span>
+            </div>
+            <div class="card-muted-text" style="margin-bottom:8px">${
+              arkPool.unlocked
+                ? `经罗德岛人事渠道寻访泰拉干员${arkPool.cost < 100 ? `（人事办公室减免至 ${arkPool.cost} 金）` : ''}。`
+                : escapeHtml(arkPool.reason || '需先开启明日方舟起源并点出「准时下班」')
+            }</div>
+            ${
+              arkPool.unlocked
+                ? `<button type="button" class="strat-btn is-primary" style="width:100%" data-open-draw="arknights">${ICONS.arknights}<span>干员寻访</span></button>`
+                : `<div class="pool-lock-actions">
+                    <button type="button" class="strat-btn" style="flex:1" data-jump-tab="${rhodesActive ? 'manor' : 'quests'}">${ICONS.scroll}<span>${rhodesActive ? '去罗德岛点出准时下班' : '去决议开启方舟起源'}</span></button>
+                    <button type="button" class="action-pill-btn" data-open-draw="arknights">${ICONS.arknights}<span>浏览名单</span></button>
+                  </div>`
+            }
           </div>
         </div>
       </div>
 
-      <div class="grid-2">
+      ${this._renderActivityPanel({ mode, save, options, busy, inBattle })}
+
+      <div class="stack-list">
         <div class="data-card">
           <div class="card-head"><div class="card-title">结识人物</div><span class="hmi-badge num">${chars.length} 位</span></div>
           ${
@@ -679,14 +805,22 @@ export class LedgerView {
                     const st = (save.tables?.stats || []).find((s) => s.角色姓名 === c.姓名) || {};
                     const uri = resolveCharacterPortraitUri(c.姓名, this.catalog, this.art);
                     const isHere = c.在场状态 === '在场';
+                    const oathInfo = oathByName.get(c.姓名);
                     return `
                       <div style="display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--border-light)">
-                        ${uri ? `<img src="${uri}" alt="${escapeHtml(c.姓名)}" style="width:38px;height:48px;object-fit:cover;object-position:top;border:1px solid var(--accent-gold);border-radius:3px;flex-shrink:0">` : ''}
+                        ${renderPortraitImage(c.姓名, uri, { className: 'ledger-character-portrait' })}
                         <div style="min-width:0;flex:1">
-                          <div style="display:flex;align-items:center;justify-content:space-between;gap:5px">
-                            <strong>${escapeHtml(c.姓名)}</strong>
-                            ${isShipRow(c) || this.isMappedPerson(c) ? `<button class="action-pill-btn" data-inspect-person="${escapeHtml(c.姓名)}">交涉</button>` : ''}
-                            <span class="hmi-badge ${isHere ? 'good' : ''}">${escapeHtml(c.在场状态 || '离场')}</span>
+                          <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap">
+                            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+                              <strong>${escapeHtml(c.姓名)}</strong>
+                              ${oathInfo?.oathed ? '<span class="hmi-badge seal">婚舰 · 已誓约</span>' : ''}
+                            </div>
+                            <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
+                              ${oathInfo?.canOath ? `<button type="button" class="strat-btn is-seal" style="padding:2px 8px;min-height:24px;font-size:11.5px" data-act="oath" data-name="${escapeHtml(c.姓名)}" ${canAct ? '' : 'disabled'}>${ICONS.oath}<span>缔结誓约</span></button>` : ''}
+                              ${oathInfo?.oathed ? `<button type="button" class="action-pill-btn" data-replay-oath="${escapeHtml(c.姓名)}">重温誓约</button>` : ''}
+                              ${isShipRow(c) || this.isMappedPerson(c) ? `<button class="action-pill-btn" data-inspect-person="${escapeHtml(c.姓名)}">交涉</button>` : ''}
+                              <span class="hmi-badge ${isHere ? 'good' : ''}">${escapeHtml(c.在场状态 || '离场')}</span>
+                            </div>
                           </div>
                           <div class="card-sub">${escapeHtml(c.一句话介绍 || c.角色类型 || '')}</div>
                           <div class="badge-row" style="margin-top:4px">
@@ -697,7 +831,7 @@ export class LedgerView {
                       </div>`;
                   })
                   .join('')
-              : '<div class="empty-state">尚未结识同行者，可通过圣建或正文行止结缘。</div>'
+              : '<div class="empty-state">尚未结识同行者，可通过抽卡或正文行止结缘。</div>'
           }
         </div>
 
@@ -724,6 +858,221 @@ export class LedgerView {
     `;
   }
 
+  _renderActivityPanel({ mode, save, options, busy, inBattle }) {
+    const actState = options?.activity || null;
+    if (!actState) return '';
+    if (this.activitySaveId !== (save?.id || 'offline')) {
+      this.activitySaveId = save?.id || 'offline';
+      this.feastSelectedGuests = null;
+      this.studyFocusStat = '';
+      this.studyCompanion = '';
+    }
+    const canAct = mode === 'live' && !busy && !inBattle && !save.campaign;
+    const active = actState.active;
+    const history = actState.history || [];
+    const blocked = actState.blockedReason || (mode !== 'live' ? '预览模式暂不可发起活动' : '');
+
+    if (active) {
+      const isFeast = active.kind === 'feast';
+      const logLines = (active.log || []).slice(-4);
+      if (isFeast) {
+        const guests = active.guests || [];
+        const arrived = guests.filter((g) => g.arrived);
+        const waiting = guests.filter((g) => !g.arrived);
+        const firstArrived = arrived[0]?.name || '';
+        return `
+          <div class="panel-section activity-panel" data-activity-panel>
+            <div class="panel-section-title">
+              <span class="ico-heading">${ICONS.feast}<span>活动进行中 · ${escapeHtml(active.title)}</span></span>
+              <span class="section-meta">${active.phase === 'waiting' ? '候客赴约期' : `第 ${active.daysElapsed}/${active.durationDays} 日`}</span>
+            </div>
+            <div class="data-card seal-left">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">${ICONS.feast}<span>${escapeHtml(active.title)}</span></div>
+                  <div class="card-sub">地点：${escapeHtml(active.hostSiteName)} · ${active.phase === 'waiting' ? `预计最迟 ${escapeHtml(active.startedDate)} 开席` : `预计 ${escapeHtml(active.endDate)} 结宴`}</div>
+                </div>
+                <span class="hmi-badge ${active.phase === 'waiting' ? 'gold' : 'seal'}">${active.phase === 'waiting' ? `在途 ${waiting.length} 人` : '开席中'}</span>
+              </div>
+              <div class="stack-list" style="gap:5px;margin:8px 0">
+                ${guests
+                  .map(
+                    (g) => `
+                    <div class="activity-guest-item" style="cursor:default">
+                      <span><strong>${escapeHtml(g.name)}</strong> <small style="color:var(--text-muted)">（${escapeHtml(g.source)}）</small></span>
+                      <span class="hmi-badge ${g.arrived ? 'good' : 'gold'} num">${g.arrived ? '已抵宴席' : `自${escapeHtml(g.fromName)}在途 · 尚余 ${g.daysLeft} 日`}</span>
+                    </div>`
+                  )
+                  .join('')}
+              </div>
+              ${logLines.length ? `<div class="siege-log-box" style="margin-bottom:8px">${logLines.map((l) => `<div>${escapeHtml(l)}</div>`).join('')}</div>` : ''}
+              <div class="badge-row">
+                ${
+                  active.phase === 'waiting'
+                    ? `<button type="button" class="strat-btn is-gold" data-act="activity" data-mode="wait_guests" ${canAct ? '' : 'disabled'}>${ICONS.hourglass}<span>静候诸客齐至</span></button>`
+                    : `
+                      <button type="button" class="strat-btn is-gold" data-act="activity" data-mode="interact" data-subaction="toast" ${canAct ? '' : 'disabled'}>${ICONS.toast}<span>举杯祝酒（推进1日）</span></button>
+                      <button type="button" class="strat-btn is-primary" data-act="activity" data-mode="interact" data-subaction="chat" data-guest-name="${escapeHtml(firstArrived)}" ${canAct ? '' : 'disabled'}>${ICONS.chat}<span>移席私谈${firstArrived ? ` · ${escapeHtml(firstArrived)}` : ''}</span></button>
+                      <button type="button" class="strat-btn" data-act="activity" data-mode="interact" data-subaction="council" ${canAct ? '' : 'disabled'}>${ICONS.council}<span>席间议政（推进1日）</span></button>
+                      <button type="button" class="strat-btn" data-act="activity" data-mode="finish" ${canAct ? '' : 'disabled'}>${ICONS.check}<span>提前结宴</span></button>
+                    `
+                }
+                <button type="button" class="action-pill-btn" data-act="activity" data-mode="cancel" ${canAct ? '' : 'disabled'}>取消活动</button>
+              </div>
+            </div>
+          </div>`;
+      }
+      // study
+      const pct = Math.max(0, Math.min(100, Number(active.progress) || 0));
+      return `
+        <div class="panel-section activity-panel" data-activity-panel>
+          <div class="panel-section-title">
+            <span class="ico-heading">${ICONS.study}<span>港区研学 · ${escapeHtml(active.academyName)}</span></span>
+            <span class="section-meta num">主修 ${escapeHtml(active.focusStat)} · 进度 ${pct}%</span>
+          </div>
+          <div class="data-card port-left">
+            <div class="card-head">
+              <div>
+                <div class="card-title">${ICONS.study}<span>${escapeHtml(active.academyName)}（${escapeHtml(active.siteName)}）</span></div>
+                <div class="card-sub">主修：${escapeHtml(active.focusStat)}${active.companion ? ` · 同窗：${escapeHtml(active.companion)}` : ''} · 周期 ${active.daysElapsed}/${active.durationDays} 日</div>
+              </div>
+              <span class="hmi-badge port num">${pct}%</span>
+            </div>
+            ${active.flavor ? `<div class="card-muted-text fangsong" style="margin:6px 0">${escapeHtml(active.flavor)}</div>` : ''}
+            <div class="progress-bar" style="margin:6px 0 8px"><div class="progress-fill port" style="width:${pct}%"></div></div>
+            ${logLines.length ? `<div class="siege-log-box" style="margin-bottom:8px">${logLines.map((l) => `<div>${escapeHtml(l)}</div>`).join('')}</div>` : ''}
+            <div class="badge-row">
+              <button type="button" class="strat-btn is-primary" data-act="activity" data-mode="interact" data-subaction="lecture" ${canAct ? '' : 'disabled'}>${ICONS.lecture}<span>听讲笔记（2日 · +40%）</span></button>
+              <button type="button" class="strat-btn is-gold" data-act="activity" data-mode="interact" data-subaction="explore" ${canAct ? '' : 'disabled'}>${ICONS.explore}<span>游历风土（2日 · 减压）</span></button>
+              <button type="button" class="strat-btn" data-act="activity" data-mode="interact" data-subaction="seminar" ${canAct ? '' : 'disabled'}>${ICONS.seminar}<span>同窗夜话（1日 · 增谊）</span></button>
+              <button type="button" class="action-pill-btn" data-act="activity" data-mode="finish" ${canAct ? '' : 'disabled'}>${ICONS.check}<span>即刻结业</span></button>
+              <button type="button" class="action-pill-btn" data-act="activity" data-mode="cancel" ${canAct ? '' : 'disabled'}>中途离校</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    const feastTiers = actState.feastTiers || [];
+    const invitees = actState.invitees || [];
+    const academies = actState.academies || [];
+    const companions = actState.companions || [];
+    const sixNames = this.catalog.stats || ['外交', '军事', '管理', '谋略', '学识', '勇武'];
+    if (!this.feastSelectedGuests) {
+      this.feastSelectedGuests = new Set(invitees.slice(0, Math.min(3, invitees.length)).map((g) => g.name));
+    }
+    const selectedAc = academies.find((a) => a.id === this.studyAcademy) || academies[0];
+    if (selectedAc && !this.studyFocusStat) {
+      this.studyFocusStat = selectedAc.recommended?.[0] || '学识';
+    }
+
+    const feastForm = `
+      <div class="stack-list" style="gap:8px">
+        <div class="badge-row">
+          ${feastTiers
+            .map(
+              (t) => `
+              <button type="button" class="action-pill-btn ${this.feastTier === t.id ? 'is-active' : ''}" data-feast-tier="${escapeHtml(t.id)}">
+                ${ICONS.feast}<span>${escapeHtml(t.label)} · ${t.cost}金 / ${t.duration}日</span>
+              </button>`
+            )
+            .join('')}
+        </div>
+        ${(() => {
+          const curTier = feastTiers.find((t) => t.id === this.feastTier) || feastTiers[0];
+          return curTier ? `<div class="card-muted-text fangsong">${escapeHtml(curTier.desc)}（压力 -${curTier.stressRelief} · 到场好感 +${curTier.favorGain}）</div>` : '';
+        })()}
+        <div class="card-sub">选择受邀宾客（远方已相识舰娘将按真实路程旅行赴约）：</div>
+        ${
+          invitees.length
+            ? `<div class="activity-guest-grid">
+                ${invitees
+                  .map((g) => {
+                    const checked = this.feastSelectedGuests.has(g.name);
+                    return `
+                      <label class="activity-guest-item">
+                        <span class="activity-guest-left">
+                          <input type="checkbox" data-feast-guest="${escapeHtml(g.name)}" ${checked ? 'checked' : ''}>
+                          <strong>${escapeHtml(g.name)}</strong>
+                          <small style="color:var(--text-muted)">${escapeHtml(g.source)}</small>
+                        </span>
+                        <span class="hmi-badge ${g.travelDays === 0 ? 'good' : 'gold'} num">${g.travelDays === 0 ? '在场 · 即刻入席' : `行程 ${g.travelDays} 日（${g.km}km）`}</span>
+                      </label>`;
+                  })
+                  .join('')}
+              </div>`
+            : '<div class="empty-state">尚无在场同僚或已相识的舰娘可供邀请。</div>'
+        }
+        <div class="badge-row">
+          <button type="button" class="strat-btn is-gold" data-act="activity" data-mode="start_feast" ${canAct && invitees.length ? '' : 'disabled'}>${ICONS.feast}<span>发出请柬 · 筹办宴会</span></button>
+          ${blocked ? `<span class="card-sub">${escapeHtml(blocked)}</span>` : ''}
+        </div>
+      </div>`;
+
+    const studyForm = `
+      <div class="stack-list" style="gap:8px">
+        <div class="stack-list" style="gap:6px">
+          ${academies
+            .map(
+              (ac) => `
+              <div class="academy-option ${ac.id === selectedAc?.id ? 'is-selected' : ''}" data-study-academy="${escapeHtml(ac.id)}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+                  <strong class="ico-heading">${ICONS.study}<span>${escapeHtml(ac.name)} · ${escapeHtml(ac.siteName)}</span></strong>
+                  <div class="badge-row">
+                    <span class="hmi-badge gold num">${ac.cost}金</span>
+                    <span class="hmi-badge info num">${ac.days}日${ac.travelDays > 0 ? ` · 路程${ac.travelDays}日` : ' · 当地'}</span>
+                  </div>
+                </div>
+                <div class="card-muted-text fangsong">${escapeHtml(ac.flavor)}</div>
+                <div class="card-sub">推荐主修：${escapeHtml((ac.recommended || []).join(' / '))}</div>
+              </div>`
+            )
+            .join('')}
+        </div>
+        <div class="badge-row" style="align-items:center">
+          <label class="card-sub">主修能力
+            <select class="field-input" id="study-focus-select" style="width:auto;margin-left:6px;min-height:28px;padding:2px 8px">
+              ${sixNames.map((k) => `<option value="${escapeHtml(k)}" ${this.studyFocusStat === k ? 'selected' : ''}>${escapeHtml(k)}（当前 ${actState.heroSix?.[k] ?? 10}）</option>`).join('')}
+            </select>
+          </label>
+          ${
+            companions.length
+              ? `<label class="card-sub">同行同窗
+                  <select class="field-input" id="study-companion-select" style="width:auto;margin-left:6px;min-height:28px;padding:2px 8px">
+                    <option value="">独自前往</option>
+                    ${companions.map((c) => `<option value="${escapeHtml(c)}" ${this.studyCompanion === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+                  </select>
+                </label>`
+              : ''
+          }
+        </div>
+        <div class="badge-row">
+          <button type="button" class="strat-btn is-primary" data-act="activity" data-mode="start_study" ${canAct ? '' : 'disabled'}>${ICONS.study}<span>启程港区研学（结业对应六维 +1）</span></button>
+          ${blocked ? `<span class="card-sub">${escapeHtml(blocked)}</span>` : ''}
+        </div>
+      </div>`;
+
+    return `
+      <div class="panel-section activity-panel" data-activity-panel>
+        <div class="panel-section-title">
+          <span class="ico-heading">${this.activityTab === 'study' ? ICONS.study : ICONS.feast}<span>活动中心 · 短周期宴会与港区研学</span></span>
+          <div class="activity-tabs">
+            <button type="button" class="action-pill-btn ${this.activityTab === 'feast' ? 'is-active' : ''}" data-activity-tab="feast">${ICONS.feast}<span>举办宴会（3-5日）</span></button>
+            <button type="button" class="action-pill-btn ${this.activityTab === 'study' ? 'is-active' : ''}" data-activity-tab="study">${ICONS.study}<span>港区研学（5-7日）</span></button>
+          </div>
+        </div>
+        <div class="data-card accent-left">
+          ${this.activityTab === 'study' ? studyForm : feastForm}
+          ${
+            history.length
+              ? `<details style="margin-top:8px"><summary class="card-sub" style="cursor:pointer">近期活动记事（${history.length}）</summary>
+                  <div class="siege-log-box" style="margin-top:6px">${history.slice(0, 4).map((h) => `<div>${escapeHtml(h.summary)}</div>`).join('')}</div>
+                </details>`
+              : ''
+          }
+        </div>
+      </div>`;
+  }
+
   /* =====================================================================
      2. 领地与税账（原卡状态栏城市风评 + 民心控制双条）
      ===================================================================== */
@@ -746,7 +1095,7 @@ export class LedgerView {
       <div class="card-head">
         <div class="card-title">月度收支</div>
         <div class="badge-row">
-          ${dl ? `<span class="hmi-badge ${dl.overLimit > 0 ? 'dang' : 'norm'} num" title="基础 ${dl.base} + 管理加成 ${dl.stewardshipBonus}${dl.manorBonus ? ` + 庄园/宫廷 ${dl.manorBonus}` : ''}">直辖 ${dl.current}/${dl.limit}</span>` : ''}
+          ${dl ? `<span class="hmi-badge ${dl.overLimit > 0 ? 'dang' : 'norm'} num" title="基础 ${dl.base} + 管理加成 ${dl.stewardshipBonus}${dl.manorBonus ? ` + 庄园/宫廷 ${dl.manorBonus}` : ''}${dl.lawBonus ? ` + 法案 ${dl.lawBonus > 0 ? '+' : ''}${dl.lawBonus}` : ''}${dl.nfBonus ? ` + 舰娘官僚 +${dl.nfBonus}` : ''}">直辖 ${dl.current}/${dl.limit}</span>` : ''}
           <span class="hmi-badge ${f.net < 0 ? 'dang' : 'good'}">结余 ${signedGold(f.net)}/月</span>
         </div>
       </div>
@@ -755,6 +1104,7 @@ export class LedgerView {
         ? item('直辖月税（原额）', (f.directTax ?? f.tax) + f.overLimitLoss) + item(`超直辖上限折损（-${dl?.penaltyPct || 0}%）`, -f.overLimitLoss, true)
         : item('直辖月税', f.directTax ?? f.tax)}
       ${f.vassalTax ? item('封臣纳贡', f.vassalTax) : ''}
+      ${f.specialTax ? item('圣地/罗德岛/星海红利', f.specialTax) : ''}
       ${item('常备军维护', -f.maintenance)}
       ${f.expedition ? item('出征加饷', -f.expedition) : ''}
       ${f.march ? item(`行军补给 · ${f.supplies} 份`, -f.march) : ''}
@@ -765,6 +1115,7 @@ export class LedgerView {
         ? item('直辖月税（原额）', (last.directTax ?? last.tax) + last.overLimitLoss) + item('超直辖上限折损', -last.overLimitLoss, true)
         : item('直辖月税', last.directTax ?? last.tax)}
       ${last.vassalTax ? item('封臣纳贡', last.vassalTax) : ''}
+      ${last.specialTax ? item('圣地/罗德岛/星海红利', last.specialTax) : ''}
       ${item('常备军维护', -last.maintenance)}${item('出征加饷', -last.expedition)}${item('行军补给', -last.march)}${item('围城开支', -last.siege)}${item('月结时余额', last.balance)}</details>` : ''}
     </div>`;
 
@@ -782,6 +1133,7 @@ export class LedgerView {
     </details>` : '';
 
     const vassalsSection = this._renderVassalsSection({ mode, save, vassals, vs, dl, canFeudal, canFeudalLive });
+    const lawsSection = this._renderLawsPanel({ mode, save, options, canAct });
 
     if (!domains.length) {
       return `${statement}${overLimitBanner}
@@ -791,6 +1143,7 @@ export class LedgerView {
             当前身份尚无直辖领地税账。${save.role === 'adventurer' ? '可从军籍募兵，再到「军事」选择目标，出征夺取首邑。' : '受封城池后，可在此查看每月税收并理顺民心与控制力。'}
           </p>
         </div>
+        ${lawsSection}
         ${vassalsSection}
         ${network}
       `;
@@ -802,15 +1155,15 @@ export class LedgerView {
             <div class="card-title">直辖领地 · ${domains.length} 处</div>
             <div class="stat-chip-row" style="margin-top:4px">
               <span class="stat-chip">${SIX_STAT_ICONS.管理} 管理 <b class="num">${hero.sixStats.管理 ?? 10}</b></span>
-              ${dl ? `<span class="stat-chip num ${dl.overLimit > 0 ? 'is-danger' : 'is-port'}" title="基础 ${dl.base} + 管理加成 ${dl.stewardshipBonus}${dl.manorBonus ? ` + 庄园/宫廷 ${dl.manorBonus}` : ''}">直辖上限 ${dl.current}/${dl.limit}${dl.overLimit > 0 ? `（-${dl.penaltyPct}%）` : ''}</span>` : ''}
+              ${dl ? `<span class="stat-chip num ${dl.overLimit > 0 ? 'is-danger' : 'is-port'}" title="基础 ${dl.base} + 管理加成 ${dl.stewardshipBonus}${dl.manorBonus ? ` + 庄园/宫廷 ${dl.manorBonus}` : ''}${dl.lawBonus ? ` + 法案 ${dl.lawBonus > 0 ? '+' : ''}${dl.lawBonus}` : ''}${dl.nfBonus ? ` + 舰娘官僚 +${dl.nfBonus}` : ''}">直辖上限 ${dl.current}/${dl.limit}${dl.overLimit > 0 ? `（-${dl.penaltyPct}%）` : ''}</span>` : ''}
               ${options?.effects?.taxModPct ? `<span class="stat-chip is-discount num">月税 ${options.effects.taxModPct>0?'+':''}${options.effects.taxModPct}%</span>` : ''}
               ${options?.effects?.domainDiscountPct ? `<span class="stat-chip is-discount num">扩建 -${options.effects.domainDiscountPct}%</span>` : ''}
             </div>
           </div>
       </div>
-      <div class="grid-2">
+      <div class="stack-list">
         ${domains
-          .map((d) => {
+          .map((d, domainIdx) => {
             const opt = optDomains.find((x) => x.rowId === d.row_id);
             const scaleInfo = this.catalog.scales?.[String(d.领地规模)] || { name: `规模${d.领地规模}` };
             const control = Number(d.控制力 ?? 0);
@@ -818,6 +1171,10 @@ export class LedgerView {
             const sentiment = opt?.tax?.sentiment;
             const node = opt?.settlement;
             const upgradeCost = opt?.upgradeCost;
+            const rawUpgradeCost = opt?.rawUpgradeCost;
+            const hasUpgradeDisc = Boolean(upgradeCost && rawUpgradeCost && upgradeCost < rawUpgradeCost);
+            const bldgs = opt?.buildings || null;
+            const bldgOpen = this.domainBldgOpen.has(d.row_id) ? this.domainBldgOpen.get(d.row_id) : domainIdx === 0;
             const opPct = Math.round(((opinion + 100) / 200) * 100);
             const opCls = opinion >= 20 ? 'good' : opinion >= 0 ? 'port' : opinion >= -25 ? 'warn' : 'danger';
             const ctrlCls = control >= 75 ? 'good' : control >= 45 ? 'warn' : 'danger';
@@ -867,17 +1224,168 @@ export class LedgerView {
                 <div class="badge-row" style="margin-top:8px">
                   <button type="button" class="strat-btn" data-act="govern" data-row-id="${d.row_id}" data-mode="pacify" ${canAct ? '' : 'disabled'}>整饬治安</button>
                   <button type="button" class="strat-btn" data-act="govern" data-row-id="${d.row_id}" data-mode="appease" ${canAct ? '' : 'disabled'}>巡城安民</button>
-                  ${upgradeCost ? `<button type="button" class="strat-btn is-primary" data-act="upgrade" data-row-id="${d.row_id}" ${canAct ? '' : 'disabled'}>扩建（${upgradeCost}金）</button>` : ''}
+                  ${upgradeCost ? `<button type="button" class="strat-btn is-primary" data-act="upgrade" data-row-id="${d.row_id}" ${hasUpgradeDisc ? `title="原价 ${rawUpgradeCost} 金，NEOFORCE 基建许可减免"` : ''} ${canAct ? '' : 'disabled'}>扩建（${upgradeCost}金${hasUpgradeDisc ? ' · 折' : ''}）</button>` : ''}
                   <button type="button" class="strat-btn is-gold" data-open-grant="domain" data-row-id="${d.row_id}" title="${escapeHtml(grantTip)}" ${canOpenGrant ? '' : 'disabled'}>分封地产</button>
                 </div>
                 ${opt && !opt.canGrant && opt.grantIssue ? `<div class="domain-grant-hint">${escapeHtml(opt.grantIssue)}</div>` : ''}
+                ${bldgs ? this._renderDomainBuildings({ d, bldgs, canAct, mode, open: bldgOpen }) : ''}
               </div>`;
           })
           .join('')}
       </div>
+      ${lawsSection}
       ${vassalsSection}
       ${network}
     `;
+  }
+
+  _renderDomainBuildings({ d, bldgs, canAct, mode, open = false }) {
+    const isLive = mode === 'live' && canAct;
+    const specials = bldgs.specials || [];
+    const generic = bldgs.generic || [];
+    const builtSpecials = specials.filter((s) => s.built).length;
+    const totalGenericLv = generic.reduce((acc, g) => acc + (Number(g.level) || 0), 0);
+    const specialsHtml = specials.length
+      ? `<div class="domain-bldg-subhead">${ICONS.wonder}<span>特殊奇观（已建成 ${builtSpecials}/${specials.length}）</span></div>
+         <div class="domain-bldg-list">
+           ${specials
+             .map((sp) => {
+               const stLabel = sp.playerBuilt ? '已由你落成' : sp.built ? '867 年既有' : '可兴建';
+               const stCls = sp.built ? 'good' : 'port';
+               const discTag = sp.discountPct ? `（原 ${sp.rawCost} · -${sp.discountPct}%）` : '';
+               const isHm = sp.source === 'hm_mod' || sp.source === '幻萌';
+               const srcLabel = isHm ? '幻萌' : '原版';
+               return `
+                 <div class="domain-bldg-row ${sp.built ? 'is-built' : 'is-special'}" data-city-special="${escapeHtml(sp.id)}">
+                   <div class="domain-bldg-head">
+                     <span class="domain-bldg-title">${ICONS.wonder}<span>${escapeHtml(sp.name)}</span></span>
+                     <div class="badge-row">
+                       <span class="hmi-badge ${isHm ? 'port' : 'norm'}">${srcLabel}</span>
+                       <span class="hmi-badge ${stCls}">${stLabel}</span>
+                     </div>
+                   </div>
+                   <div class="domain-bldg-effect">${escapeHtml(sp.effectSummary)}</div>
+                   ${sp.desc ? `<div class="domain-bldg-desc fangsong">${escapeHtml(sp.desc)}</div>` : ''}
+                   ${
+                     !sp.built
+                       ? `<div class="domain-bldg-foot">
+                            <span class="nf-row-note">${escapeHtml(sp.canBuild ? `可动工兴建${discTag}` : sp.reason)}</span>
+                            <button type="button" class="strat-btn ${sp.canBuild && isLive ? 'is-gold' : ''}" data-act="city_building" data-row-id="${d.row_id}" data-site-code="${escapeHtml(d.据点编号)}" data-bldg-kind="special" data-bldg-id="${escapeHtml(sp.id)}" ${isLive && sp.canBuild ? '' : 'disabled'}>${ICONS.wonder}<span>兴建奇观（${sp.cost}金）</span></button>
+                          </div>`
+                       : ''
+                   }
+                 </div>`;
+             })
+             .join('')}
+         </div>`
+      : '';
+    const genericHtml = `
+      <div class="domain-bldg-subhead">${ICONS.cityBuilding}<span>通用城邑建筑${bldgs.coastal ? ' · 沿海港埠' : ''}${bldgs.discountPct ? ` · 基建许可 -${bldgs.discountPct}%` : ''}</span></div>
+      <div class="domain-bldg-list">
+        ${generic
+          .map((g) => {
+            const ico = ICONS[g.iconKey] || ICONS.cityBuilding;
+            const btnLabel = !g.available
+              ? '需沿海'
+              : g.level >= g.maxLevel
+                ? '已满级'
+                : `${g.level === 0 ? '兴建' : '扩建'}至 Lv.${g.level + 1}（${g.nextCost}金）`;
+            const discTitle = g.discountPct ? `原价 ${g.rawCost} 金，NEOFORCE 基建许可 -${g.discountPct}%` : '';
+            return `
+              <div class="domain-bldg-row ${g.addedLevels > 0 ? 'is-upgraded' : ''} ${!g.available ? 'is-locked' : ''}" data-city-generic="${escapeHtml(g.id)}">
+                <div class="domain-bldg-head">
+                  <span class="domain-bldg-title">${ico}<span>${escapeHtml(g.name)}</span></span>
+                  <div class="badge-row">
+                    <span class="hmi-badge norm">${escapeHtml(g.category)}</span>
+                    <span class="hmi-badge ${g.level > 0 ? 'gold' : 'norm'} num">Lv.${g.level}/${g.maxLevel}${g.addedLevels > 0 ? ` (+${g.addedLevels})` : ''}</span>
+                  </div>
+                </div>
+                <div class="domain-bldg-effect">${escapeHtml(g.effectSummary)}</div>
+                <div class="domain-bldg-foot">
+                  <span class="nf-row-note">${escapeHtml(g.canBuild ? (discTitle || '资金充足，可主持营造') : g.reason)}</span>
+                  <button type="button" class="strat-btn ${g.canBuild && isLive ? 'is-primary' : ''}" data-act="city_building" data-row-id="${d.row_id}" data-site-code="${escapeHtml(d.据点编号)}" data-bldg-kind="generic" data-bldg-id="${escapeHtml(g.id)}" title="${escapeHtml(discTitle || g.desc || '')}" ${isLive && g.canBuild ? '' : 'disabled'}>${ico}<span>${btnLabel}</span></button>
+                </div>
+              </div>`;
+          })
+          .join('')}
+      </div>
+    `;
+    return `
+      <details class="domain-bldg-wrap" data-bldg-domain="${d.row_id}" ${open ? 'open' : ''}>
+        <summary class="domain-bldg-summary">
+          <span class="domain-bldg-sum-title">${ICONS.cityBuilding}<span>城邑建筑与奇观</span></span>
+          <span class="badge-row">
+            ${specials.length ? `<span class="hmi-badge ${builtSpecials ? 'gold' : 'port'} num">奇观 ${builtSpecials}/${specials.length}</span>` : ''}
+            <span class="hmi-badge norm num">通用总等级 ${totalGenericLv}</span>
+          </span>
+        </summary>
+        <div class="domain-bldg-body">
+          ${specialsHtml}
+          ${genericHtml}
+        </div>
+      </details>
+    `;
+  }
+
+  _renderLawsPanel({ mode, save, options, canAct }) {
+    const lawsState = options?.laws || null;
+    if (!lawsState || !Array.isArray(lawsState.groups)) return '';
+    const lawIcons = {
+      centralization: ICONS.lawCentral,
+      taxation: ICONS.lawTax,
+      military: ICONS.lawMilitary,
+      portPolicy: ICONS.lawPort,
+    };
+    return `
+      <section class="laws-panel" style="margin-top:14px" data-laws-panel aria-label="内政法案">
+        <div class="panel-section-title">
+          <div>
+            <div class="card-title">${ICONS.scroll}<span>内政法案 · 四司敕令</span></div>
+            <div class="card-sub">不同法案各有利弊，每次颁改耗资 ${lawsState.cost} 金并触发 ${lawsState.cooldownDays} 日改法冷却</div>
+          </div>
+        </div>
+        <div class="stack-list">
+          ${lawsState.groups
+            .map(
+              (g) => `
+              <div class="law-group-card" data-law-group="${escapeHtml(g.id)}">
+                <div class="law-group-head">
+                  <div>
+                    <strong class="ico-heading" style="font-size:14px">${lawIcons[g.id] || ICONS.scroll}<span>${escapeHtml(g.name)}</span></strong>
+                    <span class="card-sub" style="margin-left:6px">${escapeHtml(g.summary)}</span>
+                  </div>
+                  <div class="badge-row">
+                    <span class="hmi-badge gold">现行：${escapeHtml(g.currentLabel)}</span>
+                    ${g.cooldownDays > 0 ? `<span class="hmi-badge warn num">冷却 ${g.cooldownDays} 日</span>` : ''}
+                  </div>
+                </div>
+                <div class="law-options-list">
+                  ${g.options
+                    .map(
+                      (o) => `
+                      <div class="law-option-row ${o.isCurrent ? 'is-active' : ''}" data-law-option="${escapeHtml(g.id)}:${escapeHtml(o.id)}">
+                        <div class="law-option-copy">
+                          <div class="law-option-title">
+                            <span>${escapeHtml(o.label)}</span>
+                            ${o.isCurrent ? '<span class="hmi-badge good">施行中</span>' : ''}
+                          </div>
+                          <div class="law-option-pros">利：${escapeHtml(o.pros)}</div>
+                          <div class="law-option-cons">弊：${escapeHtml(o.cons)}</div>
+                        </div>
+                        ${
+                          o.isCurrent
+                            ? '<span class="card-sub">当前</span>'
+                            : `<button type="button" class="strat-btn ${o.canEnact && canAct ? 'is-primary' : ''}" data-act="law" data-law-group="${escapeHtml(g.id)}" data-law-option="${escapeHtml(o.id)}" title="${escapeHtml(o.reason || `颁行「${o.label}」（${lawsState.cost}金）`)}" ${canAct && o.canEnact ? '' : 'disabled'}>${ICONS.scroll}<span>颁行 · ${lawsState.cost}金</span></button>`
+                        }
+                      </div>`
+                    )
+                    .join('')}
+                </div>
+              </div>`
+            )
+            .join('')}
+        </div>
+      </section>`;
   }
 
   _renderVassalsSection({ save, vassals, vs, dl, canFeudal, canFeudalLive }) {
@@ -905,7 +1413,7 @@ export class LedgerView {
           </div>
         </div>
       </div>
-      <div class="grid-2">
+      <div class="stack-list">
         ${vassals.map((v) => {
           const isChar = v.kind === 'character';
           const avatarUri = isChar ? resolveCharacterPortraitUri(v.holder, this.catalog, this.art) : '';
@@ -933,9 +1441,9 @@ export class LedgerView {
               </div>
 
               <div class="vassal-holder-bar">
-                ${isChar && avatarUri
-                  ? `<img class="vassal-avatar" src="${avatarUri}" alt="${escapeHtml(v.holder)}" draggable="false">`
-                  : `<span class="vassal-seal">${isChar ? escapeHtml(v.holder.slice(0, 1)) : '自治'}</span>`}
+                ${isChar
+                  ? renderPortraitImage(v.holder, avatarUri, { className: 'vassal-avatar', fallbackClass: 'vassal-seal' })
+                  : '<span class="vassal-seal">自治</span>'}
                 <div class="vassal-holder-copy">
                   <div class="vassal-holder-name">
                     <span>${escapeHtml(v.holder)}</span>
@@ -1036,9 +1544,9 @@ export class LedgerView {
               <div class="grant-cand ${isCurrent ? 'is-current' : ''}" data-grant-cand="${escapeHtml(c.id)}">
                 <div class="grant-cand-top">
                   <div class="grant-cand-id">
-                    ${isChar && avatarUri
-                      ? `<img class="vassal-avatar" src="${avatarUri}" alt="${escapeHtml(c.name)}" draggable="false">`
-                      : `<span class="vassal-seal">${isChar ? escapeHtml(c.name.slice(0, 1)) : '自治'}</span>`}
+                    ${isChar
+                      ? renderPortraitImage(c.name, avatarUri, { className: 'vassal-avatar', fallbackClass: 'vassal-seal' })
+                      : '<span class="vassal-seal">自治</span>'}
                     <div class="vassal-holder-copy">
                       <div class="vassal-holder-name">
                         <span>${escapeHtml(c.name)}</span>
@@ -1137,11 +1645,14 @@ export class LedgerView {
 
     const allCatalog = this.catalog.regiments || [];
     const commonList = allCatalog.filter((u) => u.tier === 'common');
+    const portList = allCatalog.filter((u) => u.tier === 'port');
     const regionalList = allCatalog.filter((u) => u.tier === 'regional');
     const eligMap = new Map(optRegs.map((o) => [o.name, o]));
     const getElig = (u) => eligMap.get(u.name) ?? { name: u.name, cost: u.cost, ok: u.tier === 'common', reason: u.tier === 'common' ? '各地可募' : '' };
+    const availPort = portList.filter((u) => getElig(u).ok).length;
     const availRegional = regionalList.filter((u) => getElig(u).ok).length;
-    const activeRecruitList = this.recruitFilter === 'regional' ? regionalList : commonList;
+    const activeRecruitList =
+      this.recruitFilter === 'port' ? portList : this.recruitFilter === 'regional' ? regionalList : commonList;
 
     // 校验已选兵团是否仍有效
     if (this.selectedArmyItem?.kind === 'active') {
@@ -1158,9 +1669,10 @@ export class LedgerView {
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
           <div class="badge-row">
             <button type="button" class="action-pill-btn ${this.recruitFilter === 'common' ? 'is-active' : ''}" data-recruit-filter="common">通用常备兵 (${commonList.length})</button>
+            <button type="button" class="action-pill-btn ${this.recruitFilter === 'port' ? 'is-active' : ''}" data-recruit-filter="port">港区与誓约专属 (${availPort}/${portList.length} 可募)</button>
             <button type="button" class="action-pill-btn ${this.recruitFilter === 'regional' ? 'is-active' : ''}" data-recruit-filter="regional">地域特色精锐 (${availRegional}/${regionalList.length} 可募)</button>
           </div>
-          <span class="section-meta">${this.recruitFilter === 'common' ? '点击兵种在左侧查看详情与募兵' : '点击查看详情，地域兵种按驻地招募（现役可随时扩编）'}</span>
+          <span class="section-meta">${this.recruitFilter === 'common' ? '点击兵种在左侧查看详情与募兵' : this.recruitFilter === 'port' ? '掌控或身处港区制领地可募；誓约卫队须先缔结婚舰誓约' : '点击查看详情，地域精锐按驻地或所属大区招募（现役可随时扩编）'}</span>
         </div>
         <div class="army-tile-grid">
           ${activeRecruitList
@@ -1169,7 +1681,7 @@ export class LedgerView {
               const elig = getElig(rc);
               const isSel = this.selectedArmyItem?.kind === 'catalog' && this.selectedArmyItem.name === rc.name;
               return `
-                <button type="button" class="army-tile ${elig.ok ? '' : 'is-locked'} ${isSel ? 'is-selected' : ''}" data-army-select="catalog" data-unit-name="${escapeHtml(rc.name)}" aria-pressed="${isSel}" title="点击在左侧查看「${escapeHtml(rc.name)}」详情">
+                <button type="button" class="army-tile ${elig.ok ? '' : 'is-locked'} ${isSel ? 'is-selected' : ''}" data-army-select="catalog" data-unit-name="${escapeHtml(rc.name)}" aria-pressed="${isSel}" title="点击查看「${escapeHtml(rc.name)}」详情">
                   <div class="army-tile-media">
                     ${artUri ? `<img class="army-tile-art" src="${artUri}" alt="${escapeHtml(rc.name)}" draggable="false">` : ''}
                     <div class="army-tile-overlay">
@@ -1205,7 +1717,7 @@ export class LedgerView {
             const isSel = this.selectedArmyItem?.kind === 'active' && Number(this.selectedArmyItem.rowId) === Number(r.row_id);
             const subMeta = [vassalMeta ? '封臣征召 · 0维护' : r.兵种类别, r.驻防位置 || '随营'].filter(Boolean).join(' · ');
             return `
-              <button type="button" class="army-tile ${isSel ? 'is-selected' : ''}" data-army-select="active" data-row-id="${r.row_id}" aria-pressed="${isSel}" title="点击在左侧查看「${escapeHtml(r.兵团名)}」详情与调令">
+              <button type="button" class="army-tile ${isSel ? 'is-selected' : ''}" data-army-select="active" data-row-id="${r.row_id}" aria-pressed="${isSel}" title="点击查看「${escapeHtml(r.兵团名)}」详情与调令">
                 <div class="army-tile-media">
                   ${artUri ? `<img class="army-tile-art" src="${artUri}" alt="${escapeHtml(r.兵团名)}" draggable="false">` : ''}
                   <div class="army-tile-overlay">
@@ -1226,6 +1738,7 @@ export class LedgerView {
 
     return `
       ${battleHtml}
+      ${this._renderDefenseAndDeepseaPanel({ mode, save, options, busy, inBattle })}
       ${save.campaign && !inBattle ? '<p class="card-sub">出征中，请在上方「军事」下令。收兵后可募兵、调防和演武。</p>' : ''}
 
       <div class="data-card accent-left" style="margin-bottom:10px">
@@ -1256,6 +1769,124 @@ export class LedgerView {
       </div>
       ${activeRegsHtml}
     `;
+  }
+
+  _renderDefenseAndDeepseaPanel({ mode, save, options, busy, inBattle }) {
+    const ds = options?.deepsea || null;
+    const activeSieges = options?.defensiveSieges || ds?.activeSieges || [];
+    if (!ds && !activeSieges.length) return '';
+    const canLive = mode === 'live' && !busy && !inBattle;
+    const npcRaids = ds?.npcRaids || [];
+    const ruins = ds?.ruins || [];
+    const history = ds?.history || [];
+
+    const siegesHtml = activeSieges
+      .map((s) => {
+        const wallCls = s.wallIntegrity >= 60 ? 'good' : s.wallIntegrity >= 30 ? 'warn' : 'danger';
+        const morCls = s.garrisonMorale >= 60 ? 'port' : s.garrisonMorale >= 30 ? 'warn' : 'danger';
+        const supPct = Math.max(0, Math.min(100, Math.round((s.supplyDays / Math.max(1, s.maxSupplyDays)) * 100)));
+        const enemyDesc = (s.enemyUnits || []).filter((u) => u.squads > 0).map((u) => `${u.name}×${u.squads}`).join('、') || '残部';
+        return `
+          <div class="siege-defense-card" data-defense-siege="${escapeHtml(s.id)}">
+            <div class="card-head" style="margin-bottom:0">
+              <div>
+                <div class="card-title">${ICONS.fortify}<span>持久守城 · ${escapeHtml(s.siteName)}（遭 ${escapeHtml(s.attackerName)} 围攻）</span></div>
+                <div class="card-sub">第 ${s.monthsUnderSiege || 0} 月 · 地形 ${escapeHtml(s.terrain)}${s.terrain === '沙漠' || s.terrain === '戈壁' ? '（干旱削弱深海 30%）' : ''} · 敌军：${escapeHtml(enemyDesc)}</div>
+              </div>
+              <div class="badge-row">
+                <span class="hmi-badge dang">${s.source === 'deepsea' ? '深海突袭' : '城防拉锯'}</span>
+                <button type="button" class="action-pill-btn" style="min-height:24px;padding:2px 7px;font-size:11px" data-focus-site="${escapeHtml(s.siteCode)}">定位</button>
+              </div>
+            </div>
+            <div class="siege-meters-row">
+              <div class="meter-wrap">
+                <div class="meter-head"><span>城防耐久</span><b class="num">${s.wallIntegrity}%</b></div>
+                <div class="progress-bar"><div class="progress-fill ${wallCls}" style="width:${s.wallIntegrity}%"></div></div>
+              </div>
+              <div class="meter-wrap">
+                <div class="meter-head"><span>守军士气</span><b class="num">${s.garrisonMorale}%</b></div>
+                <div class="progress-bar"><div class="progress-fill ${morCls}" style="width:${s.garrisonMorale}%"></div></div>
+              </div>
+              <div class="meter-wrap">
+                <div class="meter-head"><span>城内存粮</span><b class="num">${s.supplyDays}/${s.maxSupplyDays}日</b></div>
+                <div class="progress-bar"><div class="progress-fill gold" style="width:${supPct}%"></div></div>
+              </div>
+            </div>
+            ${s.log?.length ? `<div class="siege-log-box">${s.log.slice(-3).map((line) => `<div>${escapeHtml(line)}</div>`).join('')}</div>` : ''}
+            <div class="badge-row">
+              <button type="button" class="strat-btn is-gold" data-act="defense" data-siege-id="${escapeHtml(s.id)}" data-mode="fortify" ${canLive ? '' : 'disabled'}>${ICONS.fortify}<span>抢修城防与补粮（25金）</span></button>
+              <button type="button" class="strat-btn is-primary" data-act="defense" data-siege-id="${escapeHtml(s.id)}" data-mode="artillery" ${canLive ? '' : 'disabled'}>${ICONS.artillery}<span>城头炮击反制（35金）</span></button>
+              <button type="button" class="strat-btn is-seal" data-act="defense" data-siege-id="${escapeHtml(s.id)}" data-mode="sally" ${canLive ? '' : 'disabled'}>${ICONS.sally}<span>出城反击 / 驰援（进战阵）</span></button>
+              ${s.source !== 'deepsea' ? `<button type="button" class="strat-btn" data-act="defense" data-siege-id="${escapeHtml(s.id)}" data-mode="negotiate" ${canLive ? '' : 'disabled'}>${ICONS.parley}<span>犒军议和（75金）</span></button>` : ''}
+            </div>
+          </div>`;
+      })
+      .join('');
+
+    const npcHtml = npcRaids.length
+      ? `<div class="stack-list" style="gap:6px">
+          ${npcRaids
+            .map(
+              (r) => `
+              <div class="deepsea-raid-row" data-npc-raid="${escapeHtml(r.id)}">
+                <div>
+                  <strong>${escapeHtml(r.lordName)} · ${escapeHtml(r.siteName)}</strong>
+                  <div class="card-sub">遭 ${escapeHtml(r.attackerName)} 袭扰 · 尚余 ${r.monthsLeft} 月战期${r.assisted ? ' · 已获我方驰援' : ''}</div>
+                </div>
+                <div class="badge-row">
+                  <button type="button" class="action-pill-btn" data-focus-site="${escapeHtml(r.siteCode)}">定位</button>
+                  ${
+                    r.assisted
+                      ? '<span class="hmi-badge good">已驰援</span>'
+                      : `<button type="button" class="strat-btn is-gold" data-act="deepsea" data-mode="assist_npc" data-raid-id="${escapeHtml(r.id)}" ${canLive ? '' : 'disabled'}>${ICONS.assist}<span>驰援军资（${ds.assistCost || 40}金）</span></button>`
+                  }
+                </div>
+              </div>`
+            )
+            .join('')}
+        </div>`
+      : '<div class="card-sub">当前暂无友方舰娘领地遭遇深海袭扰。</div>';
+
+    return `
+      <section class="defense-panel" data-deepsea-panel aria-label="持久守城与深海入侵">
+        ${siegesHtml}
+        ${
+          ds
+            ? `<div class="data-card port-left">
+                <div class="card-head" style="margin-bottom:6px">
+                  <div>
+                    <div class="card-title">${ICONS.deepsea}<span>深海入侵态势</span></div>
+                    <div class="card-sub">${ds.enabled ? `已启用随机袭扰（保护期至 ${escapeHtml(ds.graceUntil)}，其后沿岸与领地按月判定）` : '已关闭深海袭扰'}</div>
+                  </div>
+                  <div class="badge-row">
+                    <span class="hmi-badge ${ds.enabled ? 'seal' : 'norm'}">${ds.enabled ? '警戒中' : '已关闭'}</span>
+                    <button type="button" class="action-pill-btn" data-act="deepsea" data-mode="toggle" ${canLive ? '' : 'disabled'}>${ds.enabled ? '关闭深海' : '开启深海'}</button>
+                  </div>
+                </div>
+                ${
+                  ruins.length
+                    ? `<div class="domain-limit-alert" style="margin-bottom:8px">
+                        <strong>深海废墟待重建（${ruins.length} 处）</strong>：${escapeHtml(ruins.map((r) => r.siteName).join('、'))}。可前往「任务与委托 → 决议」执行《重建废墟地产》。
+                        <button type="button" class="action-pill-btn" style="margin-left:6px" data-jump-tab="quests">前往重建</button>
+                      </div>`
+                    : ''
+                }
+                ${npcHtml}
+                <div class="badge-row" style="margin-top:8px">
+                  <button type="button" class="strat-btn is-seal" data-act="deepsea" data-mode="trigger_raid" data-target="player" ${canLive && (save.tables?.domains?.length || save.vassals?.length) ? '' : 'disabled'}>${ICONS.deepsea}<span>模拟深海突袭我方领地</span></button>
+                  <button type="button" class="strat-btn" data-act="deepsea" data-mode="trigger_raid" data-target="npc" ${canLive ? '' : 'disabled'}>${ICONS.deepsea}<span>推演友方舰娘遇袭</span></button>
+                </div>
+                ${
+                  history.length
+                    ? `<details style="margin-top:8px"><summary class="card-sub" style="cursor:pointer">深海战报录（${history.length}）</summary>
+                        <div class="siege-log-box" style="margin-top:6px">${history.slice(0, 5).map((h) => `<div>${escapeHtml(h.date)}：${escapeHtml(h.summary)}</div>`).join('')}</div>
+                      </details>`
+                    : ''
+                }
+              </div>`
+            : ''
+        }
+      </section>`;
   }
 
   _parseVassalRegiment(reg) {
@@ -1688,7 +2319,67 @@ export class LedgerView {
           </div>
           ${drawerHtml}
         </div>
+        ${options?.rhodes?.active ? this._renderRhodesDeck({ rhodes: options.rhodes, canAct, gold: hero.gold }) : ''}
       </div>
+    `;
+  }
+
+  _renderRhodesDeck({ rhodes, canAct, gold }) {
+    const rooms = rhodes.rooms || [];
+    return `
+      <section class="rhodes-deck" aria-label="罗德岛陆行舰独立栏位" data-rhodes-deck>
+        <header class="rhodes-head">
+          <div class="rhodes-title-group">
+            <h3>罗德岛陆行舰</h3>
+            <span class="hmi-badge info">独立栏位 · 不占庄园/行营外位</span>
+            <span class="hmi-badge ${rhodes.arknightsUnlocked ? 'good' : 'gold'}">${rhodes.arknightsUnlocked ? '罗德岛寻访已解锁' : '未解锁罗德岛寻访'}</span>
+          </div>
+          <div class="rhodes-kpi-row">
+            <span class="rhodes-kpi">主舰 <b class="num">Lv.${rhodes.baseLevel}</b></span>
+            <span class="rhodes-kpi">舱室上限 <b class="num">Lv.${rhodes.maxRoomLevel}</b></span>
+            <span class="rhodes-kpi">罗德岛月收 <b class="num is-good">+${rhodes.totalIncome} 金</b></span>
+            ${rhodes.arknightsDiscount ? `<span class="rhodes-kpi">寻访减免 <b class="num">-${rhodes.arknightsDiscount} 金</b></span>` : ''}
+            <span class="rhodes-kpi">库银 <b class="num is-gold">${gold} 金</b></span>
+          </div>
+        </header>
+        ${
+          !rhodes.arknightsUnlocked
+            ? `<div class="rhodes-banner">提示：在下方「人事办公室」点出 Lv.1「准时下班」后，将自动解锁抽卡栏中的「罗德岛寻访」卡池。</div>`
+            : `<div class="rhodes-banner is-ready">已点出「准时下班」：抽卡栏「罗德岛寻访」已解锁（当前每次 ${rhodes.arknightsCost} 金），可随时前往寻访泰拉干员。<button type="button" class="action-pill-btn" data-open-draw="arknights">前往罗德岛寻访</button></div>`
+        }
+        <div class="rhodes-grid">
+          ${rooms
+            .map((r) => {
+              const isGate = r.unlocksArknights && r.level < 1;
+              const btnLabel = r.nextLevel
+                ? `${r.level === 0 ? '建设' : '升级'} Lv.${r.nextLevel}（${r.nextCost} 金）`
+                : '已满级';
+              return `
+                <article class="rhodes-card ${r.isMain ? 'is-main' : ''} ${isGate ? 'is-gate' : ''}" data-rhodes-room="${escapeHtml(r.id)}">
+                  <div class="rhodes-card-head">
+                    <div>
+                      <strong>${escapeHtml(r.label)}</strong>
+                      <span class="rhodes-role">${escapeHtml(r.role)}</span>
+                    </div>
+                    <span class="hmi-badge ${r.level > 0 ? 'gold' : 'norm'} num">Lv.${r.level} / ${r.maxLevel}</span>
+                  </div>
+                  <div class="rhodes-cur-name">${escapeHtml(r.currentName)}</div>
+                  <div class="rhodes-cur-eff">${escapeHtml(r.currentEffect)}</div>
+                  ${r.desc ? `<p class="rhodes-desc fangsong">${escapeHtml(r.desc)}</p>` : ''}
+                  ${
+                    r.nextLevel
+                      ? `<div class="rhodes-next">
+                          <div class="rhodes-next-meta">下一级：<b>${escapeHtml(r.nextName)}</b> · ${escapeHtml(r.nextEffect)}</div>
+                          <button type="button" class="strat-btn ${isGate ? 'is-seal' : 'is-gold'}" data-act="rhodes" data-room-id="${escapeHtml(r.id)}" ${canAct && r.canUpgrade ? '' : 'disabled'}>${escapeHtml(btnLabel)}</button>
+                          ${r.reason && !r.canUpgrade ? `<div class="rhodes-reason">${escapeHtml(r.reason)}</div>` : ''}
+                        </div>`
+                      : `<div class="rhodes-next"><span class="hmi-badge good">已达最高级</span></div>`
+                  }
+                </article>`;
+            })
+            .join('')}
+        </div>
+      </section>
     `;
   }
 
@@ -2024,9 +2715,9 @@ export class LedgerView {
   }
 
   /* =====================================================================
-     5. 任务与委托
+     5. 任务与委托（特殊舰娘任务树 + 国家与特殊决议 + 人物任务 + 佣兵委托）
      ===================================================================== */
-  _renderQuests({ mode, save, busy, inBattle }) {
+  _renderQuests({ mode, save, options, busy, inBattle }) {
     const quests = save.tables?.quests || [];
     const contracts = save.tables?.contracts || [];
     const memos = save.tables?.memo || [];
@@ -2035,7 +2726,9 @@ export class LedgerView {
 
     return `
       <section class="hexi-tree" aria-label="867 特殊舰娘任务树"></section>
-      <div class="grid-2" style="margin-bottom:10px">
+      ${this._renderDecisionsPanel({ mode, save, options, canAct })}
+      ${this._renderNeoforcePanel({ mode, save, options, canAct })}
+      <div class="stack-list" style="margin-bottom:10px">
         <div class="data-card accent-left">
           <div class="card-head"><div class="card-title">已知人物任务</div><span class="hmi-badge gold num">${quests.length} 条</span></div>
           ${
@@ -2118,7 +2811,7 @@ export class LedgerView {
         <span>雇佣兵与短期赏金差事</span>
         <span class="section-meta">${(this.catalog.jobs || []).length} 项</span>
       </div>
-      <div class="grid-2">
+      <div class="stack-list">
         ${(this.catalog.jobs || [])
           .map((j) => {
             const diffCls = j.difficulty === '高' ? 'dang' : j.difficulty === '中' ? 'norm' : 'good';
@@ -2140,6 +2833,333 @@ export class LedgerView {
           })
           .join('')}
       </div>
+    `;
+  }
+
+  _renderDecisionsPanel({ mode, save, options, canAct }) {
+    const decisions = options?.decisions || [];
+    const oathCandidates = options?.oathCandidates || [];
+    const rhodes = options?.rhodes || {};
+    const origin = decisions.find((d) => d.id === 'ark_origin') || null;
+    const navyMaster = decisions.find((d) => d.id === 'hm_activate_holysite_decision') || null;
+    const ruinDecisions = decisions.filter((d) => String(d.id || '').startsWith('restore_ruin:'));
+    const holyAll = decisions.filter((d) => d.siteCode && !String(d.id || '').startsWith('restore_ruin:'));
+    const readyCount =
+      decisions.filter((d) => d.canExecute).length + oathCandidates.filter((c) => c.canOath).length;
+    const doneCount =
+      decisions.filter((d) => d.done).length + oathCandidates.filter((c) => c.oathed).length;
+
+    const filter = this.decisionHolyFilter || 'owned';
+    const ownedOrDoneHoly = holyAll.filter((d) => d.owned || d.done);
+    const filteredHoly =
+      filter === 'owned'
+        ? (ownedOrDoneHoly.length ? ownedOrDoneHoly : holyAll.slice(0, 6))
+        : filter === 'all'
+          ? holyAll
+          : holyAll.filter((d) => d.subGroup === filter);
+
+    const sortedOaths = [...oathCandidates].sort((a, b) => {
+      const rank = (x) => (x.canOath ? 0 : x.oathed ? 1 : 2);
+      return rank(a) - rank(b) || b.favor - a.favor;
+    });
+
+    const renderDecisionCard = (d) => {
+      if (!d) return '';
+      const subTag =
+        d.subGroup === 'clover'
+          ? '四叶草剧场'
+          : d.subGroup === 'navy'
+            ? '海军要港'
+            : d.subGroup === 'navy_master'
+              ? '海军总纲'
+              : d.siteCode
+                ? '潜在圣地'
+                : '特殊起源';
+      return `
+        <article class="dec-card ${d.done ? 'is-done' : d.canExecute ? 'is-ready' : ''}" data-decision-card="${escapeHtml(d.id)}">
+          <div class="dec-card-head">
+            <div class="dec-title-wrap">
+              <strong>${escapeHtml(d.title)}</strong>
+              <span class="hmi-badge ${d.done ? 'good' : d.canExecute ? 'seal' : 'norm'}">${escapeHtml(d.done ? '已颁行' : subTag)}</span>
+              ${d.siteName ? `<span class="hmi-badge info">${escapeHtml(d.siteName)}</span>` : ''}
+            </div>
+            <span class="hmi-badge gold num">${d.cost > 0 ? `${d.cost} 金` : '免费'}</span>
+          </div>
+          <div class="dec-summary">${escapeHtml(d.summary || '')}</div>
+          ${d.desc ? `<p class="dec-desc fangsong">${escapeHtml(d.desc)}</p>` : ''}
+          <div class="dec-foot">
+            <span class="dec-status">${
+              d.done
+                ? `已于 ${escapeHtml(d.doneDate ? formatGameDate(d.doneDate) : '先前')} 颁行`
+                : d.canExecute
+                  ? '条件已满足，可立即颁行'
+                  : escapeHtml(d.reason || '尚未满足条件')
+            }</span>
+            <div class="dec-actions">
+              ${d.siteCode ? `<button type="button" class="action-pill-btn" data-focus-site="${escapeHtml(d.siteCode)}">定位</button>` : ''}
+              ${
+                d.done
+                  ? `${d.replayEvents?.length ? `<button type="button" class="action-pill-btn" data-replay-decision="${escapeHtml(d.id)}">重温事件</button>` : ''}
+                     ${d.id === 'ark_origin' ? `<button type="button" class="strat-btn is-gold" data-jump-tab="manor">前往罗德岛栏位</button>` : ''}`
+                  : `<button type="button" class="strat-btn ${d.canExecute ? 'is-seal' : ''}" data-act="decision" data-decision-id="${escapeHtml(d.id)}" ${canAct && d.canExecute ? '' : 'disabled'}>${escapeHtml(d.confirmLabel || '颁行决议')}</button>`
+              }
+            </div>
+          </div>
+        </article>`;
+    };
+
+    return `
+      <section class="decisions-panel" aria-label="国家与特殊决议" data-decisions-panel>
+        <header class="dec-panel-head">
+          <div class="dec-panel-titles">
+            <h3 class="ico-heading">${ICONS.scroll}<span>国家与特殊决议</span></h3>
+            <span class="dec-panel-sub">开启特殊起源、重建强大海军与潜在圣地、缔结教堂誓约</span>
+          </div>
+          <div class="badge-row">
+            <span class="hmi-badge ${readyCount > 0 ? 'seal' : 'norm'} num">可执行 ${readyCount} 项</span>
+            <span class="hmi-badge good num">已完成 ${doneCount} 项</span>
+          </div>
+        </header>
+
+        <div class="dec-group">
+          <div class="dec-group-title">
+            <span>一、特殊起源</span>
+            ${rhodes.active ? `<span class="dec-group-note">罗德岛已接入庄园 · 方舟寻访${rhodes.arknightsUnlocked ? '已解锁' : '待点出「准时下班」'}</span>` : ''}
+          </div>
+          ${renderDecisionCard(origin)}
+          ${ruinDecisions.map((d) => renderDecisionCard(d)).join('')}
+        </div>
+
+        <div class="dec-group">
+          <div class="dec-group-title">
+            <span>二、强大海军与潜在圣地</span>
+            <div class="dec-filter-bar" role="group" aria-label="筛选圣地决议">
+              <button type="button" class="action-pill-btn ${filter === 'owned' ? 'is-active' : ''}" data-decision-filter="owned">已控 / 优先 (${ownedOrDoneHoly.length})</button>
+              <button type="button" class="action-pill-btn ${filter === 'all' ? 'is-active' : ''}" data-decision-filter="all">全部圣地 (${holyAll.length})</button>
+              <button type="button" class="action-pill-btn ${filter === 'navy' ? 'is-active' : ''}" data-decision-filter="navy">海军要港</button>
+              <button type="button" class="action-pill-btn ${filter === 'holy' ? 'is-active' : ''}" data-decision-filter="holy">地域圣地</button>
+              <button type="button" class="action-pill-btn ${filter === 'clover' ? 'is-active' : ''}" data-decision-filter="clover">四叶草剧场</button>
+            </div>
+          </div>
+          ${renderDecisionCard(navyMaster)}
+          ${
+            filter === 'owned' && !ownedOrDoneHoly.length
+              ? `<div class="dec-hint">当前尚未实控潜在圣地据点，以下先展示 6 处代表圣地；点击「全部圣地」可查阅完整 22 处名录并定位地图。</div>`
+              : ''
+          }
+          <div class="dec-holy-grid">
+            ${filteredHoly.map((d) => renderDecisionCard(d)).join('')}
+          </div>
+        </div>
+
+        <div class="dec-group">
+          <div class="dec-group-title">
+            <span>三、教堂誓约仪式</span>
+            <span class="dec-group-note">与已结识舰娘好感度达到 100 即可缔结誓约</span>
+          </div>
+          ${
+            sortedOaths.length
+              ? `<div class="dec-oath-list">
+                  ${sortedOaths
+                    .map((c) => {
+                      const uri = resolveCharacterPortraitUri(c.name, this.catalog, this.art, { id: c.wsgId, mode: 'avatar', w: 96 });
+                      const pct = Math.max(0, Math.min(100, Number(c.favor) || 0));
+                      return `
+                        <div class="dec-oath-row ${c.oathed ? 'is-done' : c.canOath ? 'is-ready' : ''}" data-oath-row="${escapeHtml(c.name)}">
+                          ${renderPortraitImage(c.name, uri, { className: 'dec-oath-avatar', fallbackClass: 'dec-oath-avatar is-fallback', id: c.wsgId, mode: 'avatar', w: 96 })}
+                          <div class="dec-oath-info">
+                            <div class="dec-oath-name">
+                              <strong>${escapeHtml(c.name)}</strong>
+                              <span class="hmi-badge ${c.oathed ? 'seal' : c.canOath ? 'good' : 'gold'} num">${c.oathed ? '婚舰 · 已誓约' : `好感 ${c.favor} / 100`}</span>
+                            </div>
+                            <div class="dec-oath-bar"><span style="width:${pct}%"></span></div>
+                            <div class="dec-oath-sub">${escapeHtml(c.oathed ? `已于 ${c.oathDate ? formatGameDate(c.oathDate) : '先前'} 举行教堂誓约仪式` : c.canOath ? '已达誓约条件，可前往教堂举行誓约仪式' : c.reason)}</div>
+                          </div>
+                          <div class="dec-oath-actions">
+                            ${
+                              c.oathed
+                                ? `<button type="button" class="action-pill-btn" data-replay-oath="${escapeHtml(c.name)}">重温誓约</button>`
+                                : `<button type="button" class="strat-btn ${c.canOath ? 'is-seal' : ''}" data-act="oath" data-name="${escapeHtml(c.name)}" ${canAct && c.canOath ? '' : 'disabled'}>${ICONS.oath}<span>缔结誓约</span></button>`
+                            }
+                          </div>
+                        </div>`;
+                    })
+                    .join('')}
+                </div>`
+              : '<div class="empty-state">尚未结识可缔结誓约的舰娘；抽卡或结识舰娘且好感度达到 100 后可在此举行誓约仪式。</div>'
+          }
+        </div>
+      </section>
+    `;
+  }
+
+  _renderNeoforcePanel({ mode, save, options, canAct }) {
+    const nf = options?.neoforce || null;
+    if (!nf) return '';
+    if (this.nfSaveId !== (save?.id || 'offline')) {
+      this.nfSaveId = save?.id || 'offline';
+      this.nfArtifactRowId = '';
+    }
+    const isLive = mode === 'live' && canAct;
+    const policyCls = nf.policy?.id === 'marcus_unrest' ? 'dang' : nf.policy?.id === 'counter_deepsea' ? 'seal' : 'port';
+    const items = nf.tradableItems || [];
+    if (items.length && !items.some((it) => String(it.rowId) === String(this.nfArtifactRowId))) {
+      this.nfArtifactRowId = String(items[0].rowId);
+    }
+    const readyGifts = (nf.gifts || []).filter((g) => g.canExecute).length;
+    const readyBoons = (nf.boons || []).filter((b) => b.canExecute).length;
+
+    const buffsHtml = nf.activeBuffs?.length
+      ? `<div class="nf-buff-strip">
+          ${nf.activeBuffs
+            .map(
+              (b) => `
+              <div class="nf-buff-row">
+                <strong class="ico-heading">${ICONS.spark}<span>${escapeHtml(b.label)}</span></strong>
+                <span class="card-sub">${escapeHtml(b.detail)} · 有效至 ${escapeHtml(b.until)}</span>
+              </div>`
+            )
+            .join('')}
+        </div>`
+      : '';
+
+    const rw = nf.railways || null;
+    const railCardHtml = rw
+      ? rw.unlocked
+        ? `<div class="nf-rail-card is-active" data-nf-railways>
+            <div class="nf-row-head">
+              <span class="nf-row-title">${ICONS.nfRail}<span>萌铁轻载铁路网 · 沿陆路商道延伸</span></span>
+              <div class="badge-row">
+                <span class="hmi-badge port num">通车 ${rw.edges.length} 段 · ${rw.stationCount} 站</span>
+                <span class="hmi-badge gold num">月红利 +${rw.monthlyDividend} 金</span>
+              </div>
+            </div>
+            <div class="nf-rail-lines">
+              ${rw.edges.map((e) => `<span class="nf-rail-line-tag">${escapeHtml(e.aName)}—${escapeHtml(e.bName)}</span>`).join('')}
+            </div>
+            ${
+              rw.nextEdge
+                ? `<div class="nf-rail-next">
+                    <div class="meter-head">
+                      <span>下一延伸段：<strong>${escapeHtml(rw.nextEdge.aName)}—${escapeHtml(rw.nextEdge.bName)}</strong>（每月初自动 +${rw.monthlyProgressGain}%）</span>
+                      <b class="num">${rw.progress}/100</b>
+                    </div>
+                    <div class="progress-bar"><div class="progress-fill port" style="width:${Math.min(100, rw.progress)}%"></div></div>
+                    <div class="nf-row-foot">
+                      <span class="nf-row-note">${escapeHtml(rw.canExpand ? '可自筹经费加速铺通本段，通车后地图列车即刻发车' : rw.expandReason)}</span>
+                      <button type="button" class="strat-btn ${rw.canExpand && isLive ? 'is-gold' : ''}" data-act="neoforce" data-nf-mode="rail_expand" data-nf-id="rail_expand" ${isLive && rw.canExpand ? '' : 'disabled'}>${ICONS.nfRail}<span>投资铺轨（${rw.expandCost}金）</span></button>
+                    </div>
+                  </div>`
+                : `<div class="nf-row-note">旧大陆主要陆路商道均已贯通萌铁轻载铁路。</div>`
+            }
+          </div>`
+        : `<div class="nf-rail-card" data-nf-railways>
+            <div class="nf-row-head">
+              <span class="nf-row-title">${ICONS.nfRail}<span>萌铁轻载铁路网 · 尚未铺轨</span></span>
+              <span class="hmi-badge norm">枢纽：${escapeHtml(rw.hubName)}</span>
+            </div>
+            <div class="nf-row-note">在下方「请求援助」申领「萌铁奠基与运行权」后，将自${escapeHtml(rw.hubName)}沿陆路商道首批铺通 2 段并逐月向外延伸。</div>
+          </div>`
+      : '';
+
+    const giftsHtml = `<div class="nf-list">
+      ${(nf.gifts || [])
+        .map((g) => {
+          const ico = ICONS[g.iconKey] || ICONS.nfSignal;
+          const artifactSelect =
+            g.id === 'gift_artifact' && items.length
+              ? `<select class="field-input" id="nf-artifact-select" style="width:auto;min-height:26px;padding:2px 8px;font-size:12px">
+                  ${items.map((it) => `<option value="${escapeHtml(it.rowId)}" ${String(this.nfArtifactRowId) === String(it.rowId) ? 'selected' : ''}>${escapeHtml(it.name)} ×${it.qty}</option>`).join('')}
+                </select>`
+              : '';
+          return `
+            <div class="nf-row ${g.canExecute ? 'is-ready' : ''}" data-nf-gift="${escapeHtml(g.id)}">
+              <div class="nf-row-head">
+                <span class="nf-row-title">${ico}<span>${escapeHtml(g.label)}</span></span>
+                <div class="badge-row">
+                  <span class="hmi-badge gold num">+${g.effectiveGain} 结晶</span>
+                  ${g.goldCost > 0 ? `<span class="hmi-badge norm num">-${g.goldCost} 金</span>` : ''}
+                  ${g.cooldownDaysLeft > 0 ? `<span class="hmi-badge warn num">冷却 ${g.cooldownDaysLeft} 日</span>` : `<span class="hmi-badge info num">CD ${g.cooldownDays} 日</span>`}
+                </div>
+              </div>
+              <div class="nf-row-desc fangsong">${escapeHtml(g.desc)}</div>
+              <div class="nf-row-foot">
+                <div class="badge-row">
+                  ${artifactSelect}
+                  <span class="nf-row-note">${escapeHtml(g.canExecute ? '条件满足，可向卑尔根要塞提交往来' : g.reason)}</span>
+                </div>
+                <button type="button" class="strat-btn ${g.canExecute && isLive ? 'is-gold' : ''}" data-act="neoforce" data-nf-mode="gift" data-nf-id="${escapeHtml(g.id)}" ${isLive && g.canExecute ? '' : 'disabled'}>${ico}<span>办理往来</span></button>
+              </div>
+            </div>`;
+        })
+        .join('')}
+    </div>`;
+
+    const boonsHtml = `<div class="nf-list">
+      ${(nf.boons || [])
+        .map((b) => {
+          const ico = ICONS[b.iconKey] || ICONS.nfCrystal;
+          return `
+            <div class="nf-row ${b.unlocked || b.activeUntil ? 'is-active' : b.canExecute ? 'is-ready' : ''}" data-nf-boon="${escapeHtml(b.id)}">
+              <div class="nf-row-head">
+                <span class="nf-row-title">${ico}<span>${escapeHtml(b.label)}</span></span>
+                <div class="badge-row">
+                  <span class="hmi-badge ${b.routine ? 'good' : 'port'}">${b.routine ? '日常事务' : '要塞特批'}</span>
+                  ${
+                    b.unlocked
+                      ? '<span class="hmi-badge good">已永久解锁</span>'
+                      : b.activeUntil
+                        ? `<span class="hmi-badge port num">生效至 ${escapeHtml(b.activeUntil)}</span>`
+                        : `<span class="hmi-badge gold num">${b.crystalCost} 结晶</span>`
+                  }
+                  ${b.cooldownDaysLeft > 0 ? `<span class="hmi-badge warn num">冷却 ${b.cooldownDaysLeft} 日</span>` : ''}
+                </div>
+              </div>
+              <div class="nf-row-effect">${escapeHtml(b.effectText)}</div>
+              <div class="nf-row-desc fangsong">${escapeHtml(b.desc)}</div>
+              <div class="nf-row-foot">
+                <div class="badge-row">
+                  <span class="nf-row-note">${escapeHtml(b.canExecute ? '结晶与局势均满足，可发起援助申请' : b.reason)}</span>
+                </div>
+                <button type="button" class="strat-btn ${b.canExecute && isLive ? 'is-primary' : ''}" data-act="neoforce" data-nf-mode="boon" data-nf-id="${escapeHtml(b.id)}" ${isLive && b.canExecute ? '' : 'disabled'}>${ico}<span>${b.unlocked ? '已解锁' : '申领援助'}</span></button>
+              </div>
+            </div>`;
+        })
+        .join('')}
+    </div>`;
+
+    return `
+      <section class="neoforce-panel" data-neoforce-panel aria-label="NEOFORCE 联络处">
+        <header class="nf-head">
+          <div>
+            <h3>${ICONS.nfSignal}<span>NEOFORCE 联络处 · 卑尔根要塞</span></h3>
+            <div class="card-sub">遵循有限干涉原则，通过阿尔法结晶与要塞进行往来及技术援助申请</div>
+          </div>
+          <div class="badge-row">
+            <span class="hmi-badge gold num ico-inline">${ICONS.nfCrystal}<span>阿尔法结晶 ${nf.crystals}</span></span>
+            <span class="hmi-badge info">姿态：${escapeHtml(nf.stance?.label || '被动观测')}</span>
+            <span class="hmi-badge ${policyCls}">局势：${escapeHtml(nf.policy?.label || '风平浪静')}</span>
+          </div>
+        </header>
+        <div class="nf-status-bar">
+          <div class="nf-status-row"><strong>观测姿态</strong><span>${escapeHtml(nf.stance?.desc || '')}</span></div>
+          <div class="nf-status-row"><strong>星海局势</strong><span>${escapeHtml(nf.policy?.desc || '')}</span></div>
+        </div>
+        ${buffsHtml}
+        ${railCardHtml}
+        <div class="nf-tabs" role="tablist" aria-label="NEOFORCE 互动分类">
+          <button type="button" class="action-pill-btn ${this.nfTab === 'gifts' ? 'is-active' : ''}" data-nf-tab="gifts">${ICONS.coin}<span>业务往来（可办 ${readyGifts}/${(nf.gifts || []).length}）</span></button>
+          <button type="button" class="action-pill-btn ${this.nfTab === 'boons' ? 'is-active' : ''}" data-nf-tab="boons">${ICONS.nfCrystal}<span>请求援助（可申 ${readyBoons}/${(nf.boons || []).length}）</span></button>
+        </div>
+        ${this.nfTab === 'boons' ? boonsHtml : giftsHtml}
+        ${
+          nf.history?.length
+            ? `<details><summary class="card-sub" style="cursor:pointer">要塞联络记录（${nf.history.length}）</summary>
+                <div class="siege-log-box" style="margin-top:6px">${nf.history.slice(0, 6).map((h) => `<div>${escapeHtml(h.date)}：${escapeHtml(h.summary)}</div>`).join('')}</div>
+              </details>`
+            : ''
+        }
+      </section>
     `;
   }
 
@@ -2202,7 +3222,7 @@ export class LedgerView {
         return;
       }
       if (e.target.closest('[data-battle-replay]')) {
-        this.battleStage.replayLast();
+        this.battleStage?.replayLast();
         return;
       }
       if (e.target.closest('[data-campaign-orders]')) return this.onCampaignOrders();
@@ -2233,6 +3253,7 @@ export class LedgerView {
           }
         }
         this.render(this._lastState);
+        if (this.dockEl.inert) this.subdrawerEl.querySelector('[data-subdrawer-close]').focus({ preventScroll: true });
         return;
       }
       const inspect = e.target.closest('[data-inspect-person]');
@@ -2267,6 +3288,34 @@ export class LedgerView {
       if (recFilter) {
         this.recruitFilter = recFilter.dataset.recruitFilter;
         this.render(this._lastState);
+        return;
+      }
+      const actTabBtn = e.target.closest('[data-activity-tab]');
+      if (actTabBtn) {
+        this.activityTab = actTabBtn.dataset.activityTab;
+        this.render(this._lastState);
+        return;
+      }
+      const feastTierBtn = e.target.closest('[data-feast-tier]');
+      if (feastTierBtn) {
+        this.feastTier = feastTierBtn.dataset.feastTier;
+        this.render(this._lastState);
+        return;
+      }
+      const academyBtn = e.target.closest('[data-study-academy]');
+      if (academyBtn) {
+        this.studyAcademy = academyBtn.dataset.studyAcademy;
+        const ac = (this._lastState?.options?.activity?.academies || []).find((x) => x.id === this.studyAcademy);
+        if (ac?.recommended?.[0]) this.studyFocusStat = ac.recommended[0];
+        this.render(this._lastState);
+        return;
+      }
+      const guestChk = e.target.closest('[data-feast-guest]');
+      if (guestChk) {
+        if (!this.feastSelectedGuests) this.feastSelectedGuests = new Set();
+        const name = guestChk.dataset.feastGuest;
+        if (guestChk.checked) this.feastSelectedGuests.add(name);
+        else this.feastSelectedGuests.delete(name);
         return;
       }
       const manorDrawer = e.target.closest('[data-manor-drawer]');
@@ -2355,6 +3404,38 @@ export class LedgerView {
         }
         return;
       }
+      const decFilter = e.target.closest('[data-decision-filter]');
+      if (decFilter) {
+        this.decisionHolyFilter = decFilter.dataset.decisionFilter;
+        this.render(this._lastState);
+        return;
+      }
+      const nfTabBtn = e.target.closest('[data-nf-tab]');
+      if (nfTabBtn) {
+        this.nfTab = nfTabBtn.dataset.nfTab;
+        this.render(this._lastState);
+        return;
+      }
+      const replayDec = e.target.closest('[data-replay-decision]');
+      if (replayDec) {
+        const d = (this._lastState?.options?.decisions || []).find((x) => x.id === replayDec.dataset.replayDecision);
+        if (d?.replayEvents?.length) {
+          import('./story-events.mjs?v=48ba2c5d').then(({ showStoryEventQueue }) => {
+            showStoryEventQueue(d.replayEvents, { art: this.art, openModal: this.openModal, closeModal: this.closeModal });
+          }, this.onLoadError);
+        }
+        return;
+      }
+      const replayOath = e.target.closest('[data-replay-oath]');
+      if (replayOath) {
+        const c = (this._lastState?.options?.oathCandidates || []).find((x) => x.name === replayOath.dataset.replayOath);
+        if (c?.event) {
+          import('./story-events.mjs?v=48ba2c5d').then(({ showStoryEventQueue }) => {
+            showStoryEventQueue([c.event], { art: this.art, openModal: this.openModal, closeModal: this.closeModal });
+          }, this.onLoadError);
+        }
+        return;
+      }
       const grantBtn = e.target.closest('[data-open-grant]');
       if (grantBtn && !grantBtn.disabled) {
         this._openGrantModal({
@@ -2375,6 +3456,13 @@ export class LedgerView {
         this.onAction?.('govern', { rowId: Number(actBtn.dataset.rowId), mode: actBtn.dataset.mode });
       } else if (type === 'upgrade') {
         this.onAction?.('upgrade', { rowId: Number(actBtn.dataset.rowId) });
+      } else if (type === 'city_building') {
+        this.onAction?.('city_building', {
+          rowId: Number(actBtn.dataset.rowId),
+          siteCode: actBtn.dataset.siteCode,
+          kind: actBtn.dataset.bldgKind,
+          buildingId: actBtn.dataset.bldgId,
+        });
       } else if (type === 'deploy') {
         this.onAction?.('deploy', { rowId: Number(actBtn.dataset.rowId) });
       } else if (type === 'recruit') {
@@ -2383,6 +3471,49 @@ export class LedgerView {
         this.onAction?.('accept', { jobId: actBtn.dataset.jobId });
       } else if (type === 'collect') {
         this.onAction?.('collect', { rowId: Number(actBtn.dataset.rowId) });
+      } else if (type === 'decision') {
+        this.onAction?.('decision', { id: actBtn.dataset.decisionId });
+      } else if (type === 'rhodes') {
+        this.onAction?.('rhodes', { roomId: actBtn.dataset.roomId });
+      } else if (type === 'oath') {
+        this.onAction?.('oath', { name: actBtn.dataset.name });
+      } else if (type === 'law') {
+        this.onAction?.('law', { group: actBtn.dataset.lawGroup, option: actBtn.dataset.lawOption });
+      } else if (type === 'defense') {
+        this.onAction?.('defense', { siegeId: actBtn.dataset.siegeId, mode: actBtn.dataset.mode });
+      } else if (type === 'deepsea') {
+        this.onAction?.('deepsea', {
+          mode: actBtn.dataset.mode,
+          ...(actBtn.dataset.target ? { target: actBtn.dataset.target } : {}),
+          ...(actBtn.dataset.raidId ? { raidId: actBtn.dataset.raidId } : {}),
+        });
+      } else if (type === 'activity') {
+        const mode = actBtn.dataset.mode;
+        if (mode === 'start_feast') {
+          const guests = [...(this.feastSelectedGuests || [])];
+          this.onAction?.('activity', { mode, tierId: this.feastTier, guests });
+        } else if (mode === 'start_study') {
+          const focusStat = this.contentEl.querySelector('#study-focus-select')?.value || this.studyFocusStat;
+          const companion = this.contentEl.querySelector('#study-companion-select')?.value || '';
+          this.onAction?.('activity', { mode, academyId: this.studyAcademy, focusStat, companion });
+        } else if (mode === 'interact') {
+          this.onAction?.('activity', {
+            mode,
+            action: actBtn.dataset.subaction,
+            ...(actBtn.dataset.guestName ? { guestName: actBtn.dataset.guestName } : {}),
+          });
+        } else {
+          this.onAction?.('activity', { mode });
+        }
+      } else if (type === 'neoforce') {
+        const nfMode = actBtn.dataset.nfMode;
+        const nfId = actBtn.dataset.nfId;
+        const payload = { mode: nfMode, id: nfId };
+        if (nfId === 'gift_artifact') {
+          const rowVal = this.contentEl.querySelector('#nf-artifact-select')?.value || this.nfArtifactRowId;
+          if (rowVal) payload.itemRowId = Number(rowVal);
+        }
+        this.onAction?.('neoforce', payload);
       } else if (type === 'round') {
         if (this._lastState?.mode !== 'live') {
           this.onPreviewRound?.(actBtn.dataset.stance);
@@ -2392,6 +3523,16 @@ export class LedgerView {
       }
     };
     this.contentEl.onclick = handleClick;
+    this.contentEl.onchange = (e) => {
+      if (e.target?.id === 'study-focus-select') this.studyFocusStat = e.target.value;
+      if (e.target?.id === 'study-companion-select') this.studyCompanion = e.target.value;
+      if (e.target?.id === 'nf-artifact-select') this.nfArtifactRowId = e.target.value;
+    };
+    this.contentEl.querySelectorAll('details[data-bldg-domain]').forEach((det) => {
+      det.addEventListener('toggle', () => {
+        this.domainBldgOpen.set(Number(det.dataset.bldgDomain), det.open);
+      });
+    });
     if (this.subdrawerEl) this.subdrawerEl.onclick = handleClick;
   }
 }

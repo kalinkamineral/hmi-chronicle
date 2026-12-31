@@ -120,14 +120,22 @@
   left: 12px;
   z-index: var(--z-map-ui);
   max-width: min(368px, calc(100vw - 880px));
+  display: flex;
+  flex-direction: column;
+  max-height: 30vh;
   background: var(--bg-glass);
   border: 1px solid var(--strip-border);
   border-left: 3px solid var(--accent-gold);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   padding: 9px 13px;
-  border-radius: var(--radius-md);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
   box-shadow: var(--shadow-soft);
+}
+
+.opening-epigraph > p {
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 
 .opening-charter {
@@ -550,7 +558,7 @@
     display: none;
   }
   .opening-charter {
-    width: 360px;
+    width: min(360px, 46vw);
   }
   .ck-win-chronicle {
     width: min(440px, calc(100vw - 92px));
@@ -569,6 +577,19 @@
   }
 }
 
+/* 竖屏把敕令放在下方，横屏保留左右两栏。 */
+@media (max-width: 1120px) and (orientation: portrait) {
+  .opening-charter {
+    top: auto;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    width: auto;
+    max-width: none;
+    max-height: min(55vh, 100vh - 292px);
+  }
+}
+
 @media (max-width: 760px) {
   .hmi-top-bar.ck-top-hud {
     top: 6px;
@@ -582,7 +603,6 @@
     top: 6px;
     left: 6px;
     right: 6px;
-    flex-wrap: wrap;
     padding: 7px 9px;
     gap: 6px;
   }
@@ -592,79 +612,24 @@
     .opening-topbar-right .mode-badge { display: none; }
     .opening-topbar-right .action-pill-btn { padding-inline: 6px; }
   }
-  .opening-topbar-right {
-    margin-left: 0;
-    width: 100%;
-    justify-content: space-between;
+  @media (orientation: portrait) {
+    .opening-topbar { flex-wrap: wrap; }
+    .opening-topbar-right {
+      margin-left: 0;
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+  @media (orientation: landscape) {
+    .opening-topbar-right .mode-badge { display: none; }
   }
   .brand-crest {
     border-right: none;
     padding-right: 0;
   }
-  .opening-charter {
-    top: auto;
-    left: 6px;
-    right: 6px;
-    bottom: 6px;
-    width: auto;
-    max-width: none;
-    max-height: 55vh;
-  }
-  .ck-right-dock {
-    top: auto;
-    bottom: 8px;
-    left: 8px;
-    right: 8px;
-    flex-direction: row;
-    justify-content: flex-start;
-    overflow-x: auto;
-    padding: 4px 6px;
-    gap: 5px;
-  }
-  .ck-dock-btn {
-    flex: 0 0 auto;
-    min-width: 48px;
-    width: auto;
-    min-height: 44px;
-    padding: 4px 6px;
-    font-size: 10.5px;
-  }
-  .ck-dock-btn:hover {
-    transform: none;
-  }
-  .ck-dock-sep {
-    display: none;
-  }
-  .ck-win-chronicle,
-  .ck-win-ledger,
-  .ck-win-ledger.is-wide,
-  .ck-win-ledger.is-center-stage,
-  .ck-win-mail,
-  .ck-win-mail.is-wide {
-    top: var(--ck-hud-bottom, 108px);
-    left: 8px !important;
-    right: 8px !important;
-    bottom: 66px;
-    max-height: none;
-    width: auto !important;
-    transform: none !important;
-  }
-  .ledger-subdrawer,
-  .ledger-subdrawer.is-overlay {
-    top: var(--ledger-nav-h, 48px);
-    max-height: calc(100% - var(--ledger-nav-h, 48px));
-    left: 0;
-    right: 0;
-    width: auto;
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
-    border-right: 1px solid var(--border-container);
-    transform: translateY(16px);
-  }
-  .ledger-subdrawer.is-open,
-  .ledger-subdrawer.is-overlay.is-open {
-    transform: translateY(0);
-  }
+  /* 手动锁定桌面时保留侧栏，短屏可以滚动到最后一个按钮。 */
+  .ck-right-dock { max-height: calc(100% - var(--ck-hud-bottom) - 8px); overflow-y: auto; }
+  .ck-dock-btn { flex-shrink: 0; }
   .ck-top-hud .hmi-top-tools {
     flex-wrap: wrap;
     width: 100%;

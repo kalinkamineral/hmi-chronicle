@@ -242,7 +242,7 @@
     if (statName === '学识') {
       var lParts = [];
       if (fx.facilityDiscountPct > 0) lParts.push('营造 -' + fx.facilityDiscountPct + '%');
-      if (fx.holyBuildSave > 0) lParts.push('圣建 -' + fx.holyBuildSave + '金');
+      if (fx.holyBuildSave > 0) lParts.push('抽卡 -' + fx.holyBuildSave + '金');
       return lParts.length ? lParts.join(' · ') : '营造基准';
     }
     if (statName === '勇武') return fx.prowessBonusAtk > 0 ? ('陷阵 +' + fx.prowessBonusAtk) : '陷阵基准';
@@ -525,7 +525,7 @@
     },
     {
       id: 'wealthy', label: '商号余财', gold: 150, guards: 8,
-      note: '手头宽裕，可尽早兴建营地设施或试行圣建',
+      note: '手头宽裕，可尽早兴建营地设施或试行抽卡',
       items: [
         { name: '商号验契铜印', qty: 1, desc: '刻有行商徽记的旧铜印信，在丝路驿栈与港市货栈颇有信用。', state: '随身装备' },
         { name: '旧大陆行旅路图', qty: 1, desc: '以羊皮拼接的驿道里程与港口风信图册，记有多处商路要津。', state: '随身装备' },
@@ -1150,7 +1150,7 @@
     if (st.hexiPilot) {
       starterItems.push(
         { name: '河西客卿铜鱼符', qty: 1, desc: '瓜州军府签发的客卿印信，可核验河西驿道通行与税册。', state: '随身装备' },
-        { name: '圣建平替资材包', qty: 3, desc: '以河西石油、硝石、精铁与明矾配制的港区召唤媒介。', state: '在手' }
+          { name: '抽卡平替资材包', qty: 3, desc: '以河西石油、硝石、精铁与明矾配制的港区召唤媒介。', state: '在手' }
       );
     }
     starterItems.forEach(function (it) {

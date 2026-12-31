@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildTurnInput, getPendingActionReceipts, markDraftReceipts } from '../public/js/chronicle.mjs';
+import { ACTION_STAMP_MAP, buildTurnInput, getPendingActionReceipts, markDraftReceipts } from '../public/js/chronicle.mjs';
+import { ICONS } from '../public/js/format.mjs';
 import { loadHistory } from '../public/js/api.mjs';
 
 const history = ['create','turn','draw','tax','battle','round','round','facility','travel','facility','deploy','deploy']
@@ -64,4 +65,19 @@ test('跨页保留早期历史，按最新正文分轮，后续只追加增量',
   assert.deepEqual(getPendingActionReceipts(next), [rows[406]]);
   assert.equal(initial.length, 405);
   await assert.rejects(loadHistory(api, { id: 'a', revision: 407 }, next), /缺少记录/);
+});
+
+test('v0.4 增量回执印章与 SVG 图标库完整注册', () => {
+  for (const key of ['law', 'defense', 'deepsea', 'activity', 'story_action', 'neoforce', 'city_building']) {
+    assert.ok(ACTION_STAMP_MAP[key], `ACTION_STAMP_MAP 缺少 ${key}`);
+  }
+  const requiredIcons = [
+    'griffin', 'arknights', 'dice', 'feast', 'study', 'hourglass', 'toast', 'chat', 'council',
+    'lecture', 'explore', 'seminar', 'check', 'lawCentral', 'lawTax', 'lawMilitary', 'lawPort',
+    'scroll', 'fortify', 'artillery', 'sally', 'parley', 'blockade', 'sap', 'deepsea', 'assist',
+    'oath', 'nfSignal', 'nfCrystal', 'nfFleet', 'nfMedical', 'nfRail', 'nfDoctrine', 'nfBase', 'cityBuilding', 'wonder',
+  ];
+  for (const key of requiredIcons) {
+    assert.match(String(ICONS[key] || ''), /<svg\b[^>]*viewBox="0 0 24 24"/, `ICONS.${key} 缺失或非 SVG`);
+  }
 });

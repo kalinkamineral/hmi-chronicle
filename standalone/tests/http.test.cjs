@@ -121,9 +121,12 @@ test('离线 API：读取地图、兵种图、报价、人选，手填正文；�
   assert.equal(view.regiments.find((r) => r.name === '轻步兵').cost, 45);
   const pathPool = base + '/pools/arknights';
   assert((await api(pathPool)).some((r) => r.id === 'ark_Amiya'));
-  await api(base + '/actions', { type: 'draw', pool: 'arknights', id: 'ark_Amiya', key: 'amiya', base: 0 });
+  await api(base + '/actions', { type: 'draw', pool: 'arknights', id: 'ark_Amiya', key: 'amiya-locked', base: 0 }, 422);
+  await api(base + '/actions', { type: 'decision', id: 'ark_origin', key: 'ark-origin', base: 0 });
+  await api(base + '/actions', { type: 'rhodes', roomId: 'office', key: 'rhodes-office', base: 1 });
+  await api(base + '/actions', { type: 'draw', pool: 'arknights', id: 'ark_Amiya', key: 'amiya', base: 2 });
   assert(!(await api(pathPool)).some((r) => r.id === 'ark_Amiya'));
-  const d = await api(base + '/drafts', { base: 1, input: '相见' }),
+  const d = await api(base + '/drafts', { base: 3, input: '相见' }),
     pathDraft = base + '/drafts/' + d.id;
   await api(pathDraft + '/edit', { version: 0, body: '阿米娅抵达。' });
   await api(pathDraft + '/run', { version: 1 }, 503);
