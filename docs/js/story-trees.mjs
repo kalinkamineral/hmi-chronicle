@@ -7,7 +7,7 @@ import {
   suye,
   nodes as hexiNodes,
   cityState as hexiCityState,
-} from './hexi-story.mjs?v=17935cd2';
+} from './hexi-story.mjs?v=b1e91f93';
 
 const MOD = '2973143830';
 const cg = (path) => ({ mod: MOD, path });
@@ -99,13 +99,24 @@ function hasShipgirlOwner(lord) {
   return String(lord || '').includes('〔hm_');
 }
 
+function matchesLordSet(owner, lordSet) {
+  if (!owner || !lordSet) return false;
+  if (lordSet.has(owner)) return true;
+  const str = String(owner);
+  const vassalIdx = str.indexOf('〔封臣·');
+  if (vassalIdx > 0) {
+    return lordSet.has(str.slice(0, vassalIdx).trim());
+  }
+  return false;
+}
+
 // 通用实控判定：仅认本舰娘名字/原型编号（及当且仅当本档主角即为该舰娘或其提督时的封臣）
 function siteControlled(id, owners, lordSet, subjects, extraLordSets = []) {
   const code = 's_' + id;
   const owner = owners.get(code);
-  if (lordSet.has(owner) || subjects.has(code)) return true;
+  if (matchesLordSet(owner, lordSet) || subjects.has(code)) return true;
   for (const extra of extraLordSets) {
-    if (extra.has(owner)) return true;
+    if (matchesLordSet(owner, extra)) return true;
   }
   return false;
 }
@@ -154,7 +165,7 @@ export const STORY_TREES = [
         id: 'chang_an_zhi_yuan',
         title: '长鞍之缘 · 沙陀客军来附',
         badge: '专属支线 · 封臣归附',
-        summary: '实控河西五城（瓜州、敦煌、酒泉、张掖、姑臧）且灵武尚由朱邪鞍山镇守时，可借唐廷移镇之机邀鞍山携朔方重镇灵武入附麾下成为封臣。',
+        summary: '实控河西五城（瓜州、敦煌、酒泉、张掖、武威）且灵武尚由朱邪鞍山镇守时，可借唐廷移镇之机邀鞍山携朔方重镇灵武入附麾下成为封臣。',
         event: {
           kicker: '西北有孤忠 · 长鞍之缘',
           title: '强援来袭 · 归义与朔方合流',

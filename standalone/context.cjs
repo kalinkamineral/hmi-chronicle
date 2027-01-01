@@ -6,6 +6,7 @@ const laws = require('./laws.cjs');
 const deepsea = require('./deepsea.cjs');
 const neoforce = require('./neoforce.cjs');
 const buildings = require('./buildings.cjs');
+const { isSilentNarrativeReceipt, formatNarrativeReceiptText } = require('./receipt-policy.cjs');
 // v0.3 uses conjunctions of task cells and parenthesised seed alternatives. Never eval card text.
 function gate(cond, quests, seed) {
   if (cond.includes(' & ')) return cond.split(' & ').every((x) => gate(x, quests, seed));
@@ -98,7 +99,8 @@ function context(db, state, draft, selecting = false) {
     db.prepare(`SELECT revision, json_extract(receipt,'$.type') kind, json_extract(receipt,'$.summary') brief,
     json_extract(receipt,'$.characters') names, json_extract(receipt,'$.site') site,
     CASE WHEN revision IN (SELECT revision FROM log WHERE json_extract(receipt,'$.type')='turn' ORDER BY revision DESC LIMIT 5)
-      THEN receipt END AS recentText, json_extract(receipt,'$.message') message,json_extract(receipt,'$.command') command FROM log ORDER BY revision DESC`);
+      THEN receipt END AS recentText, CASE WHEN json_extract(receipt,'$.type') NOT IN ('turn','world') THEN receipt END AS actionText,
+    json_extract(receipt,'$.message') message,json_extract(receipt,'$.command') command FROM log ORDER BY revision DESC`);
   for (const row of query.iterate()) {
     if (row.kind === 'turn') {
       if (row.recentText) {
@@ -113,8 +115,16 @@ function context(db, state, draft, selecting = false) {
       // 长卷已将所选回执编入 input（含全不附入）；不能再从日志补回旧行动。
       // 未使用回执托盘的调用仍沿用日志，开场背景也保留一份。
       if (draft.receiptRevisions && (row.kind !== 'create' || draft.input.startsWith(state.opening))) continue;
-      const message = row.kind === 'create' ? promptInput(row.message) : row.message;
-      actions.unshift(row.kind === 'check' ? `${row.command}：${message}` : message);
+      if (row.kind === 'create') {
+        actions.unshift(promptInput(row.message));
+      } else {
+        const entry = row.actionText
+          ? JSON.parse(row.actionText)
+          : { type: row.kind, message: row.message, command: row.command };
+        if (isSilentNarrativeReceipt(entry)) continue;
+        const safeText = formatNarrativeReceiptText(entry);
+        if (safeText) actions.unshift(safeText);
+      }
     }
     if (memory.length >= 10) break;
   }

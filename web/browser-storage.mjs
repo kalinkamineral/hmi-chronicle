@@ -421,6 +421,7 @@ export function createBrowserStorageModule({ specs, need, portNames, randomUUID 
                   names: Array.isArray(rec.characters) ? JSON.stringify(rec.characters) : '[]',
                   site: rec.site ?? null,
                   recentText: recentTurnRevs.has(r.revision) ? r.receipt : null,
+                  actionText: rec.type !== 'turn' && rec.type !== 'world' ? r.receipt : null,
                   message: rec.message ?? null,
                   command: rec.command ?? null,
                 };

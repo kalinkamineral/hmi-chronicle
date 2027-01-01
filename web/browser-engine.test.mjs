@@ -232,5 +232,10 @@ test('三池指名召集在浏览器中扣款、去重，导出再导入仍保�
     const url='/saves/'+copy.id;
     assert.ok(!(await dispatch('GET',url+'/pools/'+pool)).some(c=>c.id===person.id));
     assert.equal((await dispatch('GET',url+'/history')).at(-1).type,'draw');
+    const draft=await dispatch('POST',url+'/drafts',{kind:'turn',input:'检视近况',base:copy.revision});
+    const ctx=await dispatch('GET',url+'/drafts/'+draft.id+'/context');
+    const joined=ctx.actions.join('\n');
+    assert.doesNotMatch(joined,/明日方舟起源|罗德岛|准时下班|指名抽卡|罗德岛指名寻访|格里芬指名雇佣|支付\s*\d+\s*金/);
+    assert.match(joined,new RegExp('新近延揽' + person.name));
   }
 });

@@ -271,3 +271,27 @@ test('初姬与海达人按单城精准判定盟友归属，不串城误判', (t
   give(hSh, 'samarkand', '海达人〔hm_steppe01〕');
   assert.equal(evaluateStoryTree(haidaTree, hSh).result.get('hai_guard').done, true);
 });
+
+test('张长春「长鞍之缘」使用正式地名「武威」，归附后朱邪鞍山任务树首节点保持达成', async (t) => {
+  const changchunTree = getStoryTree('changchun');
+  const side = changchunTree.sideNodes?.find((s) => s.id === 'chang_an_zhi_yuan');
+  assert.ok(side, '缺少长鞍之缘支线定义');
+  assert.match(side.summary, /武威/);
+  assert.doesNotMatch(side.summary, /姑臧/);
+
+  const storyTreeSrc = fs.readFileSync(new URL('../public/js/story-tree.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(storyTreeSrc, /姑臧/);
+
+  const game = makeGame(t);
+  const save = game.create({ role: 'lord', siteCode: 's_jinchang' });
+  const res = await game.action(save.id, { key: 'cazy-test', base: 0, type: 'story_action', id: 'chang_an_zhi_yuan' });
+  assert.match(res.result.message, /长鞍之缘/);
+
+  const after = game.read(save.id);
+  const lingwu = after.tables.strongholds.find((s) => s.据点编号 === 's_lingwu');
+  assert.equal(lingwu.直属领主, '朱邪鞍山〔封臣·张长春〕');
+
+  const anshanTree = getStoryTree('anshan');
+  const anshanEval = evaluateStoryTree(anshanTree, after.tables.strongholds, { isSelf: false, vassals: [] });
+  assert.equal(anshanEval.result.get('ans_lingwu').done, true);
+});

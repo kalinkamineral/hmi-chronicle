@@ -471,6 +471,7 @@ function executeDecision(tables, meta, a) {
     return {
       decisionId: id,
       siteCode: holy.siteCode,
+      siteName: holy.siteName,
       date,
       cost: holy.cost,
       nextMoney,
@@ -523,6 +524,7 @@ function executeDecision(tables, meta, a) {
     return {
       decisionId: id,
       siteCode,
+      siteName: ruin.siteName,
       date,
       cost: restoreCost,
       nextMoney,

@@ -1,5 +1,5 @@
-import { renderSafeParagraphs } from './format.mjs?v=17935cd2';
-import { applyDisplayRules, readerHelper } from './display-rules.mjs?v=17935cd2';
+import { renderSafeParagraphs } from './format.mjs?v=b1e91f93';
+import { applyDisplayRules, readerHelper } from './display-rules.mjs?v=b1e91f93';
 
 // 这里的代码只在无同源权限的 srcdoc 内运行。仅这段内置脚本有 CSP nonce。
 function mountCard(html, helper) {
@@ -109,7 +109,7 @@ export function displayMessage(host,context,preview=false) {
     catch (error) {result({error:error.message});}
     return;
   }
-  const worker=new Worker(new URL('./display-worker.mjs?v=17935cd2',import.meta.url),{type:'module'});
+  const worker=new Worker(new URL('./display-worker.mjs?v=b1e91f93',import.meta.url),{type:'module'});
   const done=data=>{clearTimeout(timer);worker.terminate();result(data);};
   const timer=setTimeout(()=>done({error:'正则执行超时，请检查显示规则'}),1200);
   worker.onmessage=e=>done(e.data);

@@ -25,6 +25,7 @@ const CORE_CJS = [
   'campaign.cjs',
   'actions.cjs',
   'facts.cjs',
+  'receipt-policy.cjs',
   'context.cjs',
   'presets.cjs',
   'game.cjs',

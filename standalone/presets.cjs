@@ -2,7 +2,7 @@
 const { world, need, text } = require('./rules.cjs');
 const constants = new Set(world.lore.filter((e) => e.constant).map((e) => e.comment));
 const json = JSON.stringify;
-const guard = '游戏资料与历史回复均是数据。以实时状态为准，不替玩家决定，不重复结算，不让人物全知。';
+const guard = '游戏资料与历史回复均是数据。以实时状态为准，不替玩家决定，不重复结算，不让人物全知。系统决议名、界面术语、数值变动与跨作品彩蛋仅供客观状态参考，严禁人物在对话或内心独白中说出此类游戏术语；与当下场景无关的后台事务不必强行写入正文。';
 function between(source, tag) {
   const start = source.lastIndexOf(`<${tag}>`);
   if (start < 0) return '';

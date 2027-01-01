@@ -4,6 +4,7 @@ const { locations, locationRow, catalog, strategy, world, need, text } = require
 const { ensureMailTable, transaction } = require('./storage.cjs');
 const { visible } = require('./context.cjs');
 const commerce = require('./commerce.cjs');
+const { isSilentNarrativeReceipt, formatNarrativeReceiptText } = require('./receipt-policy.cjs');
 
 const EXTRA_LORDS = {
   s_alexandria: { key: 's_alexandria', name: '标枪', title: '亚历山大与非斯 · 舰娘领主', purpose: '经略地中海与马格里布商港' },
@@ -508,7 +509,9 @@ class MailService {
         .reverse()
         .map((r) => {
           const p = JSON.parse(r.receipt);
-          return p.summary || p.message || '';
+          if (p.type === 'turn' || p.type === 'world') return p.summary || p.message || '';
+          if (isSilentNarrativeReceipt(p)) return '';
+          return formatNarrativeReceiptText(p);
         })
         .filter(Boolean)
     );
@@ -547,7 +550,7 @@ class MailService {
         content:
           '你是《十字军之王·幻萌入侵》公元867年旧大陆中的舰娘「' +
           contact.name +
-          '」。玩家正通过 NEOFORCE 残留的神秘量子书信频段与你实时通信。请以第一人称贴合人设、身份、所在地与867年时代语境自然回信，不得代替玩家发言，不得凭空改变金币、兵力或领地归属。只返回 JSON 对象：{"subject":"简短笺题（不超过18字）","body":"回信正文（80到280字）","statusNote":"一句你当下的角色近况或心境（不超过36字）"}。',
+          '」。玩家正通过 NEOFORCE 残留的神秘量子书信频段与你实时通信。请以第一人称贴合人设、身份、所在地与867年时代语境自然回信，不得代替玩家发言，不得凭空改变金币、兵力或领地归属，严禁说出系统决议名、抽卡寻访、数值变动或跨作品彩蛋等游戏术语。只返回 JSON 对象：{"subject":"简短笺题（不超过18字）","body":"回信正文（80到280字）","statusNote":"一句你当下的角色近况或心境（不超过36字）"}。',
       },
       { role: 'user', content: JSON.stringify({ ...ctx, incomingFromPlayer: cleanBody }) },
     ];
@@ -685,7 +688,7 @@ class MailService {
           content:
             '你是《十字军之王·幻萌入侵》公元867年旧大陆中的舰娘「' +
             target.name +
-            '」。你正借 NEOFORCE 神秘信道主动给玩家寄送一封短笺，顺带附上自己的近况与角色信息（驻地、港区风声、备战或日常所见）。请以第一人称贴合人设与当前局势写作，不代替玩家决策。只返回 JSON 对象：{"subject":"简短笺题（不超过18字）","body":"来信正文（80到240字）","statusNote":"一句你当下的角色近况或心境（不超过36字）"}。',
+            '」。你正借 NEOFORCE 神秘信道主动给玩家寄送一封短笺，顺带附上自己的近况与角色信息（驻地、港区风声、备战或日常所见）。请以第一人称贴合人设与当前局势写作，不代替玩家决策，严禁说出系统决议名、抽卡寻访、数值变动或跨作品彩蛋等游戏术语。只返回 JSON 对象：{"subject":"简短笺题（不超过18字）","body":"来信正文（80到240字）","statusNote":"一句你当下的角色近况或心境（不超过36字）"}。',
         },
         { role: 'user', content: JSON.stringify({ ...ctx, triggerReason: reason }) },
       ];

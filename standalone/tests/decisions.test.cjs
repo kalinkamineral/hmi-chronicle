@@ -7,6 +7,8 @@ const { Game } = require('../game.cjs');
 const { options } = require('../actions.cjs');
 const { persist } = require('../storage.cjs');
 const decisions = require('../decisions.cjs');
+const { Narrator } = require('../narrative.cjs');
+const { MailService } = require('../mail.cjs');
 
 const CK3_RESIDUAL_RE = /\[[^\]]+\|[^\]]+\]|\$[A-Za-z0-9_]+\$|#(?:high|low|weak|F|R|V|P|N|bold|italic|!)/;
 
@@ -229,4 +231,38 @@ test('旧存档缺省新字段（decisions/rhodes/oaths/holySites/triggeredConqu
   assert.equal(opt.drawPools.arknights.unlocked, false);
   assert.ok(opt.decisions.length >= 24);
   assert.ok(Array.isArray(opt.oathCandidates));
+});
+
+test('防出戏上下文隔离：元事件不进 context.actions，决议与抽卡在正文/书信上下文自动脱敏转译', async (t) => {
+  const { g, id, read, act } = fixture(t);
+  const state = read();
+  state.tables.stats[0].金钱 = 600;
+  g.withSave(id, (db) => persist(db, state.tables));
+
+  await act('decision', { id: 'ark_origin' });
+  await act('rhodes', { roomId: 'office' });
+  await act('deepsea', { mode: 'toggle' });
+  await act('decision', { id: 'hm_activate_holysite_decision' });
+  await act('decision', { id: 'restore_shazhou_decision' });
+  await act('draw', { pool: 'ship', id: 'wsg_Hood' });
+
+  const narrator = new Narrator(g);
+  const draft = narrator.begin(id, { base: read().revision, input: '查看近来政事' });
+  const ctx = narrator.context(id, draft.id);
+  const joinedActions = ctx.actions.join('\n');
+  assert.doesNotMatch(joinedActions, /明日方舟起源|黑暗时代|生于黑夜|罗德岛|准时下班|关闭深海入侵/);
+  assert.doesNotMatch(joinedActions, /建立强大的海军|索米尼亚石窟|指名抽卡|支付\s*\d+\s*金|月收|\+5/);
+  assert.match(joinedActions, /整饬船政、筹建水师基干/);
+  assert.match(joinedActions, /已在敦煌拨款修缮礼仪据点与地方设施/);
+  assert.match(joinedActions, /新近延揽胡德抵达瓜州.*入幕效力/);
+
+  // 书信上下文 recentEvents 同样脱敏
+  const mail = new MailService(g);
+  const box = mail.list(id);
+  const hood = box.contacts.find((c) => c.name === '胡德');
+  assert.ok(hood);
+  const mailCtx = mail._buildPromptContext(id, read(), hood, []);
+  const joinedEvents = mailCtx.recentEvents.join('\n');
+  assert.doesNotMatch(joinedEvents, /指名抽卡|支付\s*\d+\s*金/);
+  assert.match(joinedEvents, /新近延揽胡德抵达瓜州.*入幕效力/);
 });

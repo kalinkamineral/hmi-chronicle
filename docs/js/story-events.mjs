@@ -1,4 +1,4 @@
-import { escapeHtml as esc, buildModImgUrl } from './format.mjs?v=17935cd2';
+import { escapeHtml as esc, buildModImgUrl } from './format.mjs?v=b1e91f93';
 
 const FALLBACK_OATH_CG = {
   mod: '3009113176',

@@ -1,4 +1,4 @@
-import { scenery } from './residence.mjs?v=17935cd2';
+import { scenery } from './residence.mjs?v=b1e91f93';
 // 开局选择舞台控制器：书签、特殊领主 / 受召提督（男/女） / 自定义冒险者
 // 遵循约定：默认瓜州张长春；切女提督仍显示召唤者张长春；不悄悄切回无地身份
 
@@ -14,7 +14,7 @@ import {
   lookupModCharacter,
   ICONS,
   SIX_STAT_ICONS,
-} from './format.mjs?v=17935cd2';
+} from './format.mjs?v=b1e91f93';
 
 const DEFAULT_ADMIRAL_STATS = { 外交: 13, 军事: 14, 管理: 12, 谋略: 11, 学识: 12, 勇武: 10 };
 

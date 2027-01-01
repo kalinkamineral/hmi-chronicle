@@ -1,9 +1,15 @@
 // 左侧宣纸编年长卷控制器：正文阅读、行动回执、在场人物交互、草稿流式生成/世界书选取/提案逐项审核
 // 严格遵守：opening 不是对白；玩家输入与模型正文视觉分离；不把模型输出当 HTML 执行
 
-import { openPresets, selectedDisplay } from './presets.mjs?v=17935cd2';
-import { createPluginDock } from './plugin-dock.mjs?v=17935cd2';
-import { bindMessages } from './message-display.mjs?v=17935cd2';
+import { openPresets, selectedDisplay } from './presets.mjs?v=b1e91f93';
+import { createPluginDock } from './plugin-dock.mjs?v=b1e91f93';
+import { bindMessages } from './message-display.mjs?v=b1e91f93';
+import {
+  isSilentNarrativeReceipt,
+  isDefaultExcludedReceipt,
+  getNarrativeActionStamp,
+  formatNarrativeReceiptText,
+} from './receipt-policy.mjs?v=b1e91f93';
 import {
   escapeHtml,
   formatGameDate,
@@ -12,7 +18,14 @@ import {
   renderPortraitImage,
   getProtagonistInfo,
   ICONS,
-} from './format.mjs?v=17935cd2';
+} from './format.mjs?v=b1e91f93';
+
+export {
+  isSilentNarrativeReceipt,
+  isDefaultExcludedReceipt,
+  getNarrativeActionStamp,
+  formatNarrativeReceiptText,
+};
 
 const TURN_STAGES = {
   prepare: ['准备', '正在整理本轮行动与叙事预设', ICONS.scroll],
@@ -164,6 +177,7 @@ export function getPendingActionReceipts(history, submitted) {
     if (!entry || ['create', 'turn', 'world'].includes(entry.type) || submitted?.has(entry.revision)) return false;
     if (entry.type === 'round' && entry.status === 'fighting') return false;
     if (entry.type === 'battle' && settledBattleIndices.has(idx)) return false;
+    if (isSilentNarrativeReceipt(entry)) return false;
     return Boolean(formatActionReceiptText(entry));
   });
 }
@@ -181,7 +195,13 @@ export function markDraftReceipts(submitted, history, draft, opening) {
   let i = 0;
   for (const entry of getPendingActionReceipts(history)) {
     if (entry.revision > draft.base || i === receipts.length) break;
-    if (getActionStamp(entry) === receipts[i].stamp && formatActionReceiptText(entry) === receipts[i].text) {
+    const uiStamp = getActionStamp(entry);
+    const uiText = formatActionReceiptText(entry);
+    const narStamp = getNarrativeActionStamp(entry, uiStamp);
+    const narText = formatNarrativeReceiptText(entry);
+    const matchesUi = uiStamp === receipts[i].stamp && uiText === receipts[i].text;
+    const matchesNar = narStamp === receipts[i].stamp && narText === receipts[i].text;
+    if (matchesUi || matchesNar) {
       submitted.add(entry.revision);
       i++;
     }
@@ -189,12 +209,18 @@ export function markDraftReceipts(submitted, history, draft, opening) {
 }
 
 export function buildTurnInput(selectedReceipts, typedText = '') {
-  const receipts = Array.isArray(selectedReceipts) ? selectedReceipts : [];
+  const receipts = (Array.isArray(selectedReceipts) ? selectedReceipts : [])
+    .filter((entry) => entry && !isSilentNarrativeReceipt(entry))
+    .map((entry) => ({
+      stamp: getNarrativeActionStamp(entry, getActionStamp(entry)),
+      text: formatNarrativeReceiptText(entry),
+    }))
+    .filter((item) => item.text);
   const text = String(typedText || '').trim();
   if (!receipts.length) return text;
   const lines = [
     RECEIPT_BLOCK_HEADER,
-    ...receipts.map((entry) => '- [' + getActionStamp(entry) + '] ' + formatActionReceiptText(entry)),
+    ...receipts.map((item) => '- [' + item.stamp + '] ' + item.text),
   ];
   return text ? lines.join('\n') + '\n\n' + text : lines.join('\n');
 }
@@ -277,6 +303,7 @@ export class ChronicleView {
     this.lastDraftId = null;
     this.lastSaveId = null;
     this.excludedReceiptRevs = new Set();
+    this.seenPendingReceiptRevs = new Set();
     this.pendingReceipts = [];
     this.visibleTurnCount = DEFAULT_CHRONICLE_WINDOW;
     this.mobileReceiptsOpen = false;
@@ -308,6 +335,7 @@ export class ChronicleView {
     if (save.id !== this.lastSaveId) {
       this.lastSaveId = save.id || null;
       this.excludedReceiptRevs = new Set();
+      this.seenPendingReceiptRevs = new Set();
       this.inputText = '';
       this.visibleTurnCount = DEFAULT_CHRONICLE_WINDOW;
       this.mobileReceiptsOpen = false;
@@ -325,6 +353,17 @@ export class ChronicleView {
     const pendingRevSet = new Set(pendingReceipts.map((r) => r.revision));
     for (const rev of [...this.excludedReceiptRevs]) {
       if (!pendingRevSet.has(rev)) this.excludedReceiptRevs.delete(rev);
+    }
+    for (const rev of [...this.seenPendingReceiptRevs]) {
+      if (!pendingRevSet.has(rev)) this.seenPendingReceiptRevs.delete(rev);
+    }
+    for (const entry of pendingReceipts) {
+      if (!this.seenPendingReceiptRevs.has(entry.revision)) {
+        this.seenPendingReceiptRevs.add(entry.revision);
+        if (isDefaultExcludedReceipt(entry)) {
+          this.excludedReceiptRevs.add(entry.revision);
+        }
+      }
     }
     this.pendingReceipts = pendingReceipts;
 
@@ -429,12 +468,14 @@ ${
       } else {
         const isPending = pendingRevSet.has(entry.revision);
         const isSelected = isPending && !this.excludedReceiptRevs.has(entry.revision);
-        itemsHtml.push(this._renderActionReceipt(entry, { isPending, isSelected }));
+        const isSilent = isSilentNarrativeReceipt(entry);
+        itemsHtml.push(this._renderActionReceipt(entry, { isPending, isSelected, isSilent }));
       }
     }
 
     // 尚无正文且无活跃草稿时：展示开篇起笔卡片（不把 opening 指令伪装为对白）
     const hasProse = this.bodies.length > 0;
+    const selectedPendingCount = this._getSelectedPendingReceipts(pendingReceipts).length;
     if (!hasProse && !activeDraft && !streamState?.active) {
       itemsHtml.push(`
         <div class="opening-ready-card">
@@ -444,8 +485,10 @@ ${
               ? '当前正值战阵交锋，请先在司署完成本场战局回合结算。'
               : mode === 'live'
                 ? modelsConfigured
-                  ? pendingReceipts.length
-                    ? `已记录 ${pendingReceipts.length} 项开局整备回执，可直接依局势启笔，或在下方点击「落笔推进」由正文 AI 承接演绎。`
+                  ? selectedPendingCount > 0
+                    ? `已勾选 ${selectedPendingCount} 项开局回执，可直接依局势启笔，或在下方点击「落笔推进」由正文 AI 承接演绎。`
+                    : pendingReceipts.length > 0
+                      ? `已记录 ${pendingReceipts.length} 项后台整备回执（默认不附入正文，可在下方按需勾选），现可直接依当前局势启笔。`
                     : '可即刻依当前局势生成开场正文，或直接在下方落笔写下你的首步行动。'
                   : '可以先行军、治理领地或进行抽卡。在「更多 → API设置」配置模型后，即可生成正文。'
                 : '当前展示交接包真实存档快照。启动本地后端（端口 18670）并配置模型后，即可在此流式生成小说正文、逐项审核世界变动。'
@@ -548,12 +591,14 @@ ${
     `;
   }
 
-  _renderActionReceipt(entry, { isPending = false, isSelected = false } = {}) {
+  _renderActionReceipt(entry, { isPending = false, isSelected = false, isSilent = false } = {}) {
     const stamp = getActionStamp(entry);
     const text = formatActionReceiptText(entry);
     const quote = entry.picked?.quote ? `<div class="receipt-quote">「${escapeHtml(entry.picked.quote)}」</div>` : '';
     const statusTag = isPending
       ? `<span class="receipt-status-tag ${isSelected ? 'is-attached' : 'is-omitted'}">${isSelected ? '待交正文' : '暂不附入'}</span>`
+      : isSilent
+        ? '<span class="receipt-status-tag is-omitted" title="系统留档记录，不会送入正文或书信 AI">系统留档</span>'
       : '';
     return `
       <div class="order-receipt ${isPending ? 'is-pending' : ''} ${isPending && !isSelected ? 'is-omitted' : ''}" data-receipt-rev="${escapeHtml(entry.revision ?? '')}">
@@ -860,7 +905,7 @@ ${
       ? `
         <div class="quill-receipts" id="quill-receipts" data-mobile-open="${this.mobileReceiptsOpen ? '1' : '0'}">
           <div class="quill-receipts-head">
-            <div class="quill-receipts-title">
+            <div class="quill-receipts-title" title="后台决议、营造、抽卡与税账默认暂不附入正文，避免人物出戏；需要时可手动勾选，送入正文时将自动转为时代内事实">
               <span>本轮行动回执</span>
               <span class="quill-receipts-count num" id="quill-receipts-count">已附 ${selectedCount} / ${totalCount}</span>
             </div>

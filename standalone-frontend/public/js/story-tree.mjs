@@ -272,7 +272,7 @@ export function mountStoryTree(el, strongholds, view = {}, ctx = {}) {
               ? `已于 ${actionState.doneDate || '先前'} 缔结 · 朱邪鞍山已携灵武归附为封臣`
               : actionState?.canExecute
                 ? '河西五城已定，条件满足，可立即缔结「长鞍之缘」'
-                : actionState?.reason || '须先实控河西五城（瓜州、敦煌、酒泉、张掖、姑臧）';
+                : actionState?.reason || '须先实控河西五城（瓜州、敦煌、酒泉、张掖、武威）';
             return `<div class="hx-side-card ${stateCls}" data-side-action-card="${esc(sn.id)}">
               <div class="hx-side-head">
                 <strong>${esc(sn.title)}</strong>
