@@ -25,6 +25,7 @@ import java.util.ArrayList;
 public final class GameActivity extends Activity {
     private static final int IMPORT = 1, EXPORT = 2;
     private WebView game;
+    private final ApkUpdater updater = new ApkUpdater(this);
     private WebMessagePort savePort;
     private ValueCallback<Uri[]> picker;
     private String pendingSave;
@@ -89,8 +90,8 @@ public final class GameActivity extends Activity {
         });
     }
 
-    // 仅把写入备份的端口交给本地顶层页面，脚本沙箱和地图 iframe 无原生接口。
-    void connectExport() {
+    // 仅把备份和更新端口交给本地顶层页面，脚本沙箱和地图 iframe 无原生接口。
+    void connectPage() {
         if (savePort != null) savePort.close();
         WebMessagePort[] pair = game.createWebMessageChannel();
         savePort = pair[0];
@@ -100,6 +101,7 @@ public final class GameActivity extends Activity {
             }
         });
         game.postWebMessage(new WebMessage("hmi-save-port", new WebMessagePort[]{pair[1]}), GameAssets.ORIGIN);
+        updater.connect(game);
     }
 
     private void exportSave(String message) {
@@ -126,7 +128,8 @@ public final class GameActivity extends Activity {
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (request == IMPORT && picker != null) {
+        if (request == ApkUpdater.PERMISSION) updater.permissionResult();
+        else if (request == IMPORT && picker != null) {
             ArrayList<Uri> files = new ArrayList<>();
             if (result == RESULT_OK && data != null) {
                 if (data.getClipData() != null) {
@@ -184,6 +187,7 @@ public final class GameActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        updater.close();
         if (picker != null) picker.onReceiveValue(null);
         if (savePort != null) savePort.close();
         ((FrameLayout) game.getParent()).removeView(game);

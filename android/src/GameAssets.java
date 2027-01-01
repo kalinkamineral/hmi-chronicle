@@ -47,7 +47,7 @@ final class GameAssets extends WebViewClient {
     }
 
     @Override public void onPageFinished(WebView view, String url) {
-        if (gamePage(Uri.parse(url)) && url.equals(view.getUrl())) activity.connectExport();
+        if (gamePage(Uri.parse(url)) && url.equals(view.getUrl())) activity.connectPage();
     }
 
     @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {

@@ -1,6 +1,6 @@
 # 十字军之王 · 幻萌入侵 867
 
-**[在线游玩](https://kalinkamineral.github.io/hm-invasion/)** · [原入口](https://kalinkamineral.github.io/hmi-chronicle/) · [只读备份存档](https://kalinkamineral.github.io/hmi-chronicle/backup.html) · [下载本机版 ZIP](https://github.com/kalinkamineral/hmi-chronicle/archive/refs/heads/main.zip)
+**[下载 Android APK](https://github.com/kalinkamineral/hmi-chronicle/releases) · [在线游玩](https://kalinkamineral.github.io/hm-invasion/)** · [原入口](https://kalinkamineral.github.io/hmi-chronicle/) · [只读备份存档](https://kalinkamineral.github.io/hmi-chronicle/backup.html) · [下载本机版 ZIP](https://github.com/kalinkamineral/hmi-chronicle/archive/refs/heads/main.zip)
 
 网页版是主版本。打开网址，点「开始游戏」，在舆图选择特殊领主、受召提督或无地冒险者，确认建档即可启程。玩家不需要下载程序、安装 Node.js 或启动服务器。
 

@@ -8,6 +8,11 @@ export function stage(site) {
   });
   copyFileSync(join(import.meta.dirname, 'shell.mjs'), join(site, 'shell.mjs'));
 
+  copyFileSync(join(import.meta.dirname, 'update.mjs'), join(site, 'update.mjs'));
+  const manifest = readFileSync(join(import.meta.dirname, 'AndroidManifest.xml'), 'utf8');
+  const [, code] = manifest.match(/android:versionCode="(\d+)"/);
+  const [, version] = manifest.match(/android:versionName="([\d.]+)"/);
+
   function adapt(file, changes) {
     const path = join(site, file);
     let text = readFileSync(path, 'utf8');
@@ -37,14 +42,14 @@ export function stage(site) {
     ['当前浏览器没有网页版存档', '本应用没有存档'],
   ]);
   adapt('js/about.mjs', [
-    ['isFirstLaunch: true, autoCheckUpdate: true', 'isFirstLaunch: true, autoCheckUpdate: false'],
+    ["import { escapeHtml, formatRealTime, ICONS }", `import { mountUpdater } from '../update.mjs';\nimport { escapeHtml, formatRealTime, ICONS }`],
     ["const runtimeLabel = isWeb ? '网页版（GitHub Pages）' : '本机独立版';", "const runtimeLabel = 'Android 版';"],
     ['当前运行在浏览器离线引擎中，存档与预设保存在本地浏览器，更换设备或清理网站数据前',
       '存档与预设保存在本应用，卸载、清除数据或更换设备前'],
-    ['updateBox.innerHTML = renderChangelogUpdateBanner(state, isWeb);',
-      'updateBox.replaceChildren(window.hmiAndroidUpdate(state));'],
-    ['updateBox.innerHTML = renderUpdateResultHtml(state, isWeb);',
-      'updateBox.replaceChildren(window.hmiAndroidUpdate(state));'],
+    [/const bindUpdateBox = \(state\) => \{[\s\S]*?bindUpdateBox\(null\);\s*\}/g,
+      `mountUpdater(updateBox, null, GITHUB_REPO, '${version}', ${code});`],
+    [/const renderState = \(state\) => \{[\s\S]*?checkBtn\.onclick = runCheck;/g,
+      `mountUpdater(updateBox, checkBtn, GITHUB_REPO, '${version}', ${code});`],
   ]);
 }
 

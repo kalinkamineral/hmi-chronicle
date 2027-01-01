@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.kalinkamineral.hmi.chronicle"
-    android:versionCode="1"
-    android:versionName="0.4">
+    android:versionCode="2"
+    android:versionName="0.4.1">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <application
         android:label="幻萌入侵"
         android:icon="@mipmap/launcher"
@@ -14,6 +15,11 @@
         android:usesCleartextTraffic="false"
         android:hardwareAccelerated="true"
         android:enableOnBackInvokedCallback="true">
+        <provider
+            android:name=".UpdateProvider"
+            android:authorities="io.github.kalinkamineral.hmi.chronicle.update"
+            android:exported="false"
+            android:grantUriPermissions="true" />
         <activity
             android:name=".GameActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density"
