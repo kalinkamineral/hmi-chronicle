@@ -117,7 +117,8 @@ body:has(.app-root[data-ui-mode="mobile"]) .hx-fallback-dialog::backdrop {
 .app-root[data-ui-mode="mobile"] .mobile-more-sheet :is(.action-pill-btn, .strat-btn) { justify-content:center; white-space:normal; font-size:14px; padding:8px 4px; }
 .app-root[data-ui-mode="mobile"] .mobile-tools select { grid-column:1/-1; min-height:44px !important; min-width:0; }
 
-.app-root[data-ui-mode="mobile"] .toast-stack { pointer-events:none; bottom:calc(var(--tab-height) + 10px); max-width:calc(100% - 32px); overflow-wrap:anywhere; }
+.app-root[data-ui-mode="mobile"] .toast-stack { pointer-events:none; top:calc(var(--ck-hud-bottom, 56px) + 8px); bottom:auto; left:12px; right:12px; max-width:none; align-items:center; overflow-wrap:anywhere; }
+.app-root[data-ui-mode="mobile"] .toast-item { max-width:min(360px, 100%); }
 .app-root[data-ui-mode="mobile"] #screen-main:has(#win-chronicle.is-closed) :is(.helper-dock, .helper-panel) { display:none; }
 
 /* 全屏工作区。桌面拖拽位置与庄园居中宽度只在桌面生效。 */
@@ -160,6 +161,12 @@ body:has(.app-root[data-ui-mode="mobile"]) .hx-fallback-dialog::backdrop {
 .app-root[data-ui-mode="mobile"] .chronicle-fold-actions button { flex:1; justify-content:center; }
 .app-root[data-ui-mode="mobile"] .scene-cast-bar { flex:none; max-height:56px; overflow:auto; }
 .app-root[data-ui-mode="mobile"] .quill-desk { flex:none; padding:6px 12px; max-height:45%; overflow:auto; }
+.app-root[data-ui-mode="mobile"] .turn-status button { min-height:44px; padding:4px 8px; }
+.app-root[data-ui-mode="mobile"] .turn-track { margin-top:6px; }
+@media (max-height:450px) {
+  .app-root[data-ui-mode="mobile"] .turn-progress { padding-block:0; }
+  .app-root[data-ui-mode="mobile"] .turn-track { display:none; }
+}
 .app-root[data-ui-mode="mobile"] .quill-textarea { min-height:54px; height:8dvh; max-height:150px; padding:8px; }
 .app-root[data-ui-mode="mobile"] .quill-actions { display:flex; gap:6px; flex-wrap:wrap; justify-content:space-between; margin-top:4px; }
 .app-root[data-ui-mode="mobile"] .quill-options { order:1; width:100%; justify-content:space-around; }

@@ -1,4 +1,5 @@
 // 浏览器端引擎运行时与 API 路由层（由 build-engine.mjs 拼接生成 browser-engine.mjs）
+import { requestModel } from './browser-model-request.mjs';
 
 function makeRandomUUID() {
   if (typeof globalThis.crypto?.randomUUID === 'function') return globalThis.crypto.randomUUID();
@@ -101,40 +102,22 @@ function browserProvider(getModels, emit) {
     if (url.protocol !== 'https:' && !(url.protocol === 'http:' && isLocalHost)) {
       upstreamError('网页版远程模型须使用 HTTPS 接口（仅本机 localhost 允许 HTTP）');
     }
-    const headers = { 'content-type': 'application/json' };
-    if (key) headers.authorization = 'Bearer ' + key;
     const stream = !!emit && stage === 'write';
-    const signals = [AbortSignal.timeout(180000)];
-    if (cancel) signals.unshift(cancel);
-    const signal = typeof AbortSignal.any === 'function' ? AbortSignal.any(signals) : signals[0];
     try {
-      const res = await fetch(url.toString(), {
-        redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer', method: 'POST',
-        headers,
+      const { data, text } = await requestModel(url.toString(), {
+        label: `模型 ${stage}`, key, cancel, timeoutMs: 180000,
         body: JSON.stringify({ ...sampling, model, messages, stream }),
-        signal,
+        readStream: stream ? res => readBrowserSseStream(res, emit) : undefined,
       });
-      if (!res.ok) {
-        await res.body?.cancel?.();
-        upstreamError(`模型 ${stage} 请求失败：HTTP ${res.status}`);
-      }
-      if (stream && res.headers.get('content-type')?.includes('text/event-stream')) {
-        return await readBrowserSseStream(res, emit);
-      }
-      const choice = (await res.json()).choices?.[0];
+      if (text !== undefined) return text;
+      const choice = data?.choices?.[0];
       validChoice(choice);
       const content = choice.message?.content;
       if (typeof content !== 'string' || !content.trim()) upstreamError('模型未返回有效文本');
       return content;
     } catch (error) {
       if (error.status) throw error;
-      if (signal.aborted) upstreamError('请求已取消或超过 180 秒');
-      if (error.name === 'TypeError') {
-        upstreamError(
-          `模型 ${stage} 浏览器直连被拦截（常见原因：上游接口未开放 CORS 跨域头，或网络不可达）。请改用支持浏览器直连的接口。`
-        );
-      }
-      upstreamError(`模型 ${stage} 通信失败：${error.message || error.name}`);
+      upstreamError(error.message);
     }
   };
 }

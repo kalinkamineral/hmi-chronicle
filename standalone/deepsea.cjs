@@ -31,6 +31,7 @@ const DEEPSEA_UNITS = [
     counters: ['重步兵'],
     aridWeak: true,
     siege: 0,
+    modArt: { mod: '2224124758', path: 'gfx/interface/illustrations/men_at_arms_big/deepsea_skirmisher.dds' },
     note: '这些来自深海的邪物会像狂犬一样向陆地生物发起攻势，但是在干旱地形非常脆弱。',
   },
   {
@@ -42,6 +43,7 @@ const DEEPSEA_UNITS = [
     counters: ['弓箭手', '散兵'],
     aridWeak: true,
     siege: 0,
+    modArt: { mod: '2224124758', path: 'gfx/interface/illustrations/men_at_arms_big/deepsea_light_cavalry.dds' },
     note: '这些深海造物骑乘着奇怪的生物撕裂凡人的阵线，但是在干旱地形非常脆弱。',
   },
   {
@@ -53,6 +55,7 @@ const DEEPSEA_UNITS = [
     counters: ['重步兵', '弓箭手'],
     aridWeak: false,
     siege: 0.25,
+    modArt: { mod: '2224124758', path: 'gfx/interface/illustrations/men_at_arms_big/deepsea_dragoner.dds' },
     note: '这些骑士具备高等智慧，并且她们的坐骑更加致命，还可以对人类的城墙发起攻击。',
   },
   {
@@ -64,6 +67,7 @@ const DEEPSEA_UNITS = [
     counters: ['重步兵', '长枪兵'],
     aridWeak: true,
     siege: 0.35,
+    modArt: { mod: '2224124758', path: 'gfx/interface/illustrations/men_at_arms_big/deepsea_air_squad.dds' },
     note: '这些深海邪祟可以召唤小型机械造物骚扰陆地和城墙上的敌人，但是在干旱地形非常脆弱。',
   },
   {
@@ -75,6 +79,7 @@ const DEEPSEA_UNITS = [
     counters: ['城防'],
     aridWeak: false,
     siege: 0.45,
+    modArt: { mod: '2224124758', path: 'gfx/interface/illustrations/men_at_arms_big/deepsea_kamikaze.dds' },
     note: '这些诡异的巨大移动装置可以向阵地和城墙发射小型自杀式袭击生物，并且本体异常坚韧。',
   },
 ];
@@ -721,7 +726,7 @@ function deepseaState(tables, meta) {
     ruins: Object.values(ds.ruins || {}),
     history: (ds.history || []).slice(0, 10),
     assistCost: ASSIST_NPC_COST,
-    unitsCatalog: DEEPSEA_UNITS.map(({ key, name, category, aridWeak, note }) => ({ key, name, category, aridWeak, note })),
+    unitsCatalog: DEEPSEA_UNITS.map(({ key, name, category, aridWeak, modArt, note }) => ({ key, name, category, aridWeak, modArt, note })),
   };
 }
 

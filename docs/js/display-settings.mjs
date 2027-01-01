@@ -1,6 +1,6 @@
-import { displayRules } from './display-rules.mjs?v=7fb4d5fa';
-import { displayMessage } from './message-display.mjs?v=7fb4d5fa';
-import { escapeHtml as esc } from './format.mjs?v=7fb4d5fa';
+import { displayRules } from './display-rules.mjs?v=17935cd2';
+import { displayMessage } from './message-display.mjs?v=17935cd2';
+import { escapeHtml as esc } from './format.mjs?v=17935cd2';
 
 const sample = `<style>
 .dispatch{padding:16px;border:1px solid #b68b49;border-radius:6px;color:#f7ecd5;background:linear-gradient(125deg,#203546,#132433)}

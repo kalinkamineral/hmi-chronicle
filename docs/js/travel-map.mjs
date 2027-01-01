@@ -1,5 +1,5 @@
-import { installRoads } from './roads.mjs?v=7fb4d5fa';
-import { installTravelLife } from './travel-life.mjs?v=7fb4d5fa';
+import { installRoads } from './roads.mjs?v=17935cd2';
+import { installTravelLife } from './travel-life.mjs?v=17935cd2';
 
 let routes;
 async function readAsset(name) {

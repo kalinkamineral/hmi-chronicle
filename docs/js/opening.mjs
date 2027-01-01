@@ -1,4 +1,4 @@
-import { scenery } from './residence.mjs?v=7fb4d5fa';
+import { scenery } from './residence.mjs?v=17935cd2';
 // 开局选择舞台控制器：书签、特殊领主 / 受召提督（男/女） / 自定义冒险者
 // 遵循约定：默认瓜州张长春；切女提督仍显示召唤者张长春；不悄悄切回无地身份
 
@@ -6,7 +6,7 @@ import {
   escapeHtml,
   buildModImgUrl,
   findRegimentDef,
-  getRegimentArtUri,
+  renderRegimentArtImg,
   renderUnitProfileBadges,
   resolveLordPortraitUri,
   resolveSiteCg,
@@ -14,7 +14,7 @@ import {
   lookupModCharacter,
   ICONS,
   SIX_STAT_ICONS,
-} from './format.mjs?v=7fb4d5fa';
+} from './format.mjs?v=17935cd2';
 
 const DEFAULT_ADMIRAL_STATS = { 外交: 13, 军事: 14, 管理: 12, 谋略: 11, 学识: 12, 勇武: 10 };
 
@@ -22,7 +22,7 @@ function renderCgThumbnail(cg) {
   if (!cg) return '';
   const thumb = buildModImgUrl(cg.mod, cg.path, 'cg', 288);
   return `<button type="button" class="lord-cg-banner" data-open-cg-src="${escapeHtml(cg.url)}" data-open-cg-title="${escapeHtml(cg.title)}" aria-haspopup="dialog">
-    <img src="${escapeHtml(thumb)}" alt="" loading="lazy">
+    <img src="${escapeHtml(thumb)}" alt="" decoding="async">
     <span class="lord-cg-cap">${escapeHtml(cg.title)}<small>点击查看大图</small></span>
   </button>`;
 }
@@ -533,10 +533,10 @@ ${
           ${armyEntries
             .map(([name, squads]) => {
               const def = findRegimentDef(this.catalog, name);
-              const uri = getRegimentArtUri(this.catalog, this.art, name);
+              const artImg = renderRegimentArtImg(this.catalog, this.art, name, { alt: '', w: 640 });
               return `
                 <div class="mini-army-row">
-                  ${uri ? `<div class="bg"><img src="${uri}" alt=""></div>` : ''}
+                  ${artImg ? `<div class="bg">${artImg}</div>` : ''}
                   <div class="fg">
                     <div style="min-width:0">
                       <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">

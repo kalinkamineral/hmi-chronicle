@@ -1,4 +1,4 @@
-import { ink, cream, gold, copper, foliage } from './estate-pixels.mjs?v=7fb4d5fa';
+import { ink, cream, gold, copper, foliage } from './estate-pixels.mjs?v=17935cd2';
 
 // 五地以同一条中轴 (280) 和门槛 (144) 接各自的庭院。夜景只换受光，不换立面。
 export function headquarters({r,line,oval,poly,roof,steps,crest},night=false) {

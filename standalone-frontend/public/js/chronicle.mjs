@@ -11,7 +11,49 @@ import {
   resolveCharacterPortraitUri,
   renderPortraitImage,
   getProtagonistInfo,
+  ICONS,
 } from './format.mjs';
+
+const TURN_STAGES = {
+  prepare: ['准备', '正在整理本轮行动与叙事预设', ICONS.scroll],
+  lore: ['选书', '正在从世界书中挑选相关人物与地点', ICONS.study],
+  plan: ['推演', '正在结合本轮行动推演剧情', ICONS.council],
+  write: ['正文', '正在撰写正文', ICONS.scroll],
+  extract: ['提取', '正在整理纪要与待审核的变动', ICONS.lecture],
+  recover: ['重读', '正在重读已保存的草稿', ICONS.scroll],
+  world: ['场外推演', '正在推演各地政局与归属变化', ICONS.council],
+  edit: ['修改', '正在保存修改后的正文', ICONS.scroll],
+  accept: ['落档', '正在保存本回记录与核准的变动', ICONS.check],
+};
+
+export function narrativeSteps({ lore, plan, draft }) {
+  const steps = ['prepare'];
+  if (lore && !draft?.loreIds && !draft?.plan) steps.push('lore');
+  if (plan && !draft?.plan) steps.push('plan');
+  return [...steps, 'write', 'extract'];
+}
+
+function writtenCount(text) {
+  return text ? `已写 ${[...text.replace(/\s/g, '')].length} 字` : '等待首段正文';
+}
+
+export function renderTurnProgress({ stage, steps, text }) {
+  const [, message, icon] = TURN_STAGES[stage];
+  const current = steps.indexOf(stage);
+  const track = steps.length > 1 ? `<ol class="turn-track" aria-label="本轮步骤">${steps.map((key, index) =>
+    `<li ${index === current ? 'aria-current="step"' : index < current ? 'class="is-done"' : ''}>${TURN_STAGES[key][0]}</li>`
+  ).join('')}</ol>` : '';
+  return `<div class="turn-progress" data-turn-stage="${stage}">
+    <div class="turn-status">
+      <span class="turn-symbol" aria-hidden="true">${icon}</span>
+      <div class="turn-message">
+        <strong role="status" aria-atomic="true">${message}</strong>
+        <div class="turn-meta num"><span data-turn-time></span>${stage === 'write' || text ? `<span data-turn-count>${writtenCount(text)}</span>` : ''}</div>
+      </div>
+      ${stage === 'write' ? '<button type="button" class="action-pill-btn" id="btn-abort-stream">中止生成</button>' : ''}
+    </div>${track}
+  </div>`;
+}
 
 const PROPOSAL_LABELS = {
   meet: '初遇登记',
@@ -193,6 +235,7 @@ export class ChronicleView {
   constructor({
     catalog,
     art,
+    onOpenSettings,
     onSubmitTurn,
     onGenerateOpening,
     onRunWorldTurn,
@@ -207,6 +250,7 @@ export class ChronicleView {
   }) {
     this.catalog = catalog;
     this.art = art;
+    this.onOpenSettings = onOpenSettings;
     this.onSubmitTurn = onSubmitTurn;
     this.onGenerateOpening = onGenerateOpening;
     this.onRunWorldTurn = onRunWorldTurn;
@@ -288,9 +332,9 @@ export class ChronicleView {
     this.headEl.innerHTML = `
       <div class="folio-head-left">
         <h2>${escapeHtml(hero.location || site?.name || '行营')}</h2>
-        <span class="folio-sub">${escapeHtml(globalRow.全局状态 || '')} · ${escapeHtml(formatGameDate(globalRow.当前时间, { withTime: true }))}</span>
+        <span class="folio-sub" title="${escapeHtml(`${globalRow.全局状态 || ''} · ${formatGameDate(globalRow.当前时间, { withTime: true })}`)}">${escapeHtml(globalRow.全局状态 || '')} · ${escapeHtml(formatGameDate(globalRow.当前时间, { withTime: true }))}</span>
       </div>
-      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+      <div class="folio-head-actions">
         ${
           mode === 'live'
             ? `<button type="button" class="action-pill-btn" id="btn-world-turn" ${busy || inBattle || activeDraft ? 'disabled' : ''} title="发起主动场外政局推演">场外推演</button>`
@@ -408,24 +452,21 @@ ${
           }</p>
           ${
             mode === 'live' && !inBattle
-              ? `<button type="button" class="strat-btn is-seal" style="padding:7px 16px;font-size:13.5px" id="btn-write-opening" ${busy || !modelsConfigured ? 'disabled' : ''}>
-                  ${modelsConfigured ? '启笔 · 生成开场正文' : '尚未配置叙事模型'}
-                </button>`
+              ? modelsConfigured
+                ? `<button type="button" class="strat-btn is-seal" style="padding:7px 16px;font-size:13.5px" id="btn-write-opening" ${busy ? 'disabled' : ''}>启笔 · 生成开场正文</button>`
+                : `<button type="button" class="strat-btn is-gold" style="padding:7px 16px;font-size:13.5px" id="btn-open-settings-opening">配置叙事模型（API设置）</button>`
               : ''
           }
         </div>
       `);
     }
 
-    // 正在流式生成中（仅预览，未收到 done 绝不写入）
-    if (streamState?.active) {
+    // 正文预览独立于笔砚区的进度。长文滚动时仍可看到阶段和中止按钮。
+    if (streamState?.active && ['write', 'extract'].includes(streamState.stage)) {
       itemsHtml.push(`
-        <article class="prose-chapter" style="border:1px solid var(--accent-seal);border-radius:var(--radius-md);padding:12px 14px;background:var(--bg-card)">
-          <div class="prose-chapter-meta">
-            <span style="color:var(--accent-seal);font-weight:700">正在挥毫成文（流式预览，尚未落定）</span>
-            <button type="button" class="action-pill-btn" id="btn-abort-stream" style="min-height:24px;padding:1px 8px;font-size:11.5px">中止生成</button>
-          </div>
-          <div class="prose-body" data-stream-preview>${renderSafeParagraphs(streamState.text || '笔墨蓄势中……')}</div>
+        <article class="prose-chapter turn-preview" aria-live="off" ${streamState.text ? '' : 'hidden'}>
+          <div class="prose-chapter-meta">本回正文 · ${streamState.stage === 'write' ? '流式预览' : '草稿'} · 尚未落档</div>
+          <div class="prose-body" data-stream-preview>${renderSafeParagraphs(streamState.text)}</div>
         </article>
       `);
     }
@@ -447,7 +488,7 @@ ${
     this._bindStreamEvents(activeDraft, save);
 
     // 3. 在场人物交互带
-    this._renderCastBar(save, inBattle);
+    this._renderCastBar(save, inBattle || Boolean(streamState));
 
     // 4. 底部行止笔砚（含本轮行动回执托盘）
     this._renderQuillDesk({
@@ -688,9 +729,10 @@ ${
         });
       };
     }
-    const abortBtn = this.streamEl.querySelector('#btn-abort-stream');
-    if (abortBtn) abortBtn.onclick = () => this.onAbortStream?.();
-
+    const openSettingsBtn = this.streamEl.querySelector('#btn-open-settings-opening');
+    if (openSettingsBtn) {
+      openSettingsBtn.onclick = () => this.onOpenSettings?.();
+    }
     if (!draft) return;
     const editor = this.streamEl.querySelector('#draft-edit-textarea');
     if (editor) editor.oninput = () => { this.editBuffer = editor.value; };
@@ -732,7 +774,7 @@ ${
     });
   }
 
-  _renderCastBar(save, inBattle) {
+  _renderCastBar(save, disabled) {
     const present = (save.tables?.characters || []).filter((c) => c.在场状态 === '在场');
     if (!present.length) {
       this.castEl.innerHTML = `<span class="cast-label">在场人物</span><span class="fangsong" style="font-size:12.5px;color:var(--text-muted)">此刻行营四周清静，尚无登记在场的同行者。</span>`;
@@ -746,7 +788,7 @@ ${
           const uri = resolveCharacterPortraitUri(c.姓名, this.catalog, this.art);
           const favorText = stat && stat.好感度 !== '' ? `好感 ${stat.好感度}` : '';
           return `
-            <button type="button" class="cast-chip" data-cast-name="${escapeHtml(c.姓名)}" ${inBattle ? 'disabled' : ''} title="点击向其致意或写入行止">
+            <button type="button" class="cast-chip" data-cast-name="${escapeHtml(c.姓名)}" ${disabled ? 'disabled' : ''} title="点击向其致意或写入行止">
               ${renderPortraitImage(c.姓名, uri, { className: 'cast-portrait', decorative: true })}
               <strong>${escapeHtml(c.姓名)}</strong>
               ${favorText ? `<span class="num" style="color:var(--accent-seal);font-size:11px;font-weight:700">${escapeHtml(favorText)}</span>` : ''}
@@ -786,7 +828,27 @@ ${
     }
   }
 
+  showTurnProgress(streamState) {
+    clearInterval(this.progressClock);
+    this.deskEl.innerHTML = renderTurnProgress(streamState);
+    this.deskEl.scrollTop = 0;
+    const time = this.deskEl.querySelector('[data-turn-time]');
+    const tick = () => {
+      const seconds = Math.floor((performance.now() - streamState.startedAt) / 1000);
+      time.textContent = `已用 ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+    };
+    tick();
+    this.progressClock = setInterval(tick, 1000);
+    const abort = this.deskEl.querySelector('#btn-abort-stream');
+    if (abort) abort.onclick = () => {
+      abort.disabled = true;
+      this.onAbortStream();
+    };
+  }
+
   _renderQuillDesk({ mode, activeDraft, streamState, modelsConfigured, busy, inBattle, pendingReceipts = [] }) {
+    if (streamState) return this.showTurnProgress(streamState);
+    clearInterval(this.progressClock);
     const disabled = busy || inBattle || Boolean(activeDraft) || Boolean(streamState?.active) || mode !== 'live';
     const selectedReceipts = this._getSelectedPendingReceipts(pendingReceipts);
     const selectedCount = selectedReceipts.length;
@@ -970,10 +1032,14 @@ ${
     if (ta) ta.value = '';
   }
 
-  updateStreamPreview(text) {
+  updateStreamPreview(text, complete = false) {
     const body = this.streamEl.querySelector('[data-stream-preview]');
-    body.innerHTML = renderSafeParagraphs(text || '笔墨蓄势中……');
-    this.scrollToBottom();
+    const follow = this.streamEl.scrollHeight - this.streamEl.clientHeight - this.streamEl.scrollTop < 48;
+    body.parentElement.hidden = !text;
+    body.innerHTML = renderSafeParagraphs(text);
+    if (complete) body.previousElementSibling.textContent = '本回正文 · 草稿 · 尚未落档';
+    else this.deskEl.querySelector('[data-turn-count]').textContent = writtenCount(text);
+    if (follow) this.scrollToBottom();
   }
 
   scrollToBottom() {

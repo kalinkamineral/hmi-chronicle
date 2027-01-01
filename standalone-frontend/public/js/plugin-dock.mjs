@@ -56,6 +56,14 @@ export function createPluginDock(stream, manage) {
   drag(dock,dock.firstElementChild);
   dock.hidden=true;
   screen.append(dock);
+  // 笔砚会随回执、推进选项和生成进度变高，助手停在在场人物栏上方。
+  const desk = document.getElementById('quill-desk');
+  const cast = document.getElementById('scene-cast-bar');
+  const layout = new ResizeObserver(() => {
+    dock.style.setProperty('--writing-height', `${desk.offsetHeight + cast.offsetHeight}px`);
+  });
+  layout.observe(desk);
+  layout.observe(cast);
   let current, active, config, chat, snapshot;
   const scripts=[];
   function resetPosition(node){node.style.left=node.style.right=node.style.top=node.style.bottom='';}

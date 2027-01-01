@@ -6,7 +6,7 @@ import {
   escapeHtml,
   buildModImgUrl,
   findRegimentDef,
-  getRegimentArtUri,
+  renderRegimentArtImg,
   renderUnitProfileBadges,
   resolveLordPortraitUri,
   resolveSiteCg,
@@ -22,7 +22,7 @@ function renderCgThumbnail(cg) {
   if (!cg) return '';
   const thumb = buildModImgUrl(cg.mod, cg.path, 'cg', 288);
   return `<button type="button" class="lord-cg-banner" data-open-cg-src="${escapeHtml(cg.url)}" data-open-cg-title="${escapeHtml(cg.title)}" aria-haspopup="dialog">
-    <img src="${escapeHtml(thumb)}" alt="" loading="lazy">
+    <img src="${escapeHtml(thumb)}" alt="" decoding="async">
     <span class="lord-cg-cap">${escapeHtml(cg.title)}<small>点击查看大图</small></span>
   </button>`;
 }
@@ -533,10 +533,10 @@ ${
           ${armyEntries
             .map(([name, squads]) => {
               const def = findRegimentDef(this.catalog, name);
-              const uri = getRegimentArtUri(this.catalog, this.art, name);
+              const artImg = renderRegimentArtImg(this.catalog, this.art, name, { alt: '', w: 640 });
               return `
                 <div class="mini-army-row">
-                  ${uri ? `<div class="bg"><img src="${uri}" alt=""></div>` : ''}
+                  ${artImg ? `<div class="bg">${artImg}</div>` : ''}
                   <div class="fg">
                     <div style="min-width:0">
                       <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">

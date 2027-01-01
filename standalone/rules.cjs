@@ -319,3 +319,4 @@ function start({
 }
 module.exports = { locations, locationRow, world, specs, catalog, rowObject, need, text, start, put, strategy };
 catalog.buildings = require('./buildings.cjs').presetSummary();
+catalog.deepseaUnits = require('./deepsea.cjs').DEEPSEA_UNITS;

@@ -9,6 +9,7 @@ import {
   getProtagonistInfo,
   resolveHeroPortraitUri,
   renderPortraitImage, lookupModCharacter, resolveModCharPortraitUri,
+  getRegimentArtUri, getRegimentFallbackArtUri,
   sumTotalSquads,
   signedGold, monthlySummary,
   ICONS,
@@ -45,7 +46,7 @@ const store = {
   mailbox: null,
   mailBusy: false,
   mailBackendUnavailable: false,
-  streamState: { active: false, stage: 'write', text: '', controller: null },
+  streamState: null,
 
   screen: 'menu', // 'menu' | 'opening' | 'main'
   windows: {
@@ -1072,7 +1073,7 @@ function renderMainScreen() {
     history: store.history,
     submittedReceiptRevs: store.submittedReceiptRevs,
     activeDraft: store.activeDraft,
-    streamState: store.streamState.saveId === store.activeSaveId ? store.streamState : null,
+    streamState: store.streamState?.saveId === store.activeSaveId ? store.streamState : null,
     modelsConfigured,
     busy: store.busy,
     isWide: store.windows.chronicleWide,
@@ -1128,7 +1129,7 @@ async function refreshLiveSave(saveId, { focusMap = false } = {}) {
     chronicle.markDraftReceipts(submitted, history, draft, save.opening);
   }
   const prevSaveId = store.activeSaveId;
-  if (prevSaveId !== save.id) store.streamState.controller?.abort();
+  if (prevSaveId !== save.id) store.streamState?.controller?.abort();
   store.activeSaveId = save.id;
   if (prevSaveId !== save.id) {
     mailView.reset();
@@ -1169,7 +1170,7 @@ async function loadPreviewSample(key = 'lord') {
   if (!sampleSave) return;
   await ensureMainViews();
   mailView.reset();
-  store.streamState.controller?.abort();
+  store.streamState?.controller?.abort();
   store.sampleKey = key;
   store.activeSaveId = null;
   store.battlePlayback = null;
@@ -1385,20 +1386,36 @@ function useNarrativeDraft(draft) {
   chronicle.markDraftReceipts(store.submittedReceiptRevs, store.history, draft, store.save.opening);
 }
 
+function beginTurnProgress(steps, active = false) {
+  store.busy = true;
+  store.streamState = {
+    saveId: store.save.id, active, steps, stage: steps[0], startedAt: performance.now(), text: '',
+  };
+  renderMainScreen();
+  return store.streamState;
+}
+
+function finishTurnProgress() {
+  store.streamState = null;
+  store.busy = false;
+  renderMainScreen();
+}
+
 /**
  * 叙事草稿完整生命周期：create draft -> lore -> plan -> stream write -> extract -> review -> accept
  */
 async function startNarrativeTurn({ input, receiptRevisions, plan = true, lore = true, draft = null, isOpening = false }) {
   if (store.mode !== 'live' || !store.activeSaveId || !store.save || store.busy) return;
-  store.busy = true;
-  renderMainScreen();
-
-  const saveId = store.save.id;
+  const steps = chronicle.narrativeSteps({ lore, plan, draft });
+  const stream = beginTurnProgress(steps, true);
+  const { saveId } = stream;
+  chronicleView.scrollToBottom();
   try {
     const { selectedPresets } = await import('./presets.mjs');
     const presets = selectedPresets();
     if ((presets.write || (plan && presets.plan)) && !(await store.api.get('/health')).promptPresets)
       throw Error('当前后端尚未加载预设功能，请先重启独立后端。');
+    if (store.activeSaveId !== saveId) return;
     draft ??= await store.api.post(`/saves/${saveId}/drafts`, {
       base: store.save.revision, kind: 'turn', input, receiptRevisions,
     });
@@ -1406,29 +1423,25 @@ async function startNarrativeTurn({ input, receiptRevisions, plan = true, lore =
     store.activeDraft = draft;
     if (!isOpening) chronicleView.clearInput();
 
-    if (lore && !draft.loreIds && !draft.plan) {
-      toast('正在从世界书选取本轮资料…');
-      draft = await store.api.post(`/saves/${saveId}/drafts/${draft.id}/stage`, { version: draft.version, stage: 'lore' });
-      if (store.activeSaveId !== saveId) return;
-      store.activeDraft = draft;
-      renderMainScreen();
-    }
-    if (plan && !draft.plan) {
+    for (const stage of steps) {
+      if (stage !== 'lore' && stage !== 'plan') continue;
+      stream.stage = stage;
+      chronicleView.showTurnProgress(stream);
       draft = await store.api.post(`/saves/${saveId}/drafts/${draft.id}/stage`, {
         version: draft.version,
-        stage: 'plan', preset: presets.plan,
+        stage, ...(stage === 'plan' ? { preset: presets.plan } : {}),
       });
       if (store.activeSaveId !== saveId) return;
       store.activeDraft = draft;
     }
 
     const ac = new AbortController();
-    store.streamState = { active: true, saveId, stage: 'write', text: '', controller: ac };
+    stream.stage = 'write';
+    stream.controller = ac;
     renderMainScreen();
     chronicleView.scrollToBottom();
 
     let rawStream = '';
-    const stream = store.streamState;
     let paint = 0;
     const paintPreview = () => {
       paint = 0;
@@ -1450,11 +1463,14 @@ async function startNarrativeTurn({ input, receiptRevisions, plan = true, lore =
     } finally {
       if (paint) cancelAnimationFrame(paint);
     }
-    // 最后一批可能在同一帧内到齐，提取事实前先显示完整正文。
-    if (paint) paintPreview();
-    store.streamState = { active: false, stage: 'write', text: '', controller: null };
     if (store.activeSaveId !== saveId) return;
     useNarrativeDraft(draft);
+    stream.controller = null;
+    stream.stage = 'extract';
+    stream.text = draft.body;
+    // 同帧收尾和非流式返回都以服务端确认的完整草稿为准。
+    chronicleView.updateStreamPreview(draft.body, true);
+    chronicleView.showTurnProgress(stream);
 
     draft = await store.api.post(`/saves/${saveId}/drafts/${draft.id}/run`, {
       version: draft.version,
@@ -1464,14 +1480,17 @@ async function startNarrativeTurn({ input, receiptRevisions, plan = true, lore =
     store.activeDraft = draft;
     toast('草稿与事实提案已就绪，请核对后落档。');
   } catch (err) {
-    store.streamState = { active: false, stage: 'write', text: '', controller: null };
     if (store.activeSaveId !== saveId) return;
-    if (err.name === 'AbortError') {
+    if (stream.controller?.signal.aborted || err.name === 'AbortError') {
       toast('已中止流式生成，未提交残缺片段。');
     } else {
       toast(err.message || '叙事生成中断，请重读草稿后继续', { error: true });
     }
     if (store.activeDraft) {
+      stream.stage = 'recover';
+      stream.steps = ['recover'];
+      stream.text = '';
+      renderMainScreen();
       try {
         const latest = await store.api.get(`/saves/${saveId}/drafts/${store.activeDraft.id}`);
         if (store.activeSaveId === saveId) useNarrativeDraft(latest);
@@ -1480,9 +1499,8 @@ async function startNarrativeTurn({ input, receiptRevisions, plan = true, lore =
       }
     }
   } finally {
-    store.busy = false;
-    renderMainScreen();
-    chronicleView.scrollToBottom();
+    finishTurnProgress();
+    if (store.activeSaveId === saveId) chronicleView.scrollToBottom();
   }
 }
 
@@ -1505,24 +1523,23 @@ async function runWorldTurnModal() {
         const input = sheet.querySelector('#world-prompt-input').value.trim();
         if (!input) return toast('请填写推演关注方向', { error: true });
         closeModal();
-        store.busy = true;
-        renderMainScreen();
+        const { saveId } = beginTurnProgress(['world']);
         try {
-          const saveId = store.save.id;
           const d = await store.api.post(`/saves/${saveId}/drafts`, {
             base: store.save.revision,
             input,
             kind: 'world',
           });
+          if (store.activeSaveId !== saveId) return;
           const done = await store.api.post(`/saves/${saveId}/drafts/${d.id}/run`, { version: d.version });
+          if (store.activeSaveId !== saveId) return;
           store.activeDraft = done;
           toast('场外推演完成，请审核易主提案。');
         } catch (err) {
           toast(err.message || '场外推演失败', { error: true });
         } finally {
-          store.busy = false;
-          renderMainScreen();
-          chronicleView.scrollToBottom();
+          finishTurnProgress();
+          if (store.activeSaveId === saveId) chronicleView.scrollToBottom();
         }
       };
     }
@@ -1755,6 +1772,7 @@ async function openSavesModal() {
 }
 
 function refreshPortraits(container) {
+  if (!container) return;
   for (const img of container.querySelectorAll('img[data-portrait-name]')) {
     const { portraitName, portraitId, portraitMode, portraitWidth } = img.dataset;
     const record = lookupModCharacter(portraitName, store.art, { id: portraitId });
@@ -1765,16 +1783,54 @@ function refreshPortraits(container) {
   }
 }
 
+function refreshUnitArts(container) {
+  if (!container || !store.catalog) return;
+  for (const img of container.querySelectorAll('img[data-unit-art-name]')) {
+    const { unitArtName, unitArtW } = img.dataset;
+    const w = Number(unitArtW) || 640;
+    const uri = getRegimentArtUri(store.catalog, store.art, unitArtName, { w });
+    const fallback = getRegimentFallbackArtUri(store.catalog, store.art, unitArtName);
+    if (fallback && fallback !== uri) img.dataset.fallbackSrc = fallback;
+    else delete img.dataset.fallbackSrc;
+    if (!uri || img.getAttribute('src') === uri) continue;
+    img.src = uri;
+    img.hidden = false;
+  }
+}
+
+// 远端兵种图加载异常时无感降级到本地内嵌图，避免裂图图标。
+document.addEventListener(
+  'error',
+  (e) => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement)) return;
+    const fallback = img.dataset?.fallbackSrc;
+    if (fallback && img.getAttribute('src') !== fallback) {
+      delete img.dataset.fallbackSrc;
+      img.src = fallback;
+      img.hidden = false;
+    } else if (img.dataset?.unitArtName && !fallback) {
+      img.hidden = true;
+    }
+  },
+  true
+);
+
 function onSkinChanged() {
   openingCtrl?.refreshPortrait();
+  refreshUnitArts(openingCtrl?.charterEl);
   openingMap?.refreshPortraits?.();
   refreshPortraits(modalSheet);
+  refreshUnitArts(modalSheet);
   if (store.screen !== 'main') return;
   // 只替换图片，保留输入法、菜单、抽屉和已挂载的战阵与庄园。
   mainMap.refreshPortraits?.();
   refreshPortraits(ribbonEl);
   refreshPortraits(chronicleView.castEl);
-  if (store.windows.ledgerOpen) refreshPortraits(winLedgerEl);
+  if (store.windows.ledgerOpen) {
+    refreshPortraits(winLedgerEl);
+    refreshUnitArts(winLedgerEl);
+  }
   if (store.windows.mailOpen) refreshPortraits(winMailEl);
 }
 
@@ -1933,18 +1989,18 @@ async function initMainViews() {
   chronicleView = new chronicle.ChronicleView({
     catalog: store.catalog,
     art: store.art,
+    onOpenSettings: () => openSettingsDialog(),
     onSubmitTurn: startNarrativeTurn,
     onGenerateOpening: opts => startNarrativeTurn({ ...opts, isOpening: true }),
     onRunWorldTurn: runWorldTurnModal,
-    onAbortStream: () => store.streamState.controller?.abort(),
+    onAbortStream: () => store.streamState.controller.abort(),
     onDraftEdit: async ({ previewOnly, body, reExtract }) => {
       if (previewOnly) {
         renderMainScreen();
         return;
       }
       if (!store.activeDraft || !store.save) return;
-      store.busy = true;
-      renderMainScreen();
+      const progress = beginTurnProgress(reExtract ? ['edit', 'extract'] : ['edit']);
       try {
         const saveId = store.save.id;
         const D = `/saves/${saveId}/drafts/${store.activeDraft.id}`;
@@ -1952,6 +2008,8 @@ async function initMainViews() {
         if (store.activeSaveId !== saveId) return;
         useNarrativeDraft(d);
         if (reExtract) {
+          progress.stage = 'extract';
+          renderMainScreen();
           const extracted = await store.api.post(`${D}/run`, { version: d.version, plan: false });
           if (store.activeSaveId !== saveId) return;
           store.activeDraft = extracted;
@@ -1960,38 +2018,37 @@ async function initMainViews() {
       } catch (err) {
         toast(err.message || '编辑草稿失败', { error: true });
       } finally {
-        store.busy = false;
-        renderMainScreen();
+        finishTurnProgress();
       }
     },
     onResume: startNarrativeTurn,
     onDraftExtract: async () => {
       if (!store.activeDraft) return;
       if (!store.save) return;
-      store.busy = true;
-      renderMainScreen();
+      const { saveId } = beginTurnProgress(['extract']);
       try {
-        const D = `/saves/${store.save.id}/drafts/${store.activeDraft.id}`;
-        store.activeDraft = await store.api.post(`${D}/run`, {
+        const D = `/saves/${saveId}/drafts/${store.activeDraft.id}`;
+        const extracted = await store.api.post(`${D}/run`, {
           version: store.activeDraft.version,
           plan: false,
         });
+        if (store.activeSaveId !== saveId) return;
+        store.activeDraft = extracted;
         toast('事实提案提取完成。');
       } catch (err) {
         toast(err.message ? err.message : '提取事实失败', { error: true });
       } finally {
-        store.busy = false;
-        renderMainScreen();
+        finishTurnProgress();
       }
     },
     onDraftAccept: async (approve) => {
       if (!store.activeDraft) return;
       if (!store.save) return;
-      store.busy = true;
-      renderMainScreen();
+      const { saveId } = beginTurnProgress(['accept']);
       try {
-        const D = `/saves/${store.save.id}/drafts/${store.activeDraft.id}`;
+        const D = `/saves/${saveId}/drafts/${store.activeDraft.id}`;
         await store.api.post(`${D}/accept`, { version: store.activeDraft.version, approve });
+        if (store.activeSaveId !== saveId) return;
         store.activeDraft = null;
         toast('本回正文与已核准变动已落档。');
         await refreshLiveSave(store.save.id);
@@ -2005,8 +2062,7 @@ async function initMainViews() {
           toast(err.message || '提交落档失败', { error: true });
         }
       } finally {
-        store.busy = false;
-        renderMainScreen();
+        finishTurnProgress();
       }
     },
     onDraftDiscard: () => {

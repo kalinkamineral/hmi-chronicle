@@ -41,6 +41,7 @@ for (const name of readdirSync(join(root, frontend, 'js')).sort()) {
 jsEntries.set('js/browser-engine.mjs', buildBrowserEngineSource());
 jsEntries.set('js/browser-save-index.mjs', read('web/browser-save-index.mjs'));
 jsEntries.set('js/browser-storage.mjs', read('web/browser-storage.mjs'));
+jsEntries.set('js/browser-model-request.mjs', read('web/browser-model-request.mjs'));
 jsEntries.set('js/api.mjs', atSite(read('web/browser-api.mjs')));
 jsEntries.set('js/settings.mjs', read('web/browser-settings.mjs'));
 jsEntries.set('js/save-book.mjs', read('web/save-book.mjs'));

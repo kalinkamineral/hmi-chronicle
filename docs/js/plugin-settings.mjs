@@ -1,5 +1,5 @@
-import { escapeHtml as esc } from './format.mjs?v=7fb4d5fa';
-import { readPlugins } from './plugin-runtime.mjs?v=7fb4d5fa';
+import { escapeHtml as esc } from './format.mjs?v=17935cd2';
+import { readPlugins } from './plugin-runtime.mjs?v=17935cd2';
 
 export function pluginSettings(el,{preset,lib,save,open}) {
   const target=preset||lib;

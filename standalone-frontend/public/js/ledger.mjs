@@ -18,7 +18,7 @@ import {
   renderPortraitImage,
   findRegimentDef,
   findFacilityDef,
-  getRegimentArtUri,
+  renderRegimentArtImg,
   getFacilityArtUri,
   outerSlotCapacity,
   shortFacilityLabel,
@@ -406,6 +406,7 @@ export class LedgerView {
     // 军籍页招募目录展开态与左侧二级详情抽屉选中项
     this.recruitOpen = false;
     this.recruitFilter = 'common'; // 'common' | 'port' | 'regional'
+    this.recruitOnlyAvailable = false;
     this.selectedArmyItem = null; // { kind: "active", rowId } | { kind: "catalog", name }
 
     // 庄园/行营全景与右侧抽屉状态
@@ -450,7 +451,10 @@ export class LedgerView {
 
   setTab(id) {
     if (TABS.some((t) => t.id === id)) {
-      if (this.activeTab !== id) this.selectedArmyItem = null;
+      if (this.activeTab !== id) {
+        this.selectedArmyItem = null;
+        this.contentEl.scrollTop = 0;
+      }
       this.activeTab = id;
       if (id !== "army") {
         this._hideSubdrawer();
@@ -545,7 +549,7 @@ export class LedgerView {
     }
     const inBattle = Boolean(save.battle);
     if (inBattle && this.activeTab !== 'army') {
-      this.activeTab = 'army';
+      this.setTab('army');
     }
 
     this.tabsEl.innerHTML = TABS.map((t) => {
@@ -580,18 +584,19 @@ export class LedgerView {
         if (count > 0) countHtml = `<span class="nav-btn-count num">${count}</span>`;
       }
       const active = this.activeTab === t.id;
-      return `<button type="button" role="tab" class="nav-btn" aria-pressed="${active}" aria-selected="${active}" aria-controls="ledger-content" tabindex="${active ? 0 : -1}" data-tab="${t.id}">
+      return `<button type="button" role="tab" class="nav-btn" title="${escapeHtml(t.label)}" aria-pressed="${active}" aria-selected="${active}" aria-controls="ledger-content" tabindex="${active ? 0 : -1}" data-tab="${t.id}">
         ${t.icon}<span class="nav-label">${escapeHtml(t.label)}</span><span class="nav-label-short" aria-hidden="true">${t.short}</span>${countHtml}</button>`;
     }).join('');
 
     this.tabsEl.onclick = (e) => {
       const btn = e.target.closest('[data-tab]');
       if (!btn) return;
-      if (this.activeTab !== btn.dataset.tab) this.selectedArmyItem = null;
-      this.activeTab = btn.dataset.tab;
+      this.setTab(btn.dataset.tab);
       this.render(this._lastState);
       this.onTabChange?.(this.activeTab);
-      this.tabsEl.querySelector('[aria-selected="true"]').focus({ preventScroll: true });
+      const activeBtn = this.tabsEl.querySelector('[aria-selected="true"]');
+      activeBtn?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+      activeBtn?.focus({ preventScroll: true });
     };
 
     if (this.activeTab === 'overview') {
@@ -760,18 +765,18 @@ export class LedgerView {
           <span>抽卡 · 派遣 · 寻访</span>
           <span class="section-meta num">舰娘抽卡 ${shipCost} 金 · 初始好感 ${effects.holyBuildInitFavor ?? 20} / 信任 ${effects.holyBuildInitTrust ?? 25}</span>
         </div>
-        <div class="grid-3">
-          <div class="data-card accent-left">
+        <div class="draw-pool-grid">
+          <div class="data-card accent-left draw-pool-card">
             <div class="card-head"><div class="card-title">${ICONS.anchor} 舰娘抽卡</div><span class="hmi-badge gold num">${shipCost}金</span></div>
             <div class="card-muted-text" style="margin-bottom:8px">以资材进行单抽，迎接舰娘入队。学识享减免。</div>
             <button type="button" class="strat-btn is-gold" style="width:100%" data-open-draw="ship">${ICONS.dice}<span>开启抽卡池</span></button>
           </div>
-          <div class="data-card port-left">
+          <div class="data-card port-left draw-pool-card">
             <div class="card-head"><div class="card-title">${ICONS.griffin} 格里芬支援</div><span class="hmi-badge info num">${griffinCost}金</span></div>
             <div class="card-muted-text" style="margin-bottom:8px">委托格里芬派遣战术人形担任随队顾问。</div>
             <button type="button" class="strat-btn is-primary" style="width:100%" data-open-draw="griffin">${ICONS.griffin}<span>选择派遣</span></button>
           </div>
-          <div class="data-card accent-left ${arkPool.unlocked ? '' : 'is-pool-locked'}">
+          <div class="data-card accent-left draw-pool-card ${arkPool.unlocked ? '' : 'is-pool-locked'}">
             <div class="card-head">
               <div class="card-title">${ICONS.arknights} 罗德岛寻访</div>
               <span class="hmi-badge ${arkPool.unlocked ? 'gold' : 'norm'} num">${arkPool.unlocked ? `${arkPool.cost}金` : '未解锁'}</span>
@@ -1091,7 +1096,7 @@ export class LedgerView {
 
     const item = (label, value, danger = false) =>
       `<div class="kv-row"><span class="kv-k">${label}</span><b class="kv-v num${danger ? ' is-danger' : ''}">${signedGold(value)}</b></div>`;
-    const statement = `<div class="data-card accent-left" data-finance style="margin-bottom:10px">
+    const statement = `<div class="data-card accent-left" data-finance data-ledger-anchor="dom-finance" style="margin-bottom:10px">
       <div class="card-head">
         <div class="card-title">月度收支</div>
         <div class="badge-row">
@@ -1126,7 +1131,7 @@ export class LedgerView {
       : '';
 
     const routes = options?.trade || [];
-    const network = routes.length ? `<details class="trade-register">
+    const network = routes.length ? `<details class="trade-register" data-ledger-anchor="dom-trade">
       <summary>商路簿 · ${routes.filter(n => n.links.length).length} 城通商</summary>
       <p>同制城镇按距离接入商路。每座通商城镇月税加 1 金，不按线路叠加。易主后重新核定。</p>
       ${routes.map(n => `<div class="trade-line"><b>${escapeHtml(n.name)} · ${n.system}</b><span>${escapeHtml(n.links.join('、') || '待接通')}</span></div>`).join('')}
@@ -1134,9 +1139,21 @@ export class LedgerView {
 
     const vassalsSection = this._renderVassalsSection({ mode, save, vassals, vs, dl, canFeudal, canFeudalLive });
     const lawsSection = this._renderLawsPanel({ mode, save, options, canAct });
+    const domainJumpItems = [
+      { id: 'dom-finance', label: '月度收支' },
+      ...(domains.length ? [{ id: 'dom-direct', label: `直辖领地 (${domains.length})` }] : []),
+      ...(options?.laws?.groups?.length ? [{ id: 'dom-laws', label: '内政法案' }] : []),
+      ...(vassals.length ? [{ id: 'dom-vassals', label: `封臣自治 (${vassals.length})` }] : []),
+      ...(routes.length ? [{ id: 'dom-trade', label: '商路簿' }] : []),
+    ];
+    const domainSubnav = domainJumpItems.length > 1
+      ? `<nav class="ledger-subnav" aria-label="领地分区导航">${domainJumpItems
+          .map((it) => `<button type="button" class="ledger-subnav-btn" data-ledger-jump="${it.id}">${escapeHtml(it.label)}</button>`)
+          .join('')}</nav>`
+      : '';
 
     if (!domains.length) {
-      return `${statement}${overLimitBanner}
+      return `${domainSubnav}${statement}${overLimitBanner}
         <div class="data-card accent-left">
           <div class="card-title">无地行旅 · 暂无直辖封邑</div>
           <p class="card-muted-text fangsong" style="margin:6px 0 0">
@@ -1149,8 +1166,8 @@ export class LedgerView {
       `;
     }
 
-    return `${statement}${overLimitBanner}
-      <div class="panel-section-title">
+    return `${domainSubnav}${statement}${overLimitBanner}
+      <div class="panel-section-title" data-ledger-anchor="dom-direct">
           <div>
             <div class="card-title">直辖领地 · ${domains.length} 处</div>
             <div class="stat-chip-row" style="margin-top:4px">
@@ -1337,7 +1354,7 @@ export class LedgerView {
       portPolicy: ICONS.lawPort,
     };
     return `
-      <section class="laws-panel" style="margin-top:14px" data-laws-panel aria-label="内政法案">
+      <section class="laws-panel" style="margin-top:14px" data-laws-panel data-ledger-anchor="dom-laws" aria-label="内政法案">
         <div class="panel-section-title">
           <div>
             <div class="card-title">${ICONS.scroll}<span>内政法案 · 四司敕令</span></div>
@@ -1402,7 +1419,7 @@ export class LedgerView {
     };
     const willOverLimit = dl ? dl.current + 1 > dl.limit : false;
     return `
-      <div class="panel-section-title" style="margin-top:14px" data-vassals-section>
+      <div class="panel-section-title" style="margin-top:14px" data-vassals-section data-ledger-anchor="dom-vassals">
         <div>
           <div class="card-title">封臣与自治领 · ${summary.count} 处</div>
           <div class="stat-chip-row" style="margin-top:4px">
@@ -1653,13 +1670,16 @@ export class LedgerView {
     const availRegional = regionalList.filter((u) => getElig(u).ok).length;
     const activeRecruitList =
       this.recruitFilter === 'port' ? portList : this.recruitFilter === 'regional' ? regionalList : commonList;
+    const visibleRecruitList = this.recruitOnlyAvailable
+      ? activeRecruitList.filter((rc) => getElig(rc).ok)
+      : activeRecruitList;
 
     // 校验已选兵团是否仍有效
     if (this.selectedArmyItem?.kind === 'active') {
       const stillExists = regiments.some((r) => Number(r.row_id) === Number(this.selectedArmyItem.rowId));
       if (!stillExists) this.selectedArmyItem = null;
     } else if (this.selectedArmyItem?.kind === 'catalog') {
-      const stillExists = allCatalog.some((u) => u.name === this.selectedArmyItem.name);
+      const stillExists = this.recruitOpen && visibleRecruitList.some((u) => u.name === this.selectedArmyItem.name);
       if (!stillExists) this.selectedArmyItem = null;
     }
 
@@ -1671,37 +1691,46 @@ export class LedgerView {
             <button type="button" class="action-pill-btn ${this.recruitFilter === 'common' ? 'is-active' : ''}" data-recruit-filter="common">通用常备兵 (${commonList.length})</button>
             <button type="button" class="action-pill-btn ${this.recruitFilter === 'port' ? 'is-active' : ''}" data-recruit-filter="port">港区与誓约专属 (${availPort}/${portList.length} 可募)</button>
             <button type="button" class="action-pill-btn ${this.recruitFilter === 'regional' ? 'is-active' : ''}" data-recruit-filter="regional">地域特色精锐 (${availRegional}/${regionalList.length} 可募)</button>
+            <button type="button" class="action-pill-btn ${this.recruitOnlyAvailable ? 'is-active' : ''}" data-toggle-recruit-avail aria-pressed="${this.recruitOnlyAvailable}">仅看可募</button>
           </div>
-          <span class="section-meta">${this.recruitFilter === 'common' ? '点击兵种在左侧查看详情与募兵' : this.recruitFilter === 'port' ? '掌控或身处港区制领地可募；誓约卫队须先缔结婚舰誓约' : '点击查看详情，地域精锐按驻地或所属大区招募（现役可随时扩编）'}</span>
+          <span class="section-meta">${this.recruitFilter === 'common' ? '选择兵种查看详情与募兵条件' : this.recruitFilter === 'port' ? '掌控或身处港区制领地可募；誓约卫队须先缔结婚舰誓约' : '点击查看详情，地域精锐按驻地或所属大区招募（现役可随时扩编）'}</span>
         </div>
-        <div class="army-tile-grid">
-          ${activeRecruitList
-            .map((rc) => {
-              const artUri = getRegimentArtUri(this.catalog, this.art, rc.name);
-              const elig = getElig(rc);
-              const isSel = this.selectedArmyItem?.kind === 'catalog' && this.selectedArmyItem.name === rc.name;
-              return `
-                <button type="button" class="army-tile ${elig.ok ? '' : 'is-locked'} ${isSel ? 'is-selected' : ''}" data-army-select="catalog" data-unit-name="${escapeHtml(rc.name)}" aria-pressed="${isSel}" title="点击查看「${escapeHtml(rc.name)}」详情">
-                  <div class="army-tile-media">
-                    ${artUri ? `<img class="army-tile-art" src="${artUri}" alt="${escapeHtml(rc.name)}" draggable="false">` : ''}
-                    <div class="army-tile-overlay">
-                      <span class="army-tile-tag is-class">${escapeHtml(rc.unitClass)}</span>
-                      ${
-                        elig.ok
-                          ? `<span class="army-tile-tag is-squad num">${elig.cost}金</span>`
-                          : `<span class="army-tile-tag is-locked-pill">${ICONS.lock}</span>`
-                      }
-                    </div>
-                  </div>
-                  <div class="army-tile-body">
-                    <div class="army-tile-name">${escapeHtml(rc.name)}</div>
-                    <div class="army-tile-sub">${escapeHtml(rc.region)}</div>
-                    ${this._renderTileMiniStats(rc)}
-                  </div>
-                </button>`;
-            })
-            .join('')}
-        </div>
+        ${
+          visibleRecruitList.length
+            ? `<div class="army-tile-grid">
+                ${visibleRecruitList
+                  .map((rc) => {
+                    const artImg = renderRegimentArtImg(this.catalog, this.art, rc.name, {
+                      className: 'army-tile-art',
+                      alt: rc.name,
+                      w: 640,
+                    });
+                    const elig = getElig(rc);
+                    const isSel = this.selectedArmyItem?.kind === 'catalog' && this.selectedArmyItem.name === rc.name;
+                    return `
+                      <button type="button" class="army-tile ${elig.ok ? '' : 'is-locked'} ${isSel ? 'is-selected' : ''}" data-army-select="catalog" data-unit-name="${escapeHtml(rc.name)}" aria-pressed="${isSel}" title="点击查看「${escapeHtml(rc.name)}」详情">
+                        <div class="army-tile-media">
+                          ${artImg}
+                          <div class="army-tile-overlay">
+                            <span class="army-tile-tag is-class">${escapeHtml(rc.unitClass)}</span>
+                            ${
+                              elig.ok
+                                ? `<span class="army-tile-tag is-squad num">${elig.cost}金</span>`
+                                : `<span class="army-tile-tag is-locked-pill">${ICONS.lock}</span>`
+                            }
+                          </div>
+                        </div>
+                        <div class="army-tile-body">
+                          <div class="army-tile-name">${escapeHtml(rc.name)}</div>
+                          <div class="army-tile-sub">${escapeHtml(rc.region)}</div>
+                          ${this._renderTileMiniStats(rc)}
+                        </div>
+                      </button>`;
+                  })
+                  .join('')}
+              </div>`
+            : `<div class="empty-state">当前分类下暂无满足招募条件的兵种。<button type="button" class="action-pill-btn" style="margin-left:6px" data-toggle-recruit-avail>显示全部兵种</button></div>`
+        }
       </div>`
       : '';
 
@@ -1711,7 +1740,11 @@ export class LedgerView {
             const vassalMeta = this._parseVassalRegiment(r);
             const baseName = vassalMeta?.unitName || r.兵团名;
             const def = findRegimentDef(this.catalog, baseName);
-            const artUri = getRegimentArtUri(this.catalog, this.art, baseName);
+            const artImg = renderRegimentArtImg(this.catalog, this.art, baseName, {
+              className: 'army-tile-art',
+              alt: r.兵团名,
+              w: 640,
+            });
             const st = String(r.状态 || '驻守');
             const stCls = st === '驻守' ? 'is-good' : st === '参战' ? 'is-dang' : st === '在途' ? 'is-gold' : 'is-norm';
             const isSel = this.selectedArmyItem?.kind === 'active' && Number(this.selectedArmyItem.rowId) === Number(r.row_id);
@@ -1719,7 +1752,7 @@ export class LedgerView {
             return `
               <button type="button" class="army-tile ${isSel ? 'is-selected' : ''}" data-army-select="active" data-row-id="${r.row_id}" aria-pressed="${isSel}" title="点击查看「${escapeHtml(r.兵团名)}」详情与调令">
                 <div class="army-tile-media">
-                  ${artUri ? `<img class="army-tile-art" src="${artUri}" alt="${escapeHtml(r.兵团名)}" draggable="false">` : ''}
+                  ${artImg}
                   <div class="army-tile-overlay">
                     <span class="army-tile-tag is-squad num">${escapeHtml(r.队数)}队</span>
                     ${vassalMeta ? '<span class="army-tile-tag is-vassal">封臣军</span>' : ''}
@@ -1785,7 +1818,20 @@ export class LedgerView {
         const wallCls = s.wallIntegrity >= 60 ? 'good' : s.wallIntegrity >= 30 ? 'warn' : 'danger';
         const morCls = s.garrisonMorale >= 60 ? 'port' : s.garrisonMorale >= 30 ? 'warn' : 'danger';
         const supPct = Math.max(0, Math.min(100, Math.round((s.supplyDays / Math.max(1, s.maxSupplyDays)) * 100)));
-        const enemyDesc = (s.enemyUnits || []).filter((u) => u.squads > 0).map((u) => `${u.name}×${u.squads}`).join('、') || '残部';
+        const liveEnemies = (s.enemyUnits || []).filter((u) => u.squads > 0);
+        const enemyDesc = liveEnemies.map((u) => `${u.name}×${u.squads}`).join('、') || '残部';
+        const enemyChipsHtml = liveEnemies.length
+          ? `<div class="siege-enemy-strip">${liveEnemies
+              .map((u) => {
+                const thumb = renderRegimentArtImg(this.catalog, this.art, u.key || u.name, {
+                  className: 'siege-enemy-thumb',
+                  alt: u.name,
+                  w: 640,
+                });
+                return `<span class="siege-enemy-chip">${thumb}<span class="siege-enemy-name">${escapeHtml(u.name)}</span><b class="num">×${escapeHtml(u.squads)}</b></span>`;
+              })
+              .join('')}</div>`
+          : '';
         return `
           <div class="siege-defense-card" data-defense-siege="${escapeHtml(s.id)}">
             <div class="card-head" style="margin-bottom:0">
@@ -1798,6 +1844,7 @@ export class LedgerView {
                 <button type="button" class="action-pill-btn" style="min-height:24px;padding:2px 7px;font-size:11px" data-focus-site="${escapeHtml(s.siteCode)}">定位</button>
               </div>
             </div>
+            ${enemyChipsHtml}
             <div class="siege-meters-row">
               <div class="meter-wrap">
                 <div class="meter-head"><span>城防耐久</span><b class="num">${s.wallIntegrity}%</b></div>
@@ -1924,7 +1971,7 @@ export class LedgerView {
       const vassalMeta = this._parseVassalRegiment(r);
       const baseName = vassalMeta?.unitName || r.兵团名;
       const def = findRegimentDef(this.catalog, baseName);
-      const artUri = getRegimentArtUri(this.catalog, this.art, baseName);
+      const artImg = renderRegimentArtImg(this.catalog, this.art, baseName, { alt: r.兵团名, w: 1600 });
       const st = String(r.状态 || '驻守');
       const stCls = st === '驻守' ? 'is-good' : st === '参战' ? 'is-dang' : st === '在途' ? 'is-gold' : 'is-norm';
       const elig = !vassalMeta && def ? getElig(def) : { ok: false, cost: 0, reason: vassalMeta ? '封臣征召军不可扩编' : '' };
@@ -1942,7 +1989,7 @@ export class LedgerView {
         </div>
         <div class="subdrawer-body">
           <div class="subdrawer-hero">
-            ${artUri ? `<img src="${artUri}" alt="${escapeHtml(r.兵团名)}" draggable="false">` : ''}
+            ${artImg}
             <div class="subdrawer-hero-top">
               <span class="strat-unit-pill is-class">${escapeHtml(r.兵种类别)}</span>
               <div class="strat-unit-badges">
@@ -1993,7 +2040,7 @@ export class LedgerView {
         this._hideSubdrawer();
         return;
       }
-      const artUri = getRegimentArtUri(this.catalog, this.art, rc.name);
+      const artImg = renderRegimentArtImg(this.catalog, this.art, rc.name, { alt: rc.name, w: 1600 });
       const elig = getElig(rc);
       const owned = regiments.find((r) => r.兵团名 === rc.name);
       html = `
@@ -2006,7 +2053,7 @@ export class LedgerView {
         </div>
         <div class="subdrawer-body">
           <div class="subdrawer-hero ${elig.ok ? '' : 'is-locked'}">
-            ${artUri ? `<img src="${artUri}" alt="${escapeHtml(rc.name)}" draggable="false">` : ''}
+            ${artImg}
             <div class="subdrawer-hero-top">
               <span class="strat-unit-pill is-region">${escapeHtml(rc.region)}</span>
               <div class="strat-unit-badges">
@@ -2088,12 +2135,12 @@ export class LedgerView {
     ];
 
     const renderUnit = (u) => {
-      const artUri = getRegimentArtUri(this.catalog, this.art, u.name);
+      const artImg = renderRegimentArtImg(this.catalog, this.art, u.key || u.name, { alt: u.name, w: 640 });
       const pct = u.maxHp ? Math.max(0, Math.min(100, Math.round((u.hp / u.maxHp) * 100))) : 0;
       const isBroken = Number(u.squads) <= 0 || Number(u.hp) <= 0;
       return `
         <div class="battle-unit-row ${isBroken ? 'is-broken' : ''}">
-          ${artUri ? `<img src="${artUri}" alt="${escapeHtml(u.name)}">` : ''}
+          ${artImg}
           <div style="flex:1;min-width:0">
             <div class="battle-unit-head">
               <strong class="battle-unit-name">${escapeHtml(u.name)}</strong>
@@ -2723,12 +2770,23 @@ export class LedgerView {
     const memos = save.tables?.memo || [];
     const network = save.tables?.network || [];
     const canAct = mode === 'live' && !busy && !inBattle;
+    const questJumpItems = [
+      { id: 'q-tree', label: '舰娘任务树' },
+      { id: 'q-decisions', label: '决议与誓约' },
+      ...(options?.neoforce ? [{ id: 'q-neoforce', label: 'NEOFORCE' }] : []),
+      { id: 'q-personal', label: '人物与备忘' },
+      { id: 'q-contracts', label: '佣兵委托' },
+    ];
+    const questSubnav = `<nav class="ledger-subnav" aria-label="任务分区导航">${questJumpItems
+      .map((it) => `<button type="button" class="ledger-subnav-btn" data-ledger-jump="${it.id}">${escapeHtml(it.label)}</button>`)
+      .join('')}</nav>`;
 
     return `
-      <section class="hexi-tree" aria-label="867 特殊舰娘任务树"></section>
+      ${questSubnav}
+      <section class="hexi-tree" data-ledger-anchor="q-tree" aria-label="867 特殊舰娘任务树"></section>
       ${this._renderDecisionsPanel({ mode, save, options, canAct })}
       ${this._renderNeoforcePanel({ mode, save, options, canAct })}
-      <div class="stack-list" style="margin-bottom:10px">
+      <div class="stack-list" style="margin-bottom:10px" data-ledger-anchor="q-personal">
         <div class="data-card accent-left">
           <div class="card-head"><div class="card-title">已知人物任务</div><span class="hmi-badge gold num">${quests.length} 条</span></div>
           ${
@@ -2783,7 +2841,7 @@ export class LedgerView {
         </div>
       </div>
 
-      <div class="data-card" style="margin-bottom:10px">
+      <div class="data-card" style="margin-bottom:10px" data-ledger-anchor="q-contracts">
         <div class="card-head"><div class="card-title">已承接委托</div><span class="hmi-badge num">${contracts.length} 份</span></div>
         ${
           contracts.length
@@ -2909,7 +2967,7 @@ export class LedgerView {
     };
 
     return `
-      <section class="decisions-panel" aria-label="国家与特殊决议" data-decisions-panel>
+      <section class="decisions-panel" aria-label="国家与特殊决议" data-decisions-panel data-ledger-anchor="q-decisions">
         <header class="dec-panel-head">
           <div class="dec-panel-titles">
             <h3 class="ico-heading">${ICONS.scroll}<span>国家与特殊决议</span></h3>
@@ -3129,7 +3187,7 @@ export class LedgerView {
     </div>`;
 
     return `
-      <section class="neoforce-panel" data-neoforce-panel aria-label="NEOFORCE 联络处">
+      <section class="neoforce-panel" data-neoforce-panel data-ledger-anchor="q-neoforce" aria-label="NEOFORCE 联络处">
         <header class="nf-head">
           <div>
             <h3>${ICONS.nfSignal}<span>NEOFORCE 联络处 · 卑尔根要塞</span></h3>
@@ -3288,6 +3346,23 @@ export class LedgerView {
       if (recFilter) {
         this.recruitFilter = recFilter.dataset.recruitFilter;
         this.render(this._lastState);
+        return;
+      }
+      const toggleRecAvail = e.target.closest('[data-toggle-recruit-avail]');
+      if (toggleRecAvail) {
+        this.recruitOnlyAvailable = !this.recruitOnlyAvailable;
+        this.render(this._lastState);
+        return;
+      }
+      const anchorJump = e.target.closest('[data-ledger-jump]');
+      if (anchorJump) {
+        const id = anchorJump.dataset.ledgerJump;
+        const target = this.contentEl.querySelector(`[data-ledger-anchor="${id}"]`);
+        if (target) {
+          if (target.tagName === 'DETAILS') target.open = true;
+          const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+          target.scrollIntoView({ behavior, block: 'start' });
+        }
         return;
       }
       const actTabBtn = e.target.closest('[data-activity-tab]');

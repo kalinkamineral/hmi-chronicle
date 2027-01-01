@@ -1,6 +1,6 @@
 // 独立游戏前端主控：单点持有当前存档 ID 与 revision；协调原画轮播主菜单、开局舆图、编年长卷与原卡状态栏五司
 
-import { bootstrapDataSources, loadHistory } from './api.mjs?v=7fb4d5fa';
+import { bootstrapDataSources, loadHistory } from './api.mjs?v=17935cd2';
 import {
   escapeHtml,
   formatGameDate,
@@ -9,20 +9,21 @@ import {
   getProtagonistInfo,
   resolveHeroPortraitUri,
   renderPortraitImage, lookupModCharacter, resolveModCharPortraitUri,
+  getRegimentArtUri, getRegimentFallbackArtUri,
   sumTotalSquads,
   signedGold, monthlySummary,
   ICONS,
   THEME_ORDER,
   THEME_META,
-} from './format.mjs?v=7fb4d5fa';
-import { MenuController } from './menu.mjs?v=7fb4d5fa';
-import { createUiModeController } from './ui-mode.mjs?v=7fb4d5fa';
+} from './format.mjs?v=17935cd2';
+import { MenuController } from './menu.mjs?v=17935cd2';
+import { createUiModeController } from './ui-mode.mjs?v=17935cd2';
 
 // 跨界面共用的入口。保留字面量路径，Pages 构建时会为每个模块加上同一指纹。
-const showStrategy = (...args) => import('./expedition.mjs?v=7fb4d5fa').then(m => m.showStrategy(...args), reportLoadFailure);
-const showDiplomacy = (...args) => import('./expedition.mjs?v=7fb4d5fa').then(m => m.showDiplomacy(...args), reportLoadFailure);
-const openWorldbook = (...args) => import('./worldbook.mjs?v=7fb4d5fa').then(m => m.openWorldbook(...args), reportLoadFailure);
-const openCharacterGalleryModal = options => import('./gallery.mjs?v=7fb4d5fa').then(m => m.openCharacterGalleryModal(options), reportLoadFailure);
+const showStrategy = (...args) => import('./expedition.mjs?v=17935cd2').then(m => m.showStrategy(...args), reportLoadFailure);
+const showDiplomacy = (...args) => import('./expedition.mjs?v=17935cd2').then(m => m.showDiplomacy(...args), reportLoadFailure);
+const openWorldbook = (...args) => import('./worldbook.mjs?v=17935cd2').then(m => m.openWorldbook(...args), reportLoadFailure);
+const openCharacterGalleryModal = options => import('./gallery.mjs?v=17935cd2').then(m => m.openCharacterGalleryModal(options), reportLoadFailure);
 
 const THEME_STORAGE_KEY = 'hmi_standalone_theme_v1';
 
@@ -45,7 +46,7 @@ const store = {
   mailbox: null,
   mailBusy: false,
   mailBackendUnavailable: false,
-  streamState: { active: false, stage: 'write', text: '', controller: null },
+  streamState: null,
 
   screen: 'menu', // 'menu' | 'opening' | 'main'
   windows: {
@@ -136,7 +137,7 @@ function dismissBattlePlayback() {
 }
 
 async function runPreviewBattleRound(stance) {
-  const { simulatePreviewRound } = await import('./battle-stage.mjs?v=7fb4d5fa');
+  const { simulatePreviewRound } = await import('./battle-stage.mjs?v=17935cd2');
   if (!store.save?.battle || store.busy) return;
   const sim = simulatePreviewRound(store.save.battle, stance);
   const ev = buildBattleRoundEvent(sim.beforeBattle, sim, sim.afterBattle, stance);
@@ -774,7 +775,7 @@ async function refreshBackendConnection() {
 }
 
 function openSettingsDialog() {
-  return import('./settings.mjs?v=7fb4d5fa').then(({ openApiSettingsModal }) => openApiSettingsModal({
+  return import('./settings.mjs?v=17935cd2').then(({ openApiSettingsModal }) => openApiSettingsModal({
     openModal,
     closeModal,
     toast,
@@ -1008,7 +1009,7 @@ function renderRibbon() {
   if (savesBtn) savesBtn.onclick = () => openSavesModal();
   ribbonEl.querySelector('#btn-art').onclick = showGallery;
   ribbonEl.querySelector('#btn-worldbook').onclick = () => openWorldbook(store.activeDraft);
-  ribbonEl.querySelector('#btn-prompt-presets').onclick = () => import('./presets.mjs?v=7fb4d5fa').then(m => m.openPresets('write', false, chronicleView.displayContext), reportLoadFailure);
+  ribbonEl.querySelector('#btn-prompt-presets').onclick = () => import('./presets.mjs?v=17935cd2').then(m => m.openPresets('write', false, chronicleView.displayContext), reportLoadFailure);
   const settingsBtn = ribbonEl.querySelector('#btn-settings-main');
   if (settingsBtn) settingsBtn.onclick = () => openSettingsDialog();
   const themeBtn = ribbonEl.querySelector('#btn-theme-main');
@@ -1072,7 +1073,7 @@ function renderMainScreen() {
     history: store.history,
     submittedReceiptRevs: store.submittedReceiptRevs,
     activeDraft: store.activeDraft,
-    streamState: store.streamState.saveId === store.activeSaveId ? store.streamState : null,
+    streamState: store.streamState?.saveId === store.activeSaveId ? store.streamState : null,
     modelsConfigured,
     busy: store.busy,
     isWide: store.windows.chronicleWide,
@@ -1128,7 +1129,7 @@ async function refreshLiveSave(saveId, { focusMap = false } = {}) {
     chronicle.markDraftReceipts(submitted, history, draft, save.opening);
   }
   const prevSaveId = store.activeSaveId;
-  if (prevSaveId !== save.id) store.streamState.controller?.abort();
+  if (prevSaveId !== save.id) store.streamState?.controller?.abort();
   store.activeSaveId = save.id;
   if (prevSaveId !== save.id) {
     mailView.reset();
@@ -1169,7 +1170,7 @@ async function loadPreviewSample(key = 'lord') {
   if (!sampleSave) return;
   await ensureMainViews();
   mailView.reset();
-  store.streamState.controller?.abort();
+  store.streamState?.controller?.abort();
   store.sampleKey = key;
   store.activeSaveId = null;
   store.battlePlayback = null;
@@ -1356,10 +1357,10 @@ async function executeAction(type, fields = {}) {
       ...(res?.result?.conquestEvent ? [res.result.conquestEvent] : []),
     ];
     if (type === 'draw') {
-      const { showArrival } = await import('./recruitment.mjs?v=7fb4d5fa');
+      const { showArrival } = await import('./recruitment.mjs?v=17935cd2');
       showArrival(res.result, store, openModal, closeModal);
     } else if (queuedEvents.length) {
-      const { showStoryEventQueue } = await import('./story-events.mjs?v=7fb4d5fa');
+      const { showStoryEventQueue } = await import('./story-events.mjs?v=17935cd2');
       showStoryEventQueue(queuedEvents, { art: store.art, openModal, closeModal });
     }
     chronicleView.scrollToBottom();
@@ -1385,20 +1386,36 @@ function useNarrativeDraft(draft) {
   chronicle.markDraftReceipts(store.submittedReceiptRevs, store.history, draft, store.save.opening);
 }
 
+function beginTurnProgress(steps, active = false) {
+  store.busy = true;
+  store.streamState = {
+    saveId: store.save.id, active, steps, stage: steps[0], startedAt: performance.now(), text: '',
+  };
+  renderMainScreen();
+  return store.streamState;
+}
+
+function finishTurnProgress() {
+  store.streamState = null;
+  store.busy = false;
+  renderMainScreen();
+}
+
 /**
  * 叙事草稿完整生命周期：create draft -> lore -> plan -> stream write -> extract -> review -> accept
  */
 async function startNarrativeTurn({ input, receiptRevisions, plan = true, lore = true, draft = null, isOpening = false }) {
   if (store.mode !== 'live' || !store.activeSaveId || !store.save || store.busy) return;
-  store.busy = true;
-  renderMainScreen();
-
-  const saveId = store.save.id;
+  const steps = chronicle.narrativeSteps({ lore, plan, draft });
+  const stream = beginTurnProgress(steps, true);
+  const { saveId } = stream;
+  chronicleView.scrollToBottom();
   try {
-    const { selectedPresets } = await import('./presets.mjs?v=7fb4d5fa');
+    const { selectedPresets } = await import('./presets.mjs?v=17935cd2');
     const presets = selectedPresets();
     if ((presets.write || (plan && presets.plan)) && !(await store.api.get('/health')).promptPresets)
       throw Error('当前后端尚未加载预设功能，请先重启独立后端。');
+    if (store.activeSaveId !== saveId) return;
     draft ??= await store.api.post(`/saves/${saveId}/drafts`, {
       base: store.save.revision, kind: 'turn', input, receiptRevisions,
     });
@@ -1406,29 +1423,25 @@ async function startNarrativeTurn({ input, receiptRevisions, plan = true, lore =
     store.activeDraft = draft;
     if (!isOpening) chronicleView.clearInput();
 
-    if (lore && !draft.loreIds && !draft.plan) {
-      toast('正在从世界书选取本轮资料…');
-      draft = await store.api.post(`/saves/${saveId}/drafts/${draft.id}/stage`, { version: draft.version, stage: 'lore' });
-      if (store.activeSaveId !== saveId) return;
-      store.activeDraft = draft;
-      renderMainScreen();
-    }
-    if (plan && !draft.plan) {
+    for (const stage of steps) {
+      if (stage !== 'lore' && stage !== 'plan') continue;
+      stream.stage = stage;
+      chronicleView.showTurnProgress(stream);
       draft = await store.api.post(`/saves/${saveId}/drafts/${draft.id}/stage`, {
         version: draft.version,
-        stage: 'plan', preset: presets.plan,
+        stage, ...(stage === 'plan' ? { preset: presets.plan } : {}),
       });
       if (store.activeSaveId !== saveId) return;
       store.activeDraft = draft;
     }
 
     const ac = new AbortController();
-    store.streamState = { active: true, saveId, stage: 'write', text: '', controller: ac };
+    stream.stage = 'write';
+    stream.controller = ac;
     renderMainScreen();
     chronicleView.scrollToBottom();
 
     let rawStream = '';
-    const stream = store.streamState;
     let paint = 0;
     const paintPreview = () => {
       paint = 0;
@@ -1450,11 +1463,14 @@ async function startNarrativeTurn({ input, receiptRevisions, plan = true, lore =
     } finally {
       if (paint) cancelAnimationFrame(paint);
     }
-    // 最后一批可能在同一帧内到齐，提取事实前先显示完整正文。
-    if (paint) paintPreview();
-    store.streamState = { active: false, stage: 'write', text: '', controller: null };
     if (store.activeSaveId !== saveId) return;
     useNarrativeDraft(draft);
+    stream.controller = null;
+    stream.stage = 'extract';
+    stream.text = draft.body;
+    // 同帧收尾和非流式返回都以服务端确认的完整草稿为准。
+    chronicleView.updateStreamPreview(draft.body, true);
+    chronicleView.showTurnProgress(stream);
 
     draft = await store.api.post(`/saves/${saveId}/drafts/${draft.id}/run`, {
       version: draft.version,
@@ -1464,14 +1480,17 @@ async function startNarrativeTurn({ input, receiptRevisions, plan = true, lore =
     store.activeDraft = draft;
     toast('草稿与事实提案已就绪，请核对后落档。');
   } catch (err) {
-    store.streamState = { active: false, stage: 'write', text: '', controller: null };
     if (store.activeSaveId !== saveId) return;
-    if (err.name === 'AbortError') {
+    if (stream.controller?.signal.aborted || err.name === 'AbortError') {
       toast('已中止流式生成，未提交残缺片段。');
     } else {
       toast(err.message || '叙事生成中断，请重读草稿后继续', { error: true });
     }
     if (store.activeDraft) {
+      stream.stage = 'recover';
+      stream.steps = ['recover'];
+      stream.text = '';
+      renderMainScreen();
       try {
         const latest = await store.api.get(`/saves/${saveId}/drafts/${store.activeDraft.id}`);
         if (store.activeSaveId === saveId) useNarrativeDraft(latest);
@@ -1480,9 +1499,8 @@ async function startNarrativeTurn({ input, receiptRevisions, plan = true, lore =
       }
     }
   } finally {
-    store.busy = false;
-    renderMainScreen();
-    chronicleView.scrollToBottom();
+    finishTurnProgress();
+    if (store.activeSaveId === saveId) chronicleView.scrollToBottom();
   }
 }
 
@@ -1505,24 +1523,23 @@ async function runWorldTurnModal() {
         const input = sheet.querySelector('#world-prompt-input').value.trim();
         if (!input) return toast('请填写推演关注方向', { error: true });
         closeModal();
-        store.busy = true;
-        renderMainScreen();
+        const { saveId } = beginTurnProgress(['world']);
         try {
-          const saveId = store.save.id;
           const d = await store.api.post(`/saves/${saveId}/drafts`, {
             base: store.save.revision,
             input,
             kind: 'world',
           });
+          if (store.activeSaveId !== saveId) return;
           const done = await store.api.post(`/saves/${saveId}/drafts/${d.id}/run`, { version: d.version });
+          if (store.activeSaveId !== saveId) return;
           store.activeDraft = done;
           toast('场外推演完成，请审核易主提案。');
         } catch (err) {
           toast(err.message || '场外推演失败', { error: true });
         } finally {
-          store.busy = false;
-          renderMainScreen();
-          chronicleView.scrollToBottom();
+          finishTurnProgress();
+          if (store.activeSaveId === saveId) chronicleView.scrollToBottom();
         }
       };
     }
@@ -1530,7 +1547,7 @@ async function runWorldTurnModal() {
 }
 
 function openDrawModal(pool) {
-  return import('./recruitment.mjs?v=7fb4d5fa').then(({ openRecruitment }) =>
+  return import('./recruitment.mjs?v=17935cd2').then(({ openRecruitment }) =>
     openRecruitment({ pool, store, openModal, closeModal, executeAction }), reportLoadFailure);
 }
 
@@ -1755,6 +1772,7 @@ async function openSavesModal() {
 }
 
 function refreshPortraits(container) {
+  if (!container) return;
   for (const img of container.querySelectorAll('img[data-portrait-name]')) {
     const { portraitName, portraitId, portraitMode, portraitWidth } = img.dataset;
     const record = lookupModCharacter(portraitName, store.art, { id: portraitId });
@@ -1765,27 +1783,65 @@ function refreshPortraits(container) {
   }
 }
 
+function refreshUnitArts(container) {
+  if (!container || !store.catalog) return;
+  for (const img of container.querySelectorAll('img[data-unit-art-name]')) {
+    const { unitArtName, unitArtW } = img.dataset;
+    const w = Number(unitArtW) || 640;
+    const uri = getRegimentArtUri(store.catalog, store.art, unitArtName, { w });
+    const fallback = getRegimentFallbackArtUri(store.catalog, store.art, unitArtName);
+    if (fallback && fallback !== uri) img.dataset.fallbackSrc = fallback;
+    else delete img.dataset.fallbackSrc;
+    if (!uri || img.getAttribute('src') === uri) continue;
+    img.src = uri;
+    img.hidden = false;
+  }
+}
+
+// 远端兵种图加载异常时无感降级到本地内嵌图，避免裂图图标。
+document.addEventListener(
+  'error',
+  (e) => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement)) return;
+    const fallback = img.dataset?.fallbackSrc;
+    if (fallback && img.getAttribute('src') !== fallback) {
+      delete img.dataset.fallbackSrc;
+      img.src = fallback;
+      img.hidden = false;
+    } else if (img.dataset?.unitArtName && !fallback) {
+      img.hidden = true;
+    }
+  },
+  true
+);
+
 function onSkinChanged() {
   openingCtrl?.refreshPortrait();
+  refreshUnitArts(openingCtrl?.charterEl);
   openingMap?.refreshPortraits?.();
   refreshPortraits(modalSheet);
+  refreshUnitArts(modalSheet);
   if (store.screen !== 'main') return;
   // 只替换图片，保留输入法、菜单、抽屉和已挂载的战阵与庄园。
   mainMap.refreshPortraits?.();
   refreshPortraits(ribbonEl);
   refreshPortraits(chronicleView.castEl);
-  if (store.windows.ledgerOpen) refreshPortraits(winLedgerEl);
+  if (store.windows.ledgerOpen) {
+    refreshPortraits(winLedgerEl);
+    refreshUnitArts(winLedgerEl);
+  }
   if (store.windows.mailOpen) refreshPortraits(winMailEl);
 }
 
 function showGallery() {
-  return Promise.all([import('./gallery.mjs?v=7fb4d5fa'), galleryReady, ensureGameData()]).then(([gallery]) => {
+  return Promise.all([import('./gallery.mjs?v=17935cd2'), galleryReady, ensureGameData()]).then(([gallery]) => {
     gallery.openModGalleryModal({ art: store.art, openModal, closeModal, toast, onSkinChanged, initialCategory: 'portraits_wsg' });
   }, reportLoadFailure);
 }
 
 function inspectPeople(view, group, selected) {
-  return import('./audience.mjs?v=7fb4d5fa').then(({ showAudience }) => showAudience(view, group, {
+  return import('./audience.mjs?v=17935cd2').then(({ showAudience }) => showAudience(view, group, {
     store, openModal, closeModal, toast, galleryReady, clearWindows:closeAllFloatingWindows,
     profile: () => openLedgerWindow('overview'),
     mail: contactId => openMailWindow({contactId}),
@@ -1801,7 +1857,7 @@ function inspectPeople(view, group, selected) {
 
 async function openOpening() {
   const [{ WorldMapView }, { OpeningController }, { installShipgirlMarkers }] = await Promise.all([
-    import('./map.mjs?v=7fb4d5fa'), import('./opening.mjs?v=7fb4d5fa'), import('./shipgirl-markers.mjs?v=7fb4d5fa'), ensureGameData(),
+    import('./map.mjs?v=17935cd2'), import('./opening.mjs?v=17935cd2'), import('./shipgirl-markers.mjs?v=17935cd2'), ensureGameData(),
   ]);
   if (openingCtrl) return;
 
@@ -1819,7 +1875,7 @@ async function openOpening() {
   openingMap.mount();
   openingMap.setUiMode(ui.mode);
   const controller = new OpeningController({
-    onOpenCg: options => import('./gallery.mjs?v=7fb4d5fa').then(m => m.openCgLightbox(options), reportLoadFailure),
+    onOpenCg: options => import('./gallery.mjs?v=17935cd2').then(m => m.openCgLightbox(options), reportLoadFailure),
     onInspectCharacter: ({ id, name }) => openCharacterGalleryModal({
       id, name, art: store.art, openModal, closeModal, toast,
       onSkinChanged,
@@ -1903,7 +1959,7 @@ function initMainMap(WorldMapView, installShipgirlMarkers) {
           `<button type="button" class="hmi-ext-btn" data-travel-to="${escapeHtml(site.code)}" ${disabled}>启程前往</button>` : ''}
         ${target ? `<button type="button" class="hmi-ext-btn" data-diplomacy ${disabled}>${target.active?'交战中 · 议和':'外交 / 宣战'}</button>` : ''}
         ${c || target ? `<button type="button" class="hmi-ext-btn is-primary" data-campaign ${disabled}>${!canChoose ? '当前军令' : target && store.save.role !== 'admiral' ? '出征攻打' : '行军部署'}</button>` : ''}`;
-      container.querySelector('[data-travel-to]')?.addEventListener('click',() => import('./expedition.mjs?v=7fb4d5fa').then(m => m.showTravel(expeditionUI, site.code), reportLoadFailure));
+      container.querySelector('[data-travel-to]')?.addEventListener('click',() => import('./expedition.mjs?v=17935cd2').then(m => m.showTravel(expeditionUI, site.code), reportLoadFailure));
       container.querySelector('[data-diplomacy]')?.addEventListener('click',()=>showDiplomacy(expeditionUI,site.code));
       container.querySelector('[data-campaign]')?.addEventListener('click',()=>showStrategy(expeditionUI,canChoose ? site.code : ''));
       addOwner();
@@ -1924,8 +1980,8 @@ function ensureMainViews() {
 
 async function initMainViews() {
   const [map, markers, chronicleModule, { LedgerView }, mailModule] = await Promise.all([
-    import('./map.mjs?v=7fb4d5fa'), import('./shipgirl-markers.mjs?v=7fb4d5fa'), import('./chronicle.mjs?v=7fb4d5fa'),
-    import('./ledger.mjs?v=7fb4d5fa'), import('./mail.mjs?v=7fb4d5fa'), ensureGameData(),
+    import('./map.mjs?v=17935cd2'), import('./shipgirl-markers.mjs?v=17935cd2'), import('./chronicle.mjs?v=17935cd2'),
+    import('./ledger.mjs?v=17935cd2'), import('./mail.mjs?v=17935cd2'), ensureGameData(),
   ]);
   chronicle = chronicleModule;
   mail = mailModule;
@@ -1933,18 +1989,18 @@ async function initMainViews() {
   chronicleView = new chronicle.ChronicleView({
     catalog: store.catalog,
     art: store.art,
+    onOpenSettings: () => openSettingsDialog(),
     onSubmitTurn: startNarrativeTurn,
     onGenerateOpening: opts => startNarrativeTurn({ ...opts, isOpening: true }),
     onRunWorldTurn: runWorldTurnModal,
-    onAbortStream: () => store.streamState.controller?.abort(),
+    onAbortStream: () => store.streamState.controller.abort(),
     onDraftEdit: async ({ previewOnly, body, reExtract }) => {
       if (previewOnly) {
         renderMainScreen();
         return;
       }
       if (!store.activeDraft || !store.save) return;
-      store.busy = true;
-      renderMainScreen();
+      const progress = beginTurnProgress(reExtract ? ['edit', 'extract'] : ['edit']);
       try {
         const saveId = store.save.id;
         const D = `/saves/${saveId}/drafts/${store.activeDraft.id}`;
@@ -1952,6 +2008,8 @@ async function initMainViews() {
         if (store.activeSaveId !== saveId) return;
         useNarrativeDraft(d);
         if (reExtract) {
+          progress.stage = 'extract';
+          renderMainScreen();
           const extracted = await store.api.post(`${D}/run`, { version: d.version, plan: false });
           if (store.activeSaveId !== saveId) return;
           store.activeDraft = extracted;
@@ -1960,38 +2018,37 @@ async function initMainViews() {
       } catch (err) {
         toast(err.message || '编辑草稿失败', { error: true });
       } finally {
-        store.busy = false;
-        renderMainScreen();
+        finishTurnProgress();
       }
     },
     onResume: startNarrativeTurn,
     onDraftExtract: async () => {
       if (!store.activeDraft) return;
       if (!store.save) return;
-      store.busy = true;
-      renderMainScreen();
+      const { saveId } = beginTurnProgress(['extract']);
       try {
-        const D = `/saves/${store.save.id}/drafts/${store.activeDraft.id}`;
-        store.activeDraft = await store.api.post(`${D}/run`, {
+        const D = `/saves/${saveId}/drafts/${store.activeDraft.id}`;
+        const extracted = await store.api.post(`${D}/run`, {
           version: store.activeDraft.version,
           plan: false,
         });
+        if (store.activeSaveId !== saveId) return;
+        store.activeDraft = extracted;
         toast('事实提案提取完成。');
       } catch (err) {
         toast(err.message ? err.message : '提取事实失败', { error: true });
       } finally {
-        store.busy = false;
-        renderMainScreen();
+        finishTurnProgress();
       }
     },
     onDraftAccept: async (approve) => {
       if (!store.activeDraft) return;
       if (!store.save) return;
-      store.busy = true;
-      renderMainScreen();
+      const { saveId } = beginTurnProgress(['accept']);
       try {
-        const D = `/saves/${store.save.id}/drafts/${store.activeDraft.id}`;
+        const D = `/saves/${saveId}/drafts/${store.activeDraft.id}`;
         await store.api.post(`${D}/accept`, { version: store.activeDraft.version, approve });
+        if (store.activeSaveId !== saveId) return;
         store.activeDraft = null;
         toast('本回正文与已核准变动已落档。');
         await refreshLiveSave(store.save.id);
@@ -2005,8 +2062,7 @@ async function initMainViews() {
           toast(err.message || '提交落档失败', { error: true });
         }
       } finally {
-        store.busy = false;
-        renderMainScreen();
+        finishTurnProgress();
       }
     },
     onDraftDiscard: () => {
@@ -2111,7 +2167,7 @@ async function initApp() {
       onOpenSaves: () => openSavesModal(),
       onOpenSettings: () => openSettingsDialog(),
       onCycleTheme: () => cycleTheme(),
-      onOpenAbout: () => import('./about.mjs?v=7fb4d5fa').then(m => m.openAboutModal({ openModal, closeModal, toast }), reportLoadFailure),
+      onOpenAbout: () => import('./about.mjs?v=17935cd2').then(m => m.openAboutModal({ openModal, closeModal, toast }), reportLoadFailure),
       onCycleUiMode: () => ui.cyclePref(),
     });
 
@@ -2207,12 +2263,12 @@ async function initApp() {
     if (params.get('modal') === 'settings') {
       openSettingsDialog();
     } else if (params.get('modal') === 'changelog') {
-      import('./about.mjs?v=7fb4d5fa').then(
+      import('./about.mjs?v=17935cd2').then(
         (m) => m.openReleaseNotesModal({ openModal, closeModal, toast, isFirstLaunch: false, autoCheckUpdate: false }),
         reportLoadFailure
       );
     } else if (viewParam !== 'main' && viewParam !== 'opening' && !params.get('modal')) {
-      import('./about.mjs?v=7fb4d5fa').then(
+      import('./about.mjs?v=17935cd2').then(
         (m) => m.maybeOpenReleaseNotesModal({ openModal, closeModal, toast }),
         (err) => console.error('载入更新公告失败', err)
       );

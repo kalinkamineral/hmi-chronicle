@@ -342,18 +342,49 @@ export function outerSlotCapacity(mainType, mainLevel) {
   return 6;
 }
 
-export function findRegimentDef(catalog, name) {
-  return (catalog?.regiments || []).find((r) => r.name === name) || null;
+export function findRegimentDef(catalog, nameOrKey) {
+  if (!nameOrKey) return null;
+  return (
+    (catalog?.regiments || []).find((r) => r.name === nameOrKey || r.key === nameOrKey) ||
+    (catalog?.deepseaUnits || []).find((r) => r.name === nameOrKey || r.key === nameOrKey) ||
+    null
+  );
 }
 
 export function findFacilityDef(catalog, idOrName) {
   return (catalog?.facilities || []).find((f) => f.id === idOrName || f.name === idOrName) || null;
 }
 
-export function getRegimentArtUri(catalog, art, regimentName) {
-  const def = findRegimentDef(catalog, regimentName);
+export function getRegimentFallbackArtUri(catalog, art, nameOrKey) {
+  const def = findRegimentDef(catalog, nameOrKey);
   if (!def || !def.art || !art?.images) return '';
   return art.images[def.art] || '';
+}
+
+export function getRegimentArtUri(catalog, art, regimentName, { w = 640 } = {}) {
+  const def = findRegimentDef(catalog, regimentName);
+  if (!def) return '';
+  if (art?.modArt?.available && def.modArt?.mod && def.modArt?.path) {
+    return buildModImgUrl(def.modArt.mod, def.modArt.path, 'cg', w);
+  }
+  return getRegimentFallbackArtUri(catalog, art, regimentName);
+}
+
+export function renderRegimentArtImg(catalog, art, nameOrKey, { className = '', alt = '', w = 640, draggable = false } = {}) {
+  const def = findRegimentDef(catalog, nameOrKey);
+  const uri = getRegimentArtUri(catalog, art, nameOrKey, { w });
+  const fallback = getRegimentFallbackArtUri(catalog, art, nameOrKey);
+  if (!uri && !def?.modArt?.path) return '';
+  const attrs = [];
+  if (className) attrs.push(`class="${escapeHtml(className)}"`);
+  attrs.push(`data-unit-art-name="${escapeHtml(def?.name || nameOrKey)}"`);
+  attrs.push(`data-unit-art-w="${Number(w) || 640}"`);
+  if (fallback && fallback !== uri) attrs.push(`data-fallback-src="${escapeHtml(fallback)}"`);
+  attrs.push(`alt="${escapeHtml(alt)}"`);
+  if (!draggable) attrs.push('draggable="false"');
+  if (uri) attrs.push(`src="${escapeHtml(uri)}"`);
+  else attrs.push('hidden');
+  return `<img ${attrs.join(' ')}>`;
 }
 
 export function getFacilityArtUri(art, sprite) {

@@ -1,8 +1,9 @@
 // 网页版通用：浏览器本地模型与 API Key 配置弹窗（仅存于本浏览器 localStorage）
 // 支持一键拉取 /models 下拉选择、基址自动补全、直接测通与分阶段模型覆写
 
-import { openPresets, readPresetSummary, selectActivePreset, importPresetFiles } from './presets.mjs?v=7fb4d5fa';
-import { escapeHtml } from './format.mjs?v=7fb4d5fa';
+import { openPresets, readPresetSummary, selectActivePreset, importPresetFiles } from './presets.mjs?v=17935cd2';
+import { escapeHtml } from './format.mjs?v=17935cd2';
+import { probeModelList, requestModel } from './browser-model-request.mjs?v=17935cd2';
 import {
   MODEL_STAGES,
   readBrowserModelConfig,
@@ -11,7 +12,7 @@ import {
   maskKey, clearBrowserModelConfig, profileKey,
   normalizeChatEndpoint,
   deriveModelsUrl,
-} from './api.mjs?v=7fb4d5fa';
+} from './api.mjs?v=17935cd2';
 
 const STAGE_DEFS = [
   { id: 'lore', label: '世界书选书', hint: '开局和每回合成文前，从目录选取相关人物与背景，留空沿用默认模型' },
@@ -69,16 +70,6 @@ function validateBrowserEndpoint(raw) {
   return u.toString();
 }
 
-function formatFetchError(err, actionLabel) {
-  if (err?.name === 'AbortError' || err?.name === 'TimeoutError') {
-    return `${actionLabel}超时，请检查网络或上游接口响应速度。`;
-  }
-  if (err?.name === 'TypeError') {
-    return `${actionLabel}被浏览器拦截（常见原因：上游接口未开放 CORS 跨域响应头，或网络不可达）。请使用支持浏览器直连的接口。`;
-  }
-  return err?.message || `${actionLabel}失败`;
-}
-
 function buildConfigSnapshot() {
   const raw = readBrowserModelConfig();
   const resolved = resolveModelsForEngine(raw);
@@ -116,7 +107,7 @@ function populateSelectOptions(selectEl, models, currentValue, { allowInherit = 
     opts.push('<option value="">点击右上角拉取模型，或切至手填</option>');
   }
   for (const id of list) {
-    const isCustom = !models.includes(id) && models.length > 0;
+    const isCustom = id === currentValue && models.length > 0 && !models.includes(id);
     const label = isCustom ? `${id}（当前已填）` : id;
     opts.push(`<option value="${escapeHtml(id)}" ${id === currentValue ? 'selected' : ''}>${escapeHtml(label)}</option>`);
   }
@@ -254,7 +245,6 @@ function renderSettingsSheet(sheet, snapshot, { closeModal, toast, onSaved }) {
             <input id="cfg-def-model" class="field-input hidden" placeholder="输入模型名称，如 deepseek-chat" value="${escapeHtml(def.model)}">
           </div>
           <input id="cfg-def-model-filter" class="field-input settings-filter-input hidden" placeholder="筛选已拉取的模型…">
-          <div class="settings-model-meta" id="cfg-def-model-meta"></div>
         </div>
         <div class="field-group">
           <label for="cfg-def-key">接口密钥（API Key）</label>
@@ -274,7 +264,7 @@ function renderSettingsSheet(sheet, snapshot, { closeModal, toast, onSaved }) {
           : ''
       }
       <div class="settings-hint">填好接口地址与密钥后点「拉取模型」即可下拉选择，也可切至「手填」。网页版由浏览器直接连接服务商，请使用支持网页直连的接口。</div>
-      <div id="cfg-test-result" class="settings-test-result" style="display:none"></div>
+      <div id="cfg-test-result" role="status" class="settings-test-result" style="display:none"></div>
     </div>
 
     <details class="settings-stages-details" ${configuredStageCount > 0 ? 'open' : ''}>
@@ -328,6 +318,7 @@ function renderSettingsSheet(sheet, snapshot, { closeModal, toast, onSaved }) {
                     </label>`
                   : ''
               }
+              <div id="cfg-${st.id}-result" role="status" class="settings-test-result" style="display:none"></div>
             </div>`;
         }).join('')}
       </div>
@@ -447,15 +438,19 @@ function renderSettingsSheet(sheet, snapshot, { closeModal, toast, onSaved }) {
     };
   }
 
-  const resultEl = sheet.querySelector('#cfg-test-result');
-  const showTestResult = (msg, ok) => {
-    if (!resultEl) return;
+  const resultFor = stage => sheet.querySelector(stage === 'default' ? '#cfg-test-result' : `#cfg-${stage}-result`);
+  const showTestResult = (msg, ok, stage = 'default') => {
+    const resultEl = resultFor(stage);
     resultEl.style.display = 'block';
-    resultEl.className = `settings-test-result ${ok ? 'is-ok' : 'is-err'}`;
+    resultEl.className = `settings-test-result ${ok == null ? '' : ok ? 'is-ok' : 'is-err'}`;
     resultEl.textContent = msg;
   };
 
   const prefixOf = (stage) => (stage === 'default' ? 'def' : stage);
+
+  const inheritsEndpoint = stage => !sheet.querySelector(`#cfg-${stage}-endpoint`).value.trim();
+  const modelsFor = stage => pulledModels[stage].length || stage === 'default' || !inheritsEndpoint(stage)
+    ? pulledModels[stage] : pulledModels.default;
 
   const getModelValue = (stage) => {
     const p = prefixOf(stage);
@@ -473,7 +468,7 @@ function renderSettingsSheet(sheet, snapshot, { closeModal, toast, onSaved }) {
     const sel = sheet.querySelector(`#cfg-${p}-model-select`);
     if (inp) inp.value = value;
     if (sel) {
-      const list = pulledModels[stage].length ? pulledModels[stage] : pulledModels.default;
+      const list = modelsFor(stage);
       const filterText = stage === 'default' ? sheet.querySelector('#cfg-def-model-filter')?.value || '' : '';
       populateSelectOptions(sel, list, value, {
         allowInherit: stage !== 'default',
@@ -511,7 +506,7 @@ function renderSettingsSheet(sheet, snapshot, { closeModal, toast, onSaved }) {
         inp.value = sel.value;
       };
       inp.oninput = () => {
-        const list = pulledModels[stage].length ? pulledModels[stage] : pulledModels.default;
+        const list = modelsFor(stage);
         populateSelectOptions(sel, list, inp.value.trim(), { allowInherit: stage !== 'default' });
       };
     }
@@ -540,6 +535,7 @@ function renderSettingsSheet(sheet, snapshot, { closeModal, toast, onSaved }) {
     const clearSt = stage !== 'default' && Boolean(sheet.querySelector(`#cfg-${p}-clearkey`)?.checked);
 
     const endpoint = stage === 'default' ? epInput : epInput || defEpInput;
+    validateBrowserEndpoint(endpoint);
     const defKey = profileKey(rawCfg.default, defEpInput, defKeyInput, clearDef);
     const prev = rawCfg.stages[stage];
     const key = stage === 'default' ? defKey :
@@ -549,115 +545,114 @@ function renderSettingsSheet(sheet, snapshot, { closeModal, toast, onSaved }) {
     return { endpoint, key, model };
   };
 
-  const defMetaEl = sheet.querySelector('#cfg-def-model-meta');
-  const fetchModelsForStage = async (stage, { silent = false } = {}) => {
-    const btn =
-      stage === 'default'
-        ? sheet.querySelector('#btn-fetch-default')
-        : sheet.querySelector(`[data-fetch-stage="${stage}"]`);
-    const oldLabel = btn ? btn.textContent : '';
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = '拉取中…';
-    }
-    if (stage === 'default' && defMetaEl) {
-      defMetaEl.textContent = '正在拉取可用模型列表…';
-    }
-    try {
-      const { endpoint, key } = resolveLiveCredentials(stage);
-      const safeEndpoint = validateBrowserEndpoint(endpoint);
-      const modelsUrl = deriveModelsUrl(safeEndpoint);
-      if (!modelsUrl) throw new Error('无法推导模型列表地址');
-      const headers = {};
-      if (key) headers.authorization = `Bearer ${key}`;
-      const t0 = performance.now();
-      const res = await fetch(modelsUrl, {
-        redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer', method: 'GET',
-        headers,
-        signal: AbortSignal.timeout(15000),
-      });
-      const ms = Math.round(performance.now() - t0);
-      if (!res.ok) throw new Error(`拉取模型失败：HTTP ${res.status}`);
-      const json = await res.json();
-      const rawList = Array.isArray(json?.data) ? json.data : Array.isArray(json?.models) ? json.models : [];
-      const models = [...new Set(rawList.map((m) => (typeof m === 'string' ? m : m?.id)).filter(id => typeof id === 'string' && id))].sort();
-      if (!models.length) throw new Error('接口未返回模型列表，可点击「手填」手动输入模型名');
-
-      pulledModels[stage] = models;
-      manualMode[stage] = false;
-      const curVal = getModelValue(stage) || (stage === 'default' ? models[0] || '' : '');
-      setModelValue(stage, curVal);
-      syncPickerMode(stage);
-
+  // 同一组设置一次只发出一个请求。更换地址、密钥或关闭窗口后，旧结果不能覆盖新配置。
+  const pending = new Map();
+  const observer = new MutationObserver(() => {
+    if (sheet.contains(fetchDefBtn)) return;
+    for (const controller of pending.values()) controller.abort();
+    pending.clear();
+    observer.disconnect();
+  });
+  const resetList = stage => {
+    pending.get(stage)?.abort();
+    pending.delete(stage);
+    const current = getModelValue(stage);
+    pulledModels[stage] = [];
+    if (stage === 'default') defFilterEl.value = '';
+    setModelValue(stage, current);
+    syncPickerMode(stage);
+    resultFor(stage).style.display = 'none';
+  };
+  for (const stage of ['default', ...MODEL_STAGES]) {
+    const p = prefixOf(stage);
+    const invalidate = () => {
+      resetList(stage);
       if (stage === 'default') {
-        if (defMetaEl) {
-          defMetaEl.textContent = `已拉取 ${models.length} 个可用模型（${ms}ms），已同步至各阶段下拉框`;
-        }
-        for (const st of STAGE_DEFS) {
-          const stEp = (sheet.querySelector(`#cfg-${st.id}-endpoint`)?.value || '').trim();
-          if (!stEp && !pulledModels[st.id].length) {
-            const stCur = getModelValue(st.id);
-            populateSelectOptions(sheet.querySelector(`#cfg-${st.id}-model-select`), models, stCur, {
-              allowInherit: true,
-            });
-          }
-        }
+        for (const id of MODEL_STAGES) if (inheritsEndpoint(id)) resetList(id);
       }
-      if (!silent) {
-        showTestResult(`已拉取 ${models.length} 个模型（${ms}ms），来源：${modelsUrl}`, true);
-      }
-      return true;
-    } catch (err) {
-      const msg = formatFetchError(err, '拉取模型');
-      if (stage === 'default' && defMetaEl) defMetaEl.textContent = msg;
-      if (!silent) showTestResult(msg, false);
-      return false;
-    } finally {
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = oldLabel || '拉取模型';
-      }
+    };
+    for (const field of ['endpoint', 'key', 'clearkey']) {
+      sheet.querySelector(`#cfg-${p}-${field}`)?.addEventListener('input', invalidate);
     }
+  }
+
+  const offerProbe = (stage, url) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'action-pill-btn';
+    button.textContent = '不带密钥检查连接';
+    resultFor(stage).append(document.createElement('br'), button);
+    button.onclick = async () => {
+      const controller = new AbortController();
+      pending.set(stage, controller);
+      const timer = setTimeout(() => controller.abort(), 8000);
+      showTestResult('正在检查不带密钥的请求…', null, stage);
+      try {
+        const message = await probeModelList(url, controller.signal);
+        if (pending.get(stage) === controller) showTestResult(message, false, stage);
+      } catch (err) {
+        if (pending.get(stage) === controller) showTestResult(err.message, false, stage);
+      } finally {
+        clearTimeout(timer);
+        if (pending.get(stage) === controller) pending.delete(stage);
+      }
+    };
   };
 
-  const runTest = async (stage) => {
-    showTestResult(`正在测试「${stageLabel(stage)}」接口连通性…`, true);
+  const checkService = async (stage, list) => {
+    const pull = stage === 'default' ? fetchDefBtn : sheet.querySelector(`[data-fetch-stage="${stage}"]`);
+    const test = stage === 'default' ? testDefaultBtn : sheet.querySelector(`[data-test-stage="${stage}"]`);
+    const controller = new AbortController();
+    pending.get(stage)?.abort();
+    pending.set(stage, controller);
+    pull.disabled = test.disabled = true;
+    const button = list ? pull : test;
+    const oldLabel = button.textContent;
+    button.textContent = list ? '拉取中…' : '测试中…';
     try {
       const { endpoint, key, model } = resolveLiveCredentials(stage);
-      const safeEndpoint = validateBrowserEndpoint(endpoint);
-      if (!model) throw new Error('请先选择或填写模型名称');
-      const chatUrl = normalizeChatEndpoint(safeEndpoint);
-      const headers = { 'content-type': 'application/json' };
-      if (key) headers.authorization = `Bearer ${key}`;
+      if (!list && !model) throw Error('请先选择或填写模型名称');
+      const url = list ? deriveModelsUrl(endpoint) : normalizeChatEndpoint(endpoint);
+      const label = list ? '拉取模型' : '连接测试';
+      showTestResult(list ? '正在拉取可用模型列表…' : `正在测试「${stageLabel(stage)}」接口连通性…`, null, stage);
       const t0 = performance.now();
-      const res = await fetch(chatUrl, {
-        redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer', method: 'POST',
-        headers,
-        body: JSON.stringify({
-          model,
-          messages: [{ role: 'user', content: '请仅回复 OK' }],
-          max_tokens: 16,
-          temperature: 0,
+      const { data, status } = await requestModel(url, {
+        label, key, timeoutMs: list ? 15000 : 25000, cancel: controller.signal,
+        onRetry: () => showTestResult('未能读取模型列表，正在重试一次…', null, stage),
+        body: list ? undefined : JSON.stringify({
+          model, messages: [{ role: 'user', content: '请仅回复 OK' }], max_tokens: 16, temperature: 0,
         }),
-        signal: AbortSignal.timeout(25000),
       });
+      if (controller.signal.aborted) return;
       const ms = Math.round(performance.now() - t0);
-      if (!res.ok) {
-        let detail = '';
-        try {
-          const errJson = await res.json();
-          detail = errJson?.error?.message || errJson?.message || '';
-        } catch {
-          detail = '';
-        }
-        throw new Error(`HTTP ${res.status}${detail ? `：${detail}` : ''}`);
+      if (!list) {
+        const reply = String(data?.choices?.[0]?.message?.content || '').trim();
+        if (!reply) throw Error('未收到模型正文');
+        showTestResult(`测通成功（HTTP ${status} · ${ms}ms），模型回复「${reply.slice(0, 60)}」`, true, stage);
+        return;
       }
-      const data = await res.json();
-      const reply = String(data?.choices?.[0]?.message?.content || '').trim();
-      if (!reply) throw Error('未收到模型正文');
-      showTestResult(`测通成功（HTTP ${res.status} · ${ms}ms）：模型回复「${reply.slice(0, 60)}」`, true);
+      const rawList = Array.isArray(data?.data) ? data.data : Array.isArray(data?.models) ? data.models : [];
+      const models = [...new Set(rawList.map(m => typeof m === 'string' ? m : m?.id).filter(id => typeof id === 'string' && id))].sort();
+      if (!models.length) throw Error('接口未返回模型列表，可点击「手填」手动输入模型名');
+      const current = getModelValue(stage);
+      pulledModels[stage] = models;
+      manualMode[stage] = false;
+      setModelValue(stage, current || (stage === 'default' ? models[0] : ''));
+      syncPickerMode(stage);
+      if (stage === 'default') {
+        for (const id of MODEL_STAGES) {
+          if (inheritsEndpoint(id) && !pulledModels[id].length) setModelValue(id, getModelValue(id));
+        }
+      }
+      showTestResult(`已拉取 ${models.length} 个模型（${ms}ms）`, true, stage);
     } catch (err) {
-      showTestResult(formatFetchError(err, '连接测试'), false);
+      if (controller.signal.aborted) return;
+      showTestResult(err.message, false, stage);
+      if (err.probeUrl) offerProbe(stage, err.probeUrl);
+    } finally {
+      pending.delete(stage);
+      pull.disabled = test.disabled = false;
+      button.textContent = oldLabel;
     }
   };
 
@@ -690,21 +685,23 @@ function renderSettingsSheet(sheet, snapshot, { closeModal, toast, onSaved }) {
       const epEl = sheet.querySelector('#cfg-def-endpoint');
       if (epEl.value !== preset.endpoint) sheet.querySelector('#cfg-def-key').value = '';
       epEl.value = preset.endpoint;
+      epEl.dispatchEvent(new Event('input'));
       if (preset.model) setModelValue('default', preset.model);
       toast(`已填入「${preset.label}」地址，填写 Key 后点「拉取模型」或「测试连接」。`);
     };
   });
 
   const fetchDefBtn = sheet.querySelector('#btn-fetch-default');
-  if (fetchDefBtn) fetchDefBtn.onclick = () => fetchModelsForStage('default', { silent: false });
+  observer.observe(sheet, { childList: true });
+  fetchDefBtn.onclick = () => checkService('default', true);
   sheet.querySelectorAll('[data-fetch-stage]').forEach((btn) => {
-    btn.onclick = () => fetchModelsForStage(btn.dataset.fetchStage, { silent: false });
+    btn.onclick = () => checkService(btn.dataset.fetchStage, true);
   });
 
   const testDefaultBtn = sheet.querySelector('#btn-test-default');
-  if (testDefaultBtn) testDefaultBtn.onclick = () => runTest('default');
+  if (testDefaultBtn) testDefaultBtn.onclick = () => checkService('default', false);
   sheet.querySelectorAll('[data-test-stage]').forEach((btn) => {
-    btn.onclick = () => runTest(btn.dataset.testStage);
+    btn.onclick = () => checkService(btn.dataset.testStage, false);
   });
 
   const clearAllBtn = sheet.querySelector('#btn-clear-all-config');
