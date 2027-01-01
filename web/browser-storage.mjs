@@ -610,6 +610,13 @@ export function createBrowserStorageModule({ specs, need, portNames, randomUUID 
       }
       const tokens = new Set();
       const tableKeys = new Set(specs.map(s => s.key));
+      const checkPages = (pages, where) => {
+        if (pages === undefined) return;
+        const valid = part => Array.isArray(part) && part.every(block => typeof block === 'string' && /^<(?:wave_\w+|turing_weather)>/i.test(block));
+        need(valid(pages?.before) && valid(pages.after) &&
+          [...pages.before, ...pages.after].reduce((n, block) => n + block.length, 0) <= 40000,
+          '存档附页损坏：' + where);
+      };
       for (const row of history) {
         need(validTime(row.created), '存档日志时间损坏：r' + row.revision);
         need(typeof row.token === 'string' && row.token && !tokens.has(row.token), '存档请求编号损坏或重复：r' + row.revision);
@@ -619,6 +626,7 @@ export function createBrowserStorageModule({ specs, need, portNames, randomUUID 
           need(parsed && typeof parsed === 'object' && !Array.isArray(parsed), '存档日志损坏：r' + row.revision + ' ' + key);
           if (key === 'meta') need(!('id' in parsed || 'revision' in parsed || 'tables' in parsed), '存档元数据字段不合法');
           if (key === 'request') need(parsed.key === row.token, '存档请求编号不一致：r' + row.revision);
+          if (key === 'receipt') checkPages(parsed.wavePages, 'r' + row.revision);
           if (key === 'delta') for (const [table, change] of Object.entries(parsed)) {
             need(tableKeys.has(table) && validRows(change?.rows) && Array.isArray(change.deleted) &&
               change.deleted.every(Number.isSafeInteger), '分支记录损坏：r' + row.revision + ' ' + table);
@@ -630,6 +638,7 @@ export function createBrowserStorageModule({ specs, need, portNames, randomUUID 
         new Set(rows.map(r => r.id)).size === rows.length;
       need(validIds(payload.drafts) && payload.drafts.every(d => {
         const data = parseJsonSafe(d.data);
+        checkPages(data?.wavePages, '草稿 ' + d.id);
         return revision(d.base) && Number.isInteger(d.version) && d.version >= 0 &&
           (d.committed === null || (revision(d.committed) && history[d.committed].token === `draft:${d.id}`)) &&
           ['turn','world'].includes(data?.kind) && typeof data.input === 'string' &&

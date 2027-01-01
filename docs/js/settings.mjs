@@ -1,9 +1,9 @@
 // 网页版通用：浏览器本地模型与 API Key 配置弹窗（仅存于本浏览器 localStorage）
 // 支持一键拉取 /models 下拉选择、基址自动补全、直接测通与分阶段模型覆写
 
-import { openPresets, readPresetSummary, selectActivePreset, importPresetFiles } from './presets.mjs?v=cc48c517';
-import { escapeHtml } from './format.mjs?v=cc48c517';
-import { probeModelList, requestModel } from './browser-model-request.mjs?v=cc48c517';
+import { openPresets, readPresetSummary, selectActivePreset, importPresetFiles } from './presets.mjs?v=bf7a177f';
+import { escapeHtml } from './format.mjs?v=bf7a177f';
+import { probeModelList, requestModel } from './browser-model-request.mjs?v=bf7a177f';
 import {
   MODEL_STAGES,
   readBrowserModelConfig,
@@ -12,7 +12,19 @@ import {
   maskKey, clearBrowserModelConfig, profileKey,
   normalizeChatEndpoint,
   deriveModelsUrl,
-} from './api.mjs?v=cc48c517';
+} from './api.mjs?v=bf7a177f';
+import {
+  DEFAULT_NAI_ENDPOINT,
+  NAI_MODELS,
+  NAI_SAMPLERS,
+  NAI_NOISE_SCHEDULES,
+  NAI_SIZE_PRESETS,
+  isNaiV5Model,
+  maskNaiKeyPreview,
+  readNaiConfig,
+  saveNaiConfig,
+  clearNaiConfig,
+} from './nai-client.mjs?v=bf7a177f';
 
 const STAGE_DEFS = [
   { id: 'lore', label: '世界书选书', hint: '开局和每回合成文前，从目录选取相关人物与背景，留空沿用默认模型' },
@@ -134,6 +146,9 @@ function renderSettingsSheet(sheet, snapshot, { closeModal, toast, onSaved }) {
   }
   const cfg = snapshot.config;
   const def = cfg.default;
+  const nai = readNaiConfig();
+  const naiHasKey = Boolean(nai.apiKey);
+  const naiSizeId = NAI_SIZE_PRESETS.find((p) => p.width === nai.width && p.height === nai.height)?.id || 'custom';
   const modelsReady = snapshot.readyStages.length;
   const configuredStageCount = STAGE_DEFS.filter(
     (s) => cfg.stages?.[s.id]?.endpoint || cfg.stages?.[s.id]?.model || cfg.stages?.[s.id]?.hasKey
@@ -321,6 +336,112 @@ function renderSettingsSheet(sheet, snapshot, { closeModal, toast, onSaved }) {
               <div id="cfg-${st.id}-result" role="status" class="settings-test-result" style="display:none"></div>
             </div>`;
         }).join('')}
+      </div>
+    </details>
+
+    <details class="settings-stages-details" id="settings-nai-details" ${naiHasKey ? 'open' : ''}>
+      <summary>
+        <span>NovelAI 生图 CG（V4 / V4.5 / V5 · ${naiHasKey ? '已配置密钥' : '未配置'}）</span>
+        <span style="font-size:11px;color:var(--text-muted);font-weight:400">展开配置长卷生图、画风前缀与自动绘制 ▾</span>
+      </summary>
+      <div class="settings-stages-body">
+        <div class="settings-hint" style="margin:0 0 4px">
+          生图直接从浏览器发往 NovelAI 或中转接口，生成结果存于独立浏览器图库（不写入存档 JSON）。浏览器直连官方地址通常受跨域（CORS）限制，如遇连接失败请改填支持 CORS 的中转地址（自动补全 <code>/ai/generate-image</code> 并折叠角色词）。
+        </div>
+        <div class="settings-stage-card">
+          <div class="field-group" style="margin-bottom:8px">
+            <label for="cfg-nai-endpoint">NovelAI 接口地址（官方或支持 CORS 的中转地址）</label>
+            <input id="cfg-nai-endpoint" class="field-input" placeholder="${escapeHtml(DEFAULT_NAI_ENDPOINT)}" value="${escapeHtml(nai.endpoint)}">
+          </div>
+          <div class="form-row" style="margin-bottom:8px">
+            <div class="field-group">
+              <label for="cfg-nai-key">NovelAI API Key（Persistent Token）</label>
+              <div class="settings-key-row">
+                <input id="cfg-nai-key" type="password" autocomplete="off" class="field-input" placeholder="${escapeHtml(naiHasKey ? `已保存：${maskNaiKeyPreview(nai.apiKey)}（留空保持不变）` : 'pst-...')}">
+                <button type="button" class="action-pill-btn" data-toggle-vis="cfg-nai-key" style="min-height:28px;padding:2px 8px;font-size:11px">显隐</button>
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="cfg-nai-model">生图模型</label>
+              <select id="cfg-nai-model" class="field-input">
+                ${NAI_MODELS.map((m) => `<option value="${escapeHtml(m.id)}" ${m.id === nai.model ? 'selected' : ''}>${escapeHtml(m.label)}</option>`).join('')}
+                ${NAI_MODELS.some((m) => m.id === nai.model) ? '' : `<option value="${escapeHtml(nai.model)}" selected>${escapeHtml(nai.model)}（自定义）</option>`}
+              </select>
+            </div>
+          </div>
+          ${
+            naiHasKey
+              ? `<label class="quill-check" style="font-size:11.5px;color:var(--text-sub);margin-bottom:6px">
+                  <input type="checkbox" id="cfg-nai-clearkey">
+                  <span>清除已保存的 NovelAI 密钥</span>
+                </label>`
+              : ''
+          }
+          <div class="form-row" style="margin-bottom:8px">
+            <div class="field-group">
+              <label for="cfg-nai-size">画幅预设（自动对齐 64 倍数）</label>
+              <select id="cfg-nai-size" class="field-input">
+                ${NAI_SIZE_PRESETS.map((p) => `<option value="${p.id}" ${p.id === naiSizeId ? 'selected' : ''}>${escapeHtml(p.label)}</option>`).join('')}
+                <option value="custom" ${naiSizeId === 'custom' ? 'selected' : ''}>自定义尺寸</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>宽 × 高</label>
+              <div style="display:flex;gap:6px;align-items:center">
+                <input id="cfg-nai-width" type="number" min="64" max="2048" step="64" class="field-input" value="${nai.width}">
+                <span>×</span>
+                <input id="cfg-nai-height" type="number" min="64" max="2048" step="64" class="field-input" value="${nai.height}">
+              </div>
+            </div>
+          </div>
+          <div class="form-row" style="margin-bottom:8px">
+            <div class="field-group">
+              <label for="cfg-nai-sampler">采样器</label>
+              <select id="cfg-nai-sampler" class="field-input">
+                ${NAI_SAMPLERS.map((s) => `<option value="${s}" ${s === nai.sampler ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="cfg-nai-schedule">噪声计划 <small id="cfg-nai-v5-lock" style="color:var(--accent-seal)">${isNaiV5Model(nai.model) ? '（V5 已锁定 karras）' : ''}</small></label>
+              <select id="cfg-nai-schedule" class="field-input" ${isNaiV5Model(nai.model) ? 'disabled' : ''}>
+                ${NAI_NOISE_SCHEDULES.map((s) => `<option value="${s}" ${s === nai.noiseSchedule ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="form-row" style="margin-bottom:8px">
+            <div class="field-group">
+              <label for="cfg-nai-steps">采样步数（1–50）</label>
+              <input id="cfg-nai-steps" type="number" min="1" max="50" class="field-input" value="${nai.steps}">
+            </div>
+            <div class="field-group">
+              <label for="cfg-nai-scale">提示词引导 CFG（1–15）</label>
+              <input id="cfg-nai-scale" type="number" min="1" max="15" step="0.5" class="field-input" value="${nai.scale}">
+            </div>
+          </div>
+          <div class="field-group" style="margin-bottom:8px">
+            <label for="cfg-nai-style">画风质量前缀（自动拼于场景词前）</label>
+            <textarea id="cfg-nai-style" class="field-input" rows="2" style="min-height:54px;resize:vertical">${escapeHtml(nai.stylePrefix)}</textarea>
+          </div>
+          <div class="field-group" style="margin-bottom:8px">
+            <label for="cfg-nai-negative">负向提示词（UC）</label>
+            <textarea id="cfg-nai-negative" class="field-input" rows="2" style="min-height:54px;resize:vertical">${escapeHtml(nai.negativePrompt)}</textarea>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px">
+            <label class="quill-check" style="font-size:12px;color:var(--text-main)">
+              <input type="checkbox" id="cfg-nai-llm" ${nai.useLlmPrompt ? 'checked' : ''}>
+              <span>优先用剧情/默认模型写分镜词（无配置或失败自动降级）</span>
+            </label>
+            <label class="quill-check" style="font-size:12px;color:var(--text-main)">
+              <input type="checkbox" id="cfg-nai-auto" ${nai.autoGenerate ? 'checked' : ''}>
+              <span>每回正文落档后自动后台绘制 CG</span>
+            </label>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="action-pill-btn" id="btn-nai-preview" style="min-height:26px;padding:2px 10px;font-size:11.5px">拼词与协议预览（不扣费）</button>
+            <button type="button" class="action-pill-btn" id="btn-nai-clear" style="min-height:26px;padding:2px 10px;font-size:11.5px">重置 NAI 配置</button>
+          </div>
+          <div id="cfg-nai-result" role="status" class="settings-test-result" style="display:none;white-space:pre-wrap"></div>
+        </div>
       </div>
     </details>
 
@@ -715,6 +836,80 @@ function renderSettingsSheet(sheet, snapshot, { closeModal, toast, onSaved }) {
     };
   }
 
+  const naiResultEl = sheet.querySelector('#cfg-nai-result');
+  const showNaiResult = (msg, ok) => {
+    if (!naiResultEl) return;
+    naiResultEl.style.display = 'block';
+    naiResultEl.className = `settings-test-result ${ok == null ? '' : ok ? 'is-ok' : 'is-err'}`;
+    naiResultEl.textContent = msg;
+  };
+  const naiModelEl = sheet.querySelector('#cfg-nai-model');
+  const naiScheduleEl = sheet.querySelector('#cfg-nai-schedule');
+  const naiV5LockEl = sheet.querySelector('#cfg-nai-v5-lock');
+  const syncNaiV5Schedule = () => {
+    const isV5 = isNaiV5Model(naiModelEl?.value);
+    if (naiScheduleEl) {
+      if (isV5) naiScheduleEl.value = 'karras';
+      naiScheduleEl.disabled = isV5;
+    }
+    if (naiV5LockEl) naiV5LockEl.textContent = isV5 ? '（V5 已锁定 karras）' : '';
+  };
+  naiModelEl?.addEventListener('change', syncNaiV5Schedule);
+  const naiSizeEl = sheet.querySelector('#cfg-nai-size');
+  const naiWidthEl = sheet.querySelector('#cfg-nai-width');
+  const naiHeightEl = sheet.querySelector('#cfg-nai-height');
+  naiSizeEl?.addEventListener('change', () => {
+    const found = NAI_SIZE_PRESETS.find((p) => p.id === naiSizeEl.value);
+    if (found && naiWidthEl && naiHeightEl) {
+      naiWidthEl.value = String(found.width);
+      naiHeightEl.value = String(found.height);
+    }
+  });
+  const collectNaiForm = () => ({
+    endpoint: (sheet.querySelector('#cfg-nai-endpoint')?.value || '').trim() || DEFAULT_NAI_ENDPOINT,
+    apiKey: (sheet.querySelector('#cfg-nai-key')?.value || '').trim(),
+    clearKey: Boolean(sheet.querySelector('#cfg-nai-clearkey')?.checked),
+    model: naiModelEl?.value || 'nai-diffusion-4-5-full',
+    width: Number(naiWidthEl?.value || 1216),
+    height: Number(naiHeightEl?.value || 832),
+    steps: Number(sheet.querySelector('#cfg-nai-steps')?.value || 28),
+    scale: Number(sheet.querySelector('#cfg-nai-scale')?.value || 5.5),
+    sampler: sheet.querySelector('#cfg-nai-sampler')?.value || 'k_euler_ancestral',
+    noiseSchedule: naiScheduleEl?.value || 'karras',
+    stylePrefix: sheet.querySelector('#cfg-nai-style')?.value ?? '',
+    negativePrompt: sheet.querySelector('#cfg-nai-negative')?.value ?? '',
+    useLlmPrompt: Boolean(sheet.querySelector('#cfg-nai-llm')?.checked),
+    autoGenerate: Boolean(sheet.querySelector('#cfg-nai-auto')?.checked),
+  });
+  sheet.querySelector('#btn-nai-preview')?.addEventListener('click', async () => {
+    try {
+      const draftCfg = collectNaiForm();
+      const { previewNaiPrompt } = await import('./cg-service.mjs?v=bf7a177f');
+      const preview = previewNaiPrompt({
+        body: '暮色沉入瓜州城垛，张长春按刀立于灯火通明的议事堂，曹海圻在案前展开新绘海图。',
+        location: '瓜州',
+        config: draftCfg,
+      });
+      showNaiResult(
+        [
+          `目标地址：${preview.endpoint}（${preview.relay ? '中转模式 · 已自动折叠角色词' : '官方直连模式'}）`,
+          `模型与调度：${preview.model} / noise_schedule=${preview.noiseSchedule}`,
+          `识别人物：${preview.characters.map((c) => c.name).join('、') || '无'}`,
+          `正向提示词：${preview.baseCaption}`,
+          ...preview.characters.map((c, i) => `角色 ${i + 1}（${c.name}）：${c.prompt}`),
+        ].join('\n'),
+        true
+      );
+    } catch (err) {
+      showNaiResult(err.message || '预览失败', false);
+    }
+  });
+  sheet.querySelector('#btn-nai-clear')?.addEventListener('click', () => {
+    clearNaiConfig();
+    toast('已重置 NovelAI 生图配置。');
+    renderSettingsSheet(sheet, buildConfigSnapshot(), { closeModal, toast, onSaved });
+  });
+
   const saveBtn = sheet.querySelector('#btn-save-config');
   if (saveBtn) {
     saveBtn.onclick = async () => {
@@ -738,8 +933,14 @@ function renderSettingsSheet(sheet, snapshot, { closeModal, toast, onSaved }) {
             clearKey: sheet.querySelector('#cfg-def-clearkey')?.checked },
           stages,
         });
+        saveNaiConfig(collectNaiForm());
       } catch (err) {
-        showTestResult(err.message, false);
+        if (/NovelAI/i.test(err.message || '')) {
+          sheet.querySelector('#settings-nai-details').open = true;
+          showNaiResult(err.message, false);
+        } else {
+          showTestResult(err.message, false);
+        }
         return;
       }
       const snap = buildConfigSnapshot();

@@ -360,12 +360,12 @@ export class MenuController {
     if (this.uiModeBtn && title) this.uiModeBtn.title = title;
   }
 
-  updateStatus({ mode, saves = [] }) {
+  updateStatus({ saves = [] }) {
     if(!this.continueBtn)return;
-    const latest = mode === 'live' ? saves[0] : null;
+    const latest = saves[0] || null;
     this.latestSaveId = latest?.id;
     this.continueBtn.disabled = !this.latestSaveId;
     this.continueBtn.title = latest ? `继续最近的存档 · ${latest.hero || '无名旅人'}`
-      : mode === 'live' ? '暂无存档，请先开始游戏' : '未连接后端，可从存档打开样例';
+      : '暂无存档，请先开始游戏';
   }
 }

@@ -38,7 +38,7 @@ function advance(tables, meta, days, read, fees = fiscal.orderCosts(tables, meta
   g.经过的时间 = days + '日';
   for (let day = 1; day <= days; day++) {
     g.当前时间 = formatted(start + day * DAY);
-    const doneToday = strategy.autoAcceptDueProjects(tables, g.当前时间);
+    const doneToday = strategy.autoAcceptDueProjects(tables, g.当前时间, meta);
     if (doneToday.length) completedProjects.push(...doneToday);
     if (g.当前时间.slice(8,10) === '01') {
       for (const d of tables.domains) {

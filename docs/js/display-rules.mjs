@@ -1,4 +1,4 @@
-import { panelContent } from './wave-panels.mjs?v=cc48c517';
+import { panelContent } from './wave-panels.mjs?v=bf7a177f';
 
 // 此处只取 AI 输出显示规则；独立助手脚本由插件管理器单独处理。
 export function displayRules(data) {

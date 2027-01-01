@@ -63,9 +63,7 @@ const stampJs = text => text
 
 const index = renderIndexHtml({ menuMusic: false })
   .replace('<body>', '<body data-save-backup="./backup.html">')
-  .replace('</head>', '  <link rel="stylesheet" href="./css/save-book.css">\n</head>')
-  .replace('管理存档与样例预览', '管理存档和备份')
-  .replace('正在探测后端', '正在读取浏览器存档');
+  .replace('</head>', '  <link rel="stylesheet" href="./css/save-book.css">\n</head>');
 emit('index.html', stampHtml(atSite(index)));
 emit('.nojekyll', '');
 emit('version.json', read(`${frontend}/version.json`));

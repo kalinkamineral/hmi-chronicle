@@ -1,4 +1,4 @@
-import { escapeHtml as escape } from './format.mjs?v=cc48c517';
+import { escapeHtml as escape } from './format.mjs?v=bf7a177f';
 
 // These templates read their payload from the current message, not from $1.
 // Keep the original skin on the page. Only a reference to each matched

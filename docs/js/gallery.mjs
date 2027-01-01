@@ -6,7 +6,7 @@ import {
   setCharSkinPref,
   buildModImgUrl,
   resolveEventCg,
-} from './format.mjs?v=cc48c517';
+} from './format.mjs?v=bf7a177f';
 
 const POOL_LABELS = {
   wsg: '战舰少女',
@@ -18,6 +18,7 @@ const POOL_LABELS = {
 };
 
 const GALLERY_CATEGORIES = [
+  { id: 'generated_cg', label: '生图 CG' },
   { id: 'loading_screens', label: '加载原画' },
   { id: 'event_story', label: '故事与超事件' },
   { id: 'great_projects', label: '大型工程' },
@@ -382,24 +383,30 @@ export async function openModGalleryModal({
   initialCategory = 'loading_screens',
 }) {
   const modArt = art?.modArt;
-  if (modArt?.error) return toast(modArt.error, { error: true });
-  if (!modArt) {
-    toast?.('未获取到 CK3 模组索引接口，请确认由最新版 serve.mjs 启动。', { error: true });
-    return;
-  }
-
-  let activeCat = initialCategory;
+  const modAvailable = Boolean(modArt?.available);
+  let activeCat = modAvailable ? initialCategory : 'generated_cg';
   let queryText = '';
   let offset = 0;
   const limit = 24;
   let pageRequest = 0;
+  let generatedCgs = [];
+
+  const refreshGeneratedCgs = async () => {
+    try {
+      const { listAllCgs } = await import('./cg-service.mjs?v=bf7a177f');
+      generatedCgs = await listAllCgs();
+    } catch {
+      generatedCgs = [];
+    }
+  };
+  await refreshGeneratedCgs();
 
   openModal(
     `
     <div class="settings-head">
       <div>
-        <h3>CK3 模组立绘与 CG 鉴赏阁</h3>
-        <p>正在读取模组美术库…</p>
+        <h3>立绘与 CG 鉴赏阁</h3>
+        <p>正在读取图鉴…</p>
       </div>
       <button type="button" class="action-pill-btn" data-close-modal>关闭</button>
     </div>
@@ -410,38 +417,47 @@ export async function openModGalleryModal({
       sheet.querySelector('[data-close-modal]').onclick = closeModal;
 
       const renderShell = () => {
-        const counts = modArt.counts || {};
+        const counts = modAvailable ? (modArt.counts || {}) : {};
         const gCounts = counts.gallery || {};
         const pCounts = counts.pools || {};
         const catCount = (id) => {
+          if (id === 'generated_cg') return generatedCgs.length;
+          if (!modAvailable) return 0;
           if (id.startsWith('portraits_')) return pCounts[id.slice('portraits_'.length)] || 0;
           return gCounts[id] || 0;
         };
-        const mountedMods = (modArt.mods || []).filter((m) => m.exists);
+        const mountedMods = modAvailable ? (modArt.mods || []).filter((m) => m.exists) : [];
+        const subtitle = modAvailable
+          ? `已收录 ${mountedMods.length}/${(modArt.mods || []).length} 个模组 · ${counts.characters || 0} 位角色立绘 · ${counts.cgs || 0} 张原画 · ${generatedCgs.length} 张生图 CG`
+          : `在线模组图库当前离线 · 本机已收录 ${generatedCgs.length} 张 NovelAI 生图 CG`;
 
         sheet.innerHTML = `
           <div class="settings-head" style="margin-bottom:8px">
             <div>
-              <h3>CK3 模组立绘与 CG 鉴赏阁</h3>
-              <p>已收录 ${mountedMods.length}/${(modArt.mods || []).length} 个模组 · ${counts.characters || 0} 位角色立绘 · ${counts.cgs || 0} 张原画/CG</p>
+              <h3>立绘与 CG 鉴赏阁</h3>
+              <p>${escapeHtml(subtitle)}</p>
             </div>
             <button type="button" class="action-pill-btn" data-close-modal>关闭</button>
           </div>
 
-          <div class="gallery-mod-pills">
-            ${(modArt.mods || [])
-              .map(
-                (m) => `
-              <span class="hmi-badge ${m.exists ? 'good' : ''}" title="${escapeHtml(m.id)}">${m.exists ? '✓' : '×'} ${escapeHtml(m.label.split('（')[0])}</span>`
-              )
-              .join('')}
-          </div>
+          ${
+            modAvailable
+              ? `<div class="gallery-mod-pills">
+                  ${(modArt.mods || [])
+                    .map(
+                      (m) => `
+                    <span class="hmi-badge ${m.exists ? 'good' : ''}" title="${escapeHtml(m.id)}">${m.exists ? '✓' : '×'} ${escapeHtml(m.label.split('（')[0])}</span>`
+                    )
+                    .join('')}
+                </div>`
+              : ''
+          }
 
           <div class="gallery-toolbar">
             <div class="gallery-cats">
               ${GALLERY_CATEGORIES.map((cat) => {
                 const n = catCount(cat.id);
-                if (!n) return '';
+                if (cat.id !== 'generated_cg' && !n) return '';
                 return `<button type="button" class="action-pill-btn ${cat.id === activeCat ? 'is-active' : ''}" data-gcat="${cat.id}">${escapeHtml(cat.label)} <span class="num">${n}</span></button>`;
               }).join('')}
             </div>
@@ -482,6 +498,74 @@ export async function openModGalleryModal({
         const bodyEl = sheet.querySelector('#gallery-body');
         const pagerEl = sheet.querySelector('#gallery-pager');
         if (!bodyEl) return;
+        if (activeCat === 'generated_cg') {
+          await refreshGeneratedCgs();
+          if (pageRequest !== request || !bodyEl.isConnected) return;
+          const kw = queryText.toLowerCase();
+          const filtered = kw
+            ? generatedCgs.filter((cg) =>
+              `${cg.title || ''} ${cg.location || ''} ${cg.model || ''} ${cg.scenePrompt || ''} ${cg.baseCaption || ''}`.toLowerCase().includes(kw)
+            )
+            : generatedCgs;
+          const total = filtered.length;
+          const slice = filtered.slice(offset, offset + limit);
+          if (!slice.length) {
+            bodyEl.innerHTML = `<div class="empty-state">${kw ? '未找到匹配的生图 CG。' : '尚未生成 NovelAI CG。在「API设置 → NovelAI 生图 CG」配置密钥后，可在长卷任意回合点击「绘制本回 CG」。'}</div>`;
+            pagerEl.innerHTML = '';
+            return;
+          }
+          bodyEl.innerHTML = `
+            <div class="cg-grid">
+              ${slice.map((cg, idx) => `
+                <div class="cg-card is-generated-cg" data-gencg-idx="${idx}">
+                  <button type="button" class="cg-card-open" data-gencg-open="${idx}">
+                    <img src="${escapeHtml(cg.thumbUrl)}" alt="${escapeHtml(cg.title || '生图 CG')}" loading="lazy">
+                    <div class="cg-card-cap">
+                      <strong>${escapeHtml(cg.title || `第 ${cg.revision} 纪画卷`)}</strong>
+                      <span>${escapeHtml([cg.location, cg.model, cg.width && cg.height ? `${cg.width}×${cg.height}` : ''].filter(Boolean).join(' · '))}</span>
+                    </div>
+                  </button>
+                  <button type="button" class="action-pill-btn cg-card-del" data-gencg-del="${escapeHtml(cg.id)}" title="删除此张生图 CG">删除</button>
+                </div>
+              `).join('')}
+            </div>
+          `;
+          bodyEl.querySelectorAll('[data-gencg-open]').forEach((btn) => {
+            btn.onclick = async () => {
+              const idx = Number(btn.dataset.gencgOpen);
+              const { getCgFullImage } = await import('./cg-service.mjs?v=bf7a177f');
+              const resolved = await Promise.all(slice.map(async (item) => ({
+                src: (await getCgFullImage(item.id)) || item.thumbUrl,
+                title: item.title || `第 ${item.revision} 纪画卷`,
+                subtitle: [item.location, item.model, `seed ${item.seed}`, item.scenePrompt].filter(Boolean).join(' · '),
+              })));
+              openCgLightbox({ items: resolved, startIndex: idx });
+            };
+          });
+          bodyEl.querySelectorAll('[data-gencg-del]').forEach((btn) => {
+            btn.onclick = async (e) => {
+              e.stopPropagation();
+              if (!confirm('确定删除这张已生成的 CG？')) return;
+              const { deleteCg } = await import('./cg-service.mjs?v=bf7a177f');
+              await deleteCg(btn.dataset.gencgDel);
+              await refreshGeneratedCgs();
+              renderShell();
+              loadPage();
+            };
+          });
+          const page = Math.floor(offset / limit) + 1;
+          const totalPages = Math.max(1, Math.ceil(total / limit));
+          pagerEl.innerHTML = `
+            <span class="num" style="font-size:12px;color:var(--text-sub)">共 ${total} 张生图 CG · 第 ${page} /${totalPages} 页</span>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="action-pill-btn" id="btn-gal-prev" ${offset <= 0 ? 'disabled' : ''}>上一页</button>
+              <button type="button" class="action-pill-btn" id="btn-gal-next" ${offset + limit >= total ? 'disabled' : ''}>下一页</button>
+            </div>
+          `;
+          pagerEl.querySelector('#btn-gal-prev').onclick = () => { offset = Math.max(0, offset - limit); loadPage(); };
+          pagerEl.querySelector('#btn-gal-next').onclick = () => { if (offset + limit < total) { offset += limit; loadPage(); } };
+          return;
+        }
         bodyEl.innerHTML = '<div class="empty-state">正在读取图像…</div>';
         try {
           const qs = new URLSearchParams({ category: activeCat, q: queryText, offset: String(offset), limit: String(limit) });

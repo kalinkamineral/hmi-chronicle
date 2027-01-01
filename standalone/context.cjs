@@ -6,6 +6,7 @@ const laws = require('./laws.cjs');
 const deepsea = require('./deepsea.cjs');
 const neoforce = require('./neoforce.cjs');
 const buildings = require('./buildings.cjs');
+const equipment = require('./equipment.cjs');
 const { isSilentNarrativeReceipt, formatNarrativeReceiptText } = require('./receipt-policy.cjs');
 // v0.3 uses conjunctions of task cells and parenthesised seed alternatives. Never eval card text.
 function gate(cond, quests, seed) {
@@ -138,6 +139,7 @@ function context(db, state, draft, selecting = false) {
   const activeActivity = state.activity ? { kind: state.activity.kind, title: state.activity.title || state.activity.academyName, phase: state.activity.phase, site: state.activity.hostSiteName || state.activity.siteName, focusStat: state.activity.focusStat, guests: state.activity.guests?.map((g) => ({ name: g.name, arrived: g.arrived, daysLeft: g.daysLeft })), endDate: state.activity.endDate } : undefined;
   const nfSummary = neoforce.summaryForContext(b, state);
   const bldgSummary = buildings.summaryForContext(b, state);
+  const eqSummary = equipment.summaryForContext(b, state);
   const background = draft.kind === 'world';
   if (background)
     return {
@@ -196,6 +198,7 @@ function context(db, state, draft, selecting = false) {
     ...(activeActivity ? { activity: activeActivity } : {}),
     ...(nfSummary ? { neoforce: nfSummary } : {}),
     ...(bldgSummary ? { buildings: bldgSummary } : {}),
+    ...(eqSummary ? { equipment: eqSummary } : {}),
     army: b.regiments,
     campaign: state.campaign, fronts: state.wars || state.proclamation ? briefing(b,state) : undefined,
     tasks: b.quests,

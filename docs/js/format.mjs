@@ -58,7 +58,7 @@ export function getProtagonistInfo(save, catalog) {
   const sceneName = hero.所在地点 || tables.global?.[0]?.当前位置 || '';
   const camp = tables.camp?.[0];
   const manorScene = camp && sceneName === camp.营地位置 + '行营' && camp.主建筑 === '大帐' &&
-    tables.domains.some(d => d.领地名 === camp.营地位置);
+    (tables.domains.some(d => d.领地名 === camp.营地位置) || save?.role === 'lord' || save?.role === 'admiral');
   const heroName = hero.姓名 || '';
   const statRow = (tables.stats || []).find((r) => r.角色姓名 === heroName) || {};
   const sixNames = catalog?.stats || ['外交', '军事', '管理', '谋略', '学识', '勇武'];

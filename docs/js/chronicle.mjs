@@ -1,15 +1,16 @@
 // 左侧宣纸编年长卷控制器：正文阅读、行动回执、在场人物交互、流式正文生成、世界书选书与自动填表
 // 严格遵守：opening 不是对白；玩家输入与模型正文视觉分离；不把模型输出当 HTML 执行
 
-import { openPresets, selectedDisplay } from './presets.mjs?v=cc48c517';
-import { createPluginDock } from './plugin-dock.mjs?v=cc48c517';
-import { bindMessages } from './message-display.mjs?v=cc48c517';
+import { openPresets, selectedDisplay } from './presets.mjs?v=bf7a177f';
+import { createPluginDock } from './plugin-dock.mjs?v=bf7a177f';
+import { bindMessages } from './message-display.mjs?v=bf7a177f';
+import { readProseBeautifyConfig, renderBeautifiedProse } from './prose-beautifier.mjs?v=bf7a177f';
 import {
   isSilentNarrativeReceipt,
   isDefaultExcludedReceipt,
   getNarrativeActionStamp,
   formatNarrativeReceiptText,
-} from './receipt-policy.mjs?v=cc48c517';
+} from './receipt-policy.mjs?v=bf7a177f';
 import {
   escapeHtml,
   formatGameDate,
@@ -18,7 +19,7 @@ import {
   renderPortraitImage,
   getProtagonistInfo,
   ICONS,
-} from './format.mjs?v=cc48c517';
+} from './format.mjs?v=bf7a177f';
 
 export {
   isSilentNarrativeReceipt,
@@ -41,8 +42,8 @@ const TURN_STAGES = {
 
 export function narrativeSteps({ lore, plan, draft }) {
   const steps = ['prepare'];
-  if (lore && !draft?.loreIds && !draft?.plan) steps.push('lore');
-  if (plan && !draft?.plan) steps.push('plan');
+  if (!draft?.reroll && lore && !draft?.loreIds && !draft?.plan) steps.push('lore');
+  if (!draft?.reroll && plan && !draft?.plan) steps.push('plan');
   return [...steps, 'write', 'extract', 'accept'];
 }
 
@@ -73,6 +74,7 @@ const PROPOSAL_LABELS = {
   favor: '好感变动',
   quest: '任务推进',
   contract: '委托履约',
+  contract_new: '新增委托',
   transfer: '据点易主',
 };
 
@@ -104,6 +106,9 @@ export const ACTION_STAMP_MAP = {
   deepsea: '深海警报',
   activity: '行营雅集',
   story_action: '故事抉择',
+  story_event: '事件回响',
+  equip: '整备器物',
+  contract_board: '委托布告',
   neoforce: '星海联络',
   city_building: '城邑营造',
 };
@@ -267,6 +272,8 @@ export class ChronicleView {
     onRunWorldTurn,
     onDraftEdit,
     onResume,
+    onReroll,
+    notify,
     onDraftExtract,
     onDraftAccept,
     onDraftDiscard,
@@ -283,6 +290,7 @@ export class ChronicleView {
     this.onRunWorldTurn = onRunWorldTurn;
     this.onDraftEdit = onDraftEdit;
     this.onResume = onResume;
+    this.onReroll = onReroll;
     this.onDraftExtract = onDraftExtract;
     this.onDraftAccept = onDraftAccept;
     this.onDraftDiscard = onDraftDiscard;
@@ -310,8 +318,15 @@ export class ChronicleView {
     this.mobileReceiptsOpen = false;
     this.mobileOptionsOpen = false;
     this._lastRenderArgs = null;
-    this.syncPlugins=createPluginDock(this.streamEl,settings=>openPresets('write',settings?'plugins':false,this.displayContext));
+    this.notify = notify;
+    this._turnEntriesByRev = new Map();
+    this._saveCgsByRev = new Map();
+    this._cgBusyByRev = new Map();
+    this._cgEditRev = null;
+    this._cgLoadSeq = 0;
+    this.helpers=createPluginDock(this.streamEl,settings=>openPresets('write',settings?'plugins':false,this.displayContext),notify);
     window.addEventListener('hmi:display',()=>this._displayBodies());
+    window.addEventListener('hmi:cg-updated',()=>this._reloadSaveCgs());
   }
 
   _displayBodies() {
@@ -328,14 +343,19 @@ export class ChronicleView {
         return '已填入行止，确认后再落笔推进。';
       },
     });
-    this.syncPlugins({saveKey:this.pluginSaveKey,bodies:this.pluginBodies,display,...this.displayContext});
+    const {user, location}=this.displayContext;
+    this.helpers.sync({saveKey:this.pluginSaveKey,bodies:this.pluginBodies,display,user,location});
   }
 
-  render({ mode, save, history, submittedReceiptRevs, activeDraft, streamState, modelsConfigured, busy, isWide = false, isCompact = false }) {
+  render({ mode, save, history, submittedReceiptRevs, activeDraft, otherRoll, streamState, modelsConfigured, busy, isWide = false, isCompact = false }) {
     if (!save) return;
-    this._lastRenderArgs = { mode, save, history, submittedReceiptRevs, activeDraft, streamState, modelsConfigured, busy, isWide, isCompact };
+    this._lastRenderArgs = { mode, save, history, submittedReceiptRevs, activeDraft, otherRoll, streamState, modelsConfigured, busy, isWide, isCompact };
     const hero = getProtagonistInfo(save, this.catalog);
-    this.displayContext={user:hero.name, location:hero.location};
+    const cast = (save.tables?.characters || []).map((c) => ({
+      name: c.姓名,
+      title: c.身份 || '',
+    }));
+    this.displayContext={user:hero.name, location:hero.location, cast, catalog:this.catalog, art:this.art};
     this.pluginSaveKey=mode+':'+save.id;
     const globalRow = save.tables?.global?.[0] || {};
     const sceneRow = save.tables?.scene?.find((s) => s.地点名称 === hero.sceneName) || save.tables?.scene?.[0] || {};
@@ -350,6 +370,8 @@ export class ChronicleView {
       this.visibleTurnCount = DEFAULT_CHRONICLE_WINDOW;
       this.mobileReceiptsOpen = false;
       this.mobileOptionsOpen = false;
+      this._saveCgsByRev = new Map();
+      this._cgEditRev = null;
     }
 
     if (activeDraft?.id !== this.lastDraftId) {
@@ -383,12 +405,8 @@ export class ChronicleView {
         <span class="folio-sub" title="${escapeHtml(`${globalRow.全局状态 || ''} · ${formatGameDate(globalRow.当前时间, { withTime: true })}`)}">${escapeHtml(globalRow.全局状态 || '')} · ${escapeHtml(formatGameDate(globalRow.当前时间, { withTime: true }))}</span>
       </div>
       <div class="folio-head-actions">
-        ${
-          mode === 'live'
-            ? `<button type="button" class="action-pill-btn" id="btn-world-turn" ${busy || inBattle || activeDraft ? 'disabled' : ''} title="发起主动场外政局推演">场外推演</button>`
-            : '<span class="hmi-badge gold">交接包样例预览</span>'
-        }
-        <button type="button" class="action-pill-btn" id="btn-display" title="正文助手、预设美化与试渲染">美化</button>
+        <button type="button" class="action-pill-btn" id="btn-world-turn" ${busy || inBattle || activeDraft ? 'disabled' : ''} title="发起主动场外政局推演">场外推演</button>
+        <button type="button" class="action-pill-btn" id="btn-display" title="酒馆助手、预设美化与试渲染">助手与美化</button>
         <div class="ck-win-controls">
           <button type="button" class="ck-win-btn ${isCompact ? 'is-active' : ''}" id="btn-chronicle-compact" title="${isCompact ? '展开为全高长卷' : '收束为左下角轻浮卡片'}" aria-label="${isCompact ? '展开为全高长卷' : '收束为左下角轻浮卡片'}">
             ${
@@ -416,6 +434,7 @@ export class ChronicleView {
     const itemsHtml = [];
     this.bodies=[];
     this.wavePages=[];
+    this._turnEntriesByRev = new Map();
 
     // 卷首风物志引言（取自当前据点完整地志，避免被截断的场景描述）
     const gazetteerText = site?.note || sceneRow.场景描述 || '';
@@ -443,20 +462,25 @@ export class ChronicleView {
         </div>
       `);
     }
+    const alternateButton = otherRoll && !this.editingBody
+      ? `<button type="button" class="action-pill-btn" data-other-roll ${busy ? 'disabled' : ''}>${otherRoll.label}</button>` : '';
+    const lastTurn = turns.findLast(entry => entry.type === 'turn');
     for (const entry of win.visibleTurns) {
       if (entry.type === 'turn') {
         const bodyIdx = this.bodies.length;
         this.bodies.push(entry.body);
         this.wavePages[bodyIdx]=entry.wavePages;
+        this._turnEntriesByRev.set(entry.revision, entry);
         const directiveHtml = this._renderPlayerDirective(entry, hero, save.opening);
         if (directiveHtml) itemsHtml.push(directiveHtml);
         itemsHtml.push(`
-          <article class="prose-chapter">
+          <article class="prose-chapter" data-turn-rev="${entry.revision}">
             <div class="prose-chapter-meta">
               <span>${escapeHtml(formatGameDate(entry.date, { withTime: true }))}</span>
 ${entry.summary ? `<span>${escapeHtml(entry.summary)}</span>` : ''}
             </div>
             <div class="prose-body" data-prose="${bodyIdx}"></div>
+            <div class="chapter-cg-slot" data-cg-rev="${entry.revision}"></div>
 ${
               entry.events?.length
                 ? `<div class="badge-row" style="margin-top:4px">
@@ -469,6 +493,11 @@ ${
                   </div>`
                 : ''
             }
+            ${entry === lastTurn && mode === 'live' && !activeDraft ? `
+              <div class="reroll-actions">
+                ${alternateButton}
+                <button type="button" class="action-pill-btn" data-reroll="${entry.revision}"
+                title="沿用本回行止，在新分支重新生成正文并填表" ${busy || inBattle || !modelsConfigured ? 'disabled' : ''}>重 Roll 正文</button></div>` : ''}
           </article>
         `);
       } else if (entry.type === 'world') {
@@ -503,18 +532,16 @@ ${
           <p>${escapeHtml(hero.name)}已立于${escapeHtml(hero.location)}。${
             inBattle
               ? '当前正值战阵交锋，请先在司署完成本场战局回合结算。'
-              : mode === 'live'
-                ? modelsConfigured
-                  ? selectedPendingCount > 0
-                    ? `已勾选 ${selectedPendingCount} 项开局回执，可直接依局势启笔，或在下方点击「落笔推进」由正文 AI 承接演绎。`
-                    : pendingReceipts.length > 0
-                      ? `已记录 ${pendingReceipts.length} 项后台整备回执（默认不附入正文，可在下方按需勾选），现可直接依当前局势启笔。`
+              : modelsConfigured
+                ? selectedPendingCount > 0
+                  ? `已勾选 ${selectedPendingCount} 项开局回执，可直接依局势启笔，或在下方点击「落笔推进」由正文 AI 承接演绎。`
+                  : pendingReceipts.length > 0
+                    ? `已记录 ${pendingReceipts.length} 项后台整备回执（默认不附入正文，可在下方按需勾选），现可直接依当前局势启笔。`
                     : '可即刻依当前局势生成开场正文，或直接在下方落笔写下你的首步行动。'
-                  : '可以先行军、治理领地或进行抽卡。在「更多 → API设置」配置模型后，即可生成正文。'
-                : '当前展示交接包真实存档快照。启动本地后端（端口 18670）并配置模型后，即可在此流式生成小说正文并自动填表。'
+                : '可以先行军、治理领地或进行抽卡。在「更多 → API设置」配置模型后，即可生成正文。'
           }</p>
           ${
-            mode === 'live' && !inBattle
+            !inBattle
               ? modelsConfigured
                 ? `<button type="button" class="strat-btn is-seal" style="padding:7px 16px;font-size:13.5px" id="btn-write-opening" ${busy ? 'disabled' : ''}>启笔 · 生成开场正文</button>`
                 : `<button type="button" class="strat-btn is-gold" style="padding:7px 16px;font-size:13.5px" id="btn-open-settings-opening">配置叙事模型（API设置）</button>`
@@ -534,7 +561,7 @@ ${
       itemsHtml.push(`
         <article class="prose-chapter turn-preview" aria-live="off" ${streamState.text ? '' : 'hidden'}>
           <div class="prose-chapter-meta">本回正文 · ${previewMeta}</div>
-          <div class="prose-body" data-stream-preview>${renderSafeParagraphs(streamState.text)}</div>
+          <div class="prose-body" data-stream-preview>${this._renderStreamHtml(streamState.text)}</div>
         </article>
       `);
     }
@@ -547,14 +574,16 @@ ${
         this.bodies.push(activeDraft.body);
         this.wavePages[draftBodyIdx]=activeDraft.wavePages;
       }
-      itemsHtml.push(this._renderActiveDraft(activeDraft, busy, save.opening, draftBodyIdx));
+      itemsHtml.push(this._renderActiveDraft(activeDraft, busy, save.opening, draftBodyIdx, alternateButton));
     }
 
     // The edit textarea replaces the visual card, not the last completed message.
-    this.pluginBodies=activeDraft?.body && this.editingBody && !streamState?.active ? [...this.bodies,activeDraft.body] : this.bodies;
+    this.pluginBodies=activeDraft?.body && (this.editingBody || streamState?.active) ? [...this.bodies,activeDraft.body] : this.bodies;
     this.streamEl.innerHTML = `<div class="folio-measure">${itemsHtml.join('')}</div>`;
     this._displayBodies();
     this._bindStreamEvents(activeDraft, save);
+    this._paintAllCgSlots();
+    this._reloadSaveCgs();
 
     // 3. 在场人物交互带
     this._renderCastBar(save, inBattle || Boolean(streamState));
@@ -671,7 +700,7 @@ ${
     `;
   }
 
-  _renderActiveDraft(draft, busy, openingText = '', draftBodyIdx = null) {
+  _renderActiveDraft(draft, busy, openingText, draftBodyIdx, alternateButton) {
     const hasFacts = Boolean(draft.facts);
     const proposals = draft.facts?.proposals || [];
 
@@ -685,6 +714,8 @@ ${
                 ? `<button type="button" class="action-pill-btn" data-draft-op="toggle-edit" ${busy ? 'disabled' : ''}>手改正文</button>`
                 : ''
             }
+            ${draft.kind === 'turn' && draft.body && !this.editingBody
+              ? `<button type="button" class="action-pill-btn" data-draft-op="reroll" ${busy ? 'disabled' : ''}>重 Roll 正文</button>` : ''}
             ${draft.kind === 'turn' && !draft.body && !busy && !this.editingBody
               ? '<button type="button" class="strat-btn is-primary" data-draft-op="resume">继续生成</button>' : ''}
             <button type="button" class="action-pill-btn" data-draft-op="discard" ${busy ? 'disabled' : ''}>收起草稿</button>
@@ -763,6 +794,7 @@ ${
                 </div>`
               : ''
         }
+        ${alternateButton ? `<div class="reroll-actions">${alternateButton}</div>` : ''}
       </div>
     `;
   }
@@ -772,6 +804,11 @@ ${
     if (p.type === 'favor') return `${p.name} 好感 ${Number(p.delta) >= 0 ? '+' : ''}${p.delta}`;
     if (p.type === 'quest') return `${p.id} → ${p.phase || ''} 阶段${p.stage ?? ''} ${p.next || ''}`;
     if (p.type === 'contract') return p.settled && p.gold ? `委托 ${p.code} → 已自动结清（+${p.gold} 金）` : `委托 ${p.code} → ${p.phase}`;
+    if (p.type === 'contract_new') {
+      const codePrefix = p.code ? `${p.code} ` : '';
+      const dl = p.deadline ? `，期限 ${p.deadline}` : '';
+      return `${codePrefix}【${p.name}】（委托人：${p.patron}，报酬 ${p.reward}${dl}）`;
+    }
     if (p.type === 'transfer') return `${p.code}：${p.from} → ${p.to}`;
     return JSON.stringify(p);
   }
@@ -790,6 +827,10 @@ ${
         this.streamEl.scrollTop = Math.max(0, this.streamEl.scrollHeight - distFromBottom);
       };
     });
+    const alternate = this.streamEl.querySelector('[data-other-roll]');
+    if (alternate) alternate.onclick = this._lastRenderArgs.otherRoll.open;
+    const reroll = this.streamEl.querySelector('[data-reroll]');
+    if (reroll) reroll.onclick = () => this.onReroll(Number(reroll.dataset.reroll));
     const openBtn = this.streamEl.querySelector('#btn-write-opening');
     if (openBtn) {
       openBtn.onclick = () => {
@@ -824,6 +865,9 @@ ${
           const ta = this.streamEl.querySelector('#draft-edit-textarea');
           this.editingBody = false;
           this.onDraftEdit?.({ body: ta ? ta.value : this.editBuffer, reExtract: true });
+        } else if (op === 'reroll') {
+          if (confirm('沿用本回行止、选书和剧情推进，重新生成正文？成功后将替换当前草稿并自动填表保存。'))
+            this.onResume({draft, plan:false, lore:false, reroll:true});
         } else if (op === 'resume') {
           this.onResume({draft, plan:this.usePlan, lore:this.useLore});
         } else if (op === 'extract') {
@@ -871,7 +915,6 @@ ${
   _getQuillPlaceholder({ inBattle, activeDraft, mode, modelsConfigured, selectedCount }) {
     if (inBattle) return '当前正处战阵之中，请先在司署完成战斗回合……';
     if (activeDraft) return '当前有一份未完成填表的草稿，请先在上方重新填表、保存或收起草稿……';
-    if (mode !== 'live') return '交接包预览模式：启动本地后端并配置模型后，可在此写下你的言行、商议或角色扮演指令……';
     if (!modelsConfigured) return '尚未配置模型，可先执行抽卡、治理、行军、演武等战略行动……';
     if (selectedCount > 0) {
       return `已附 ${selectedCount} 项行动回执，可直接点击「落笔推进」交给正文 AI，或补充你的言行指令（Ctrl+Enter）……`;
@@ -1111,7 +1154,7 @@ ${
     if (!body) return;
     const follow = this.streamEl.scrollHeight - this.streamEl.clientHeight - this.streamEl.scrollTop < 48;
     body.parentElement.hidden = !text;
-    body.innerHTML = renderSafeParagraphs(text);
+    body.innerHTML = this._renderStreamHtml(text);
     if (complete) body.previousElementSibling.textContent = '本回正文 · 正在自动填表';
     else {
       const countEl = this.deskEl.querySelector('[data-turn-count]');
@@ -1120,7 +1163,205 @@ ${
     if (follow) this.scrollToBottom();
   }
 
+  _renderStreamHtml(text) {
+    if (!text) return '';
+    const display = selectedDisplay();
+    const pb = readProseBeautifyConfig();
+    if (display.enabled && pb.enabled) {
+      return renderBeautifiedProse(text, this.displayContext || {}, { config: pb, streaming: true });
+    }
+    return renderSafeParagraphs(text);
+  }
+
   scrollToBottom() {
     this.streamEl.scrollTop = this.streamEl.scrollHeight;
+  }
+
+  async _reloadSaveCgs() {
+    const saveId = this.lastSaveId;
+    if (!saveId) return;
+    const seq = ++this._cgLoadSeq;
+    try {
+      const { listSaveCgs } = await import('./cg-service.mjs?v=bf7a177f');
+      const list = await listSaveCgs(saveId);
+      if (seq !== this._cgLoadSeq || this.lastSaveId !== saveId) return;
+      const grouped = new Map();
+      for (const item of list) {
+        const rev = Number(item.revision) || 0;
+        if (!grouped.has(rev)) grouped.set(rev, []);
+        grouped.get(rev).push(item);
+      }
+      this._saveCgsByRev = grouped;
+      this._paintAllCgSlots();
+    } catch {
+      // IndexedDB 不可用时静默降级
+    }
+  }
+
+  _paintAllCgSlots() {
+    if (!this.streamEl) return;
+    this.streamEl.querySelectorAll('[data-cg-rev]').forEach((slot) => {
+      const rev = Number(slot.dataset.cgRev);
+      this._paintCgSlot(slot, rev);
+    });
+  }
+
+  _paintCgSlot(slot, rev) {
+    if (!slot?.isConnected) return;
+    const busyStatus = this._cgBusyByRev.get(rev);
+    const list = this._saveCgsByRev.get(rev) || [];
+    const latest = list[0] || null;
+    const isEditing = this._cgEditRev === rev;
+
+    if (busyStatus) {
+      slot.innerHTML = `
+        <div class="chapter-cg-status">
+          <span class="chapter-cg-spinner" aria-hidden="true"></span>
+          <span>${escapeHtml(busyStatus.message || '正在绘制本回 CG…')}</span>
+          <button type="button" class="action-pill-btn" data-cg-cancel="${rev}">取消</button>
+        </div>
+      `;
+      slot.querySelector('[data-cg-cancel]').onclick = () => busyStatus.controller?.abort();
+      return;
+    }
+
+    if (!latest) {
+      slot.innerHTML = `
+        <div class="chapter-cg-bar">
+          <button type="button" class="action-pill-btn chapter-cg-btn" data-cg-gen="${rev}" title="使用 NovelAI 为本回正文生成剧情插画 CG">绘制本回 CG</button>
+        </div>
+      `;
+      slot.querySelector('[data-cg-gen]').onclick = () => this._runChapterCg(rev, { priority: 'manual' });
+      return;
+    }
+
+    slot.innerHTML = `
+      <figure class="chapter-cg-card">
+        <button type="button" class="chapter-cg-thumb" data-cg-open="${rev}" title="点击查看大图">
+          <img src="${escapeHtml(latest.thumbUrl)}" alt="${escapeHtml(latest.title || '剧情 CG')}" loading="lazy">
+        </button>
+        <figcaption class="chapter-cg-cap">
+          <div class="chapter-cg-meta">
+            <strong>${escapeHtml(latest.title || `第 ${rev} 纪画卷`)}</strong>
+            <span>${escapeHtml([latest.model, latest.width && latest.height ? `${latest.width}×${latest.height}` : '', list.length > 1 ? `共 ${list.length} 版` : ''].filter(Boolean).join(' · '))}</span>
+          </div>
+          <div class="chapter-cg-ops">
+            <button type="button" class="action-pill-btn" data-cg-open="${rev}">放大</button>
+            <button type="button" class="action-pill-btn" data-cg-regen="${rev}">重绘</button>
+            <button type="button" class="action-pill-btn" data-cg-edit="${rev}">${isEditing ? '收起改词' : '改词再绘'}</button>
+            <button type="button" class="action-pill-btn" data-cg-del="${escapeHtml(latest.id)}">删除</button>
+          </div>
+        </figcaption>
+        ${
+          isEditing
+            ? `<div class="chapter-cg-editor">
+                <label>场景提示词（英文 Danbooru 标签）
+                  <textarea class="field-input" data-cg-scene rows="2">${escapeHtml(latest.scenePrompt || '')}</textarea>
+                </label>
+                <label>负向提示词（UC）
+                  <textarea class="field-input" data-cg-neg rows="2">${escapeHtml(latest.negativePrompt || '')}</textarea>
+                </label>
+                <div class="chapter-cg-editor-actions">
+                  <button type="button" class="action-pill-btn" data-cg-edit-cancel>取消</button>
+                  <button type="button" class="strat-btn is-seal" data-cg-edit-submit>按修改重绘</button>
+                </div>
+              </div>`
+            : ''
+        }
+      </figure>
+    `;
+
+    slot.querySelectorAll('[data-cg-open]').forEach((btn) => {
+      btn.onclick = async () => {
+        const [{ getCgFullImage }, { openCgLightbox }] = await Promise.all([
+          import('./cg-service.mjs?v=bf7a177f'),
+          import('./gallery.mjs?v=bf7a177f'),
+        ]);
+        const items = await Promise.all(list.map(async (item) => ({
+          src: (await getCgFullImage(item.id)) || item.thumbUrl,
+          title: item.title || `第 ${rev} 纪画卷`,
+          subtitle: [item.location, item.model, `seed ${item.seed}`, item.scenePrompt].filter(Boolean).join(' · '),
+        })));
+        openCgLightbox({ items, startIndex: 0 });
+      };
+    });
+    slot.querySelector('[data-cg-regen]').onclick = () => this._runChapterCg(rev, { priority: 'manual' });
+    slot.querySelector('[data-cg-edit]').onclick = () => {
+      this._cgEditRev = isEditing ? null : rev;
+      this._paintCgSlot(slot, rev);
+    };
+    slot.querySelector('[data-cg-del]').onclick = async () => {
+      if (!confirm('确定删除本回这张已生成的 CG？')) return;
+      const { deleteCg } = await import('./cg-service.mjs?v=bf7a177f');
+      await deleteCg(latest.id);
+    };
+    if (isEditing) {
+      slot.querySelector('[data-cg-edit-cancel]').onclick = () => {
+        this._cgEditRev = null;
+        this._paintCgSlot(slot, rev);
+      };
+      slot.querySelector('[data-cg-edit-submit]').onclick = () => {
+        const customScenePrompt = slot.querySelector('[data-cg-scene]')?.value || '';
+        const customNegativePrompt = slot.querySelector('[data-cg-neg]')?.value || '';
+        this._cgEditRev = null;
+        this._runChapterCg(rev, {
+          priority: 'manual',
+          customScenePrompt,
+          customNegativePrompt,
+          customCharacters: latest.characters,
+        });
+      };
+    }
+  }
+
+  async _runChapterCg(rev, { priority = 'manual', customScenePrompt = '', customNegativePrompt, customCharacters } = {}) {
+    const saveId = this.lastSaveId;
+    const entry = this._turnEntriesByRev.get(rev);
+    if (!saveId || !entry || this._cgBusyByRev.has(rev)) return;
+    const controller = new AbortController();
+    const setStatus = (message) => {
+      this._cgBusyByRev.set(rev, { controller, message });
+      const slot = this.streamEl?.querySelector(`[data-cg-rev="${rev}"]`);
+      if (slot) this._paintCgSlot(slot, rev);
+    };
+    setStatus('正在准备 NovelAI 生图…');
+    try {
+      const { generateChapterCg } = await import('./cg-service.mjs?v=bf7a177f');
+      await generateChapterCg({
+        saveId,
+        revision: rev,
+        entry,
+        save: this._lastRenderArgs?.save || null,
+        location: this.displayContext?.location || '',
+        customScenePrompt,
+        customNegativePrompt,
+        customCharacters,
+        priority,
+        signal: controller.signal,
+        onStatus: setStatus,
+      });
+      this.notify?.('本回 CG 已绘制完成并存入图鉴。');
+    } catch (err) {
+      if (priority === 'manual' || !/已取消/.test(err.message || '')) {
+        this.notify?.(err.message || '绘制本回 CG 失败', { error: true });
+      }
+    } finally {
+      this._cgBusyByRev.delete(rev);
+      if (this.lastSaveId === saveId) {
+        await this._reloadSaveCgs();
+      }
+    }
+  }
+
+  async triggerAutoChapterCg(saveId, revision) {
+    if (!saveId || this.lastSaveId !== saveId) return;
+    try {
+      const { readNaiConfig } = await import('./nai-client.mjs?v=bf7a177f');
+      const cfg = readNaiConfig();
+      if (!cfg.autoGenerate || !cfg.apiKey) return;
+      await this._runChapterCg(revision, { priority: 'auto' });
+    } catch {
+      // 自动生图失败不打断主流程
+    }
   }
 }

@@ -234,6 +234,8 @@
 
   function getHeroSixStats(snapshot) {
     var out = { '外交': SIX_STAT_BASE, '军事': SIX_STAT_BASE, '管理': SIX_STAT_BASE, '谋略': SIX_STAT_BASE, '学识': SIX_STAT_BASE, '勇武': SIX_STAT_BASE };
+    var base = { '外交': SIX_STAT_BASE, '军事': SIX_STAT_BASE, '管理': SIX_STAT_BASE, '谋略': SIX_STAT_BASE, '学识': SIX_STAT_BASE, '勇武': SIX_STAT_BASE };
+    var bonus = { '外交': 0, '军事': 0, '管理': 0, '谋略': 0, '学识': 0, '勇武': 0 };
     var hero = snapshot && snapshot.byKey && snapshot.byKey.protagonist && snapshot.byKey.protagonist[0];
     var heroName = hero ? cleanStr(hero['姓名']) : '';
     var skills = (snapshot && snapshot.byKey && snapshot.byKey.skills) || [];
@@ -247,12 +249,26 @@
       if (SIX_STATS.indexOf(sn) !== -1) {
         if(seen.has(sn)||!/^(?:[0-9]|[12][0-9]|30)$/.test(row.数值)){ invalid=true; continue; }
         seen.add(sn);
-        out[sn]=Number(row.数值);
+        base[sn]=Number(row.数值);
+        out[sn]=base[sn];
+      }
+    }
+    var eqBonus = snapshot && snapshot.equipmentBonus;
+    if (eqBonus && typeof eqBonus === 'object') {
+      for (var j = 0; j < SIX_STATS.length; j += 1) {
+        var sk = SIX_STATS[j];
+        var delta = toInt(eqBonus[sk], 0);
+        if (delta > 0) {
+          bonus[sk] = delta;
+          out[sk] = clamp(base[sk] + delta, 0, SIX_STAT_MAX);
+        }
       }
     }
     out._heroName = heroName || '主角';
     out._matched = seen.size;
     out._invalid = invalid;
+    out._base = base;
+    out._bonus = bonus;
     return out;
   }
 
@@ -578,7 +594,10 @@
     const site=sites.length===1?sites[0]:null;
     const home=settled && !ship && site && b.domains.find(d=>d.据点编号===site.据点编号);
     const id=home?.据点编号;
-    const manor=!!home || (settled && !ship && b.domains.some(d=>d.领地名===place || d.领地名+'城西'===place));
+    const heroIdentity=cleanStr(b.protagonist?.[0]?.身份);
+    const isNobleRole=snapshot.role ? (snapshot.role==='lord' || snapshot.role==='admiral') : /^舰娘\s*·|召唤的.*提督|领主\s*·\s*自立|天皇/.test(heroIdentity);
+    const landlessManor=settled && !ship && !home && !b.domains.length && isNobleRole;
+    const manor=!!home || landlessManor || (settled && !ship && b.domains.some(d=>d.领地名===place || d.领地名+'城西'===place));
     const own=!!home && !/委托提督协理/.test(home.收支凭据) && !/召唤的.*提督/.test(b.protagonist[0]?.身份);
     const isPortSettlement=!!home && (site.地产改建==='港区' || ['港区制','港区共和制','港区勤务制'].includes(site.实行政体));
     const port=own && isPortSettlement;
@@ -601,7 +620,7 @@
       if(!settled) return '须先定址驻营。';
       if(row && (row.设施位置!=='随营'||Number(row.外位)>cap)) return '设施未随营或外位尚未开放。';
       if(def.legacy) return '旧档保留原位和税率，不再新建或升级。';
-      if(def.camp===manor) return def.camp?'仅限行营。':'仅限驻扎于直辖领地的庄园。';
+      if(def.camp===manor) return def.camp?'仅限行营。':'仅限庄园使用。';
       return '';
     }
     const power=Object.create(null), active=new Map();
@@ -614,7 +633,7 @@
       active.set(def.id,f);
     }
     function fitted(id,part){return cleanStr(active.get(id)?.内装).split(/[；;、，,\n]/).some(s=>s.trim()===part);}
-    return {label,title,manor,isPortSettlement,port,court,stage,stageRE,job,courtIssue,ship,home,cap,settled,reason,present,inCourt,power,fitted,active,
+    return {label,title,manor,landlessManor,isPortSettlement,port,court,stage,stageRE,job,courtIssue,ship,home,cap,settled,reason,present,inCourt,power,fitted,active,
       catalog:FACILITY_CATALOG.filter(d=>d.camp!==manor)};
   }
   function orderQuote(snapshot,def,level,days) {
@@ -650,13 +669,14 @@
     return Math.round(def.cost*(100-pct)/100);
   }
   function checkBonus(snapshot,skill,opposed,defending,penalty){
-    const h=residence(snapshot);if(!h.present) return 0;
+    const eq=toInt(snapshot?.equipmentBonus?.[skill],0);
+    const h=residence(snapshot);if(!h.present) return eq;
     const f=h.power;
-    if(defending) return skill==='谋略'?f.perimeter||0:0;
+    if(defending) return eq+(skill==='谋略'?f.perimeter||0:0);
     const stage=h.inCourt?h.stage:0;
-    if(opposed) return ({勇武:f.training,军事:f.hm_military_staff,谋略:f.hm_airship||f.hm_helicopte,外交:stage>=4?2:0})[skill]||0;
+    if(opposed) return eq+(({勇武:f.training,军事:f.hm_military_staff,谋略:f.hm_airship||f.hm_helicopte,外交:stage>=4?2:0})[skill]||0);
     const bonus=({学识:f.hm_school,外交:f.fire,管理:stage>=2?1:0})[skill]||0;
-    return bonus+(penalty?f.port_bathhouse||(skill==='勇武' && f.barber)||0:0);
+    return eq+bonus+(penalty?f.port_bathhouse||(skill==='勇武' && f.barber)||0:0);
   }
   function courtOrder(api,snapshot,host,opts){
     const bad=writeIssue(snapshot)||ledgerIssue(snapshot);if(bad)return deny(bad);
@@ -683,13 +703,13 @@
     return commit(api,snapshot,host,[moneyChange(finance,finance.money-cost),['营地表',1,{主工程:job,收支凭据:receipt}]])
       .then(()=>({ok:true,cost,message:receipt+'，预计 '+formatGameDate(due)+' 到期自动验收。'}));
   }
-  function autoAcceptDueProjects(tables, dateOrTime) {
+  function autoAcceptDueProjects(tables, dateOrTime, meta) {
     const b = tables;
     if (!b || !Array.isArray(b.camp) || !b.camp[0]) return [];
     const date = extractGameDate(dateOrTime || (b.global && b.global[0] && b.global[0].当前时间));
     if (!date) return [];
     const camp = b.camp[0];
-    const snapshot = { byKey: b };
+    const snapshot = { byKey: b, ...(meta && meta.role ? { role: meta.role } : {}) };
     const h = residence(snapshot);
     const completed = [];
     if (camp.行程状态 === '驻营' && Array.isArray(b.facilities)) {
@@ -1019,7 +1039,7 @@
     }
     changes.push(['营地设施表',index+1,next]);
     const updated=old?facilities.map(f=>f===old?{...old,...next}:f):facilities.concat(next);
-    const bonus=computeFacilityTaxBonus(updated,{byKey:{...b,facilities:updated}});
+    const bonus=computeFacilityTaxBonus(updated,{...snapshot,byKey:{...b,facilities:updated}});
     if(h.home) changes.push(['领地税账表',b.domains.indexOf(h.home)+1,{建筑日税加成:bonus,日税折算:computeMonthlyTax(h.home,bonus,getHeroSixStats(snapshot).管理, snapshot.trade).total}]);
     return commit(api,snapshot,hostApi,changes).then(()=>({ok:true,message,cost,nextBonus:bonus}));
   }

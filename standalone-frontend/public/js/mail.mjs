@@ -8,208 +8,7 @@ import {
   renderSafeParagraphs,
   resolveCharacterPortraitUri,
   renderPortraitImage,
-  getProtagonistInfo,
 } from './format.mjs';
-
-/**
- * 免后端预览模式：基于样例存档构造本地只读星海信箱
- */
-// 与后端 standalone/mail.cjs 保持一致：仅包含按 867 设定初始即认识的远方舰娘领主
-const INITIAL_KNOWN_LORDS = {
-  张长春: ['朱邪鞍山'],
-  朱邪鞍山: ['张长春'],
-  伦道夫: ['初夏'],
-  初夏: ['伦道夫', '海达人'],
-  海达人: ['初夏'],
-  Z1: ['声望'],
-  声望: ['Z1'],
-};
-
-function getPreviewKnownLordNames(save, heroName, catalog) {
-  const known = new Set();
-  for (const name of INITIAL_KNOWN_LORDS[heroName] || []) known.add(name);
-  if (save?.role === 'admiral') {
-    const summoner = catalog?.lords?.[save.siteCode]?.name;
-    if (summoner) {
-      for (const name of INITIAL_KNOWN_LORDS[summoner] || []) known.add(name);
-    }
-  }
-  known.delete(heroName);
-  return known;
-}
-
-export function buildPreviewMailbox(save, catalog) {
-  if (!save) return null;
-  const tables = save.tables || {};
-  const hero = getProtagonistInfo(save, catalog);
-  const gameDate = tables.global?.[0]?.当前时间 || '0867-01-01 08:00';
-  const siteByCode = new Map((catalog?.sites || []).map((s) => [s.code, s]));
-  const statsByName = new Map((tables.stats || []).map((s) => [s.角色姓名, s]));
-  const contacts = [];
-  const seen = new Set();
-
-  const resolveHoldings = (lordName, siteMeta) => {
-    const shortName = String(siteMeta?.rawLord || lordName || '').replace(/〔[^〕]*〕/g, '').trim();
-    return (tables.strongholds || [])
-      .filter((sh) => {
-        const raw = String(sh.直属领主 || '');
-        if (!raw.includes('〔hm_')) return false;
-        const clean = raw.replace(/〔[^〕]*〕/g, '').trim();
-        return clean === lordName || (shortName && clean === shortName);
-      })
-      .map((sh) => ({
-        code: sh.据点编号,
-        name: sh.据点名称,
-        kind: sh.据点类型,
-        gov: sh.实行政体,
-        estate: sh.地产改建 || '未核',
-        system: sh.地产改建 === '港区' ? '港区制' : sh.实行政体,
-      }));
-  };
-
-  for (const ch of tables.characters || []) {
-    const name = String(ch.姓名 || '').trim();
-    if (!name || name === hero.name || seen.has(name)) continue;
-    seen.add(name);
-    const protoMatch = /【原型：([^】]+)】/.exec(String(ch.过往经历 || ''));
-    const poolId = protoMatch ? protoMatch[1] : '';
-    const lordEntry = Object.entries(catalog?.lords || {}).find(([, l]) => l.name === name);
-    const siteCode = lordEntry ? lordEntry[0] : '';
-    const siteMeta = siteCode ? siteByCode.get(siteCode) : null;
-    const holdings = lordEntry ? resolveHoldings(lordEntry[1].name, siteMeta) : [];
-    const portCities = holdings.filter((h) => h.system === '港区制').map((h) => h.name);
-    const st = statsByName.get(name) || {};
-    const id = lordEntry ? 'lord:' + lordEntry[1].key : poolId ? 'pool:' + poolId : 'char:' + name;
-    contacts.push({
-      id,
-      name,
-      group: 'companion',
-      badge: lordEntry ? lordEntry[1].title : ch.角色类型 || '同行者',
-      title: lordEntry ? lordEntry[1].title : ch.一句话介绍 || ch.角色类型 || '同行者',
-      location: ch.所在地点 || tables.global?.[0]?.当前位置 || '行营',
-      present: ch.在场状态 === '在场',
-      favor: st.好感度 !== '' && st.好感度 !== undefined ? Number(st.好感度) : null,
-      trust: st.信任度 !== '' && st.信任度 !== undefined ? Number(st.信任度) : null,
-      hull: '',
-      nation: '',
-      poolId,
-      siteCode,
-      portraitKey: siteMeta?.portrait || '',
-      realm: siteMeta?.realm || '',
-      holdings,
-      estateSummary: holdings.map((h) => h.name + '(' + h.system + ')').join('、'),
-      profile: {
-        name,
-        title: lordEntry ? lordEntry[1].title : ch.一句话介绍 || ch.角色类型 || '同行者',
-        badge: lordEntry ? lordEntry[1].title : ch.角色类型 || '同行者',
-        realm: siteMeta?.realm || '',
-        location: ch.所在地点 || tables.global?.[0]?.当前位置 || '行营',
-        present: ch.在场状态 === '在场',
-        favor: st.好感度 !== '' && st.好感度 !== undefined ? Number(st.好感度) : null,
-        trust: st.信任度 !== '' && st.信任度 !== undefined ? Number(st.信任度) : null,
-        hull: '',
-        nation: '',
-        appearance: ch.外貌特征 || '',
-        purpose: lordEntry?.[1]?.purpose || '',
-        portCities,
-        statusNote: ch.在场状态 === '在场' ? '正随行在侧' : 'NEOFORCE 信道在线',
-      },
-      messageCount: 0,
-      unreadCount: 0,
-      lastMessageAt: null,
-      lastPreview: '',
-    });
-  }
-
-  const knownLords = getPreviewKnownLordNames(save, hero.name, catalog);
-  for (const [code, lord] of Object.entries(catalog?.lords || {})) {
-    if (!knownLords.has(lord.name) || lord.name === hero.name || seen.has(lord.name)) continue;
-    seen.add(lord.name);
-    const siteMeta = siteByCode.get(code);
-    const holdings = resolveHoldings(lord.name, siteMeta);
-    const portCities = holdings.filter((h) => h.system === '港区制').map((h) => h.name);
-    contacts.push({
-      id: 'lord:' + lord.key,
-      name: lord.name,
-      group: 'lord',
-      badge: siteMeta?.realm ? siteMeta.realm + ' · 舰娘领主' : '舰娘领主',
-      title: lord.title,
-      location: siteMeta?.name || '',
-      present: false,
-      favor: null,
-      trust: null,
-      hull: '',
-      nation: '',
-      poolId: '',
-      siteCode: code,
-      portraitKey: siteMeta?.portrait || '',
-      realm: siteMeta?.realm || '',
-      holdings,
-      estateSummary: holdings.map((h) => h.name + '(' + h.system + ')').join('、'),
-      profile: {
-        name: lord.name,
-        title: lord.title,
-        badge: siteMeta?.realm ? siteMeta.realm + ' · 舰娘领主' : '舰娘领主',
-        realm: siteMeta?.realm || '',
-        location: siteMeta?.name || '',
-        present: false,
-        favor: null,
-        trust: null,
-        hull: '',
-        nation: '',
-        appearance: lord.appearance || '',
-        purpose: lord.purpose || '',
-        portCities,
-        statusNote: siteMeta?.name ? '驻于' + siteMeta.name + '，港区信道畅通' : 'NEOFORCE 信道在线',
-      },
-      messageCount: 0,
-      unreadCount: 0,
-      lastMessageAt: null,
-      lastPreview: '',
-    });
-  }
-
-  const first = contacts[0];
-  const messages = [];
-  if (first) {
-    const portHint = first.profile?.portCities?.length
-      ? '治下' + first.profile.portCities.join('、') + '皆已改行港区制，军港与商账运转如常。'
-      : '眼下周边防务与账目皆在照看之中。';
-    const body = [
-      hero.name + '，见字如晤。',
-      'NEOFORCE 残留在旧大陆上空的神秘信道刚刚接通了你的频率。我先将自己的角色简档与近况寄来，往后你随时可借这层电波直接与我通话，不必苦等驿马。',
-      first.present
-        ? '我此刻就在你身侧不远，日后无论分头行军还是隔城调度都能即时传信。'
-        : '我现正驻守在' + (first.location || '远方港区') + '，' + portHint,
-    ].join('\n\n');
-    messages.push({
-      id: 'preview-welcome',
-      contactId: first.id,
-      contactName: first.name,
-      direction: 'in',
-      subject: first.name + '的 NEOFORCE 初通简报',
-      body,
-      profile: first.profile,
-      gameDate,
-      proactive: true,
-      read: false,
-      saveRevision: save.revision || 0,
-      created: new Date().toISOString(),
-    });
-    first.messageCount = 1;
-    first.unreadCount = 1;
-    first.lastMessageAt = messages[0].created;
-    first.lastPreview = messages[0].subject;
-  }
-
-  return {
-    revision: save.revision || 0,
-    gameDate,
-    unreadTotal: messages.length,
-    contacts,
-    messages,
-  };
-}
 
 export class MailView {
   constructor({
@@ -287,20 +86,16 @@ export class MailView {
   render(props) {
     this.lastProps = props;
     const {
-      mode,
       mailbox,
       modelsConfigured,
       busy,
       mailBusy,
-      backendUnavailable,
       isOpen,
     } = props;
 
     // 输入时按联系人保存。重绘时旧文本框可能仍属于上一位联系人。
     if (this.headMetaEl) {
-      if (backendUnavailable) {
-        this.headMetaEl.textContent = '后端待重启';
-      } else if (!mailbox) {
+      if (!mailbox) {
         this.headMetaEl.textContent = '信道待接入';
       } else {
         const u = mailbox.unreadTotal || 0;
@@ -309,21 +104,6 @@ export class MailView {
     }
 
     if (!this.workspaceEl) return;
-
-    if (backendUnavailable) {
-      this.workspaceEl.innerHTML = `
-        <div class="mail-unavailable">
-          <div class="data-card accent-left">
-            <div class="card-title">NEOFORCE 书信接口尚未在当前后端生效</div>
-            <p class="card-muted-text fangsong" style="margin:8px 0 0;line-height:1.75">
-              检测到本机 18670 独立后端仍在运行旧版进程，暂未挂载 <code>/mail</code> 实时书信路由。
-              请在无生成任务时重启独立后端并刷新页面，即可启用与舰娘们的实时通信与主动简报。
-            </p>
-          </div>
-        </div>
-      `;
-      return;
-    }
 
     if (!mailbox || !(mailbox.contacts || []).length) {
       this.workspaceEl.innerHTML = `
@@ -346,8 +126,8 @@ export class MailView {
     const threadMsgs = (mailbox.messages || []).filter((m) => m.contactId === active.id);
     const latestProfile = [...threadMsgs].reverse().find((m) => m.direction === 'in' && m.profile)?.profile || active.profile || {};
     const draftText = this.draftsByContact.get(active.id) || '';
-    const canSend = mode === 'live' && !busy && !mailBusy;
-    const canPull = mode === 'live' && !busy && !mailBusy;
+    const canSend = !busy && !mailBusy;
+    const canPull = !busy && !mailBusy;
     const isMobile = this._isMobileUi();
     const showProfile = this.profileExpanded === null ? !isMobile : Boolean(this.profileExpanded);
     this.workspaceEl.dataset.mobilePane = this.mobilePane;
@@ -487,17 +267,15 @@ export class MailView {
         </div>
 
         <div class="mail-composer">
-          ${mode !== 'live'
-            ? '<div class="mail-composer-hint">当前为预览模式，仅展示样例书信；启动本地后端并配置模型后可实时往来通信。</div>'
-            : !modelsConfigured
-              ? `<div class="mail-composer-hint is-warn"><span>尚未配置 AI 模型，实时回信需先配置接口（主动简报仍可离线接收）。</span><button type="button" class="action-pill-btn" id="btn-mail-open-settings">API设置</button></div>`
-              : ''}
+          ${!modelsConfigured
+            ? `<div class="mail-composer-hint is-warn"><span>尚未配置 AI 模型，实时回信需先配置接口（主动简报仍可离线接收）。</span><button type="button" class="action-pill-btn" id="btn-mail-open-settings">API设置</button></div>`
+            : ''}
           <div class="mail-composer-row">
             <textarea
               id="mail-input"
               class="field-input mail-input"
               rows="2"
-              placeholder="${mode !== 'live' ? '预览模式暂不可发送……' : `经 NEOFORCE 向${escapeHtml(active.name)}发送实时讯息（Ctrl+Enter 发送）……`}"
+              placeholder="经 NEOFORCE 向${escapeHtml(active.name)}发送实时讯息（Ctrl+Enter 发送）……"
               ${canSend ? '' : 'disabled'}
             >${escapeHtml(draftText)}</textarea>
             <button type="button" class="strat-btn is-gold mail-send-btn" id="btn-mail-send" ${canSend ? '' : 'disabled'}>

@@ -1,8 +1,9 @@
-import { escapeHtml as esc } from './format.mjs?v=cc48c517';
-import { displaySettings } from './display-settings.mjs?v=cc48c517';
-import { pluginSettings } from './plugin-settings.mjs?v=cc48c517';
-import { parsePresets } from './preset-import.mjs?v=cc48c517';
-import { waveKind } from './wave-panels.mjs?v=cc48c517';
+import { escapeHtml as esc } from './format.mjs?v=bf7a177f';
+import { displaySettings } from './display-settings.mjs?v=bf7a177f';
+import { readPlugins } from './plugin-runtime.mjs?v=bf7a177f';
+import { pluginSettings, mergePlugins } from './plugin-settings.mjs?v=bf7a177f';
+import { parsePresets } from './preset-import.mjs?v=bf7a177f';
+import { waveKind } from './wave-panels.mjs?v=bf7a177f';
 const KEY = 'hmi.prompt-library';
 const labels = { write: '正文预设', plan: '剧情推进' };
 const roleLabels = { system: '系统', user: '用户', assistant: '助手' };
@@ -35,12 +36,18 @@ export function selectActivePreset(kind, name) {
   window.dispatchEvent(new Event('hmi:presets'));
 }
 export async function importPresetFiles(files) {
-  const incoming = [];
+  const incoming = [], scripts = [];
   for (const f of files || []) {
     if (f.size > 8 * 1024 * 1024) throw Error('单个文件超过 8 MiB');
-    incoming.push(...parsePresets(JSON.parse((await f.text()).replace(/^\uFEFF/, '')), f.name));
+    const data = JSON.parse((await f.text()).replace(/^\uFEFF/, ''));
+    const rows = Array.isArray(data) ? data : [data];
+    if (rows.length && rows.every(row => ['script','folder'].includes(row?.type))) {
+      const plugins = readPlugins(rows);
+      if (!plugins.length) throw Error(`${f.name} 没有酒馆助手脚本`);
+      scripts.push(...plugins);
+    } else incoming.push(...parsePresets(data, f.name));
   }
-  if (!incoming.length) throw Error('文件中没有可识别的预设');
+  if (!incoming.length && !scripts.length) throw Error('文件中没有可识别的预设或助手');
   const next = library();
   for (const x of incoming) {
     const i = next.list.findIndex((y) => y.kind === x.kind && y.name === x.name);
@@ -49,15 +56,18 @@ export async function importPresetFiles(files) {
     else next.list[i] = x;
     next.active[x.kind] = x.name;
   }
+  const pluginCount = scripts.length + incoming.reduce((n, x) => n + (x.plugins?.length || 0), 0);
+  const target = next.list.find(p => p.kind === 'write' && p.name === next.active.write) || next;
+  if (scripts.length && !mergePlugins(target, scripts)) return null;
   localStorage.setItem(KEY, JSON.stringify(next));
-  const pluginCount = incoming.reduce((n, x) => n + (x.plugins?.length || 0), 0);
-  const message =
-    '已启用：' +
-    incoming.map((x) => labels[x.kind] + ' · ' + x.name).join(' / ') +
-    (pluginCount ? `（${pluginCount} 个附带脚本默认关闭，可在细调面板的正文助手中启用）` : '');
+  const message = [
+    incoming.length && '已启用：' + incoming.map(x => labels[x.kind] + ' · ' + x.name).join(' / '),
+    scripts.length && `已为「${target.name || '内置正文'}」导入 ${scripts.length} 个助手`,
+    pluginCount && '导入的助手默认关闭，请在「酒馆助手」中勾选启用',
+  ].filter(Boolean).join('。');
   window.dispatchEvent(new Event('hmi:display'));
   window.dispatchEvent(new Event('hmi:presets'));
-  return { incoming, pluginCount, message };
+  return { incoming, pluginCount, message, hasScripts: scripts.length > 0 };
 }
 export function selectedPresets() {
   const lib = library();
@@ -173,8 +183,9 @@ export function openPresets(kind = 'write', showDisplay=false, context={user:'�
       syncingInternal = false;
       if (!res) return;
       lib = library();
-      kind = res.incoming[0].kind;
-      if (res.incoming[0].displayRules?.some(r=>waveKind(r.replaceString))) showDisplay=true;
+      kind = res.hasScripts ? 'write' : res.incoming[0].kind;
+      if (res.hasScripts) showDisplay = 'plugins';
+      else if (res.incoming[0].displayRules?.some(r=>waveKind(r.replaceString))) showDisplay=true;
       else if (res.pluginCount) showDisplay = 'plugins';
       status.textContent = res.message;
       draw();
@@ -205,10 +216,11 @@ export function openPresets(kind = 'write', showDisplay=false, context={user:'�
       if(kind!=='write')return;
       const area=document.createElement('div');
       list.prepend(area);
-      displaySettings(area,{preset:p,lib,save,open:showDisplay===true,context});
+      const updateExtras=displaySettings(area,{preset:p,lib,save,open:showDisplay===true,context});
       const tools=document.createElement('div');
       list.prepend(tools);
       pluginSettings(tools,{preset:p,lib,save,open:showDisplay==='plugins'});
+      return updateExtras;
     }
     if (!p) {
       list.textContent =
@@ -247,7 +259,7 @@ export function openPresets(kind = 'write', showDisplay=false, context={user:'�
     list.innerHTML = `<p>${kind === 'plan' ? `${esc(p.task)} · ${p.items.length} 条消息 · 最近 ${p.turns} 轮<br>提取：${esc(p.tags.join(' / ') || '完整回复')}。开启长卷的「剧情推进」后生效。` : `${p.groups ? '潮汐控制台 · ' : ''}${p.items.length} 条 · <span data-count></span> 启用。提示词按原顺序发送，美化规则只在本地显示。`}</p>
       ${kind === 'write' ? `<details><summary>生成参数与正文提取</summary><label><input type="checkbox" data-content ${p.contentOnly ? 'checked' : ''}>只提取正文标签内容（无标签时保留全文）</label>${['temperature', 'top_p', 'frequency_penalty', 'presence_penalty', 'max_tokens'].map((k) => `<label class="prompt-item">${esc(paramLabels[k] || k)}<input class="field-input" type="number" step="any" data-param="${k}" value="${esc(p.sampling[k])}" placeholder="${k === 'max_tokens' && p.suggestedMax ? '预设建议 ' + esc(p.suggestedMax) : '沿用接口默认'}"></label>`).join('')}<small>单次最大长度默认交给接口控制，避免超过服务商上限。</small></details>` : ''}
       ${groups}<details ${groups ? '' : 'open'}><summary>${groups ? '其他条目与资料占位' : '消息顺序'}</summary>${rest}</details>`;
-    addDisplay();
+    const updateExtras=addDisplay();
     const update = () => {
       if ($('[data-count]')) $('[data-count]').textContent = p.items.filter((x) => x.enabled).length;
     };
@@ -262,6 +274,7 @@ export function openPresets(kind = 'write', showDisplay=false, context={user:'�
               for (const id of g.ids) if (id !== x.id && byId.has(id)) p.items[byId.get(id)].enabled = false;
         for (const other of list.querySelectorAll('[data-item]'))
           other.checked = p.items[other.dataset.item].enabled;
+        updateExtras?.();
         update();
         syncingInternal = true;
         save('已保存 · 下次生成生效');

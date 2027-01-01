@@ -846,7 +846,7 @@
     st.identity = '舰娘 · ' + lord.title;
     st.appearance = lord.appearance;
     st.stats = lordStats(lord);
-    st.campName = site.name + '行营';
+    st.campName = site.name + (Object.keys(lord.lands || {}).length ? '行营' : '庄园');
     st.purpose = lord.purpose;
     st.customPurpose = '';
     st.gameMode = '战略与行旅';
@@ -941,7 +941,9 @@
   }
   function startPlace(st) {
     var city = getSiteByCode(st.siteCode).name;
-    return lordAt(st) ? city + '行营' : (st.hexiPilot ? '瓜州城西营垒' : city + '城外旅营');
+    var lord = lordAt(st);
+    if (lord) return city + (Object.keys(lord.lands || {}).length ? '行营' : '庄园');
+    return st.hexiPilot ? '瓜州城西营垒' : city + '城外旅营';
   }
   function buildOpeningDraft(st, textOnly) {
     var site = getSiteByCode(st.siteCode), lord = lordAt(st);

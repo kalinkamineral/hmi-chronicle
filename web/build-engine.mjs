@@ -22,6 +22,8 @@ const CORE_CJS = [
   'battle.cjs',
   'deepsea.cjs',
   'activities.cjs',
+  'equipment.cjs',
+  'contracts.cjs',
   'campaign.cjs',
   'actions.cjs',
   'facts.cjs',

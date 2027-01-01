@@ -121,16 +121,25 @@ test('导演、正文、手改、填表分步保存；只收录选中的正文�
 test('参战军团能中途读档、战斗委托胜利自动结清、剧情填表自动结清纯金币委托', async (t) => {
   const dir = folder(t),
     g = new Game(dir),
-    { id } = g.create();
+    lordSave = g.create(),
+    { id } = g.create({ role: 'adventurer', siteCode: 's_jinchang', wealthId: 'wealthy' });
+  await assert.rejects(
+    g.action(lordSave.id, { key: 'lord-merc', base: 0, type: 'accept', jobId: 'merc_escort' }),
+    /冒险者/
+  );
   let base = 0;
   async function act(type, args = {}) {
     const response = await new Game(dir).action(id, { key: 'order' + base, base, type, ...args });
     base = response.revision;
     return response.result;
   }
+  await act('recruit', { name: '轻步兵' });
+  await act('recruit', { name: '披甲步兵' });
   await act('accept', { jobId: 'merc_escort' });
   await act('deploy', { rowId: 1 });
   await act('deploy', { rowId: 1 });
+  await act('deploy', { rowId: 2 });
+  await act('deploy', { rowId: 2 });
   await act('battle', { contract: 'WT0001' });
   await assert.rejects(act('advance',{days:1}), /战斗/);
   let round;
@@ -139,7 +148,7 @@ test('参战军团能中途读档、战斗委托胜利自动结清、剧情填�
   } while (round.status === 'fighting');
   assert.equal(round.status, 'win');
   assert.equal(g.read(id).tables.contracts[0].进度, '已结清');
-  assert.equal(+g.read(id).tables.stats[0].金钱, 215);
+  assert.equal(+g.read(id).tables.stats[0].金钱, 95);
   assert.match(round.finalBattle.settleNote, /已自动结清/);
   await assert.rejects(act('collect', { rowId: 1 }), /终态/);
 
@@ -159,7 +168,7 @@ test('参战军团能中途读档、战斗委托胜利自动结清、剧情填�
   const committed = n.accept(id, d.id, { version: reviewed.version, approve: [0] });
   base = committed.revision;
   assert.equal(g.read(id).tables.contracts[1].进度, '已结清');
-  assert.equal(+g.read(id).tables.stats[0].金钱, 260);
+  assert.equal(+g.read(id).tables.stats[0].金钱, 140);
   assert.equal(committed.result.events[0].settled, true);
   assert.equal(committed.result.events[0].gold, 45);
   await assert.rejects(act('collect', { rowId: 2 }), /终态/);
@@ -240,10 +249,14 @@ test('建设自动完工、治理、扩建、征募、寻访与地域驻地限�
   await assert.rejects(act('recruit', { name: '御林军' }), /仅限在长安招募/);
   await assert.rejects(act('draw', { pool: 'arknights', id: 'ark_Amiya' }), /明日方舟起源/);
   await act('decision', { id: 'ark_origin' });
-  await assert.rejects(act('draw', { pool: 'arknights', id: 'ark_Amiya' }), /准时下班/);
+  assert(g.read(id).tables.characters.some((c) => c.姓名 === '阿米娅'));
+  const nextArk = require('../actions.cjs').candidates(g.read(id), 'arknights')[0];
+  assert(nextArk && nextArk.id !== 'ark_Amiya');
+  await assert.rejects(act('draw', { pool: 'arknights', id: nextArk.id }), /准时下班/);
   await act('rhodes', { roomId: 'office' });
-  await act('draw', { pool: 'arknights', id: 'ark_Amiya' });
-  assert.equal(g.read(id).tables.characters.at(-1).姓名, '阿米娅');
+  await assert.rejects(act('draw', { pool: 'arknights', id: 'ark_Amiya' }), /已/);
+  await act('draw', { pool: 'arknights', id: nextArk.id });
+  assert.equal(g.read(id).tables.characters.at(-1).姓名, nextArk.name);
   assert.match(
     (await act('check', { command: '对抗 <user> 管理 vs 阿米娅 管理' })).message,
     /交锋(成功|失败)/
@@ -256,13 +269,16 @@ test('演武不改军籍，林地与城防使用真实地形，委托撤退不�
   await act('battle', { tier: 'boss', terrain: '林地', enemyName: '演练军', practice: true });
   while (g.read(id).battle) await act('round', { stance: 'hold' });
   assert.deepEqual(g.read(id).tables, tables);
-  await act('accept', { jobId: 'merc_garrison' });
-  await act('deploy', { rowId: 1 });
-  await act('deploy', { rowId: 1 });
-  await act('battle', { contract: 'WT0001' });
-  assert.equal(g.read(id).battle.terrain, '城防');
-  await act('round', { stance: 'retreat' });
-  assert.equal(g.read(id).tables.contracts[0].进度, '进行中');
+  const adv = g.create({ role: 'adventurer', siteCode: 's_jinchang', wealthId: 'wealthy' });
+  const advAct = orders(g, adv.id);
+  await advAct('recruit', { name: '轻步兵' });
+  await advAct('accept', { jobId: 'merc_garrison' });
+  await advAct('deploy', { rowId: 1 });
+  await advAct('deploy', { rowId: 1 });
+  await advAct('battle', { contract: 'WT0001' });
+  assert.equal(g.read(adv.id).battle.terrain, '城防');
+  await advAct('round', { stance: 'retreat' });
+  assert.equal(g.read(adv.id).tables.contracts[0].进度, '进行中');
 });
 test('从瓜州赴长安：时间、地图、场景和同行同步，驻营原址保留；原地分支不变', async (t) => {
   const g = new Game(folder(t)),
@@ -406,7 +422,9 @@ test('庄园与行营的目录、外位和迁移', async t => {
   const g = new Game(folder(t));
   const {options} = require('../actions.cjs');
   const manor = g.create(), camp = g.create({role:'adventurer',siteCode:'s_changan'});
-  assert.equal(options(g.create({siteCode:'s_kyo'})).residence.manor,false);
+  const kyoResidence = options(g.create({siteCode:'s_kyo'})).residence;
+  assert.equal(kyoResidence.manor, true);
+  assert.equal(kyoResidence.landlessManor, true);
   const job = {days:5,materials:'木石',foreman:'张三',confirmed:true,targetSlot:2};
   for(const s of [manor,camp]) {
     const lord = s === manor, act = orders(g,s.id);

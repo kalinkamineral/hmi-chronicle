@@ -217,11 +217,13 @@ test('三池指名召集在浏览器中扣款、去重，导出再导入仍保�
   for(const pool of ['ship','griffin','arknights']) {
     const {get,dispatch,action}=await game();
     const options=await get('/options');
-    const [person]=await get('/pools/'+pool);
+    let [person]=await get('/pools/'+pool);
     if (pool==='arknights') {
       await assert.rejects(action('draw',{pool,id:person.id}),/明日方舟起源/);
       await action('decision',{id:'ark_origin'});
       await action('rhodes',{roomId:'office'});
+      [person]=await get('/pools/'+pool);
+      assert.ok(person && person.id !== 'ark_Amiya');
     }
     const result=await action('draw',{pool,id:person.id});
     assert.equal(result.picked.id,person.id);
@@ -234,7 +236,12 @@ test('三池指名召集在浏览器中扣款、去重，导出再导入仍保�
     const draft=await dispatch('POST',url+'/drafts',{kind:'turn',input:'检视近况',base:copy.revision});
     const ctx=await dispatch('GET',url+'/drafts/'+draft.id+'/context');
     const joined=ctx.actions.join('\n');
-    assert.doesNotMatch(joined,/明日方舟起源|罗德岛|准时下班|指名抽卡|罗德岛指名寻访|格里芬指名雇佣|支付\s*\d+\s*金/);
+    assert.doesNotMatch(joined,/准时下班|指名抽卡|罗德岛指名寻访|格里芬指名雇佣|支付\s*\d+\s*金/);
+    if (pool==='arknights') {
+      assert.match(joined,/阿米娅已加入同行/);
+      assert.match(joined,/《黑暗时代》/);
+      assert.match(joined,/《生于黑夜》/);
+    }
     assert.match(joined,new RegExp('新近延揽' + person.name));
   }
 });

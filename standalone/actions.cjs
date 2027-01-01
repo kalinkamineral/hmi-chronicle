@@ -11,9 +11,11 @@ const deepsea = require('./deepsea.cjs');
 const activities = require('./activities.cjs');
 const neoforce = require('./neoforce.cjs');
 const buildings = require('./buildings.cjs');
+const equipment = require('./equipment.cjs');
+const contracts = require('./contracts.cjs');
 // v0.3 row operations work against this command's private working set, never live files.
 const { budget, orderCosts, unitRates } = require('./finance.cjs');
-function workingSet(tables) {
+function workingSet(tables, meta = null) {
   const trade = commerce.network(tables.strongholds);
   const api = {
     exportTableAsJson: () =>
@@ -32,6 +34,8 @@ function workingSet(tables) {
     const snapshot = globalThis.HmiStatusBoot.normalizeSnapshot(api.exportTableAsJson());
     // 仅在结算快照附加，不写进建筑加成或存档列。
     snapshot.trade = trade;
+    if (meta && meta.role) snapshot.role = meta.role;
+    snapshot.equipmentBonus = equipment.computeBonuses(tables, meta);
     return snapshot;
   }
   async function run(fn, ...args) {
@@ -42,7 +46,7 @@ function workingSet(tables) {
   return { run, read, trade };
 }
 async function execute(tables, meta, a) {
-  const work = workingSet(tables);
+  const work = workingSet(tables, meta);
   const { run, read } = work;
   if (meta.campaign)
     need(
@@ -87,9 +91,56 @@ async function execute(tables, meta, a) {
       return neoforce.executeNeoforce(tables, meta, a);
     case 'city_building':
       return buildings.executeCityBuilding(tables, meta, a);
+    case 'equip':
+      return equipment.executeEquip(tables, meta, a);
+    case 'contract_board':
+      return contracts.executeContractBoard(tables, meta, a);
     case 'story_action': {
       need(a.id === 'chang_an_zhi_yuan', '未知的专属剧情行动');
       return executeChangAnZhiYuan(tables, meta);
+    }
+    case 'story_event': {
+      const treeId = text(a.treeId, '任务树编号', 64);
+      const nodeId = text(a.nodeId, '任务节点编号', 64);
+      const treeTitle = a.treeTitle ? text(a.treeTitle, '任务树名', 80) : treeId;
+      const nodeTitle = a.nodeTitle ? text(a.nodeTitle, '节点名', 80) : nodeId;
+      const rawEv = a.event && typeof a.event === 'object' ? a.event : {};
+      const title = text(rawEv.title || nodeTitle, '事件标题', 120);
+      const kicker = rawEv.kicker ? text(rawEv.kicker, '事件眉标', 120) : treeTitle;
+      const quote = rawEv.quote ? String(rawEv.quote).trim().slice(0, 800) : '';
+      const paragraphs = Array.isArray(rawEv.paragraphs)
+        ? rawEv.paragraphs.map((p) => String(p || '').trim()).filter(Boolean).slice(0, 20).map((p) => p.slice(0, 1200))
+        : rawEv.desc
+          ? String(rawEv.desc).split(/\n\n+/).map((p) => p.trim()).filter(Boolean).slice(0, 20).map((p) => p.slice(0, 1200))
+          : [];
+      need(paragraphs.length > 0 || quote.length > 0, '事件内容不能为空');
+      if (!meta.storyTreeConfirmed || typeof meta.storyTreeConfirmed !== 'object') meta.storyTreeConfirmed = {};
+      if (!Array.isArray(meta.storyTreeConfirmed[treeId])) meta.storyTreeConfirmed[treeId] = [];
+      need(!meta.storyTreeConfirmed[treeId].includes(nodeId), `任务节点「${nodeTitle}」已确认完成`);
+      meta.storyTreeConfirmed[treeId].push(nodeId);
+      const cg =
+        rawEv.cg && typeof rawEv.cg === 'object' && rawEv.cg.mod && rawEv.cg.path
+          ? { mod: String(rawEv.cg.mod), path: String(rawEv.cg.path) }
+          : null;
+      const event = {
+        id: String(rawEv.id || `${treeId}:${nodeId}`),
+        kind: 'story_tree',
+        treeId,
+        nodeId,
+        kicker,
+        title,
+        badge: rawEv.badge ? String(rawEv.badge).slice(0, 120) : nodeTitle,
+        quote,
+        paragraphs,
+        ...(cg ? { cg } : {}),
+        confirmLabel: rawEv.confirmLabel ? String(rawEv.confirmLabel).slice(0, 40) : '收阅',
+      };
+      return {
+        treeId,
+        nodeId,
+        message: `已完成「${treeTitle}」任务节点「${nodeTitle}」——《${title}》`,
+        storyEvents: [event],
+      };
     }
     case 'check': {
       const command = text(a.command, '检定命令');
@@ -208,6 +259,7 @@ async function execute(tables, meta, a) {
     case 'deploy':
       return run(strategy.cycleRegimentStatus, index('regiments'));
     case 'accept':
+      need(meta.role === 'adventurer', '雇佣兵与短期赏金差事仅向无地冒险者开放，领主请从专属委托榜接单');
       return run(strategy.acceptMercenaryJob, a.jobId);
     case 'collect':
       return run(strategy.settleContract, index('contracts'));
@@ -271,13 +323,13 @@ function relocation(tables, siteCode, home) {
       ? '已驻于此地'
       : !home.settled || tables.facilities.some((f) => f.设施状态 === '在建') || camp.主工程 !== '无' || home.stage
         ? '驻地未定或有工程、宫廷内装，暂不可迁移'
-        : home.manor && !tables.domains.some((d) => d.据点编号 === siteCode)
+        : home.manor && !home.landlessManor && !tables.domains.some((d) => d.据点编号 === siteCode)
           ? '请先前往直辖领地'
           : '';
   return { destination, issue };
 }
 function travelQuote(state, siteCode) {
-  const snapshot = workingSet(state.tables).read();
+  const snapshot = workingSet(state.tables, state).read();
   const trip = journey.quote(state, siteCode, strategy.residence(snapshot));
   // 个人旅行不受交战路障影响；军队必须按实际战线绕道。
   let path;
@@ -293,12 +345,19 @@ function travelQuote(state, siteCode) {
 }
 function options(state) {
   const { revision, tables, battle, siteCode, role } = state;
-  const { read, trade } = workingSet(tables);
+  const { read, trade } = workingSet(tables, state);
   const snapshot = read(),
     b = snapshot.byKey;
   const issue = strategy.writeIssue(snapshot) || strategy.ledgerIssue(snapshot) || strategy.regimentIssue(tables.regiments);
   need(!issue, issue);
-  const effects = strategy.computeSixStatEffects(strategy.getHeroSixStats(snapshot));
+  const heroSix = strategy.getHeroSixStats(snapshot);
+  const effects = {
+    ...strategy.computeSixStatEffects(heroSix),
+    baseStats: heroSix._base,
+    equipmentBonus: heroSix._bonus,
+  };
+  const equipmentView = equipment.resolveEquipment(tables, state);
+  const contractBoard = contracts.contractBoardState(tables, state);
   const { taxes, bonus, domainLimit, vassalOverview, finance } = budget(
     snapshot,
     orderCosts(tables, state.campaign, [], state.campaign?.phase, state),
@@ -314,6 +373,8 @@ function options(state) {
     diplomacy: front.diplomacy(tables,state,journey.route),
     strategy: campaign.plan(tables, state, snapshot),
     effects,
+    equipment: equipmentView,
+    contractBoard,
     trade: [...trade.values()].filter((n) => n.system),
     finance,
     domainLimit,
@@ -376,6 +437,7 @@ function options(state) {
     })),
     residence: {
       manor: home.manor,
+      landlessManor: Boolean(home.landlessManor),
       port: home.port,
       isPortSettlement: home.isPortSettlement,
       relocation: relocation(tables, siteCode, home),

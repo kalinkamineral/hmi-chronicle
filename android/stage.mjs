@@ -43,7 +43,7 @@ export function stage(site) {
   ]);
   adapt('js/about.mjs', [
     ["import { escapeHtml, formatRealTime, ICONS }", `import { mountUpdater } from '../update.mjs';\nimport { escapeHtml, formatRealTime, ICONS }`],
-    ["const runtimeLabel = isWeb ? '网页版（GitHub Pages）' : '本机独立版';", "const runtimeLabel = 'Android 版';"],
+    ["const runtimeLabel = '网页版（GitHub Pages）';", "const runtimeLabel = 'Android 版';"],
     ['当前运行在浏览器离线引擎中，存档与预设保存在本地浏览器，更换设备或清理网站数据前',
       '存档与预设保存在本应用，卸载、清除数据或更换设备前'],
     [/const bindUpdateBox = \(state\) => \{[\s\S]*?bindUpdateBox\(null\);\s*\}/g,

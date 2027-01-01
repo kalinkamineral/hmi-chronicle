@@ -318,10 +318,10 @@ test('张长春从瓜州实控河西，分镇宣战、阻路、野战、围堡�
   while (read().battle) await act('round',{stance:'flank'});
   assert.equal(holder(east),'松乃〔305950〕');
   assert.equal(read().wars[east].field.length,0);
-  assert.equal((await turn('siege')).progress,39);
+  assert.equal((await turn('siege')).progress,40);
   const siege=g.fork(id,read().revision);
   await turn('assault');
-  assert.equal(read().battle.wall,2.22);
+  assert.equal(read().battle.wall,2.2);
   assert.equal(read().battle.enemyUnits.length,2);
   await act('round',{stance:'assault'});
   const wounded=read().battle.enemyUnits;

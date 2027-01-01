@@ -79,6 +79,7 @@ export async function showSaveBook({ store, openModal, closeModal, toast, load, 
         row.querySelector('[data-delete]').onclick = () => run(async () => {
           if (!confirm(`确定删除「${row.querySelector('strong').textContent}」的这份存档？删除后只能从备份恢复。`)) return;
           await api.post(path + '/delete', {});
+          await import('./cg-service.mjs').then((m) => m.purgeSaveCgs(id)).catch(() => {});
           if (store.activeSaveId === id) onDelete();
           await show();
         });

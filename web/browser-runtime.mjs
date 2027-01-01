@@ -263,6 +263,11 @@ export async function createBrowserEngine({ getModels, storageMode, browserSaves
           Number(url.searchParams.get('limit') ?? 100)
         );
       }
+      if (post && sub === '/reroll') {
+        const branch = narrator.reroll(id, body);
+        await game.flush();
+        return branch;
+      }
       if (post && sub === '/fork') {
         const forked = game.fork(id, body?.revision);
         await game.flush();

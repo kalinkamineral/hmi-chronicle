@@ -1,6 +1,7 @@
 'use strict';
 const { catalog, locationRow, need } = require('./rules.cjs');
 const commerce = require('./commerce.cjs');
+const equipment = require('./equipment.cjs');
 const roadsData = require('./content/roads.json');
 const { roadGraph } = require('./content/route.mjs');
 
@@ -504,14 +505,20 @@ function heroAccount(tables) {
   return { heroName, row, money: Number(row.金钱) || 0 };
 }
 
-function heroMartial(tables) {
+function heroMartial(tables, meta = null) {
   const heroName = tables.protagonist?.[0]?.姓名 || '';
   const sk = (tables.skills || []).find((s) => s.角色姓名 === heroName && s.技能 === '军事');
-  return Number(sk?.数值) || 10;
+  const eqBonus = meta ? (Number(equipment.computeBonuses(tables, meta).军事) || 0) : 0;
+  return Math.min(30, (Number(sk?.数值) || 10) + eqBonus);
 }
 
-function findTradableItems(tables) {
-  return (tables.items || []).filter((it) => (Number(it.数量) || 1) > 0 && !/任务关键|不可出售/.test(String(it.状态 || '')));
+function findTradableItems(tables, meta = null) {
+  return (tables.items || []).filter(
+    (it) =>
+      (Number(it.数量) || 1) > 0 &&
+      !/任务关键|不可出售|^已装备/.test(String(it.状态 || '')) &&
+      !(meta && equipment.isEquipped(tables, meta, it.物品名称))
+  );
 }
 
 function hasDeepseaIntel(meta) {
@@ -577,8 +584,8 @@ function neoforceState(tables, meta) {
       };
   const nowDate = currentDate(tables);
   const money = tables ? (heroAccount(tables).money || 0) : 0;
-  const martial = tables ? heroMartial(tables) : 10;
-  const tradableItems = tables ? findTradableItems(tables) : [];
+  const martial = tables ? heroMartial(tables, meta) : 10;
+  const tradableItems = tables ? findTradableItems(tables, meta) : [];
   const ownRegiments = (tables?.regiments || []).filter((r) => !isVassalRegiment(r));
   const hasIntel = hasDeepseaIntel(meta);
   const activeDeepseaSiege = (meta?.defensiveSieges || []).find((s) => !s.resolved && s.source === 'deepsea');
@@ -719,7 +726,7 @@ function executeNeoforce(tables, meta, a) {
     }
     let detail = '';
     if (id === 'gift_artifact') {
-      const items = findTradableItems(tables);
+      const items = findTradableItems(tables, meta);
       const picked = (a.itemRowId != null ? items.find((it) => Number(it.row_id) === Number(a.itemRowId)) : null) || items[0];
       need(picked, '随身行囊中暂无可收购的物品');
       const itemName = picked.物品名称;
@@ -731,7 +738,7 @@ function executeNeoforce(tables, meta, a) {
       }
       detail = `（交割「${itemName}」×1）`;
     } else if (id === 'gift_officer') {
-      detail = heroMartial(tables) >= 14 ? '（高阶军官评定加成 +5 结晶）' : '';
+      detail = heroMartial(tables, meta) >= 14 ? '（高阶军官评定加成 +5 结晶）' : '';
     } else if (id === 'gift_deepsea_intel') {
       detail = nf.policy === 'counter_deepsea' ? '（反击深海战时急件 +10 结晶）' : '';
     }

@@ -1,4 +1,4 @@
-import { roadGraph } from './route.mjs?v=cc48c517';
+import { roadGraph } from './route.mjs?v=bf7a177f';
 
 // 后端 roads.json 保留旧档兼容节点；前端新版路网将两处干线节点替换为沿线大邑，
 // 其余被拆分或裁剪的陆路段按前端路网多段子路或相邻已知端点平滑桥接。

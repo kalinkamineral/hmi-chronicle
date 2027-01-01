@@ -6,9 +6,9 @@ import {
   resolveDefaultTreeId,
   isPlayerOwnedTree,
   evaluateStoryTree,
-} from './story-trees.mjs?v=cc48c517';
+} from './story-trees.mjs?v=bf7a177f';
 
-import { buildModImgUrl } from './format.mjs?v=cc48c517';
+import { buildModImgUrl } from './format.mjs?v=bf7a177f';
 
 const STORAGE_PREFIX = 'hmi_story_confirmed_v1:';
 
@@ -26,16 +26,26 @@ function storageKey(tree, saveKey) {
   return `${STORAGE_PREFIX}${tree.id}:${key}`;
 }
 
-function loadConfirmed(tree, saveKey) {
+function loadConfirmed(tree, saveKey, serverList) {
   const validIds = new Set(getTreeNodes(tree).map((n) => n.id));
+  const out = new Set();
+  if (Array.isArray(serverList)) {
+    for (const id of serverList) {
+      if (validIds.has(id)) out.add(id);
+    }
+  }
   try {
     const raw = window.localStorage.getItem(storageKey(tree, saveKey));
     const arr = raw ? JSON.parse(raw) : [];
-    if (Array.isArray(arr)) return new Set(arr.filter((id) => validIds.has(id)));
+    if (Array.isArray(arr)) {
+      for (const id of arr) {
+        if (validIds.has(id)) out.add(id);
+      }
+    }
   } catch {
     // 忽略受限存储环境
   }
-  return new Set();
+  return out;
 }
 
 function saveConfirmed(tree, saveKey, set) {
@@ -173,7 +183,7 @@ export function mountStoryTree(el, strongholds, view = {}, ctx = {}) {
       vassals: isSelf ? (ctx.vassals || []) : [],
       isSelf,
     });
-    const confirmed = loadConfirmed(tree, saveKey);
+    const confirmed = loadConfirmed(tree, saveKey, ctx.save?.storyTreeConfirmed?.[tree.id]);
 
     const isSiteHeld = (node, id) => {
       const st = result.get(node.id);
@@ -408,7 +418,41 @@ export function mountStoryTree(el, strongholds, view = {}, ctx = {}) {
 
       const confirmBtn = detail.querySelector('[data-hx-confirm]');
       if (confirmBtn) {
-        confirmBtn.onclick = () => {
+        confirmBtn.onclick = async () => {
+          if (ctx.mode === 'live' && typeof ctx.onAction === 'function') {
+            if (ctx.busy) return;
+            const ev = n.event || {};
+            const sites = n.sites || [];
+            const metaLine = sites.length ? sites.map(cityName).join(' · ') : (n.badge || tree.lordName);
+            confirmBtn.disabled = true;
+            try {
+              const res = await ctx.onAction('story_event', {
+                treeId: tree.id,
+                treeTitle: tree.title,
+                nodeId: n.id,
+                nodeTitle: n.title,
+                event: {
+                  id: `${tree.id}:${n.id}`,
+                  kind: 'story_tree',
+                  kicker: ev.kicker || tree.title,
+                  title: ev.title || n.title,
+                  badge: `${n.title} · ${metaLine}`,
+                  quote: ev.quote || '',
+                  paragraphs: Array.isArray(ev.paragraphs) ? ev.paragraphs : [],
+                  cg: ev.cg || null,
+                  confirmLabel: ev.confirmLabel || '收阅',
+                },
+              });
+              if (res) {
+                confirmed.add(n.id);
+                saveConfirmed(tree, saveKey, confirmed);
+                renderAll();
+              }
+            } finally {
+              if (confirmBtn.isConnected) confirmBtn.disabled = false;
+            }
+            return;
+          }
           confirmed.add(n.id);
           saveConfirmed(tree, saveKey, confirmed);
           renderAll();

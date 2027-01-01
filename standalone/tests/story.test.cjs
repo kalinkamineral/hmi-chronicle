@@ -184,12 +184,16 @@ test('三池指名使用原型编号，按池扣款、建档和去重，重发�
   const {candidates,options}=require('../actions.cjs');
   for(const pool of ['ship','griffin','arknights']) {
     const {game,id,read}=fixture(t);
-    const before=read(), pick=candidates(before,pool)[0];
+    const before=read();
+    let pick=candidates(before,pool)[0];
     let base=0;
     if (pool==='arknights') {
       await assert.rejects(game.action(id,{key:'locked-ark',type:'draw',pool,id:pick.id,base:0}),/明日方舟起源/);
       await game.action(id,{key:'origin-ark',type:'decision',id:'ark_origin',base:0});
+      assert(read().tables.characters.some((c) => c.姓名 === '阿米娅'));
       await game.action(id,{key:'office-ark',type:'rhodes',roomId:'office',base:1});
+      pick = candidates(read(), pool)[0];
+      assert(pick && pick.id !== 'ark_Amiya');
       base=2;
     }
     const cmd={key:'pick-'+pool,type:'draw',pool,id:pick.id,base};
@@ -261,17 +265,26 @@ test('审核易主才重接商路、纳入税账；普通领主恢复当地政�
   assert.equal(site('s_luoyang').地产改建,'无');
 });
 
-test('武藏开局不占平安京；审核取得首城后封存行营设施，旧分支仍可读取', async t => {
+test('武藏开局为无地庄园贵族不占平安京；取得首城后保留庄园设施，旧分支仍可读取', async t => {
   const {read,begin,generate,accept,game,id}=fixture(t,{siteCode:'s_kyo'});
   const city = read().tables.strongholds.find(s=>s.据点编号==='s_kyo');
   assert.equal(city.实行政体,'律令制');
-  await game.action(id,{key:'job',type:'facility',base:0,facilityId:'supply',targetSlot:2,days:2,confirmed:true,materials:'布',foreman:'张三'});
+  const startRes = require('../actions.cjs').options(read()).residence;
+  assert.equal(startRes.manor, true);
+  assert.equal(startRes.landlessManor, true);
+  await assert.rejects(
+    game.action(id,{key:'bad-camp',type:'facility',base:0,facilityId:'supply',targetSlot:2,days:2,confirmed:true,materials:'布',foreman:'张三'}),
+    /仅限行营/
+  );
+  await game.action(id,{key:'job',type:'facility',base:0,facilityId:'port_bathhouse',targetSlot:2,days:2,confirmed:true,materials:'木石',foreman:'张三'});
   const gear=read().tables.facilities;
   const draft=await generate(begin('易主','world'),'world',JSON.stringify({summary:'交割',proposals:[{type:'transfer',code:'s_kyo',from:city.直属领主,to:'武藏',evidence:'交印'}]}));
   accept(draft);
-  assert.deepEqual(read().stowedCamp,gear);
-  assert.deepEqual(read().tables.facilities,[]);
-  assert(require('../actions.cjs').options(read()).residence.isPortSettlement);
+  assert.deepEqual(read().stowedCamp || [], []);
+  assert.deepEqual(read().tables.facilities, gear);
+  const afterRes = require('../actions.cjs').options(read()).residence;
+  assert(afterRes.isPortSettlement);
+  assert.equal(afterRes.landlessManor, false);
   assert.deepEqual(game.fork(id,1).tables.facilities,gear);
 });
 

@@ -362,8 +362,6 @@ export class LedgerView {
     onDismissBattle,
     onCampaignOrders,
     onLoadError,
-    onPreviewRound,
-    onResetPreviewBattle,
     openModal,
     closeModal,
   }) {
@@ -380,8 +378,6 @@ export class LedgerView {
     this.onDismissBattle = onDismissBattle;
     this.onCampaignOrders = onCampaignOrders;
     this.onLoadError = onLoadError;
-    this.onPreviewRound = onPreviewRound;
-    this.onResetPreviewBattle = onResetPreviewBattle;
     this.openModal = openModal;
     this.closeModal = closeModal;
 
@@ -543,7 +539,7 @@ export class LedgerView {
     }
     this.manorContext = null;
     this._lastState = state;
-    const { mode, save, options, busy, battlePlayback = null, canResetPreviewBattle = false, saveKey = '' } = state;
+    const { mode, save, options, busy, battlePlayback = null, saveKey = '' } = state;
     if (!save) return;
     const resolvedSaveKey = saveKey || save.id || 'offline';
     if (this.hexiView.saveId !== resolvedSaveKey) {
@@ -613,7 +609,6 @@ export class LedgerView {
         busy,
         inBattle,
         battlePlayback,
-        canResetPreviewBattle,
       });
       const displayBattle = save.battle || (battlePlayback?.battle || null);
       const stageMount = this.contentEl.querySelector('[data-battle-stage-mount]');
@@ -692,6 +687,9 @@ export class LedgerView {
     const oathByName = new Map((options?.oathCandidates || []).map((c) => [c.name, c]));
     const chars = save.tables?.characters || [];
     const items = save.tables?.items || [];
+    const eq = options?.equipment || null;
+    const baseStats = effects.baseStats || hero.sixStats || {};
+    const eqBonus = effects.equipmentBonus || eq?.bonuses || {};
     const canAct = mode === 'live' && !busy && !inBattle;
     const hpCls = hero.stamina >= 60 ? 'good' : hero.stamina >= 30 ? 'warn' : 'danger';
     const stCls = hero.stress <= 35 ? 'port' : hero.stress <= 70 ? 'warn' : 'danger';
@@ -739,12 +737,14 @@ export class LedgerView {
       <div class="panel-section">
         <div class="panel-section-title">
           <span>基础六维 · ${escapeHtml(hero.name)}</span>
-          <span class="section-meta">常人基准 10 · 满值 30</span>
+          <span class="section-meta">${eq?.bonusSummary ? `装备加成 ${escapeHtml(eq.bonusSummary)}` : '常人基准 10 · 满值 30'}</span>
         </div>
         <div class="attr-grid">
           ${sixNames
             .map((k) => {
-              const val = Number(hero.sixStats[k] ?? 0);
+              const baseVal = Number(baseStats[k] ?? hero.sixStats[k] ?? 0);
+              const addVal = Number(eqBonus[k] ?? 0);
+              const val = baseVal + addVal;
               const lit = Math.round(Math.max(0, Math.min(30, val)) / 3);
               const pips = Array.from({ length: 10 }, (_, idx) => `<span class="attr-pip ${idx < lit ? 'is-on' : ''}"></span>`).join('');
               const eff = formatSixStatEffect(k, val, effects);
@@ -752,7 +752,10 @@ export class LedgerView {
                 <div class="attr-card">
                   <div class="attr-top">
                     <span class="attr-name">${SIX_STAT_ICONS[k] || ''}${escapeHtml(k)}</span>
-                    <span class="attr-num num">${val}</span>
+                    <span class="attr-num-wrap">
+                      <span class="attr-num num">${val}</span>
+                      ${addVal > 0 ? `<span class="attr-bonus-tag num" title="基础 ${baseVal} + 装备 ${addVal}">+${addVal}</span>` : ''}
+                    </span>
                   </div>
                   <div class="attr-pips">${pips}</div>
                   ${eff ? `<div class="attr-effect">${escapeHtml(eff)}</div>` : ''}
@@ -761,6 +764,8 @@ export class LedgerView {
             .join('')}
         </div>
       </div>
+
+      ${this._renderEquipmentPanel({ eq, canAct })}
 
       <div class="panel-section">
         <div class="panel-section-title">
@@ -842,27 +847,83 @@ export class LedgerView {
           }
         </div>
 
-        <div class="data-card">
-          <div class="card-head"><div class="card-title">随身行囊</div><span class="hmi-badge num">${items.length} 件</span></div>
+        <div class="data-card" data-inventory-card>
+          <div class="card-head"><div class="card-title">随身行囊</div><span class="hmi-badge num">${(eq?.inventory || items).length} 件</span></div>
           ${
-            items.length
-              ? items
-                  .map(
-                    (it) => `
-                    <div style="padding:6px 0;border-top:1px dashed var(--border-light)">
-                      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-                        <strong>${escapeHtml(it.物品名称)}</strong>
-                        <span class="hmi-badge gold num">×${escapeHtml(it.数量 ?? 1)} · ${escapeHtml(it.状态 || '')}</span>
+            (eq?.inventory || items).length
+              ? (eq?.inventory || items.map((it) => ({ rowId: it.row_id, name: it.物品名称, qty: it.数量 ?? 1, state: it.状态 || '', desc: it.描述 || '', equippable: false })))
+                  .map((it) => {
+                    const targetOccupied = Boolean(it.preferredSlot && eq?.equippedMap?.[it.preferredSlot]);
+                    const actionBtn = it.equippedSlot
+                      ? `<button type="button" class="strat-btn is-sm" data-act="equip" data-mode="unequip" data-slot-id="${escapeHtml(it.equippedSlot)}" ${canAct ? '' : 'disabled'}>卸下</button>`
+                      : it.equippable
+                        ? `<button type="button" class="strat-btn is-sm is-primary" data-act="equip" data-mode="equip" data-row-id="${it.rowId}" data-slot-id="${escapeHtml(it.preferredSlot || '')}" ${canAct ? '' : 'disabled'}>${targetOccupied ? '替换穿戴' : '穿戴'}</button>`
+                        : '';
+                    return `
+                    <div class="inv-item-row" data-inv-item="${escapeHtml(it.name)}">
+                      <div class="inv-item-head">
+                        <div class="inv-item-title-wrap">
+                          <strong>${escapeHtml(it.name)}</strong>
+                          ${it.bonusText ? `<span class="hmi-badge good num">${escapeHtml(it.bonusText)}</span>` : ''}
+                          ${it.equippedSlot ? `<span class="hmi-badge info">已装备 · ${escapeHtml(it.equippedSlotLabel || '')}</span>` : ''}
+                        </div>
+                        <div class="inv-item-actions">
+                          <span class="hmi-badge gold num">×${escapeHtml(it.qty ?? 1)} · ${escapeHtml(it.state || '在手')}</span>
+                          ${actionBtn}
+                        </div>
                       </div>
-                      ${it.描述 ? `<div class="card-muted-text fangsong" style="margin-top:2px">${escapeHtml(it.描述)}</div>` : ''}
-                    </div>`
-                  )
+                      ${it.desc ? `<div class="card-muted-text fangsong" style="margin-top:2px">${escapeHtml(it.desc)}</div>` : ''}
+                    </div>`;
+                  })
                   .join('')
               : '<div class="empty-state">行囊目前空空如也。</div>'
           }
         </div>
       </div>
     `;
+  }
+
+  _renderEquipmentPanel({ eq, canAct }) {
+    if (!eq || !Array.isArray(eq.slots) || !eq.slots.length) return '';
+    const mainSlots = eq.slots.filter((s) => s.group === 'gear');
+    const trinketSlots = eq.slots.filter((s) => s.group === 'trinket');
+    const renderSlot = (s) => {
+      const filled = Boolean(s.itemName);
+      const masterCls = filled && s.rarity === 'masterwork' ? ' is-masterwork' : '';
+      return `
+        <div class="equip-slot-card ${filled ? 'is-filled' : 'is-empty'}${masterCls}" data-equip-slot="${escapeHtml(s.id)}">
+          <div class="equip-slot-head">
+            <span class="equip-slot-label">${escapeHtml(s.label)}</span>
+            ${
+              filled
+                ? `<button type="button" class="strat-btn is-sm" data-act="equip" data-mode="unequip" data-slot-id="${escapeHtml(s.id)}" ${canAct ? '' : 'disabled'}>卸下</button>`
+                : '<span class="equip-slot-empty-tag">空置</span>'
+            }
+          </div>
+          ${
+            filled
+              ? `<div class="equip-slot-name">${escapeHtml(s.itemName)}</div>
+                 ${s.bonusText ? `<div class="equip-slot-bonus num">${escapeHtml(s.bonusText)}</div>` : ''}
+                 ${s.desc ? `<div class="equip-slot-desc fangsong">${escapeHtml(s.desc)}</div>` : ''}`
+              : `<div class="equip-slot-hint">${escapeHtml(s.emptyHint || '可从下方随身行囊穿戴')}</div>`
+          }
+        </div>`;
+    };
+    return `
+      <div class="panel-section" data-equipment-panel>
+        <div class="panel-section-title">
+          <span>装备栏与饰品栏</span>
+          <span class="section-meta num">已穿戴 ${eq.equippedCount || 0}/${eq.slots.length}${eq.bonusSummary ? ` · ${escapeHtml(eq.bonusSummary)}` : ''}</span>
+        </div>
+        <div class="equip-group">
+          <div class="equip-group-title">主装备（武器 · 甲胄 · 冠冕 · 印信）</div>
+          <div class="equip-grid">${mainSlots.map(renderSlot).join('')}</div>
+        </div>
+        <div class="equip-group">
+          <div class="equip-group-title">随身饰品（4 槽位）</div>
+          <div class="equip-grid">${trinketSlots.map(renderSlot).join('')}</div>
+        </div>
+      </div>`;
   }
 
   _renderActivityPanel({ mode, save, options, busy, inBattle }) {
@@ -1088,7 +1149,7 @@ export class LedgerView {
     const optDomains = options?.domains || [];
     const hero = getProtagonistInfo(save, this.catalog);
     const f = options?.finance, last = save.lastSettlement;
-    if (!f) return '<div class="empty-state">请先重启独立后端以启用月度财政。</div>';
+    if (!f) return '<div class="empty-state">月度财政数据暂未就绪，请刷新页面重试。</div>';
     const dl = options?.domainLimit || null;
     const vassals = options?.vassals || [];
     const vs = options?.vassalSummary || null;
@@ -1165,6 +1226,7 @@ export class LedgerView {
         <span class="domain-statement-title">月度收支明细</span>
         <span class="badge-row">
           <span class="hmi-badge norm num">直辖税 +${f.directTax ?? f.tax}</span>
+          ${f.manorTax ? `<span class="hmi-badge good num">庄园 +${f.manorTax}</span>` : ''}
           <span class="hmi-badge norm num">军费 -${milExpense}</span>
           <span class="hmi-badge ${f.net < 0 ? 'dang' : 'good'} num">结余 ${signedGold(f.net)}/月</span>
           <span class="domain-acc-chevron" aria-hidden="true">▾</span>
@@ -1176,6 +1238,7 @@ export class LedgerView {
         ? item('直辖月税（原额）', (f.directTax ?? f.tax) + f.overLimitLoss) + item(`超直辖上限折损（-${dl?.penaltyPct || 0}%）`, -f.overLimitLoss, true)
         : item('直辖月税', f.directTax ?? f.tax)}
       ${f.vassalTax ? item('封臣纳贡', f.vassalTax) : ''}
+      ${f.manorTax ? item('庄园设施收益', f.manorTax) : ''}
       ${f.specialTax ? item('圣地/罗德岛/星海红利', f.specialTax) : ''}
       ${item('常备军维护', -f.maintenance)}
       ${f.expedition ? item('出征加饷', -f.expedition) : ''}
@@ -1187,6 +1250,7 @@ export class LedgerView {
         ? item('直辖月税（原额）', (last.directTax ?? last.tax) + last.overLimitLoss) + item('超直辖上限折损', -last.overLimitLoss, true)
         : item('直辖月税', last.directTax ?? last.tax)}
       ${last.vassalTax ? item('封臣纳贡', last.vassalTax) : ''}
+      ${last.manorTax ? item('庄园设施收益', last.manorTax) : ''}
       ${last.specialTax ? item('圣地/罗德岛/星海红利', last.specialTax) : ''}
       ${item('常备军维护', -last.maintenance)}${item('出征加饷', -last.expedition)}${item('行军补给', -last.march)}${item('围城开支', -last.siege)}${item('月结时余额', last.balance)}</details>` : ''}
       </div>
@@ -1267,11 +1331,16 @@ export class LedgerView {
     }
 
     if (!domains.length) {
+      const landlessManor = Boolean(options?.residence?.landlessManor);
       return `${domainSubtabBar}${kpiStrip}${overLimitBanner}${statement}
         <div class="data-card accent-left">
-          <div class="card-title">无地行旅 · 暂无直辖封邑</div>
+          <div class="card-title">${landlessManor ? '无地庄园贵族 · 尚无直辖封邑' : '无地行旅 · 暂无直辖封邑'}</div>
           <p class="card-muted-text fangsong" style="margin:6px 0 0">
-            当前身份尚无直辖领地税账。${save.role === 'adventurer' ? '可从军籍募兵，再到「军事」选择目标，出征夺取首邑。' : '受封城池后，可在此查看每月税收并理顺民心与控制力。'}
+            ${
+              landlessManor
+                ? '当前依托庄园立身，暂无直辖城池税账。可在「行营与庄园」兴建创收设施并在「任务与委托」承接贵族与朝堂委托，夺取首城后已建庄园设施将完整保留。'
+                : `当前身份尚无直辖领地税账。${save.role === 'adventurer' ? '可从军籍募兵，再到「军事」选择目标，出征夺取首邑。' : '受封城池后，可在此查看每月税收并理顺民心与控制力。'}`
+            }
           </p>
         </div>
         ${network}
@@ -1283,7 +1352,7 @@ export class LedgerView {
           <div>
             <div class="card-title">直辖领地 · ${domains.length} 处</div>
             <div class="stat-chip-row" style="margin-top:4px">
-              <span class="stat-chip">${SIX_STAT_ICONS.管理} 管理 <b class="num">${hero.sixStats.管理 ?? 10}</b></span>
+              <span class="stat-chip">${SIX_STAT_ICONS.管理} 管理 <b class="num">${Number(options?.effects?.baseStats?.管理 ?? hero.sixStats.管理 ?? 10) + Number(options?.effects?.equipmentBonus?.管理 ?? 0)}</b></span>
               ${dl ? `<span class="stat-chip num ${dl.overLimit > 0 ? 'is-danger' : 'is-port'}" title="基础 ${dl.base} + 管理加成 ${dl.stewardshipBonus}${dl.manorBonus ? ` + 庄园/宫廷 ${dl.manorBonus}` : ''}${dl.lawBonus ? ` + 法案 ${dl.lawBonus > 0 ? '+' : ''}${dl.lawBonus}` : ''}${dl.nfBonus ? ` + 舰娘官僚 +${dl.nfBonus}` : ''}">直辖上限 ${dl.current}/${dl.limit}${dl.overLimit > 0 ? `（-${dl.penaltyPct}%）` : ''}</span>` : ''}
               ${options?.effects?.taxModPct ? `<span class="stat-chip is-discount num">月税 ${options.effects.taxModPct>0?'+':''}${options.effects.taxModPct}%</span>` : ''}
               ${options?.effects?.domainDiscountPct ? `<span class="stat-chip is-discount num">扩建 -${options.effects.domainDiscountPct}%</span>` : ''}
@@ -1754,24 +1823,21 @@ export class LedgerView {
     return parts.length ? `<div class="army-tile-stats">${parts.join('')}</div>` : '';
   }
 
-  _renderArmy({ mode, save, options, busy, inBattle, battlePlayback = null, canResetPreviewBattle = false }) {
+  _renderArmy({ mode, save, options, busy, inBattle, battlePlayback = null }) {
     const regiments = save.tables?.regiments || [];
     const optRegs = options?.regiments || [];
     const totalSquads = sumTotalSquads(save);
     const canAct = mode === 'live' && !busy && !inBattle && !save.campaign;
     const displayBattle = save.battle || (battlePlayback?.battle || null);
     const isFinishedView = !save.battle && Boolean(battlePlayback?.finished && battlePlayback?.battle);
-    const isPreviewBattle = Boolean(save.battle) && mode !== 'live';
-    const canRound = !busy && Boolean(save.battle) && (mode === 'live' || isPreviewBattle);
+    const canRound = !busy && Boolean(save.battle) && mode === 'live';
 
     const battleHtml = displayBattle
       ? this._renderBattleSection(displayBattle, {
           canRound,
           canContinue: save.campaign?.phase === 'ready' && displayBattle.source === 'intercept' && isFinishedView,
           isFinishedView,
-          isPreviewBattle,
           battlePlayback,
-          canResetPreviewBattle,
           busy,
         })
       : '';
@@ -2221,9 +2287,7 @@ export class LedgerView {
     canRound = false,
     canContinue = false,
     isFinishedView = false,
-    isPreviewBattle = false,
     battlePlayback = null,
-    canResetPreviewBattle = false,
     busy = false,
   } = {}) {
     const ev = battlePlayback?.event || null;
@@ -2237,9 +2301,7 @@ export class LedgerView {
           : `鸣金收兵 · 脱离 ${escapeHtml(b.enemyName)}`;
     const badgeHtml = isFinishedView
       ? `<span class="strat-unit-pill ${finalStatus === 'win' ? 'is-exc' : finalStatus === 'lose' ? 'is-dang' : 'is-warn'}">${finalStatus === 'win' ? '战局告捷' : finalStatus === 'lose' ? '阵线受挫' : '已鸣金撤退'}</span>`
-      : isPreviewBattle
-        ? '<span class="strat-unit-pill is-info">校场演武 · 本地可试播动效</span>'
-        : '<span class="strat-unit-pill is-dang">战中仅允许回合指令</span>';
+      : '<span class="strat-unit-pill is-dang">战中仅允许回合指令</span>';
 
     const stageMeta = ev
       ? `第 ${ev.round} 回合 · ${escapeHtml(STANCES.find((x) => x.id === ev.stance)?.label || '接战')}${ev.damage || ev.taken ? `（伤敌 ${ev.damage} / 受创 ${ev.taken}）` : ''}`
@@ -2279,7 +2341,6 @@ export class LedgerView {
       : '';
 
     const canReplay = Boolean(ev);
-    const showReset = canResetPreviewBattle && (Boolean(ev) || Number(b.round) > 0 || isFinishedView);
 
     return `
       <div class="battle-banner ${isFinishedView ? `is-finished is-${finalStatus}` : ''}">
@@ -2296,7 +2357,6 @@ export class LedgerView {
             <span class="battle-stage-meta">${stageMeta}</span>
             <div class="battle-stage-actions">
               ${canReplay ? '<button type="button" class="battle-stage-btn" data-battle-replay>重播本回合</button>' : ''}
-              ${showReset ? '<button type="button" class="battle-stage-btn" data-battle-reset-preview>重置演武</button>' : ''}
               ${canContinue ? `<button type="button" class="battle-stage-btn is-accent" data-campaign-orders ${busy?'disabled':''}>围城 / 班师</button>` : ''}
               ${isFinishedView ? '<button type="button" class="battle-stage-btn is-accent" data-battle-dismiss>收起战阵</button>' : ''}
             </div>
@@ -2321,7 +2381,6 @@ export class LedgerView {
           isFinishedView
             ? `<div class="battle-controls-row">
                 ${canReplay ? '<button type="button" class="strat-btn" style="flex:1" data-battle-replay>重播最后一回合</button>' : ''}
-                ${showReset ? '<button type="button" class="strat-btn" style="flex:1" data-battle-reset-preview>再来一局演武</button>' : ''}
                 <button type="button" class="strat-btn is-gold" style="flex:1.2" data-battle-dismiss>收起战阵</button>
               </div>`
             : `<div class="battle-controls-row">
@@ -2452,7 +2511,7 @@ export class LedgerView {
             <div class="manor-stage-head">
               <div class="manor-stage-title-group">
                 <span class="manor-stage-title">${escapeHtml(title)}</span>
-                <span class="manor-stage-sub">${isManor ? '常驻' : escapeHtml(camp.行程状态 || '驻营')}</span>
+                <span class="manor-stage-sub">${isManor ? (options?.residence?.landlessManor ? '无地庄园 · 常驻' : '常驻') : escapeHtml(camp.行程状态 || '驻营')}</span>
               </div>
               <span class="hmi-badge ${isManor ? 'info' : 'gold'}">${label}</span>
             </div>
@@ -2591,8 +2650,6 @@ export class LedgerView {
         action = `<div class="manor-status-banner">${escapeHtml(issue)}</div>`;
       } else if (i > stage) {
         action = `<button type="button" class="strat-btn" data-court-preview="${stage}">须按顺序营造 · 查看${escapeHtml(list[stage].name)}</button>`;
-      } else if (mode !== 'live') {
-        action = '<div class="manor-status-banner">样例仅供预览，载入存档后可营造。</div>';
       } else if (due) {
         const left = diffGameDays(curIsoDate, due);
         action = left > 0
@@ -3014,9 +3071,61 @@ export class LedgerView {
         }
       </div>
 
-      <div class="panel-section-title">
+      ${this._renderContractBoardSection({ options, canAct })}
+    `;
+  }
+
+  _renderContractBoardSection({ options, canAct }) {
+    const board = options?.contractBoard || null;
+    if (board?.lordBoardEnabled) {
+      const offers = board.offers || [];
+      const refreshLabel = board.freeRefreshAvailable
+        ? '刷新委托（本月免费）'
+        : `刷新委托（${board.refreshCost || 10} 金）`;
+      return `
+        <div class="contract-board-head" data-contract-board="${escapeHtml(board.kind || 'lord')}">
+          <div>
+            <div class="panel-section-title" style="margin:0">
+              <span>${escapeHtml(board.title || '领主委托榜')}</span>
+              <span class="section-meta">${offers.length} 项</span>
+            </div>
+            ${board.subtitle ? `<div class="contract-board-sub">${escapeHtml(board.subtitle)}</div>` : ''}
+          </div>
+          <button type="button" class="strat-btn" data-act="contract_board" data-mode="refresh" ${canAct ? '' : 'disabled'}>${refreshLabel}</button>
+        </div>
+        <div class="stack-list">
+          ${
+            offers.length
+              ? offers
+                  .map((o) => {
+                    const diffCls = o.difficulty === '高' ? 'dang' : o.difficulty === '中' ? 'norm' : 'good';
+                    return `
+                      <div class="data-card port-left" data-contract-offer="${escapeHtml(o.id)}">
+                        <div class="card-head">
+                          <div>
+                            <div class="card-title">${escapeHtml(o.name)}</div>
+                            <div class="card-sub">${escapeHtml(o.patron || '本地仕绅')}${o.category ? ` · ${escapeHtml(o.category)}` : ''}${o.origin ? ` · ${escapeHtml(o.origin)}` : ''}${o.source ? ` · ${escapeHtml(o.source)}` : ''}</div>
+                          </div>
+                          <div class="badge-row">
+                            <span class="hmi-badge ${diffCls}">险度 ${escapeHtml(o.difficulty || '低')}</span>
+                            <span class="hmi-badge gold num">+${o.reward}金</span>
+                          </div>
+                        </div>
+                        <div class="card-muted-text fangsong" style="margin-bottom:8px">${escapeHtml(o.terms || '')}${o.deadline ? `（期限 ${escapeHtml(o.deadline)}）` : ''}</div>
+                        <button type="button" class="strat-btn is-primary" data-act="contract_board" data-mode="accept" data-offer-id="${escapeHtml(o.id)}" ${canAct && !o.accepted ? '' : 'disabled'}>${o.accepted ? '已承接' : escapeHtml(board.acceptLabel || '承接委托')}</button>
+                      </div>`;
+                  })
+                  .join('')
+              : '<div class="empty-state">暂无可接委托，可点击上方刷新委托。</div>'
+          }
+        </div>
+        <div class="contract-board-note">雇佣兵与短期赏金差事仅向无地冒险者开放。正文推进中谈妥的新委托亦可由填表 AI 自动登记入委托表。</div>
+      `;
+    }
+    return `
+      <div class="panel-section-title" data-contract-board="adventurer">
         <span>雇佣兵与短期赏金差事</span>
-        <span class="section-meta">${(this.catalog.jobs || []).length} 项</span>
+        <span class="section-meta">仅无地冒险者开放 · ${(this.catalog.jobs || []).length} 项</span>
       </div>
       <div class="stack-list">
         ${(this.catalog.jobs || [])
@@ -3040,6 +3149,7 @@ export class LedgerView {
           })
           .join('')}
       </div>
+      <div class="contract-board-note">除赏金差事外，行旅中结缘承接的新委托亦可由填表 AI 自动登记入委托表。</div>
     `;
   }
 
@@ -3437,10 +3547,6 @@ export class LedgerView {
         this.onDismissBattle?.();
         return;
       }
-      if (e.target.closest('[data-battle-reset-preview]')) {
-        this.onResetPreviewBattle?.();
-        return;
-      }
       const armyTile = e.target.closest('[data-army-select]');
       if (armyTile) {
         const kind = armyTile.dataset.armySelect;
@@ -3706,6 +3812,17 @@ export class LedgerView {
         this.onAction?.('recruit', { name: actBtn.dataset.name });
       } else if (type === 'accept') {
         this.onAction?.('accept', { jobId: actBtn.dataset.jobId });
+      } else if (type === 'equip') {
+        this.onAction?.('equip', {
+          mode: actBtn.dataset.mode || 'equip',
+          ...(actBtn.dataset.rowId ? { rowId: Number(actBtn.dataset.rowId) } : {}),
+          ...(actBtn.dataset.slotId ? { slotId: actBtn.dataset.slotId } : {}),
+        });
+      } else if (type === 'contract_board') {
+        this.onAction?.('contract_board', {
+          mode: actBtn.dataset.mode || 'refresh',
+          ...(actBtn.dataset.offerId ? { offerId: actBtn.dataset.offerId } : {}),
+        });
       } else if (type === 'collect') {
         this.onAction?.('collect', { rowId: Number(actBtn.dataset.rowId) });
       } else if (type === 'contract_battle') {
@@ -3754,11 +3871,7 @@ export class LedgerView {
         }
         this.onAction?.('neoforce', payload);
       } else if (type === 'round') {
-        if (this._lastState?.mode !== 'live') {
-          this.onPreviewRound?.(actBtn.dataset.stance);
-        } else {
-          this.onAction?.('round', { stance: actBtn.dataset.stance });
-        }
+        this.onAction?.('round', { stance: actBtn.dataset.stance });
       }
     };
     this.contentEl.onclick = handleClick;

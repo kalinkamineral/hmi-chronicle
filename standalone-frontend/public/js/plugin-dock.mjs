@@ -46,8 +46,9 @@ function drag(node,handle) {
   };
 }
 
-export function createPluginDock(stream, manage) {
+export function createPluginDock(stream, manage, notify) {
   const screen=document.getElementById('screen-main');
+  const appRoot=document.getElementById('app-root');
   const dock=document.createElement('aside');
   dock.className='helper-dock';
   dock.setAttribute('aria-label','正文助手');
@@ -55,7 +56,22 @@ export function createPluginDock(stream, manage) {
   const seals=dock.lastElementChild;
   drag(dock,dock.firstElementChild);
   dock.hidden=true;
-  screen.append(dock);
+  function syncDockPlacement(){
+    const isMobile=appRoot?.getAttribute('data-ui-mode')==='mobile';
+    const slot=!isMobile ? document.getElementById('ck-right-dock-helpers') : null;
+    if(slot){
+      dock.style.left=dock.style.right=dock.style.top=dock.style.bottom='';
+      dock.classList.add('is-docked');
+      if(dock.parentElement!==slot)slot.append(dock);
+    }else{
+      dock.classList.remove('is-docked');
+      if(dock.parentElement!==screen)screen.append(dock);
+    }
+  }
+  syncDockPlacement();
+  if(appRoot){
+    new MutationObserver(syncDockPlacement).observe(appRoot,{attributes:true,attributeFilter:['data-ui-mode']});
+  }
   // 笔砚会随回执、推进选项和生成进度变高，助手停在在场人物栏上方。
   const desk = document.getElementById('quill-desk');
   const cast = document.getElementById('scene-cast-bar');
@@ -67,9 +83,10 @@ export function createPluginDock(stream, manage) {
   let current, active, config, chat, snapshot;
   const scripts=[];
   function resetPosition(node){node.style.left=node.style.right=node.style.top=node.style.bottom='';}
-  window.addEventListener('resize',()=>{resetPosition(dock);for(const s of scripts)resetPosition(s.panel);});
+  window.addEventListener('resize',()=>{resetPosition(dock);syncDockPlacement();for(const s of scripts)resetPosition(s.panel);});
   function close(){
     if (!active)return;
+    active.dismiss?.();
     active.panel.hidden=true;
     active.orb.setAttribute('aria-expanded','false');
     active=null;
@@ -96,7 +113,7 @@ export function createPluginDock(stream, manage) {
     host.querySelector('.helper-hint')?.remove();
     if(!button){
       const hint=document.createElement('small');hint.className='helper-hint';
-      hint.textContent='没有可用的助手按钮，请在「美化 → 正文助手」检查脚本和按钮。';
+      hint.textContent='没有可用的助手按钮，请在「助手与美化 → 酒馆助手」检查脚本和按钮。';
       host.append(hint);return;
     }
     item.open();
@@ -114,7 +131,7 @@ export function createPluginDock(stream, manage) {
     $('strong').textContent=plugin.name;
     drag(panel,$('header'));
     const output=$('.helper-output'),status=$('[role=status]');
-    const item={orb,panel,plugin};scripts.push(item);
+    const item={orb,panel,plugin,close,manage,chatId:chat,presetName:config.presetName};scripts.push(item);
     let note='',html='',slot;
     const latest=()=>({body:snapshot.bodies.at(-1) || '',id:snapshot.bodies.length-1,last:snapshot.bodies.length-1});
     const press=label=>item.runner.send('button',{name:label,id:snapshot.bodies.length-1});
@@ -133,7 +150,9 @@ export function createPluginDock(stream, manage) {
     function open(){
       if(active===item)return;
       close();active=item;panel.hidden=false;orb.setAttribute('aria-expanded','true');
-      orb.classList.remove('unread');paint();item.runner.send('open');
+      orb.classList.remove('unread');
+      paint();
+      item.runner.send('open');
     }
     item.open=open;
     orb.onclick=()=>active===item?close():open();
@@ -167,18 +186,22 @@ export function createPluginDock(stream, manage) {
   }
   function sync(){
     if(!current || screen.classList.contains('hidden')){clear();return;}
-    const {display,saveKey,...next}=current;
+    const {display,saveKey,bodies,user,location}=current;
+    const next={bodies,user,location,chatId:saveKey,presetName:display.presetName};
     const {presetName,plugins,enabled,reader}=display;
     const changed=!config || chat!==saveKey || presetName!==config.presetName || enabled!==config.enabled || reader!==config.reader ||
       plugins.length!==config.plugins.length || plugins.some((p,i)=>{
-        const old=config.plugins[i];return p.id!==old.id || p.name!==old.name || p.content!==old.content || JSON.stringify(p.buttons)!==JSON.stringify(old.buttons);
+        const old=config.plugins[i];return p.id!==old.id || p.name!==old.name || p.content!==old.content || p.instance!==old.instance ||
+          JSON.stringify(p.buttons)!==JSON.stringify(old.buttons);
       });
     if(changed){
-      clear();chat=saveKey;config=display;snapshot=next;
+      clear();
+      chat=saveKey;config=display;snapshot=next;
       if(presetName){const orb=orbFor(presetName+' · 预设控制台','调');orb.onclick=()=>{close();manage(false);};}
       if(enabled){if(reader)mount(companion);plugins.forEach(mount);}
       dock.hidden=!seals.childElementCount;
-      if(dock.style.top) dock.style.top=Math.max(0,Math.min(innerHeight-dock.offsetHeight,dock.offsetTop))+'px';
+      syncDockPlacement();
+      if(!dock.classList.contains('is-docked') && dock.style.top) dock.style.top=Math.max(0,Math.min(innerHeight-dock.offsetHeight,dock.offsetTop))+'px';
       return;
     }
     const dirty=next.user!==snapshot.user || next.location!==snapshot.location || next.bodies.length!==snapshot.bodies.length ||
@@ -192,5 +215,31 @@ export function createPluginDock(stream, manage) {
     }
   }
   new MutationObserver(sync).observe(screen,{attributes:true,attributeFilter:['class']});
-  return data=>{current=data;sync();};
+  return {
+    sync(data) { current=data; sync(); },
+    watchWrite(controller, type, replacing) {
+      const listeners=scripts.filter(item=>item.runner && item.plugin!==companion);
+      const id=crypto.randomUUID();
+      const send=(kind,value)=>{for(const item of listeners)item.runner.send(kind,value);};
+      send('generation',{id,type});
+      let previous='', last=-Infinity;
+      function preview(text, final=false) {
+        if(!listeners.length || !text || text===previous || (!final && performance.now()-last<100))return;
+        const delta=text.startsWith(previous)?text.slice(previous.length):text;
+        send('stream',{id,text,delta});
+        previous=text;last=performance.now();
+      }
+      return {
+        chunk() {}, preview,
+        finish(text) {
+          if (text===undefined) return send('stopped');
+          if (!listeners.length) return;
+          const bodies=replacing?snapshot.bodies.slice(0,-1):[...snapshot.bodies];
+          bodies.push(text);
+          send('update',{...snapshot,bodies,type});
+          send('ended',{id,text});
+        },
+      };
+    },
+  };
 }

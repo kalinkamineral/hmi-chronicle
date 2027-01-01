@@ -1,6 +1,7 @@
-import { renderSafeParagraphs } from './format.mjs?v=cc48c517';
-import { applyDisplayRules, readerHelper } from './display-rules.mjs?v=cc48c517';
-import { dressPanel, prepareRules, waveBody } from './wave-panels.mjs?v=cc48c517';
+import { renderSafeParagraphs } from './format.mjs?v=bf7a177f';
+import { applyDisplayRules, readerHelper } from './display-rules.mjs?v=bf7a177f';
+import { dressPanel, prepareRules, waveBody } from './wave-panels.mjs?v=bf7a177f';
+import { readProseBeautifyConfig, renderBeautifiedProse } from './prose-beautifier.mjs?v=bf7a177f';
 
 // 这里的代码只在无同源权限的 srcdoc 内运行。仅这段内置脚本有 CSP nonce。
 function mountCard(html, helper, canFill, night) {
@@ -138,7 +139,13 @@ function present(target,text,context,panels) {
       }
       next++;
       if(!rich) {
-        target.insertAdjacentHTML('beforeend',renderSafeParagraphs(part.replace(/<!--wave-clock:[^>]*-->/g,'')).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>'));
+        const cleanPart = part.replace(/<!--wave-clock:[^>]*-->/g,'');
+        const pb = context.proseBeautify;
+        if (pb?.enabled) {
+          target.insertAdjacentHTML('beforeend', renderBeautifiedProse(cleanPart, context, { config: pb }));
+        } else {
+          target.insertAdjacentHTML('beforeend',renderSafeParagraphs(cleanPart).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>'));
+        }
         continue;
       }
       count++;
@@ -153,11 +160,13 @@ function present(target,text,context,panels) {
 
 export function displayMessage(host,context,preview=false) {
   const {body,rules}=context;
+  const proseBeautify = context.proseBeautify ?? readProseBeautifyConfig();
+  const fullContext = { ...context, proseBeautify };
   const raw=()=>{host.innerHTML=renderSafeParagraphs(body);};
   const result=({text,error,panels=new Map()})=>{
     if(!host.isConnected)return;
     if(error){raw();const note=document.createElement('small');note.textContent=`美化失败，已显示原文：${error}`;host.prepend(note);return;}
-    if(!preview && text===body && !isRich.test(text))return;
+    if(!preview && text===body && !isRich.test(text) && !proseBeautify.enabled)return;
     const toggle=document.createElement('button');toggle.type='button';toggle.className='action-pill-btn display-switch';
     const out=document.createElement('div');host.replaceChildren(toggle,out);
     let source=false;
@@ -165,28 +174,37 @@ export function displayMessage(host,context,preview=false) {
       toggle.textContent=source?'返回美化':'原文';out.replaceChildren();
       if(source) {const pre=document.createElement('pre');pre.className='display-source';pre.textContent=body;out.append(pre);}
       else if(!text.trim())out.textContent='显示规则已隐藏本条正文。';
-      else present(out,text,context,panels);
+      else present(out,text,fullContext,panels);
     };
     toggle.onclick=()=>{source=!source;paint();};paint();
   };
   if(!rules.length) {
-    try { result({text:applyDisplayRules(context)}); }
+    try { result({text:applyDisplayRules({ body, id: context.id, last: context.last, user: context.user, location: context.location, rules, contentOnly: context.contentOnly })}); }
     catch (error) {result({error:error.message});}
     return;
   }
-  const worker=new Worker(new URL('./display-worker.mjs?v=cc48c517',import.meta.url),{type:'module'});
+  const worker=new Worker(new URL('./display-worker.mjs?v=bf7a177f',import.meta.url),{type:'module'});
   const done=data=>{clearTimeout(timer);worker.terminate();result(data);};
   const timer=setTimeout(()=>done({error:'正则执行超时，请检查显示规则'}),1200);
   worker.onmessage=e=>done(e.data);
   worker.onerror=e=>done({error:e.message});
-  const {fillChoice, ...data}=context;
-  worker.postMessage({...data,rules:prepareRules(rules)});
+  worker.postMessage({
+    body,
+    id: context.id,
+    last: context.last,
+    user: context.user,
+    location: context.location,
+    contentOnly: context.contentOnly,
+    rules: prepareRules(rules),
+  });
   return ()=>{clearTimeout(timer);worker.terminate();};
 }
 
 // 不为长历史逐条启动渲染；仅处理即将进入视窗的完整消息，流式正文仍按帧更新纯文本。
-export function bindMessages(root,bodies,{user,location},display,{pages,fillChoice}) {
+export function bindMessages(root,bodies,ctx,display,{pages,fillChoice}) {
   if(!bodies.length)return;
+  const { user, location, cast, catalog, art } = ctx || {};
+  const proseBeautify = readProseBeautifyConfig();
   const rules=display.rules.filter(r=>!r.disabled);
   const cancel=[];
   const observer=new IntersectionObserver(entries=>{
@@ -195,7 +213,7 @@ export function bindMessages(root,bodies,{user,location},display,{pages,fillChoi
       observer.unobserve(host);
       const id=Number(host.dataset.prose);
       const body=waveBody(bodies[id],pages[id],rules);
-      const stop=displayMessage(host,{body,id,last:bodies.length-1,user,location,rules,contentOnly:display.contentOnly,fillChoice});
+      const stop=displayMessage(host,{body,id,last:bodies.length-1,user,location,cast,catalog,art,rules,contentOnly:display.contentOnly,fillChoice,proseBeautify});
       if(stop)cancel.push(stop);
     }
   },{root,rootMargin:'160px'});
@@ -205,7 +223,7 @@ export function bindMessages(root,bodies,{user,location},display,{pages,fillChoi
     if (bodyId < 0 || bodyId >= bodies.length) continue;
     host.dataset.prose = bodyId;
     host.innerHTML = renderSafeParagraphs(bodies[bodyId]);
-    if (display.enabled && (rules.length || isRich.test(bodies[bodyId]))) observer.observe(host);
+    if (display.enabled && (rules.length || isRich.test(bodies[bodyId]) || proseBeautify.enabled)) observer.observe(host);
   }
   return ()=>{observer.disconnect();cancel.forEach(stop=>stop());};
 }

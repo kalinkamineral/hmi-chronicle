@@ -40,6 +40,7 @@ test('明日方舟起源 2 连事件、零占位符、罗德岛独立栏位不�
   // 开启明日方舟起源
   const orig = await act('decision', { id: 'ark_origin' });
   assert.equal(orig.cost, 0);
+  assert.equal(orig.amiyaJoined, true);
   assert.equal(orig.storyEvents.length, 2);
   assert.equal(orig.storyEvents[0].title, '黑暗时代');
   assert.equal(orig.storyEvents[1].title, '生于黑夜');
@@ -47,6 +48,10 @@ test('明日方舟起源 2 连事件、零占位符、罗德岛独立栏位不�
     assert.ok(ev.paragraphs.length >= 5);
     assert.doesNotMatch(ev.title + '\n' + ev.paragraphs.join('\n'), CK3_RESIDUAL_RE);
   }
+  const amiya = read().tables.characters.find((c) => c.姓名 === '阿米娅');
+  assert.ok(amiya, '明日方舟起源完成后阿米娅应加入主角团');
+  assert.equal(amiya.在场状态, '在场');
+  assert.match(amiya.过往经历, /【原型：ark_Amiya】/);
   // 不可重复开启
   await assert.rejects(act('decision', { id: 'ark_origin' }), /不可重复开启/);
 
@@ -84,8 +89,10 @@ test('明日方舟起源 2 连事件、零占位符、罗德岛独立栏位不�
   await act('rhodes', { roomId: 'base' });
   await act('rhodes', { roomId: 'office' });
   assert.equal(options(read()).drawPools.arknights.cost, 90);
-  const drawRes = await act('draw', { pool: 'arknights', id: 'ark_Amiya' });
-  assert.equal(drawRes.picked.name, '阿米娅');
+  // 阿米娅已在起源事件加入主角团，不能再次重复抽出
+  await assert.rejects(act('draw', { pool: 'arknights', id: 'ark_Amiya' }), /已建档/);
+  const drawRes = await act('draw', { pool: 'arknights', id: 'ark_Kaltsit' });
+  assert.equal(drawRes.picked.name, '凯尔希');
   assert.equal(drawRes.cost, 90);
 
   // 建贸易站增加罗德岛月收，并校验 finance.specialTax
@@ -233,7 +240,7 @@ test('旧存档缺省新字段（decisions/rhodes/oaths/holySites/triggeredConqu
   assert.ok(Array.isArray(opt.oathCandidates));
 });
 
-test('防出戏上下文隔离：元事件不进 context.actions，决议与抽卡在正文/书信上下文自动脱敏转译', async (t) => {
+test('防出戏上下文隔离与事件全文注入：无弹窗系统开关静默，弹窗事件与任务树全文进入 context.actions', async (t) => {
   const { g, id, read, act } = fixture(t);
   const state = read();
   state.tables.stats[0].金钱 = 600;
@@ -244,16 +251,40 @@ test('防出戏上下文隔离：元事件不进 context.actions，决议与抽�
   await act('deepsea', { mode: 'toggle' });
   await act('decision', { id: 'hm_activate_holysite_decision' });
   await act('decision', { id: 'restore_shazhou_decision' });
+  const treeRes = await act('story_event', {
+    treeId: 'changchun',
+    treeTitle: '河西孤军任务树',
+    nodeId: 's_jinchang',
+    nodeTitle: '瓜州誓师',
+    event: {
+      title: '瓜州誓师',
+      kicker: '河西孤军',
+      quote: '孤悬塞外，犹存汉旌。',
+      paragraphs: ['城头风沙未歇，诸营将校已齐聚瓜州节堂。'],
+    },
+  });
+  assert.equal(treeRes.storyEvents.length, 1);
+  await assert.rejects(
+    act('story_event', {
+      treeId: 'changchun',
+      nodeId: 's_jinchang',
+      event: { title: '瓜州誓师', paragraphs: ['重复确认'] },
+    }),
+    /已确认完成/
+  );
   await act('draw', { pool: 'ship', id: 'wsg_Hood' });
 
   const narrator = new Narrator(g);
   const draft = narrator.begin(id, { base: read().revision, input: '查看近来政事' });
   const ctx = narrator.context(id, draft.id);
   const joinedActions = ctx.actions.join('\n');
-  assert.doesNotMatch(joinedActions, /明日方舟起源|黑暗时代|生于黑夜|罗德岛|准时下班|关闭深海入侵/);
-  assert.doesNotMatch(joinedActions, /建立强大的海军|索米尼亚石窟|指名抽卡|支付\s*\d+\s*金|月收|\+5/);
+  assert.doesNotMatch(joinedActions, /准时下班|关闭深海入侵|指名抽卡|支付\s*\d+\s*金|月收/);
+  assert.match(joinedActions, /阿米娅已加入同行.*事件全文：.*《黑暗时代》.*《生于黑夜》/);
   assert.match(joinedActions, /整饬船政、筹建水师基干/);
+  assert.match(joinedActions, /《建立强大的海军》/);
   assert.match(joinedActions, /已在敦煌拨款修缮礼仪据点与地方设施/);
+  assert.match(joinedActions, /《开凿新的索米尼亚石窟》/);
+  assert.match(joinedActions, /瓜州誓师.*事件全文：.*孤悬塞外，犹存汉旌.*城头风沙未歇/);
   assert.match(joinedActions, /新近延揽胡德抵达瓜州.*入幕效力/);
 
   // 书信上下文 recentEvents 同样脱敏

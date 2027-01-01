@@ -1,4 +1,4 @@
-import { escapeHtml as esc, getProtagonistInfo, resolveCharacterPortraitUri, renderPortraitImage, ICONS } from './format.mjs?v=cc48c517';
+import { escapeHtml as esc, getProtagonistInfo, resolveCharacterPortraitUri, renderPortraitImage, ICONS } from './format.mjs?v=bf7a177f';
 
 const pools = { ship: '舰娘抽卡', griffin: '格里芬支援', arknights: '罗德岛寻访' };
 const poolIcons = { ship: ICONS.anchor, griffin: ICONS.griffin, arknights: ICONS.arknights };
@@ -72,7 +72,7 @@ export function openRecruitment({ pool, store, openModal, closeModal, executeAct
       const term = search.value.trim().toLowerCase();
       const matches = rows.filter(c => [c.name,c.id,c.nation,c.hull].join(' ').toLowerCase().includes(term));
       const reason = !live
-        ? '样例仅供浏览，建档后可抽卡'
+        ? '请先载入或建立存档后再抽卡'
         : save.battle
           ? '交战中不可抽卡'
           : store.busy
@@ -108,8 +108,7 @@ export function openRecruitment({ pool, store, openModal, closeModal, executeAct
       search.disabled = random.disabled = prev.disabled = next.disabled = true;
       status.textContent = '正在读取名单…';
       try {
-        const data = live ? await store.api.get(`/saves/${save.id}/pools/${key}`)
-          : await previewPool(key);
+        const data = await store.api.get(`/saves/${save.id}/pools/${key}`);
         if (token !== request || !root.isConnected) return;
         rows = data;
         search.disabled = false;
@@ -138,10 +137,4 @@ export function openRecruitment({ pool, store, openModal, closeModal, executeAct
     load(pool);
     get(`[data-pool="${pool}"]`).focus();
   });
-}
-
-async function previewPool(key) {
-  const response = await fetch(`/preview-api/pools/${key}`);
-  if (!response.ok) throw Error(`名单接口 HTTP ${response.status}`);
-  return response.json();
 }

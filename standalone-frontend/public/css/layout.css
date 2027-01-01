@@ -183,13 +183,15 @@
   right: 12px;
   z-index: var(--z-ribbon);
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-container);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-table);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  pointer-events: none;
 }
 
 /* 右侧 CK3 经典竖向司署图标栏 */
@@ -200,20 +202,47 @@
   z-index: calc(var(--z-ribbon) - 4);
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 6px 5px;
-  background: var(--bg-elevated);
+  align-items: center;
+  gap: 4px;
+  padding: 7px 6px;
+  max-height: calc(100% - var(--ck-hud-bottom, 66px) - 14px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  background: var(--bg-glass);
   border: 1px solid var(--border-container);
-  border-radius: var(--radius-md);
+  border-radius: 16px;
   box-shadow: var(--shadow-table);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.ck-right-dock::-webkit-scrollbar { display: none; }
+
+.ck-dock-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.ck-dock-helpers {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.ck-dock-helpers:empty,
+.ck-dock-helpers:not(:has(.helper-dock:not([hidden]))) {
+  display: none;
 }
 
 .ck-dock-btn {
   position: relative;
-  width: 54px;
-  min-height: 50px;
+  width: 52px;
+  min-height: 46px;
   padding: 5px 3px 4px;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   border: 1px solid var(--border-light);
   background: var(--bg-elevated);
   color: var(--text-sub);
@@ -303,8 +332,9 @@
 }
 
 .ck-dock-sep {
+  width: 34px;
   height: 1px;
-  margin: 1px 6px;
+  margin: 1px auto;
   background: var(--border-light);
 }
 
@@ -323,7 +353,7 @@
   flex-direction: column;
   border-radius: var(--radius-lg);
   box-shadow: 0 18px 46px rgba(20, 14, 8, 0.34), 0 0 0 1px rgba(214, 170, 74, 0.18);
-  transition: opacity 0.2s ease, transform 0.2s ease, width 0.22s ease, left 0.22s ease, right 0.22s ease;
+  transition: opacity 0.2s ease, transform 0.2s ease, width 0.22s ease, height 0.22s ease, top 0.22s ease, left 0.22s ease, right 0.22s ease;
 }
 
 .ck-window.is-dragging {
@@ -350,6 +380,14 @@
   bottom: 14px;
   width: min(492px, calc(100vw - 104px));
   z-index: 3;
+}
+
+.ck-win-chronicle.is-compact {
+  top: auto;
+  bottom: 14px;
+  left: 12px;
+  width: min(436px, calc(100vw - 116px));
+  height: clamp(320px, 46vh, 470px);
 }
 
 .ck-win-chronicle.is-wide {
@@ -559,6 +597,10 @@
   .ck-win-chronicle {
     width: min(440px, calc(100vw - 92px));
   }
+  .ck-win-chronicle.is-compact {
+    width: min(404px, calc(100vw - 96px));
+    height: clamp(300px, 44vh, 430px);
+  }
   .ck-win-ledger {
     width: min(500px, calc(100vw - 92px));
   }
@@ -592,8 +634,8 @@
     left: 6px;
     right: 6px;
     flex-wrap: wrap;
-    padding: 5px 8px;
-    gap: 5px;
+    padding: 0;
+    gap: 6px;
   }
   .opening-topbar {
     top: 6px;

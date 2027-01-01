@@ -64,7 +64,7 @@ export async function openWorldbook(draft) {
   const box = document.createElement('dialog');
   box.className = 'lore-reader';
   box.setAttribute('aria-label', '世界书阅览');
-  box.innerHTML = `<header><h2>世界书</h2><span role="status">正在读取独立版数据包…</span>
+  box.innerHTML = `<header><h2>世界书</h2><span role="status">正在读取内置世界书数据包…</span>
     <button class="action-pill-btn" data-close>关闭</button></header>`;
   document.getElementById('app-root').append(box);
   box.querySelector('[data-close]').onclick = () => box.close();
@@ -106,14 +106,14 @@ export async function openWorldbook(draft) {
   const fixed = all.filter(e => e.constant).length;
   const refCount = secondaryVolumes.length;
   const loreCount = entries.length;
-  $('[role=status]').textContent = `独立版 · ${loreCount} 条启用　${fixed} 常驻　${loreCount-fixed} 按需${refCount ? `　另附 ${refCount} 卷次级城镇志（仅阅览）` : ''}`;
+  $('[role=status]').textContent = `内置世界书 · ${loreCount} 条启用　${fixed} 常驻　${loreCount-fixed} 按需${refCount ? `　另附 ${refCount} 卷次级城镇志（仅阅览）` : ''}`;
   box.insertAdjacentHTML('beforeend', `<div class="lore-tools">
     <input autofocus type="search" class="field-input" placeholder="查题名、关键词、原文或编号" aria-label="搜索世界书">
     <select class="field-input" aria-label="筛选世界书"><option value="all">全部条目</option><option value="constant">常驻</option><option value="dynamic">按需</option><option value="gated">含条件段落 · ${all.filter(e=>e.gated).length}</option>${refCount ? `<option value="reference">次级城镇志 · ${refCount}</option>` : ''}${draft?.loreTitles ? `<option value="selected">草稿选书 · ${chosen.size}</option>` : ''}</select>
     <button class="action-pill-btn" data-reset>重置</button></div>
     <div class="lore-columns"><nav aria-label="世界书分卷"></nav><section class="lore-index"><header><span></span><button class="action-pill-btn" data-order>编号倒序</button></header><div></div></section>
     <article tabindex="0"></article></div>
-    <footer>来源：独立版 world.json 与地图 settlements.json · 原文含未解锁剧情。次级城镇志仅作阅览，不进入模型上下文。</footer>`);
+    <footer>来源：内置 world.json 与地图 settlements.json · 原文含未解锁剧情。次级城镇志仅作阅览，不进入模型上下文。</footer>`);
   let current = '', raw = false, descending = false, matches = [];
   const nav = $('nav'), list = $('.lore-index > div'), reader = $('article');
   function read(e) {

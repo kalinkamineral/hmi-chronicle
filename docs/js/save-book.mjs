@@ -1,4 +1,4 @@
-import { escapeHtml, formatGameDate, formatRealTime } from './format.mjs?v=cc48c517';
+import { escapeHtml, formatGameDate, formatRealTime } from './format.mjs?v=bf7a177f';
 
 export async function showSaveBook({ store, openModal, closeModal, toast, load, onDelete, updateModeBadge }) {
   const { api } = store;
@@ -79,6 +79,7 @@ export async function showSaveBook({ store, openModal, closeModal, toast, load, 
         row.querySelector('[data-delete]').onclick = () => run(async () => {
           if (!confirm(`确定删除「${row.querySelector('strong').textContent}」的这份存档？删除后只能从备份恢复。`)) return;
           await api.post(path + '/delete', {});
+          await import('./cg-service.mjs?v=bf7a177f').then((m) => m.purgeSaveCgs(id)).catch(() => {});
           if (store.activeSaveId === id) onDelete();
           await show();
         });

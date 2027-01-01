@@ -24,8 +24,8 @@ function mockResponse(status, body) {
   };
 }
 
-test('当前版本号在脚本、version.json 与主菜单页面中保持一致为 0.4', () => {
-  assert.equal(APP_VERSION, '0.4');
+test('当前版本号在脚本、version.json 与主菜单页面中保持一致为 0.5', () => {
+  assert.equal(APP_VERSION, '0.5');
   const manifest = JSON.parse(
     readFileSync(new URL('../public/version.json', import.meta.url), 'utf8')
   );
@@ -48,6 +48,9 @@ test('更新公告按版本仅在首次进入时展示一次，升级后重新�
   assert.equal(markReleaseNotesSeen('0.4', storage), true);
   assert.equal(store.get(RELEASE_NOTES_SEEN_KEY), '0.4');
   assert.equal(shouldShowReleaseNotes('0.4', storage), false);
+  assert.equal(shouldShowReleaseNotes('0.4.1', storage), true);
+  assert.equal(markReleaseNotesSeen('0.4.1', storage), true);
+  assert.equal(shouldShowReleaseNotes('0.4.1', storage), false);
   assert.equal(shouldShowReleaseNotes('0.5', storage), true);
 
   const throwingStorage = {
@@ -58,12 +61,18 @@ test('更新公告按版本仅在首次进入时展示一次，升级后重新�
   assert.equal(markReleaseNotesSeen('0.4', throwingStorage), false);
 });
 
-test('v0.4 更新公告结构完整、覆盖核心改动且不含 Emoji', () => {
-  assert.ok(RELEASE_NOTES.sections.length >= 5);
+test('v0.5 更新公告结构完整、覆盖核心改动且不含 Emoji', () => {
+  assert.ok(RELEASE_NOTES.sections.length >= 8);
   const totalItems = RELEASE_NOTES.sections.reduce((sum, sec) => sum + sec.items.length, 0);
-  assert.ok(totalItems >= 20, `预期至少 20 条具体更新项，实际 ${totalItems}`);
+  assert.ok(totalItems >= 35, `预期至少 35 条具体更新项，实际 ${totalItems}`);
   const text = formatReleaseNotesPlainText();
-  assert.match(text, /v0\.4「沧海筑轨」/);
+  assert.match(text, /v0\.5「佩剑长卷」/);
+  assert.match(text, /装备栏与饰品栏/);
+  assert.match(text, /无地庄园贵族/);
+  assert.match(text, /阿米娅/);
+  assert.match(text, /悬浮胶囊/);
+  assert.match(text, /轻浮态/);
+  assert.match(text, /二级分页/);
   assert.match(text, /明日方舟起源/);
   assert.match(text, /深海入侵/);
   assert.match(text, /萌铁轻载铁路网/);

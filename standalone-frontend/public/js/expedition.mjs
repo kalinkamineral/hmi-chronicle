@@ -23,7 +23,7 @@ async function quote(store, code) {
 export function showTravel(ui, code) {
   const {store, openModal, closeModal, executeAction} = ui;
   const {save} = store;
-  if (!store.options.finance) return ui.toast('请先重启独立后端以启用月度财政',{error:true});
+  if (!store.options.finance) return ui.toast('月度财政数据暂未就绪，请刷新页面重试',{error:true});
   const people = save.tables.characters.filter(c => c.在场状态 === '在场');
   const money = getProtagonistInfo(save,store.catalog).gold;
   openModal('<section class="expedition"><div role="status">正在核对驿路…</div>'+cancel+'</section>', async sheet => {
@@ -95,7 +95,7 @@ function prepareDialog(root) {
 export function showDiplomacy(ui,focusCode='',last='') {
   const {store,openModal,closeModal,executeAction} = ui;
   const {save,options} = store, info = options.diplomacy;
-  if (!info) return ui.toast('当前后端尚未加载外交功能，请重启独立后端。',{error:true});
+  if (!info) return ui.toast('外交数据暂未就绪，请刷新页面重试。',{error:true});
   const {neighbors,lockedReason,canProclaim} = info;
   const fronts = options.strategy.fronts;
   const focus = neighbors.find(t=>t.code===focusCode);
@@ -208,7 +208,7 @@ function renderTarget(root,q,save) {
 export function showStrategy(ui,target='',last='') {
   const {store,openModal,closeModal,executeAction}=ui;
   const {save,options,catalog}=store, p=options.strategy, c=save.campaign;
-  if (!options.diplomacy) return ui.toast('当前后端尚未加载新军令，请重启独立后端。',{error:true});
+  if (!options.diplomacy) return ui.toast('军令数据暂未就绪，请刷新页面重试。',{error:true});
   const marching=c?.phase==='march', siege=c?.phase==='siege', ready=c?.phase==='ready';
   const invasion=save.role==='adventurer' && !save.tables.domains.length;
   const auto=c ? p.autoReturn : true;

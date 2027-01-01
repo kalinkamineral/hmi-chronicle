@@ -1,5 +1,6 @@
 'use strict';
 const { need, text, put, world, strategy, specs } = require('./rules.cjs');
+const contracts = require('./contracts.cjs');
 const questTitles = new Map(
   world.lore.flatMap((e) =>
     [...e.content.matchAll(/【([^【】\n]+)｜(hm-[a-z0-9]+)】/g)].map((m) => [m[2], m[1]])
@@ -55,6 +56,7 @@ function propose(b, p, kind) {
     transfer: ['code', 'from', 'to'],
     favor: ['name', 'delta'],
     contract: ['code', 'phase'],
+    contract_new: ['name', 'patron', 'terms', 'reward', 'deadline'],
     quest: ['id', 'phase', 'stage', 'branch', 'next'],
     meet: ['name', 'intro', 'gender'],
   };
@@ -107,6 +109,35 @@ function propose(b, p, kind) {
         }
       }
       break;
+    }
+    case 'contract_new': {
+      const name = text(p.name, '新委托名', 40);
+      const patron = text(p.patron, '委托人', 40);
+      const terms = text(p.terms, '委托条款', 240);
+      const reward = text(p.reward, '委托报酬', 60);
+      const deadline = p.deadline ? text(p.deadline, '期限', 40) : '近期';
+      const dup = b.contracts.some(
+        (r) => r.委托名 === name && ['进行中', '待验收', '待结算'].includes(r.进度)
+      );
+      need(!dup, `已存在在途同名委托「${name}」`);
+      const loc = b.global[0]?.当前位置 || '';
+      const scene = b.scene.find((s) => s.地点名称 === loc);
+      const origin = (scene && scene.次要地区) || b.camp[0]?.营地位置 || loc || '当地';
+      const code = contracts.nextContractCode(b.contracts);
+      const dateLabel = strategy.formatGameDate(strategy.extractGameDate(b.global[0]?.当前时间));
+      put(b, '委托表', 0, {
+        委托号: code,
+        委托名: name,
+        委托人: patron,
+        受理地区: origin,
+        条款: terms,
+        期限: deadline,
+        报酬: reward,
+        进度: '进行中',
+        履约记录: `${dateLabel} 依剧情承接：${evidence}`,
+        收讫记录: '未收款',
+      });
+      return { ...p, code, origin, deadline };
     }
     case 'quest': {
       const q = b.quests.find((x) => x.任务ID === p.id);

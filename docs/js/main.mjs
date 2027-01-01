@@ -1,6 +1,6 @@
 // 独立游戏前端主控：单点持有当前存档 ID 与 revision；协调原画轮播主菜单、开局舆图、编年长卷与原卡状态栏五司
 
-import { bootstrapDataSources, loadHistory } from './api.mjs?v=cc48c517';
+import { bootstrapDataSources, loadHistory } from './api.mjs?v=bf7a177f';
 import {
   escapeHtml,
   formatGameDate,
@@ -15,25 +15,24 @@ import {
   ICONS,
   THEME_ORDER,
   THEME_META,
-} from './format.mjs?v=cc48c517';
-import { MenuController } from './menu.mjs?v=cc48c517';
-import { createUiModeController } from './ui-mode.mjs?v=cc48c517';
+} from './format.mjs?v=bf7a177f';
+import { MenuController } from './menu.mjs?v=bf7a177f';
+import { createUiModeController } from './ui-mode.mjs?v=bf7a177f';
 
 // 跨界面共用的入口。保留字面量路径，Pages 构建时会为每个模块加上同一指纹。
-const showStrategy = (...args) => import('./expedition.mjs?v=cc48c517').then(m => m.showStrategy(...args), reportLoadFailure);
-const showDiplomacy = (...args) => import('./expedition.mjs?v=cc48c517').then(m => m.showDiplomacy(...args), reportLoadFailure);
-const openWorldbook = (...args) => import('./worldbook.mjs?v=cc48c517').then(m => m.openWorldbook(...args), reportLoadFailure);
-const openCharacterGalleryModal = options => import('./gallery.mjs?v=cc48c517').then(m => m.openCharacterGalleryModal(options), reportLoadFailure);
+const showStrategy = (...args) => import('./expedition.mjs?v=bf7a177f').then(m => m.showStrategy(...args), reportLoadFailure);
+const showDiplomacy = (...args) => import('./expedition.mjs?v=bf7a177f').then(m => m.showDiplomacy(...args), reportLoadFailure);
+const openWorldbook = (...args) => import('./worldbook.mjs?v=bf7a177f').then(m => m.openWorldbook(...args), reportLoadFailure);
+const openCharacterGalleryModal = options => import('./gallery.mjs?v=bf7a177f').then(m => m.openCharacterGalleryModal(options), reportLoadFailure);
 
 const THEME_STORAGE_KEY = 'hmi_standalone_theme_v1';
 
 const store = {
-  mode: 'preview', // 'live' | 'preview'
+  mode: 'live',
   api: null,
   health: null,
   catalog: null,
   art: null,
-  examples: null,
   savesList: [],
 
   // 唯一权威存档状态
@@ -43,9 +42,9 @@ const store = {
   history: [],
   submittedReceiptRevs: new Set(),
   activeDraft: null,
+  rerollPair: null,
   mailbox: null,
   mailBusy: false,
-  mailBackendUnavailable: false,
   streamState: null,
 
   screen: 'menu', // 'menu' | 'opening' | 'main'
@@ -61,9 +60,7 @@ const store = {
   },
   theme: 'light', // 'light' | 'dark' | 'milk-tea' | 'sea-salt'
   busy: false,
-  sampleKey: 'lord',
   battlePlayback: null,
-  previewBaseBattle: null,
 };
 
 let menuCtrl = null;
@@ -134,38 +131,6 @@ function buildBattleRoundEvent(beforeBattle, resResult, afterBattle, fallbackSta
 function dismissBattlePlayback() {
   store.battlePlayback = null;
   ledgerView?.resetBattleStage?.();
-  renderMainScreen();
-}
-
-async function runPreviewBattleRound(stance) {
-  const { simulatePreviewRound } = await import('./battle-stage.mjs?v=cc48c517');
-  if (!store.save?.battle || store.busy) return;
-  const sim = simulatePreviewRound(store.save.battle, stance);
-  const ev = buildBattleRoundEvent(sim.beforeBattle, sim, sim.afterBattle, stance);
-  const finished = sim.status !== 'fighting';
-  store.save = {
-    ...store.save,
-    battle: finished ? null : structuredClone(sim.afterBattle),
-  };
-  store.battlePlayback = {
-    event: ev,
-    battle: structuredClone(sim.afterBattle),
-    finished,
-    message: sim.message,
-  };
-  toast(sim.message);
-  renderMainScreen();
-}
-
-function resetPreviewBattle() {
-  if (store.activeSaveId || !store.previewBaseBattle) return;
-  store.save = {
-    ...store.save,
-    battle: structuredClone(store.previewBaseBattle),
-  };
-  store.battlePlayback = null;
-  ledgerView?.resetBattleStage?.();
-  toast('已重置校场演武战局。');
   renderMainScreen();
 }
 
@@ -573,13 +538,12 @@ function openLedgerWindow(tabId = null, { toggle = false } = {}) {
   syncWindowClasses();
   if (store.save) {
     ledgerView.render({
-      mode: store.activeSaveId ? store.mode : 'preview',
+      mode: store.mode,
       save: store.save,
       options: store.options,
       busy: store.busy,
       battlePlayback: store.battlePlayback,
-      canResetPreviewBattle: Boolean(!store.activeSaveId && store.previewBaseBattle),
-      saveKey: store.activeSaveId || ('sample:' + store.sampleKey),
+      saveKey: store.activeSaveId || 'live',
     });
   }
 }
@@ -767,15 +731,10 @@ async function ensureGameData() {
 function updateModeBadge() {
   const badge = document.getElementById('opening-mode-badge');
   if (badge && store.health) {
-    badge.dataset.mode = store.mode;
+    badge.dataset.mode = 'live';
     const txt = badge.querySelector('.mode-text');
-    if (store.mode === 'live') {
-      const mCount = store.health?.models?.length || 0;
-      const runtime = store.health.runtime === 'browser' ? '浏览器存档' : '已连本地后端';
-      txt.textContent = `${runtime} · ${mCount ? `${mCount} 阶段模型就绪` : '仅战略模式'}`;
-    } else {
-      txt.textContent = '交接包样例预览（未检测到 18670 后端）';
-    }
+    const mCount = store.health?.models?.length || 0;
+    txt.textContent = `浏览器存档 · ${mCount ? `${mCount} 阶段模型就绪` : '仅战略模式'}`;
   }
   menuCtrl?.updateStatus({
     mode: store.mode,
@@ -785,38 +744,18 @@ function updateModeBadge() {
 }
 
 /**
- * 在主菜单或局内修改 API Key / 重启 18670 后端后，无缝刷新连接状态与模型就绪度
+ * 在主菜单或局内修改 API 设置后，无缝刷新浏览器引擎状态与模型就绪度
  */
 async function refreshBackendConnection() {
   if (!store.health) return;
-  if (store.health?.runtime === 'browser') {
-    store.health = await store.api.get('/health');
-    store.savesList = await store.api.get('/saves');
-    updateModeBadge();
-    if (store.screen === 'main' && store.save) renderMainScreen();
-    return;
-  }
-  try {
-    const boot = await bootstrapDataSources();
-    store.mode = boot.mode;
-    store.api = boot.api;
-    store.health = boot.health;
-    store.savesList = boot.saves || [];
-    if (!store.catalog && boot.catalog) store.catalog = boot.catalog;
-    if (!store.art && boot.art) store.art = boot.art;
-    if (!store.examples && boot.examples) store.examples = boot.examples;
-    openingCtrl?.setMode(store.mode);
-    updateModeBadge();
-    if (store.screen === 'main' && store.save) {
-      renderMainScreen();
-    }
-  } catch {
-    // 忽略瞬时探测异常
-  }
+  store.health = await store.api.get('/health');
+  store.savesList = await store.api.get('/saves');
+  updateModeBadge();
+  if (store.screen === 'main' && store.save) renderMainScreen();
 }
 
 function openSettingsDialog() {
-  return import('./settings.mjs?v=cc48c517').then(({ openApiSettingsModal }) => openApiSettingsModal({
+  return import('./settings.mjs?v=bf7a177f').then(({ openApiSettingsModal }) => openApiSettingsModal({
     openModal,
     closeModal,
     toast,
@@ -945,16 +884,7 @@ function renderRibbon() {
       <details class="hud-more">
         <summary class="action-pill-btn" id="btn-more-menu">更多</summary>
         <div class="hud-menu">
-      ${
-        store.mode === 'preview' || !store.activeSaveId
-          ? `<select id="sample-switcher" class="field-input" style="width:auto;min-height:29px;padding:3px 8px;font-size:12px" aria-label="切换交接包样例">
-              <option value="lord" ${store.sampleKey === 'lord' ? 'selected' : ''}>样例 · 瓜州张长春</option>
-              <option value="admiral" ${store.sampleKey === 'admiral' ? 'selected' : ''}>样例 · 女提督沈砚</option>
-              <option value="adventurer" ${store.sampleKey === 'adventurer' ? 'selected' : ''}>样例 · 长安行商陆衡</option>
-              <option value="battle" ${store.sampleKey === 'battle' ? 'selected' : ''}>样例 · 瓜州校场演武</option>
-            </select>`
-          : `<button type="button" class="action-pill-btn" id="btn-open-saves">存档/分支</button>`
-      }
+      <button type="button" class="action-pill-btn" id="btn-open-saves">存档/分支</button>
       <button type="button" class="action-pill-btn" id="btn-art">图鉴</button>
       <button type="button" class="action-pill-btn" id="btn-worldbook">世界书</button>
       <button type="button" class="action-pill-btn" id="btn-prompt-presets">预设</button>
@@ -1060,7 +990,7 @@ function renderRibbon() {
   if (savesBtn) savesBtn.onclick = () => openSavesModal();
   ribbonEl.querySelector('#btn-art').onclick = showGallery;
   ribbonEl.querySelector('#btn-worldbook').onclick = () => openWorldbook(store.activeDraft);
-  ribbonEl.querySelector('#btn-prompt-presets').onclick = () => import('./presets.mjs?v=cc48c517').then(m => m.openPresets('write', false, chronicleView.displayContext), reportLoadFailure);
+  ribbonEl.querySelector('#btn-prompt-presets').onclick = () => import('./presets.mjs?v=bf7a177f').then(m => m.openPresets('write', false, chronicleView.displayContext), reportLoadFailure);
   const settingsBtn = ribbonEl.querySelector('#btn-settings-main');
   if (settingsBtn) settingsBtn.onclick = () => openSettingsDialog();
   const themeBtn = ribbonEl.querySelector('#btn-theme-main');
@@ -1070,13 +1000,6 @@ function renderRibbon() {
   const menuBtn = ribbonEl.querySelector('#btn-back-menu-main');
   if (menuBtn) menuBtn.onclick = () => setScreen('menu');
   ribbonEl.querySelector('#btn-ui-main').onclick = () => ui.cyclePref();
-  const sampleSel = ribbonEl.querySelector('#sample-switcher');
-  if (sampleSel) {
-    sampleSel.onchange = () => {
-      moreDialog.close();
-      return loadPreviewSample(sampleSel.value).catch(reportLoadFailure);
-    };
-  }
   // 直接移入已绑定的控件，沿用同一套禁用条件、存档与战略动作。
   if (ui.isMobile()) {
     const commands = ribbonEl.querySelectorAll('.hmi-top-tools > button');
@@ -1089,15 +1012,13 @@ function renderRibbon() {
 
 function renderMailWindow() {
   if (!mailView || !store.save) return;
-  const effectiveMode = store.activeSaveId ? store.mode : 'preview';
   const modelsConfigured = store.health.models.includes('mail');
   mailView.render({
-    mode: effectiveMode,
+    mode: store.mode,
     mailbox: store.mailbox,
     modelsConfigured,
     busy: store.busy,
     mailBusy: store.mailBusy,
-    backendUnavailable: store.mailBackendUnavailable,
     isOpen: store.windows.mailOpen,
   });
 }
@@ -1109,7 +1030,7 @@ function renderMainScreen() {
     store.windows.focused = 'ledger';
   }
   renderRibbon();
-  // 读档或切换样例会替换快照；仅忙碌状态改变时只更新地点操作按钮。
+  // 读档会替换快照；仅忙碌状态改变时只更新地点操作按钮。
   if (mainMap.save !== store.save || mainMap.options !== store.options) {
     mainMap.setSave(store.save, store.options);
   } else {
@@ -1117,13 +1038,13 @@ function renderMainScreen() {
   }
 
   const modelsConfigured = store.health.models.includes('write');
-  const effectiveMode = store.activeSaveId ? store.mode : 'preview';
   chronicleView.render({
-    mode: effectiveMode,
+    mode: store.mode,
     save: store.save,
     history: store.history,
     submittedReceiptRevs: store.submittedReceiptRevs,
     activeDraft: store.activeDraft,
+    otherRoll: otherRoll(),
     streamState: store.streamState?.saveId === store.activeSaveId ? store.streamState : null,
     modelsConfigured,
     busy: store.busy,
@@ -1131,37 +1052,28 @@ function renderMainScreen() {
     isCompact: !ui.isMobile() && store.windows.chronicleCompact && !store.windows.chronicleWide,
   });
   if (store.windows.ledgerOpen) ledgerView.render({
-    mode: effectiveMode,
+    mode: store.mode,
     save: store.save,
     options: store.options,
     busy: store.busy,
     battlePlayback: store.battlePlayback,
-    canResetPreviewBattle: Boolean(!store.activeSaveId && store.previewBaseBattle),
-    saveKey: store.activeSaveId || ('sample:' + store.sampleKey),
+    saveKey: store.activeSaveId || 'live',
   });
   if (store.windows.mailOpen) renderMailWindow();
   syncWindowClasses();
 }
 
 /**
- * 重新从后端加载当前存档、options、历史与未提交草稿（保持单一权威 revision）
+ * 重新从浏览器引擎加载当前存档、options、历史与未提交草稿（保持单一权威 revision）
  */
 async function refreshLiveSave(saveId, { focusMap = false } = {}) {
   await ensureMainViews();
   const S = `/saves/${saveId}`;
-  let mailUnavailable = false;
   const [save, options, drafts, mailbox] = await Promise.all([
     store.api.get(S),
     store.api.get(`${S}/options`),
     store.api.get(`${S}/drafts`),
-    store.api.get(`${S}/mail`).catch((err) => {
-      if (store.health.runtime === 'browser') throw err;
-      if (err?.status === 404) {
-        mailUnavailable = true;
-        return null;
-      }
-      return null;
-    }),
+    store.api.get(`${S}/mail`),
   ]);
   const previous = store.activeSaveId === save.id ? store.history : [];
   const open = drafts.find(d => d.committed === null && d.base === save.revision);
@@ -1173,11 +1085,7 @@ async function refreshLiveSave(saveId, { focusMap = false } = {}) {
   const submitted = new Set();
   for (const meta of drafts) {
     if (meta.committed !== null || meta.base <= lastTurn || meta.base > save.revision) continue;
-    let draft = meta === open ? activeDraft : meta;
-    // 已运行的旧后端列表没有正文标志，仅对可能含回执的草稿补查详情。
-    if (draft === meta && meta.hasBody === undefined && meta.input.includes(chronicle.RECEIPT_BLOCK_HEADER)) {
-      draft = await store.api.get(`${S}/drafts/${meta.id}`);
-    }
+    const draft = meta === open ? activeDraft : meta;
     chronicle.markDraftReceipts(submitted, history, draft, save.opening);
   }
   const prevSaveId = store.activeSaveId;
@@ -1186,23 +1094,19 @@ async function refreshLiveSave(saveId, { focusMap = false } = {}) {
   if (prevSaveId !== save.id) {
     mailView.reset();
     store.battlePlayback = null;
-    store.previewBaseBattle = null;
     ledgerView?.resetBattleStage?.();
   }
   store.save = save;
   // 本地新建和分支也要更新主菜单的继续入口，无需重新启动整套数据源。
-  if (store.health.runtime === 'browser' || !store.savesList.some(meta => meta.id === save.id)) {
-    try {
-      store.savesList = await store.api.get('/saves');
-    } catch (error) {
-      // 存档本身已读取成功。列表失败不能让玩家以为建档失败而重复创建。
-      toast(`已读取存档，但主菜单存档列表刷新失败：${error.message}`, { error: true });
-    }
-    updateModeBadge();
+  try {
+    store.savesList = await store.api.get('/saves');
+  } catch (error) {
+    // 存档本身已读取成功。列表失败不能让玩家以为建档失败而重复创建。
+    toast(`已读取存档，但主菜单存档列表刷新失败：${error.message}`, { error: true });
   }
+  updateModeBadge();
   store.options = options;
   store.history = history;
-  store.mailBackendUnavailable = mailUnavailable;
   store.mailbox = mailbox;
 
   store.submittedReceiptRevs = submitted;
@@ -1212,38 +1116,6 @@ async function refreshLiveSave(saveId, { focusMap = false } = {}) {
   if (focusMap && save.siteCode) {
     mainMap.focusSite(save.siteCode, { openCard: false });
   }
-}
-
-/**
- * 免后端交接包样例预览（绝不拿样例 UUID 请求真实后端）
- */
-async function loadPreviewSample(key = 'lord') {
-  const sampleSave = store.examples?.saves?.[key];
-  if (!sampleSave) return;
-  await ensureMainViews();
-  mailView.reset();
-  store.streamState?.controller?.abort();
-  store.sampleKey = key;
-  store.activeSaveId = null;
-  store.battlePlayback = null;
-  store.previewBaseBattle = sampleSave.battle ? structuredClone(sampleSave.battle) : null;
-  ledgerView?.resetBattleStage?.();
-  store.save = structuredClone(sampleSave);
-  store.options = store.examples.options[key];
-  store.history = [
-    {
-      revision: 0,
-      type: 'create',
-      message: sampleSave.opening,
-    },
-  ];
-  store.activeDraft = null;
-  store.submittedReceiptRevs = new Set();
-  store.mailBackendUnavailable = false;
-  store.mailbox = mail.buildPreviewMailbox(sampleSave, store.catalog);
-  setScreen('main');
-  renderMainScreen();
-  mainMap.focusSite(sampleSave.siteCode, { openCard: false, instant: true });
 }
 
 /**
@@ -1258,14 +1130,10 @@ async function sendMailMessage(contactId, body) {
     const res = await store.api.post(`/saves/${saveId}/mail/send`, { contactId, body });
     if (store.activeSaveId === saveId && res?.mailbox) {
       store.mailbox = res.mailbox;
-      store.mailBackendUnavailable = false;
     }
     return store.activeSaveId === saveId;
   } catch (err) {
-    if (err?.status === 404) {
-      store.mailBackendUnavailable = true;
-      toast('当前后端未启用书信接口，请重启独立后端后重试。', { error: true });
-    } else if (err?.status === 503) {
+    if (err?.status === 503) {
       toast(err.message || '尚未配置 AI 模型，请先前往 API 设置配置模型后再发实时书信。', { error: true });
     } else {
       toast(err.message || '发送书信失败', { error: true });
@@ -1280,7 +1148,7 @@ async function sendMailMessage(contactId, body) {
 }
 
 async function pullProactiveMail({ reason = 'auto', contactId = undefined, force = false, silent = false } = {}) {
-  if (store.mode !== 'live' || !store.activeSaveId || store.mailBackendUnavailable) return null;
+  if (store.mode !== 'live' || !store.activeSaveId) return null;
   if (force && store.mailBusy) return null;
   const saveId = store.activeSaveId;
   if (force) {
@@ -1303,10 +1171,7 @@ async function pullProactiveMail({ reason = 'auto', contactId = undefined, force
     renderRibbon();
     return res;
   } catch (err) {
-    if (err?.status === 404) {
-      store.mailBackendUnavailable = true;
-      if (!silent) toast('当前后端未启用书信接口，请重启独立后端。', { error: true });
-    } else if (!silent) {
+    if (!silent) {
       toast(err.message || '接收远方来信失败', { error: true });
     }
     return null;
@@ -1344,7 +1209,7 @@ async function markMailRead(contactId) {
   renderRightDock();
   renderRibbon();
   renderMailWindow();
-  if (store.mode !== 'live' || !store.activeSaveId || store.mailBackendUnavailable) return;
+  if (store.mode !== 'live' || !store.activeSaveId) return;
   const saveId = store.activeSaveId;
   const key = `${saveId}:${contactId}`;
   if (pendingMailReadIds.has(key)) return;
@@ -1409,10 +1274,10 @@ async function executeAction(type, fields = {}) {
       ...(res?.result?.conquestEvent ? [res.result.conquestEvent] : []),
     ];
     if (type === 'draw') {
-      const { showArrival } = await import('./recruitment.mjs?v=cc48c517');
+      const { showArrival } = await import('./recruitment.mjs?v=bf7a177f');
       showArrival(res.result, store, openModal, closeModal);
     } else if (queuedEvents.length) {
-      const { showStoryEventQueue } = await import('./story-events.mjs?v=cc48c517');
+      const { showStoryEventQueue } = await import('./story-events.mjs?v=bf7a177f');
       showStoryEventQueue(queuedEvents, { art: store.art, openModal, closeModal });
     }
     chronicleView.scrollToBottom();
@@ -1481,6 +1346,9 @@ async function commitDraftAutomatically(saveId, draft, progress, { baseLabel } =
     approve: allProposalIndices(draft),
   });
   if (store.activeSaveId !== saveId) return null;
+  if (store.rerollPair?.[1].draftId === draft.id) {
+    store.rerollPair[1] = { id: saveId, revision: committed.revision };
+  }
   store.activeDraft = null;
   if (progress) {
     progress.active = false;
@@ -1491,30 +1359,92 @@ async function commitDraftAutomatically(saveId, draft, progress, { baseLabel } =
   if (store.activeSaveId !== saveId) return null;
   chronicleView.scrollToBottom();
   pullProactiveMail({ reason: 'turn', silent: true });
+  if (draft.kind === 'turn' && committed?.revision) {
+    chronicleView.triggerAutoChapterCg(saveId, committed.revision);
+  }
   return committed;
+}
+
+// 最近一次重写可以直接对照两条独立存档，之后仍可从存档簿分别载入。
+function otherRoll() {
+  const pair = store.rerollPair;
+  if (!pair) return;
+  const index = pair.findIndex(row => row.id === store.activeSaveId && row.revision === store.save.revision);
+  if (index < 0 || pair[index].draftId !== store.activeDraft?.id) return;
+  const target = pair[1 - index];
+  if (!store.savesList.some(row => row.id === target.id && row.revision === target.revision)) return;
+  return {
+    label: index ? '切回原稿' : target.draftId ? '返回重写草稿' : '查看重写稿',
+    async open() {
+      if (store.busy || store.mailBusy) return toast('请等待当前操作完成。');
+      const pending = chronicleView.inputText;
+      store.busy = true;
+      renderMainScreen();
+      try {
+        await refreshLiveSave(target.id, { focusMap:true });
+        if (store.activeSaveId === target.id) chronicleView.inputText = pending;
+      } catch (error) {
+        toast(`切换存档失败：${error.message}`, {error:true});
+      } finally {
+        store.busy = false;
+        renderMainScreen();
+        chronicleView.scrollToBottom();
+      }
+    },
+  };
+}
+
+async function rerollTurn(revision) {
+  const { save, busy, activeDraft } = store;
+  if (busy || activeDraft) return;
+  if (store.mailBusy) return toast('请等书信处理完成后再重写正文。');
+  const later = save.revision - revision;
+  const warning = later ? `本回之后的 ${later} 条记录仅在原存档保留。` : '';
+  if (!confirm(`重 Roll 第 ${revision} 版正文？\n从本回开始前另建存档，沿用原行止和已有选书、剧情推进。切换到新分支后，重新调用正文和填表模型。\n原存档保持不变。${warning}`)) return;
+  const pending = chronicleView.inputText;
+  store.busy = true;
+  renderMainScreen();
+  try {
+    const branch = await store.api.post(`/saves/${save.id}/reroll`, { base: save.revision, revision });
+    if (store.activeSaveId !== save.id) return;
+    await refreshLiveSave(branch.id, { focusMap:true });
+    if (store.activeSaveId !== branch.id) return;
+    store.rerollPair = [
+      { id: save.id, revision: save.revision },
+      { id: branch.id, revision: store.save.revision, draftId: store.activeDraft.id },
+    ];
+    chronicleView.inputText = pending;
+  } catch (error) {
+    toast(`未能打开重 Roll 分支：${error.message}`, { error:true });
+    return;
+  } finally {
+    store.busy = false;
+    renderMainScreen();
+  }
+  await startNarrativeTurn({ draft:store.activeDraft, plan:false, lore:false, reroll:true });
 }
 
 /**
  * 叙事回合完整生命周期：create draft -> lore -> plan -> stream write -> extract(填表) -> auto accept(保存)
  */
-async function startNarrativeTurn({ input, receiptRevisions, plan = true, lore = true, draft = null, isOpening = false }) {
+async function startNarrativeTurn({ input, receiptRevisions, plan = true, lore = true, draft = null, isOpening = false, reroll = draft?.reroll }) {
   if (store.mode !== 'live' || !store.activeSaveId || !store.save || store.busy) return;
   const steps = chronicle.narrativeSteps({ lore, plan, draft });
   const stream = beginTurnProgress(steps, true);
   const { saveId } = stream;
   chronicleView.scrollToBottom();
   try {
-    const { selectedPresets } = await import('./presets.mjs?v=cc48c517');
+    const { selectedPresets } = await import('./presets.mjs?v=bf7a177f');
     const presets = selectedPresets();
     if ((presets.write || (plan && presets.plan)) && !(await store.api.get('/health')).promptPresets)
-      throw Error('当前后端尚未加载预设功能，请先重启独立后端。');
+      throw Error('当前浏览器引擎尚未加载预设功能，请刷新页面后重试。');
     if (store.activeSaveId !== saveId) return;
     draft ??= await store.api.post(`/saves/${saveId}/drafts`, {
       base: store.save.revision, kind: 'turn', input, receiptRevisions,
     });
     if (store.activeSaveId !== saveId) return;
     store.activeDraft = draft;
-    if (!isOpening) chronicleView.clearInput();
+    if (!isOpening && !reroll) chronicleView.clearInput();
 
     for (const stage of steps) {
       if (stage !== 'lore' && stage !== 'plan') continue;
@@ -1534,6 +1464,8 @@ async function startNarrativeTurn({ input, receiptRevisions, plan = true, lore =
     renderMainScreen();
     chronicleView.scrollToBottom();
 
+    const monitor = chronicleView.helpers.watchWrite(ac, reroll ? 'regenerate' : isOpening ? 'first_message' : 'normal', !!draft.body);
+    let written;
     let rawStream = '';
     let paint = 0;
     const paintPreview = () => {
@@ -1544,16 +1476,21 @@ async function startNarrativeTurn({ input, receiptRevisions, plan = true, lore =
         if (start < 0) return;
         stream.text = rawStream.slice(start + 9).split('</content>')[0];
       } else stream.text = rawStream;
+      monitor.preview(stream.text);
       chronicleView.updateStreamPreview(stream.text);
     };
     try {
       draft = await store.api.stream(
         saveId, draft, 'write', (chunk) => {
+          monitor.chunk(chunk);
           rawStream += chunk;
           if (!paint) paint = requestAnimationFrame(paintPreview);
         }, ac.signal, presets.write
       );
+      written = draft.body;
     } finally {
+      if (written !== undefined && rawStream) monitor.preview(written, true);
+      monitor.finish(written);
       if (paint) cancelAnimationFrame(paint);
     }
     if (store.activeSaveId !== saveId) return;
@@ -1572,12 +1509,14 @@ async function startNarrativeTurn({ input, receiptRevisions, plan = true, lore =
     if (store.activeSaveId !== saveId) return;
     store.activeDraft = draft;
     await commitDraftAutomatically(saveId, draft, stream, {
-      baseLabel: isOpening ? '开场正文已生成并自动填表' : '正文已生成并自动填表',
+      baseLabel: reroll ? (draft.reroll ? '正文已重写并保存到新分支，原存档已保留' : '草稿已重写并自动填表') : isOpening ? '开场正文已生成并自动填表' : '正文已生成并自动填表',
     });
   } catch (err) {
     if (store.activeSaveId !== saveId) return;
     if (stream.controller?.signal.aborted || err.name === 'AbortError') {
-      toast('已中止流式生成，未提交残缺片段。');
+      const reason = stream.controller?.signal.reason;
+      if (reason?.name === 'TimeoutError') toast(reason.message, {error:true});
+      else toast('已中止流式生成，未提交残缺片段。');
     } else if (err.status === 409) {
       toast('世界版本已变化，草稿未覆盖当前存档；正在刷新状态。', { error: true });
       await refreshLiveSave(saveId);
@@ -1661,12 +1600,12 @@ async function runWorldTurnModal() {
 }
 
 function openDrawModal(pool) {
-  return import('./recruitment.mjs?v=cc48c517').then(({ openRecruitment }) =>
+  return import('./recruitment.mjs?v=bf7a177f').then(({ openRecruitment }) =>
     openRecruitment({ pool, store, openModal, closeModal, executeAction }), reportLoadFailure);
 }
 
 function openAdvanceModal() {
-  if (!store.options.finance) return toast('请先重启独立后端以启用月度财政',{error:true});
+  if (!store.options.finance) return toast('请刷新页面以重新载入月度财政数据', { error: true });
   openModal(
     `
     <h3 style="margin:0 0 8px;color:var(--text-main)">推进游戏时日</h3>
@@ -1752,137 +1691,18 @@ function openBattleModal(kind) {
 }
 
 async function openSavesModal() {
-  if (store.api.showSaveBook) {
-    return store.api.showSaveBook({
-      store, openModal, closeModal, toast, updateModeBadge,
-      async load(id) {
-        await refreshLiveSave(id, { focusMap: true });
-        setScreen('main');
-      },
-      onDelete() {
-        store.activeSaveId = store.save = store.activeDraft = store.options = store.mailbox = null;
-        store.history = [];
-        setScreen('menu');
-      },
-    }).catch(reportLoadFailure);
-  }
-  const sampleGridHtml = store.examples
-    ? `
-      <div style="padding-top:10px;margin-top:8px;border-top:1px solid var(--border-light)">
-        <div style="font-size:12px;font-weight:700;color:var(--text-sub);margin-bottom:7px">交接包样例快捷试玩（只读快照，不改动本机存档）</div>
-        <div class="grid-2">
-          <button type="button" class="action-pill-btn" data-pick-sample="lord">瓜州 · 张长春（领主）</button>
-          <button type="button" class="action-pill-btn" data-pick-sample="admiral">瓜州 · 沈砚（女提督）</button>
-          <button type="button" class="action-pill-btn" data-pick-sample="adventurer">长安 · 陆衡（无地行商）</button>
-          <button type="button" class="action-pill-btn" data-pick-sample="battle">瓜州 · 校场演武战局</button>
-        </div>
-      </div>`
-    : '';
-
-  if (store.mode !== 'live') {
-    openModal(
-      `
-      <h3 style="margin:0 0 8px;color:var(--text-main)">世界线存档与样例预览</h3>
-      <p class="fangsong" style="margin:0 0 10px;font-size:13px;color:var(--text-sub)">
-        当前尚未连接到本地 18670 独立后端。你可以直接打开下方四份样例预览，或在「API 设置」里一键启动本地后端建立真实世界线存档。
-      </p>
-      ${sampleGridHtml}
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
-        <button type="button" class="strat-btn is-primary" id="btn-saves-open-settings">启动后端 / API 设置</button>
-        <button type="button" class="action-pill-btn" data-close-modal>关闭</button>
-      </div>
-    `,
-      (sheet) => {
-        sheet.querySelector('[data-close-modal]').onclick = closeModal;
-        const setBtn = sheet.querySelector('#btn-saves-open-settings');
-        if (setBtn) setBtn.onclick = () => openSettingsDialog();
-        sheet.querySelectorAll('[data-pick-sample]').forEach((b) => {
-          b.onclick = () => {
-            closeModal();
-            return loadPreviewSample(b.dataset.pickSample).catch(reportLoadFailure);
-          };
-        });
-      }
-    );
-    return;
-  }
-
-  try {
-    const saves = await store.api.get('/saves');
-    store.savesList = saves;
-    updateModeBadge();
-    openModal(
-      `
-      <h3 style="margin:0 0 8px;color:var(--text-main)">世界线存档簿</h3>
-      <div style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;margin-bottom:8px">
-        ${
-          saves.length
-            ? saves
-                .map(
-                  (s) => `
-                  <div class="data-card ${s.id === store.activeSaveId ? 'accent-left' : ''}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px">
-                    <div>
-                      <strong>${escapeHtml(s.hero || '未命名')}</strong>
-                      <span class="num" style="font-size:12px;color:var(--accent-gold);margin-left:8px;font-weight:700">${escapeHtml(formatGameDate(s.date))}</span>
-                      <div style="font-size:11px;color:var(--text-muted)">版本 r${s.revision} · 更新于 ${escapeHtml(formatRealTime(s.updated))}</div>
-                    </div>
-                    <button type="button" class="strat-btn ${s.id === store.activeSaveId ? 'is-gold' : 'is-primary'}" data-load-save="${escapeHtml(s.id)}">${s.id === store.activeSaveId ? '当前档' : '载入'}</button>
-                  </div>`
-                )
-                .join('')
-            : '<div class="empty-state">本机尚未建立存档，请前往开局沙盘确认启程，或先打开下方样例试玩。</div>'
-        }
-      </div>
-      ${
-        store.activeSaveId && store.save && store.save.revision > 0
-          ? `<div style="padding:9px 0;border-top:1px solid var(--border-light);display:flex;align-items:center;justify-content:space-between;gap:8px">
-              <span style="font-size:12px;color:var(--text-sub)">保留原档，从初始版本开启平行世界线分支</span>
-              <button type="button" class="action-pill-btn" id="btn-fork-zero">从第 0 版分支</button>
-            </div>`
-          : ''
-      }
-      ${sampleGridHtml}
-      <div style="display:flex;justify-content:flex-end;margin-top:10px">
-        <button type="button" class="action-pill-btn" data-close-modal>关闭</button>
-      </div>
-    `,
-      (sheet) => {
-        sheet.querySelector('[data-close-modal]').onclick = closeModal;
-        sheet.querySelectorAll('[data-load-save]').forEach((b) => {
-          b.onclick = async () => {
-            closeModal();
-            try {
-              await refreshLiveSave(b.dataset.loadSave, { focusMap: true });
-              setScreen('main');
-            } catch (error) {
-              toast(`读档失败，${error.message}`, { error: true });
-            }
-          };
-        });
-        sheet.querySelectorAll('[data-pick-sample]').forEach((b) => {
-          b.onclick = () => {
-            closeModal();
-            return loadPreviewSample(b.dataset.pickSample).catch(reportLoadFailure);
-          };
-        });
-        const forkBtn = sheet.querySelector('#btn-fork-zero');
-        if (forkBtn) {
-          forkBtn.onclick = async () => {
-            closeModal();
-            try {
-              const forked = await store.api.post(`/saves/${store.save.id}/fork`, { revision: 0 });
-              toast('已开辟新世界线分支（原档保留）');
-              await refreshLiveSave(forked.id, { focusMap: true });
-            } catch (err) {
-              toast(err.message || '分支失败', { error: true });
-            }
-          };
-        }
-      }
-    );
-  } catch (err) {
-    toast(err.message || '读取存档列表失败', { error: true });
-  }
+  return store.api.showSaveBook({
+    store, openModal, closeModal, toast, updateModeBadge,
+    async load(id) {
+      await refreshLiveSave(id, { focusMap: true });
+      setScreen('main');
+    },
+    onDelete() {
+      store.activeSaveId = store.save = store.activeDraft = store.options = store.mailbox = null;
+      store.history = [];
+      setScreen('menu');
+    },
+  }).catch(reportLoadFailure);
 }
 
 function refreshPortraits(container) {
@@ -1949,13 +1769,13 @@ function onSkinChanged() {
 }
 
 function showGallery() {
-  return Promise.all([import('./gallery.mjs?v=cc48c517'), galleryReady, ensureGameData()]).then(([gallery]) => {
+  return Promise.all([import('./gallery.mjs?v=bf7a177f'), galleryReady, ensureGameData()]).then(([gallery]) => {
     gallery.openModGalleryModal({ art: store.art, openModal, closeModal, toast, onSkinChanged, initialCategory: 'portraits_wsg' });
   }, reportLoadFailure);
 }
 
 function inspectPeople(view, group, selected) {
-  return import('./audience.mjs?v=cc48c517').then(({ showAudience }) => showAudience(view, group, {
+  return import('./audience.mjs?v=bf7a177f').then(({ showAudience }) => showAudience(view, group, {
     store, openModal, closeModal, toast, galleryReady, clearWindows:closeAllFloatingWindows,
     profile: () => openLedgerWindow('overview'),
     mail: contactId => openMailWindow({contactId}),
@@ -1971,7 +1791,7 @@ function inspectPeople(view, group, selected) {
 
 async function openOpening() {
   const [{ WorldMapView }, { OpeningController }, { installShipgirlMarkers }] = await Promise.all([
-    import('./map.mjs?v=cc48c517'), import('./opening.mjs?v=cc48c517'), import('./shipgirl-markers.mjs?v=cc48c517'), ensureGameData(),
+    import('./map.mjs?v=bf7a177f'), import('./opening.mjs?v=bf7a177f'), import('./shipgirl-markers.mjs?v=bf7a177f'), ensureGameData(),
   ]);
   if (openingCtrl) return;
 
@@ -1989,7 +1809,7 @@ async function openOpening() {
   openingMap.mount();
   openingMap.setUiMode(ui.mode);
   const controller = new OpeningController({
-    onOpenCg: options => import('./gallery.mjs?v=cc48c517').then(m => m.openCgLightbox(options), reportLoadFailure),
+    onOpenCg: options => import('./gallery.mjs?v=bf7a177f').then(m => m.openCgLightbox(options), reportLoadFailure),
     onInspectCharacter: ({ id, name }) => openCharacterGalleryModal({
       id, name, art: store.art, openModal, closeModal, toast,
       onSkinChanged,
@@ -1997,12 +1817,7 @@ async function openOpening() {
     catalog: store.catalog,
     art: store.art,
     mapView: openingMap,
-    mode: store.mode,
     onConfirmStart: async (payload) => {
-      if (store.mode === 'preview') {
-        const key = payload.role === 'admiral' ? 'admiral' : payload.role === 'adventurer' ? 'adventurer' : 'lord';
-        return loadPreviewSample(key).catch(reportLoadFailure);
-      }
       controller.setBusy(true);
       try {
         // 先确认局内模块可用。断网或退出开局时，不能先创建一个玩家尚未进入的存档。
@@ -2023,7 +1838,6 @@ async function openOpening() {
         if (openingCtrl === controller) controller.setBusy(false);
       }
     },
-    onOpenSample: (sampleKey) => loadPreviewSample(sampleKey).catch(reportLoadFailure),
   });
   openingCtrl = controller;
   setScreen('opening');
@@ -2073,7 +1887,7 @@ function initMainMap(WorldMapView, installShipgirlMarkers) {
           `<button type="button" class="hmi-ext-btn" data-travel-to="${escapeHtml(site.code)}" ${disabled}>启程前往</button>` : ''}
         ${target ? `<button type="button" class="hmi-ext-btn" data-diplomacy ${disabled}>${target.active?'交战中 · 议和':'外交 / 宣战'}</button>` : ''}
         ${c || target ? `<button type="button" class="hmi-ext-btn is-primary" data-campaign ${disabled}>${!canChoose ? '当前军令' : target && store.save.role !== 'admiral' ? '出征攻打' : '行军部署'}</button>` : ''}`;
-      container.querySelector('[data-travel-to]')?.addEventListener('click',() => import('./expedition.mjs?v=cc48c517').then(m => m.showTravel(expeditionUI, site.code), reportLoadFailure));
+      container.querySelector('[data-travel-to]')?.addEventListener('click',() => import('./expedition.mjs?v=bf7a177f').then(m => m.showTravel(expeditionUI, site.code), reportLoadFailure));
       container.querySelector('[data-diplomacy]')?.addEventListener('click',()=>showDiplomacy(expeditionUI,site.code));
       container.querySelector('[data-campaign]')?.addEventListener('click',()=>showStrategy(expeditionUI,canChoose ? site.code : ''));
       addOwner();
@@ -2094,8 +1908,8 @@ function ensureMainViews() {
 
 async function initMainViews() {
   const [map, markers, chronicleModule, { LedgerView }, mailModule] = await Promise.all([
-    import('./map.mjs?v=cc48c517'), import('./shipgirl-markers.mjs?v=cc48c517'), import('./chronicle.mjs?v=cc48c517'),
-    import('./ledger.mjs?v=cc48c517'), import('./mail.mjs?v=cc48c517'), ensureGameData(),
+    import('./map.mjs?v=bf7a177f'), import('./shipgirl-markers.mjs?v=bf7a177f'), import('./chronicle.mjs?v=bf7a177f'),
+    import('./ledger.mjs?v=bf7a177f'), import('./mail.mjs?v=bf7a177f'), ensureGameData(),
   ]);
   chronicle = chronicleModule;
   mail = mailModule;
@@ -2147,6 +1961,8 @@ async function initMainViews() {
       }
     },
     onResume: startNarrativeTurn,
+    onReroll: rerollTurn,
+    notify: toast,
     onDraftExtract: async () => {
       if (!store.activeDraft) return;
       if (!store.save) return;
@@ -2241,8 +2057,6 @@ async function initMainViews() {
     },
     onDismissBattle: () => dismissBattlePlayback(),
     onLoadError: reportLoadFailure,
-    onPreviewRound: (stance) => runPreviewBattleRound(stance).catch(reportLoadFailure),
-    onResetPreviewBattle: () => resetPreviewBattle(),
     openModal,
     closeModal,
   });
@@ -2302,7 +2116,7 @@ async function initApp() {
       onOpenSaves: () => openSavesModal(),
       onOpenSettings: () => openSettingsDialog(),
       onCycleTheme: () => cycleTheme(),
-      onOpenAbout: () => import('./about.mjs?v=cc48c517').then(m => m.openAboutModal({ openModal, closeModal, toast }), reportLoadFailure),
+      onOpenAbout: () => import('./about.mjs?v=bf7a177f').then(m => m.openAboutModal({ openModal, closeModal, toast }), reportLoadFailure),
       onCycleUiMode: () => ui.cyclePref(),
     });
 
@@ -2331,7 +2145,6 @@ async function initApp() {
     loadGameData = boot.loadGameData;
     store.catalog = boot.catalog;
     store.art = boot.art;
-    store.examples = boot.examples;
     store.savesList = boot.saves;
     const artButton = document.getElementById('btn-menu-art');
     artButton.onclick = showGallery;
@@ -2376,10 +2189,7 @@ async function initApp() {
     }
 
     if (viewParam === 'main') {
-      const sample = params.get('sample') || 'lord';
-      if (store.examples && (store.mode === 'preview' || params.has('sample'))) {
-        await loadPreviewSample(sample);
-      } else if (store.savesList.length) {
+      if (store.savesList.length) {
         const id = params.get('save') || store.savesList[0].id;
         if (!store.savesList.some(s => s.id === id)) throw Error('未找到指定存档');
         await refreshLiveSave(id, { focusMap: true });
@@ -2388,8 +2198,6 @@ async function initApp() {
           if (params.get('orders') === '1') showStrategy(expeditionUI);
           if (params.get('orders') === 'diplomacy') showDiplomacy(expeditionUI);
         }
-      } else if (store.examples) {
-        await loadPreviewSample(sample);
       } else {
         await openOpening();
       }
@@ -2402,12 +2210,12 @@ async function initApp() {
     if (params.get('modal') === 'settings') {
       openSettingsDialog();
     } else if (params.get('modal') === 'changelog') {
-      import('./about.mjs?v=cc48c517').then(
+      import('./about.mjs?v=bf7a177f').then(
         (m) => m.openReleaseNotesModal({ openModal, closeModal, toast, isFirstLaunch: false, autoCheckUpdate: false }),
         reportLoadFailure
       );
     } else if (viewParam !== 'main' && viewParam !== 'opening' && !params.get('modal')) {
-      import('./about.mjs?v=cc48c517').then(
+      import('./about.mjs?v=bf7a177f').then(
         (m) => m.maybeOpenReleaseNotesModal({ openModal, closeModal, toast }),
         (err) => console.error('载入更新公告失败', err)
       );

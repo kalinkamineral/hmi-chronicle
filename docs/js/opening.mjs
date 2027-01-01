@@ -1,4 +1,4 @@
-import { scenery } from './residence.mjs?v=cc48c517';
+import { scenery } from './residence.mjs?v=bf7a177f';
 // 开局选择舞台控制器：书签、特殊领主 / 受召提督（男/女） / 自定义冒险者
 // 遵循约定：默认瓜州张长春；切女提督仍显示召唤者张长春；不悄悄切回无地身份
 
@@ -14,7 +14,7 @@ import {
   lookupModCharacter,
   ICONS,
   SIX_STAT_ICONS,
-} from './format.mjs?v=cc48c517';
+} from './format.mjs?v=bf7a177f';
 
 const DEFAULT_ADMIRAL_STATS = { 外交: 13, 军事: 14, 管理: 12, 谋略: 11, 学识: 12, 勇武: 10 };
 
@@ -28,13 +28,11 @@ function renderCgThumbnail(cg) {
 }
 
 export class OpeningController {
-  constructor({ catalog, art, mapView, mode, onConfirmStart, onOpenSample, onInspectCharacter, onOpenCg }) {
+  constructor({ catalog, art, mapView, onConfirmStart, onInspectCharacter, onOpenCg }) {
     this.catalog = catalog;
     this.art = art;
     this.mapView = mapView;
-    this.mode = mode;
     this.onConfirmStart = onConfirmStart;
-    this.onOpenSample = onOpenSample;
     this.onInspectCharacter = onInspectCharacter;
     this.onOpenCg = onOpenCg;
 
@@ -126,11 +124,6 @@ export class OpeningController {
     const fallbackBottom = this.mobileSheetState === 'collapsed' ? 124 : this.mobileSheetState === 'expanded' ? Math.round(vh * 0.78) : Math.round(vh * 0.48);
     const bottomPx = charterRect && charterRect.height > 40 ? Math.ceil(charterRect.height + 12) : fallbackBottom;
     this.mapView.setOpeningInsets({ top: topPx, bottom: bottomPx });
-  }
-
-  setMode(mode) {
-    this.mode = mode;
-    this.renderCharter();
   }
 
   setBusy(busy) {
@@ -348,14 +341,10 @@ export class OpeningController {
       bodyHtml = this._renderAdventurerBody(site);
     }
 
-    const manor = this.role !== 'adventurer' && !!lord?.lands?.[site.code];
-    const dwelling = scenery(site.name, manor, manor && ['城市','城镇'].includes(site.kind));
-    const primaryLabel =
-      this.mode === 'live'
-        ? this.busy
-          ? '正在建档启程…'
-          : '确认建档 · 启程 867'
-        : '进入该身份样例预览';
+    const manor = this.role !== 'adventurer' && Boolean(lord);
+    const hasPortLand = manor && Boolean(lord?.lands?.[site.code]) && ['城市', '城镇'].includes(site.kind);
+    const dwelling = scenery(site.name, manor, hasPortLand);
+    const primaryLabel = this.busy ? '正在建档启程…' : '确认建档 · 启程 867';
     const roleTitle = this.role === 'lord' && lord
       ? `${lord.name} · 领主`
       : this.role === 'admiral' && lord
@@ -393,16 +382,6 @@ export class OpeningController {
         <button type="button" class="strat-btn is-seal" style="width:100%;padding:8px 12px;font-size:13.5px" id="btn-confirm-start" ${this.busy || !validation.ok ? 'disabled' : ''}>
           ${escapeHtml(primaryLabel)}
         </button>
-${
-          this.mode === 'preview'
-            ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-                <button type="button" class="action-pill-btn" data-sample-jump="lord">瓜州领主样例</button>
-                <button type="button" class="action-pill-btn" data-sample-jump="admiral">女提督样例</button>
-                <button type="button" class="action-pill-btn" data-sample-jump="adventurer">长安行商样例</button>
-                <button type="button" class="action-pill-btn" data-sample-jump="battle">战阵演武样例</button>
-              </div>`
-            : ''
-        }
       </div>
     `;
 
@@ -499,7 +478,7 @@ ${
 
       <div class="badge-row">
         <span class="hmi-badge gold num">${ICONS.coin} 起家 ${lord.gold} 金</span>
-        <span class="hmi-badge info num">直辖领地 ${lands.length} 处</span>
+        <span class="hmi-badge info num">${lands.length ? `直辖领地 ${lands.length} 处` : '无地庄园贵族'}</span>
         <span class="hmi-badge norm num">常备军籍 ${totalSquads} 队</span>
       </div>
 
@@ -805,9 +784,6 @@ ${
         this.onConfirmStart?.(latest.payload);
       };
     }
-    this.charterEl.querySelectorAll('[data-sample-jump]').forEach((btn) => {
-      btn.onclick = () => this.onOpenSample?.(btn.dataset.sampleJump);
-    });
     this._bindArtEvents();
   }
 

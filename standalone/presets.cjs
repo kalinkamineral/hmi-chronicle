@@ -10,6 +10,21 @@ function between(source, tag) {
   need(end >= 0, `预设输出缺少 </${tag}>`);
   return source.slice(start + tag.length + 2, end).trim();
 }
+
+// Keep only known display blocks outside the story. Other model output
+// (including provider commentary) is not part of the save or next prompt.
+function wavePages(raw) {
+  const start = raw.lastIndexOf('<content>');
+  const end = raw.indexOf('</content>', start);
+  const blocks = part => part.match(/<(wave_(?:plan|options|summary|review|comment|parallel|weather|physiology|mind)|turing_weather)>[\s\S]*?<\/\1>/gi) || [];
+  const prefix = raw.slice(0, start);
+  const before = blocks(prefix);
+  // The preset also accepts <content> itself as the end of a plan.
+  const plan = prefix.lastIndexOf('<wave_plan>');
+  if (plan > prefix.lastIndexOf('</wave_plan>')) before.push(prefix.slice(plan));
+  const after = blocks(raw.slice(end + '</content>'.length));
+  if (before.length || after.length) return { before, after };
+}
 function validate(stage, p) {
   need(p && ['plan', 'write'].includes(stage) && p.kind === stage, '预设与阶段不匹配');
   text(p.name, '预设名称');
@@ -205,19 +220,24 @@ function write(p, ctx, d) {
   }
   if (!has('chatHistory')) history();
   else if (!active.some((x) => x.marker && x.id === 'chatHistory')) add('user', input);
+  const extras = active.filter(x => !x.marker && x.id.startsWith('wave-extra-')).map(x => x.name || x.id);
   add(
     'system',
     guard +
-      ' 只交付本轮小说正文，不输出推理过程。' +
+      (extras.length
+        ? ` 交付本轮小说正文与已启用的附页（${extras.join('、')}），按预设标签和顺序排版。备选行动尚未发生，不输出推理过程。`
+        : ' 只交付本轮小说正文，不输出推理过程。') +
       (p.contentOnly ? '将正文放在 <content> 与 </content> 之间。' : ''),
   );
   return {
     messages,
     options: sampling(p),
     finish(raw, draft) {
-      const body = p.contentOnly && raw.includes('<content>') ? between(raw, 'content') : raw;
+      const wrapped = p.contentOnly && raw.includes('<content>');
+      const body = wrapped ? between(raw, 'content') : raw;
       need(!p.contentOnly || !body.includes('<wave_plan>'), '正文缺少完整的 <content> 标签');
       draft.original = draft.body = text(body, '预设正文', 40000);
+      draft.wavePages = wrapped ? wavePages(raw) : undefined;
       draft.writePreset = p.name;
     },
   };

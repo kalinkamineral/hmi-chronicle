@@ -11,7 +11,7 @@ import {
   formatNarrativeReceiptText,
 } from '../public/js/chronicle.mjs';
 import { ICONS } from '../public/js/format.mjs';
-import { loadHistory } from '../public/js/api.mjs';
+import { loadHistory } from '../public/js/history.mjs';
 
 const require = createRequire(import.meta.url);
 const cjsPolicy = require('../../standalone/receipt-policy.cjs');
@@ -80,7 +80,7 @@ test('跨页保留早期历史，按最新正文分轮，后续只追加增量',
 });
 
 test('v0.4 增量回执印章与 SVG 图标库完整注册', () => {
-  for (const key of ['law', 'defense', 'deepsea', 'activity', 'story_action', 'neoforce', 'city_building']) {
+  for (const key of ['law', 'defense', 'deepsea', 'activity', 'story_action', 'story_event', 'equip', 'contract_board', 'neoforce', 'city_building']) {
     assert.ok(ACTION_STAMP_MAP[key], `ACTION_STAMP_MAP 缺少 ${key}`);
   }
   const requiredIcons = [
@@ -137,4 +137,44 @@ test('行动防出戏三层分流与脱敏转译：元事件静默、后台类�
     assert.equal(isDefaultExcludedReceipt(e), cjsPolicy.isDefaultExcludedReceipt(e));
     assert.equal(formatNarrativeReceiptText(e), cjsPolicy.formatNarrativeReceiptText(e));
   }
+});
+
+test('带弹窗事件与任务树完成回执默认勾选并附完整事件正文，前后端同构一致', () => {
+  const popupEntries = [
+    {
+      revision: 21,
+      type: 'decision',
+      decisionId: 'ark_origin',
+      message: '已开启「明日方舟起源」',
+      storyEvents: [
+        { title: '黑暗时代', kicker: '明日方舟起源 · 序章', paragraphs: ['第一段正文', '第二段正文'] },
+        { title: '生于黑夜', kicker: '明日方舟起源 · 契约', paragraphs: ['阿米娅在月光下到来。'] },
+      ],
+    },
+    {
+      revision: 22,
+      type: 'story_event',
+      message: '已完成「河西孤军」任务节点「瓜州誓师」',
+      storyEvents: [
+        { title: '瓜州誓师', kicker: '河西孤军', quote: '孤悬塞外。', paragraphs: ['城头风沙未歇。'] },
+      ],
+    },
+    {
+      revision: 23,
+      type: 'strategy',
+      message: '攻克长安',
+      conquestEvent: { title: '占领京兆', kicker: '城池光复', paragraphs: ['朱雀大街重归旗帜。'] },
+    },
+  ];
+  for (const e of popupEntries) {
+    assert.equal(isSilentNarrativeReceipt(e), false);
+    assert.equal(isDefaultExcludedReceipt(e), false);
+    assert.equal(isSilentNarrativeReceipt(e), cjsPolicy.isSilentNarrativeReceipt(e));
+    assert.equal(isDefaultExcludedReceipt(e), cjsPolicy.isDefaultExcludedReceipt(e));
+    assert.equal(formatNarrativeReceiptText(e), cjsPolicy.formatNarrativeReceiptText(e));
+  }
+  const turnInput = buildTurnInput(popupEntries, '继续推进');
+  assert.match(turnInput, /阿米娅已加入同行.*事件全文：《黑暗时代》.*第一段正文 第二段正文 ｜ 《生于黑夜》.*阿米娅在月光下到来。/);
+  assert.match(turnInput, /事件回响.*瓜州誓师.*事件全文：《瓜州誓师》.*引言：「孤悬塞外。」 城头风沙未歇。/);
+  assert.match(turnInput, /攻克长安 事件全文：《占领京兆》.*朱雀大街重归旗帜。/);
 });

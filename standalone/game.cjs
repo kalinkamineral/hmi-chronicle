@@ -35,7 +35,7 @@ class Game extends Storage {
         .map((row) => ({ revision: row.revision, created: row.created, ...JSON.parse(row.receipt) }))
     );
   }
-  fork(id, revision) {
+  fork(id, revision, drafts = []) {
     need(Number.isInteger(revision) && revision >= 0, '请选择回退点');
     const { history, mails } = this.withSave(id, (db) => {
       const history = db.prepare('SELECT * FROM log WHERE revision<=? ORDER BY revision').all(revision);
@@ -56,7 +56,7 @@ class Game extends Storage {
     const tables = Object.fromEntries(
       specs.map(({ key }) => [key, [...maps[key].values()].sort((a, b) => a.row_id - b.row_id)])
     );
-    return this.createSave({ tables, meta: JSON.parse(history.at(-1).meta) }, history, [], mails);
+    return this.createSave({ tables, meta: JSON.parse(history.at(-1).meta) }, history, drafts, mails);
   }
   async action(id, request) {
     text(request.key, '请求编号', 128);
@@ -97,7 +97,7 @@ class Game extends Storage {
         }
       }
     }
-    if (transfer || result.control?.length || result.completedProjects?.length || ['reform', 'relocate', 'grant', 'revoke', 'upgrade', 'govern', 'facility', 'court', 'decision', 'rhodes', 'law', 'story_action', 'defense', 'deepsea', 'activity', 'neoforce', 'city_building'].includes(request.type)) updateIncome(tables, meta);
+    if (transfer || result.control?.length || result.completedProjects?.length || ['reform', 'relocate', 'grant', 'revoke', 'upgrade', 'govern', 'facility', 'court', 'decision', 'rhodes', 'law', 'story_action', 'defense', 'deepsea', 'activity', 'neoforce', 'city_building', 'equip'].includes(request.type)) updateIncome(tables, meta);
     return this.withSave(id, (db) =>
       transaction(db, () => {
         const cached = previous(db, request);

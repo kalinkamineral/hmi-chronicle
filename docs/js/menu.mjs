@@ -1,6 +1,6 @@
 // 全屏原画轮播主菜单控制器：展示《幻萌入侵》模组精选原画，联动存档续玩、主题与模型状态
 
-import { escapeHtml, ICONS, THEME_META } from './format.mjs?v=cc48c517';
+import { escapeHtml, ICONS, THEME_META } from './format.mjs?v=bf7a177f';
 
 export const ESTATE_SLIDES = [
   {landscape:'market',title:'长安 · 月下提督府'},
@@ -271,7 +271,7 @@ export class MenuController {
           const canvas = document.createElement('canvas');
           canvas.width = 560; canvas.height = 350;
           img.className = 'estate-cover';
-          img.estateReady = import('./inland-estate.mjs?v=cc48c517')
+          img.estateReady = import('./inland-estate.mjs?v=bf7a177f')
             .then(({ drawEstate }) => drawEstate(canvas, slide.landscape, true))
             .then(() => { img.src = canvas.toDataURL(); }, this.onLoadError);
         } else if (slide.src && !img.hasAttribute('src')) img.src = slide.src;
@@ -360,12 +360,12 @@ export class MenuController {
     if (this.uiModeBtn && title) this.uiModeBtn.title = title;
   }
 
-  updateStatus({ mode, saves = [] }) {
+  updateStatus({ saves = [] }) {
     if(!this.continueBtn)return;
-    const latest = mode === 'live' ? saves[0] : null;
+    const latest = saves[0] || null;
     this.latestSaveId = latest?.id;
     this.continueBtn.disabled = !this.latestSaveId;
     this.continueBtn.title = latest ? `继续最近的存档 · ${latest.hero || '无名旅人'}`
-      : mode === 'live' ? '暂无存档，请先开始游戏' : '未连接后端，可从存档打开样例';
+      : '暂无存档，请先开始游戏';
   }
 }

@@ -1,6 +1,7 @@
 'use strict';
 const DATA = require('./content/decisions-data.json');
 const WSG_POOL = require('./content/warshipgirls.json');
+const ARKNIGHTS_POOL = require('./content/arknights.json');
 const { need, put, locationRow } = require('./rules.cjs');
 const commerce = require('./commerce.cjs');
 
@@ -38,6 +39,74 @@ function spendGold(tables, amount) {
   need(acc.money >= amount, `金币不足，需 ${amount} 金（当前 ${acc.money} 金）`);
   acc.row.金钱 = acc.money - amount;
   return acc.row.金钱;
+}
+
+function ensureAmiyaInParty(tables, date) {
+  const heroName = String(tables.protagonist?.[0]?.姓名 || '').trim();
+  if (heroName === '阿米娅') return false;
+  const chars = tables.characters || [];
+  const loc = String(tables.global?.[0]?.当前位置 || tables.protagonist?.[0]?.所在地点 || '').trim();
+  const existing = chars.find(
+    (c) => String(c.姓名 || '').trim() === '阿米娅' || String(c.过往经历 || '').includes('【原型：ark_Amiya】')
+  );
+  if (existing) {
+    if (loc) existing.所在地点 = loc;
+    existing.在场状态 = '在场';
+    if (!String(existing.过往经历 || '').includes('【原型：ark_Amiya】')) {
+      existing.过往经历 = `${String(existing.过往经历 || '').trim()} 【原型：ark_Amiya】`.trim();
+    }
+    return false;
+  }
+  const amiya = ARKNIGHTS_POOL.find((x) => x.id === 'ark_Amiya') || {
+    id: 'ark_Amiya',
+    name: '阿米娅',
+  };
+  put(tables, '重要角色表', 0, {
+    姓名: amiya.name,
+    角色类型: '配角',
+    性别: '女',
+    年龄: '不详',
+    一句话介绍: '随罗德岛陆行舰来访并同行守望大地的泰拉少女领袖',
+    外貌特征: '卡特斯兔耳少女，眼神沉静坚毅',
+    穿着打扮: '深色外套与罗德岛袖章',
+    所在地点: loc,
+    在场状态: '在场',
+    人际关系: heroName ? `${heroName}:同行伙伴` : '',
+    当下想法: '',
+    过往经历: `${date} 于${loc || '驻地'}，在《生于黑夜》之夜携罗德岛陆行舰与主角立约同行。【原型：ark_Amiya】`,
+    已知秘密: '',
+    未知秘密: '',
+    交互选项: '商议罗德岛事务 / 寒暄致意 / 商议同行',
+  });
+  if (!(tables.stats || []).some((s) => String(s.角色姓名 || '').trim() === amiya.name)) {
+    put(tables, '角色数值表', 0, {
+      角色姓名: amiya.name,
+      好感度: 30,
+      信任度: 40,
+      了解程度: 15,
+      芥蒂程度: 0,
+      体力: 100,
+      金钱: 0,
+      压力: 0,
+    });
+  }
+  const amiyaSkills = [
+    ['外交', 15],
+    ['军事', 11],
+    ['管理', 13],
+    ['谋略', 12],
+    ['学识', 15],
+    ['勇武', 12],
+  ];
+  for (const [sk, val] of amiyaSkills) {
+    const hasSkill = (tables.skills || []).some(
+      (s) => String(s.角色姓名 || '').trim() === amiya.name && String(s.技能 || '').trim() === sk
+    );
+    if (!hasSkill) {
+      put(tables, '才艺技能表', 0, { 角色姓名: amiya.name, 技能: sk, 数值: val });
+    }
+  }
+  return true;
 }
 
 function isArknightsUnlocked(meta) {
@@ -386,13 +455,15 @@ function executeDecision(tables, meta, a) {
     need(!meta.rhodes?.active && !meta.decisions.ark_origin, '已开启明日方舟起源，不可重复开启');
     meta.decisions.ark_origin = { date, title: '明日方舟起源' };
     meta.rhodes = { active: true, activatedDate: date, levels: { base: 1 } };
+    const amiyaJoined = ensureAmiyaInParty(tables, date);
     const storyEvents = clone(DATA.arkOriginEvents);
     return {
       decisionId: id,
       date,
       cost: 0,
+      amiyaJoined,
       storyEvents,
-      message: '已开启「明日方舟起源」：播送《黑暗时代》《生于黑夜》，庄园已单开「罗德岛」独立栏位。',
+      message: '已开启「明日方舟起源」：播送《黑暗时代》《生于黑夜》，阿米娅已加入主角团并在场同行，庄园已单开「罗德岛」独立栏位。',
     };
   }
 

@@ -1,15 +1,14 @@
 // 主菜单关于页与 GitHub 版本更新检查模块
-import { escapeHtml, formatRealTime, ICONS } from './format.mjs?v=cc48c517';
+import { escapeHtml, formatRealTime, ICONS } from './format.mjs?v=bf7a177f';
 
-export const APP_VERSION = '0.4.1';
-export const APP_CODENAME = '沧海筑轨';
+export const APP_VERSION = '0.5';
+export const APP_CODENAME = '佩剑长卷';
 export const RELEASE_NOTES_SEEN_KEY = 'hmi_seen_release_notes_v1';
 export const GITHUB_REPO = 'kalinkamineral/hmi-chronicle';
 export const GITHUB_BRANCH = 'main';
 export const GITHUB_URL = `https://github.com/${GITHUB_REPO}`;
 export const GITHUB_RELEASES_URL = `${GITHUB_URL}/releases`;
 export const GITHUB_ISSUES_URL = `${GITHUB_URL}/issues`;
-export const GITHUB_ZIP_URL = `${GITHUB_URL}/archive/refs/heads/${GITHUB_BRANCH}.zip`;
 
 const RELEASE_API_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
 const PAGES_VERSION_URL = 'https://kalinkamineral.github.io/hmi-chronicle/version.json';
@@ -22,8 +21,30 @@ export const RELEASE_NOTES = {
   version: APP_VERSION,
   codename: APP_CODENAME,
   date: '2027-01-01',
-  lead: 'v0.4.1「沧海筑轨」小版本更新现已发布。本次更新聚焦沙盘视野减负与界面重构，优化了桌面悬浮顶栏、居中镜头条、左下轻浮编年长卷、单轨右侧司署、领地二级分页与开局页窄屏据点卡显示。',
+  lead: 'v0.5「佩剑长卷」大版本更新现已发布。本次更新整合了装备栏与饰品栏加成、无地庄园贵族与分身份委托榜、事件全文注入、阿米娅开局入队、长卷正文美化与生图 CG 链路、预设表现优化以及沙盘减负重构。',
   sections: [
+    {
+      id: 'v05-core',
+      title: 'v0.5 新增 · 装备饰品、贵族委托与事件联动',
+      items: [
+        '新增 8 槽位角色装备栏与饰品栏（武器、甲胄、冠冕、印信与 4 枚随身饰品），为主角提供六维、检定、战斗、围城与内政加成，兼容既有旧档并防止已装备名器在 NEOFORCE「贡献宝物」中被误交割。',
+        '修复天皇武藏开局归属，明确为无地庄园贵族并开放庄园设施体系，无地期间庄园创收设施按月入账，夺取首城后完整保留已建庄园设施。',
+        '委托体系按身份分流，雇佣兵与短期赏金差事仅向无地冒险者开放，有地领主可刷新地区治理委托，无地庄园贵族可刷新宫廷书画、神事与朝堂委托（每月首次免费刷新）。',
+        '填表 AI 新增委托登记能力，正文推进中谈妥的新约可自动写入委托表，与领主委托榜和赏金差事统一管理。',
+        '任务树完成事件与各类弹窗事件触发时，将完整事件正文一并纳入行动回执注入正文 AI，便于模型准确承接事件细节。',
+        '开启「明日方舟起源」决议后，阿米娅将直接加入主角团同行，并在后续罗德岛寻访中自动去重。',
+      ],
+    },
+    {
+      id: 'v05-chronicle-cg',
+      title: 'v0.5 新增 · 长卷正文美化、生图 CG 与预设表现',
+      items: [
+        '新增编年长卷四层语义块排版（旁白、对白、心念独白、场景转场）与行内字效渲染，提升长文阅读层次与流式容错。',
+        '新增 NovelAI 生图 CG 链路，内置角色 DNA 特征、全三池自动映射、副模型分镜规划与防重复扣费队列，支持局内与图鉴联动浏览。',
+        '保留并完善正文预设表现与附页渲染能力，支持按规则恢复附页卡片并安全隔离原脚本与外部字体，同时移除已废弃的旧实验插件。',
+        '支持重 Roll 分支与全自动填表、庄园自动完工与委托自动结清，并清理冗余本地服务端脚本，统一为离线网页与 Android 独立包架构。',
+      ],
+    },
     {
       id: 'v041-ui-polish',
       title: 'v0.4.1 新增 · 沙盘减负重构与据点卡修复',
@@ -342,10 +363,6 @@ export async function checkForUpdates({ fetchImpl = globalThis.fetch, currentVer
   };
 }
 
-function isWebPagesRuntime() {
-  return Boolean(document.body?.dataset?.saveBackup);
-}
-
 function reloadForLatestBuild() {
   try {
     const url = new URL(window.location.href);
@@ -361,7 +378,7 @@ function syncMenuUpdateDot(res) {
   if (menuBtn) menuBtn.classList.toggle('has-update', res?.status === 'update-available');
 }
 
-function renderUpdateResultHtml(result, isWeb) {
+function renderUpdateResultHtml(result) {
   if (!result) {
     return `
       <div class="about-update-result">
@@ -393,9 +410,7 @@ function renderUpdateResultHtml(result, isWeb) {
 ${notesPreview}
         <div class="about-update-actions">
           <a class="strat-btn is-seal" href="${escapeHtml(result.url)}" target="_blank" rel="noopener noreferrer">前往 GitHub 查看更新</a>
-          ${isWeb
-            ? '<button type="button" class="action-pill-btn" data-reload-page>刷新加载新版</button>'
-            : `<a class="action-pill-btn" href="${escapeHtml(GITHUB_ZIP_URL)}" target="_blank" rel="noopener noreferrer">下载最新源码包</a>`}
+          <button type="button" class="action-pill-btn" data-reload-page>刷新加载新版</button>
         </div>
       </div>`;
   }
@@ -409,9 +424,7 @@ ${notesPreview}
         </div>
         <div class="about-update-meta">核对来源 ${escapeHtml(result.sourceLabel)}${timeText}</div>
         <div class="about-update-actions">
-          ${isWeb
-            ? '<button type="button" class="action-pill-btn" data-reload-page>强制刷新最新构建</button>'
-            : `<a class="action-pill-btn" href="${escapeHtml(GITHUB_ZIP_URL)}" target="_blank" rel="noopener noreferrer">下载最新源码包</a>`}
+          <button type="button" class="action-pill-btn" data-reload-page>强制刷新最新构建</button>
         </div>
       </div>`;
   }
@@ -445,12 +458,12 @@ ${notesPreview}
       <div class="about-update-meta">${escapeHtml(result.message || '无法连接 GitHub。')}</div>
       <div class="about-update-actions">
         <a class="action-pill-btn" href="${escapeHtml(GITHUB_RELEASES_URL)}" target="_blank" rel="noopener noreferrer">手动前往 GitHub 查看</a>
-        ${isWeb ? '<button type="button" class="action-pill-btn" data-reload-page>强制刷新页面</button>' : ''}
+        <button type="button" class="action-pill-btn" data-reload-page>强制刷新页面</button>
       </div>
     </div>`;
 }
 
-function renderChangelogUpdateBanner(result, isWeb) {
+function renderChangelogUpdateBanner(result) {
   if (result?.status === 'update-available') {
     return `
       <div class="changelog-update-banner is-update">
@@ -460,12 +473,10 @@ function renderChangelogUpdateBanner(result, isWeb) {
             <strong class="num">v${escapeHtml(result.currentVersion)} → v${escapeHtml(result.remoteVersion)}</strong>
             ${result.codename ? `<span>· ${escapeHtml(result.codename)}</span>` : ''}
           </div>
-          <p>线上已发布更新版本（${escapeHtml(result.sourceLabel)}）。${isWeb ? '点击「立即刷新更新」即可获取最新构建。' : '本机独立版可下载最新源码包覆盖更新，更新前请保留 standalone/saves 目录。'}</p>
+          <p>线上已发布更新版本（${escapeHtml(result.sourceLabel)}）。点击「立即刷新更新」即可获取最新构建。</p>
         </div>
         <div class="changelog-update-ops">
-          ${isWeb
-            ? '<button type="button" class="strat-btn is-seal" data-reload-page>立即刷新更新</button>'
-            : `<a class="strat-btn is-seal" href="${escapeHtml(GITHUB_ZIP_URL)}" target="_blank" rel="noopener noreferrer">下载最新源码包</a>`}
+          <button type="button" class="strat-btn is-seal" data-reload-page>立即刷新更新</button>
           <a class="action-pill-btn" href="${escapeHtml(result.url)}" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
         </div>
       </div>`;
@@ -478,13 +489,11 @@ function renderChangelogUpdateBanner(result, isWeb) {
             <span class="hmi-badge good">已同步最新</span>
             <span>当前运行 <strong class="num">v${escapeHtml(APP_VERSION)}</strong>「${escapeHtml(APP_CODENAME)}」与线上一致</span>
           </div>
-          <p>${isWeb ? '网页版刷新页面即可同步后续更新；若遇旧缓存未生效，可点击「强制刷新」立即同步。' : '本机独立版可通过 GitHub 主分支或最新源码包获取后续更新（请保留 standalone/saves 存档）。'}</p>
+          <p>网页版刷新页面即可同步后续更新；若遇旧缓存未生效，可点击「强制刷新」立即同步。</p>
         </div>
         <div class="changelog-update-ops">
           <button type="button" class="action-pill-btn" id="btn-changelog-check-update">重新检查</button>
-          ${isWeb
-            ? '<button type="button" class="action-pill-btn" data-reload-page>强制刷新</button>'
-            : `<a class="action-pill-btn" href="${escapeHtml(GITHUB_ZIP_URL)}" target="_blank" rel="noopener noreferrer">下载源码包</a>`}
+          <button type="button" class="action-pill-btn" data-reload-page>强制刷新</button>
         </div>
       </div>`;
   }
@@ -495,7 +504,7 @@ function renderChangelogUpdateBanner(result, isWeb) {
           <div class="about-update-headline">
             <span>正在向 GitHub 核对最新版本…</span>
           </div>
-          <p>当前版本 v${escapeHtml(APP_VERSION)}「${escapeHtml(APP_CODENAME)}」· ${isWeb ? '网页版（GitHub Pages）' : '本机独立版'}。</p>
+          <p>当前版本 v${escapeHtml(APP_VERSION)}「${escapeHtml(APP_CODENAME)}」· 网页版（GitHub Pages）。</p>
         </div>
         <div class="changelog-update-ops">
           <button type="button" class="action-pill-btn" id="btn-changelog-check-update" disabled>检查中…</button>
@@ -511,21 +520,16 @@ function renderChangelogUpdateBanner(result, isWeb) {
         </div>
         <p>${result?.status === 'error'
           ? `${escapeHtml(result.message)} 可手动访问 GitHub，或点击「强制刷新」获取最新构建。`
-          : (isWeb
-            ? '网页版打开即自动加载最新构建；若浏览器残留旧缓存，可点击「检查更新」或「强制刷新」立即同步。'
-            : '本机独立版可随时点击「检查更新」或前往 GitHub 下载最新源码包覆盖更新（请保留 standalone/saves 目录）。')}</p>
+          : '网页版打开即自动加载最新构建；若浏览器残留旧缓存，可点击「检查更新」或「强制刷新」立即同步。'}</p>
       </div>
       <div class="changelog-update-ops">
         <button type="button" class="action-pill-btn" id="btn-changelog-check-update">检查更新</button>
-        ${isWeb
-          ? '<button type="button" class="action-pill-btn" data-reload-page>强制刷新</button>'
-          : `<a class="action-pill-btn" href="${escapeHtml(GITHUB_ZIP_URL)}" target="_blank" rel="noopener noreferrer">下载源码包</a>`}
+        <button type="button" class="action-pill-btn" data-reload-page>强制刷新</button>
       </div>
     </div>`;
 }
 
 export function openReleaseNotesModal({ openModal, closeModal, toast, isFirstLaunch = false, autoCheckUpdate = true } = {}) {
-  const isWeb = isWebPagesRuntime();
   const notes = RELEASE_NOTES;
   markReleaseNotesSeen(notes.version);
 
@@ -593,7 +597,7 @@ export function openReleaseNotesModal({ openModal, closeModal, toast, isFirstLau
 
     const bindUpdateBox = (state) => {
       if (disposed || !updateBox.isConnected) return;
-      updateBox.innerHTML = renderChangelogUpdateBanner(state, isWeb);
+      updateBox.innerHTML = renderChangelogUpdateBanner(state);
       const reloadBtn = updateBox.querySelector('[data-reload-page]');
       if (reloadBtn) reloadBtn.onclick = () => reloadForLatestBuild();
       const checkBtn = updateBox.querySelector('#btn-changelog-check-update');
@@ -632,8 +636,7 @@ export function maybeOpenReleaseNotesModal({ openModal, closeModal, toast, stora
 }
 
 export function openAboutModal({ openModal, closeModal, toast }) {
-  const isWeb = isWebPagesRuntime();
-  const runtimeLabel = isWeb ? '网页版（GitHub Pages）' : '本机独立版';
+  const runtimeLabel = '网页版（GitHub Pages）';
   const html = `
     <div class="about-modal">
       <div class="settings-head about-head">
@@ -676,9 +679,7 @@ export function openAboutModal({ openModal, closeModal, toast }) {
           基于《十字军之王 III · 幻萌入侵》模组制作的独立前端，内置公元 867 年旧大陆舆图、领地治理、庄园营造、三池召集、校场演武、书信与世界书。无需配置模型即可游玩战略模式，接入自定义接口与酒馆正文预设后可开启完整长卷叙事。
         </p>
         <p class="about-desc">
-          ${isWeb
-            ? '当前运行在浏览器离线引擎中，存档与预设保存在本地浏览器，更换设备或清理网站数据前请先在「存档」中导出备份。'
-            : '当前运行在本机独立前端，模型密钥与世界线存档均保存在本地目录中。'}
+          当前运行在浏览器离线引擎中，存档与预设保存在本地浏览器，更换设备或清理网站数据前请先在「存档」中导出备份。
         </p>
         <div class="about-links-grid">
           <a class="about-link-tile" href="${escapeHtml(GITHUB_URL)}" target="_blank" rel="noopener noreferrer">
@@ -700,13 +701,6 @@ export function openAboutModal({ openModal, closeModal, toast }) {
             <span>
               <strong>问题反馈与建议</strong>
               <small>提交报错、排版问题或功能建议</small>
-            </span>
-          </a>
-          <a class="about-link-tile" href="${escapeHtml(GITHUB_ZIP_URL)}" target="_blank" rel="noopener noreferrer">
-            <svg class="about-tile-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>
-              <strong>下载本机版源码包</strong>
-              <small>获取最新主分支完整 ZIP 压缩包</small>
             </span>
           </a>
         </div>
@@ -741,7 +735,7 @@ export function openAboutModal({ openModal, closeModal, toast }) {
 
     const renderState = (state) => {
       if (disposed || !updateBox.isConnected) return;
-      updateBox.innerHTML = renderUpdateResultHtml(state, isWeb);
+      updateBox.innerHTML = renderUpdateResultHtml(state);
       const reloadBtn = updateBox.querySelector('[data-reload-page]');
       if (reloadBtn) {
         reloadBtn.onclick = () => reloadForLatestBuild();

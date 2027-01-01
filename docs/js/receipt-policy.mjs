@@ -21,11 +21,72 @@ export const NARRATIVE_STAMP_OVERRIDES = {
   upgrade: '营造工务',
   law: '法令施行',
   tax: '钱粮度支',
+  story_event: '事件回响',
+  equip: '整备器物',
+  contract_board: '委托布告',
 };
 
 function entryType(entry) {
   if (!entry || typeof entry !== 'object') return '';
   return String(entry.type || entry.kind || '').trim();
+}
+
+function collapseInline(raw) {
+  return String(raw || '')
+    .replace(/\r?\n+/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+export function extractPopupEvents(entry) {
+  if (!entry || typeof entry !== 'object') return [];
+  const list = [];
+  if (Array.isArray(entry.storyEvents)) list.push(...entry.storyEvents);
+  if (entry.conquestEvent && typeof entry.conquestEvent === 'object') list.push(entry.conquestEvent);
+  return list.filter((ev) => {
+    if (!ev || typeof ev !== 'object') return false;
+    const title = collapseInline(ev.title);
+    const quote = collapseInline(ev.quote);
+    const paras = Array.isArray(ev.paragraphs)
+      ? ev.paragraphs.map(collapseInline).filter(Boolean)
+      : collapseInline(ev.desc)
+        ? [collapseInline(ev.desc)]
+        : [];
+    return Boolean(title || quote || paras.length);
+  });
+}
+
+export function hasPopupEvents(entry) {
+  return extractPopupEvents(entry).length > 0;
+}
+
+export function formatPopupEventsInline(entry) {
+  const events = extractPopupEvents(entry);
+  if (!events.length) return '';
+  return events
+    .map((ev) => {
+      const title = collapseInline(ev.title);
+      const kicker = collapseInline(ev.kicker);
+      const quote = collapseInline(ev.quote);
+      const paras = Array.isArray(ev.paragraphs)
+        ? ev.paragraphs.map(collapseInline).filter(Boolean)
+        : String(ev.desc || '')
+            .split(/\r?\n+/)
+            .map(collapseInline)
+            .filter(Boolean);
+      const head = title
+        ? kicker && kicker !== title
+          ? `《${title}》（${kicker}）`
+          : `《${title}》`
+        : kicker
+          ? `《${kicker}》`
+          : '《事件回响》';
+      const parts = [head];
+      if (quote) parts.push(`引言：「${quote}」`);
+      if (paras.length) parts.push(paras.join(' '));
+      return parts.join(' ');
+    })
+    .join(' ｜ ');
 }
 
 function entryRawText(entry) {
@@ -40,6 +101,7 @@ function entryRawText(entry) {
 // 纯元事件 / 跨界系统开关：仅在长卷留档与弹窗展示，不进回执托盘、不进正文与书信上下文
 export function isSilentNarrativeReceipt(entry) {
   if (!entry || typeof entry !== 'object') return false;
+  if (hasPopupEvents(entry)) return false;
   const type = entryType(entry);
   const msg = String(entry.message || '');
   if (type === 'rhodes') return true;
@@ -58,6 +120,7 @@ export function isSilentNarrativeReceipt(entry) {
 export function isDefaultExcludedReceipt(entry) {
   if (!entry || typeof entry !== 'object') return false;
   if (isSilentNarrativeReceipt(entry)) return true;
+  if (hasPopupEvents(entry)) return false;
   return DEFAULT_EXCLUDED_RECEIPT_TYPES.has(entryType(entry));
 }
 
@@ -101,31 +164,49 @@ export function formatNarrativeReceiptText(entry) {
   if (isSilentNarrativeReceipt(entry)) return '';
   const type = entryType(entry);
   const raw = entryRawText(entry);
-  if (!raw) return '';
+  const popupText = formatPopupEventsInline(entry);
+  if (!raw && !popupText) return '';
+
+  const withPopup = (base) => {
+    const cleanBase = collapseInline(base);
+    if (!popupText) return cleanBase;
+    return cleanBase ? `${cleanBase} 事件全文：${popupText}` : `事件全文：${popupText}`;
+  };
+
+  if (type === 'story_event') {
+    return withPopup(raw || '已完成任务树节点事件。');
+  }
 
   if (type === 'check') {
-    return raw;
+    return withPopup(raw);
   }
 
   if (type === 'decision') {
     const did = String(entry.decisionId || entry.id || '');
+    if (did === 'ark_origin' || entry.id === 'ark_origin') {
+      return withPopup('夜访来客与罗德岛契约已定，阿米娅已加入同行。');
+    }
     if (did === 'hm_activate_holysite_decision' || raw.includes('建立强大的海军')) {
-      return '领地已下令整饬船政、筹建水师基干。';
+      return withPopup('领地已下令整饬船政、筹建水师基干。');
     }
     if (did.startsWith('restore_ruin:') || raw.includes('重建废墟地产')) {
       const siteName = entry.siteName || /已在([^「」\s]+)执行「重建废墟地产」/.exec(raw)?.[1] || '';
-      return siteName
-        ? `已在${siteName}召募流民与工匠，修葺战后残垣并恢复地方官署。`
-        : '已召募流民与工匠，修葺战后残垣并恢复地方官署。';
+      return withPopup(
+        siteName
+          ? `已在${siteName}召募流民与工匠，修葺战后残垣并恢复地方官署。`
+          : '已召募流民与工匠，修葺战后残垣并恢复地方官署。'
+      );
     }
     const holySiteName = entry.siteName || /颁行决议「[^」]+」（([^）]+)）/.exec(raw)?.[1] || '';
     if (entry.siteCode || holySiteName || raw.includes('圣地落成')) {
-      return holySiteName
-        ? `已在${holySiteName}拨款修缮礼仪据点与地方设施，安抚市井人心。`
-        : '已拨款修缮地方礼仪据点与城邑设施，安抚市井人心。';
+      return withPopup(
+        holySiteName
+          ? `已在${holySiteName}拨款修缮礼仪据点与地方设施，安抚市井人心。`
+          : '已拨款修缮地方礼仪据点与城邑设施，安抚市井人心。'
+      );
     }
     const cleaned = sanitizeNarrativeReceiptText(raw.replace(/^颁行决议「[^」]+」[，：:]?/, '领地已颁行新政：'));
-    return cleaned || '领地已颁行一项新政措施。';
+    return withPopup(cleaned || '领地已颁行一项新政措施。');
   }
 
   if (type === 'draw') {
@@ -135,9 +216,9 @@ export function formatNarrativeReceiptText(entry) {
       '';
     if (name) {
       const loc = String(entry.location || '').trim();
-      return loc ? `新近延揽${name}抵达${loc}入幕效力。` : `新近延揽${name}入幕效力。`;
+      return withPopup(loc ? `新近延揽${name}抵达${loc}入幕效力。` : `新近延揽${name}入幕效力。`);
     }
-    return sanitizeNarrativeReceiptText(raw);
+    return withPopup(sanitizeNarrativeReceiptText(raw));
   }
 
   if (type === 'neoforce') {
@@ -146,24 +227,24 @@ export function formatNarrativeReceiptText(entry) {
         entry.edge?.aName && entry.edge?.bName
           ? `${entry.edge.aName}至${entry.edge.bName}`
           : /贯通「([^」]+)」/.exec(raw)?.[1]?.replace(/[—-]/g, '至') || '';
-      return pair ? `已修筑并贯通${pair}之间的商路干线。` : '已修筑并贯通一段新的陆路商道干线。';
+      return withPopup(pair ? `已修筑并贯通${pair}之间的商路干线。` : '已修筑并贯通一段新的陆路商道干线。');
     }
     if (entry.mode === 'gift' || raw.startsWith('NEOFORCE 业务往来')) {
-      return '已通过远道商路与外埠通商联络，交割往来物资。';
+      return withPopup('已通过远道商路与外埠通商联络，交割往来物资。');
     }
     if (entry.mode === 'boon' || raw.startsWith('NEOFORCE 援助')) {
-      return '已收到外埠调拨的物资与军政支援。';
+      return withPopup('已收到外埠调拨的物资与军政支援。');
     }
-    return sanitizeNarrativeReceiptText(raw.replace(/NEOFORCE\s*/gi, '外埠'));
+    return withPopup(sanitizeNarrativeReceiptText(raw.replace(/NEOFORCE\s*/gi, '外埠')));
   }
 
   if (type === 'law') {
     const groupName = entry.groupName || /颁行([^「]+)「([^」]+)」/.exec(raw)?.[1] || '';
     const label = entry.label || /颁行([^「]+)「([^」]+)」/.exec(raw)?.[2] || '';
     if (label) {
-      return `领地已颁行${groupName}新制「${label}」。`;
+      return withPopup(`领地已颁行${groupName}新制「${label}」。`);
     }
-    return sanitizeNarrativeReceiptText(raw);
+    return withPopup(sanitizeNarrativeReceiptText(raw));
   }
 
   if (type === 'city_building') {
@@ -171,24 +252,24 @@ export function formatNarrativeReceiptText(entry) {
     const name = entry.name || /(?:兴建|扩建|奇观落成)「([^」]+)」/.exec(raw)?.[1] || '';
     if (siteName && name) {
       if (entry.kind === 'special' || raw.includes('奇观落成')) {
-        return `${siteName}的「${name}」已营造落成。`;
+        return withPopup(`${siteName}的「${name}」已营造落成。`);
       }
-      return `${siteName}已完成「${name}」的修缮与扩建。`;
+      return withPopup(`${siteName}已完成「${name}」的修缮与扩建。`);
     }
-    return sanitizeNarrativeReceiptText(raw);
+    return withPopup(sanitizeNarrativeReceiptText(raw));
   }
 
   if (type === 'upgrade') {
     const m = /将【([^】]+)】扩建为([^，。]+)/.exec(raw);
-    if (m) return `${m[1]}已完成城邑扩建，规模升为${m[2]}。`;
-    return sanitizeNarrativeReceiptText(raw);
+    if (m) return withPopup(`${m[1]}已完成城邑扩建，规模升为${m[2]}。`);
+    return withPopup(sanitizeNarrativeReceiptText(raw));
   }
 
   if (type === 'oath') {
     const name = entry.name || /^与([^在]+)在教堂缔结誓约/.exec(raw)?.[1] || '';
-    if (name) return `与${name}在教堂郑重缔结誓约。`;
-    return sanitizeNarrativeReceiptText(raw);
+    if (name) return withPopup(`与${name}在教堂郑重缔结誓约。`);
+    return withPopup(sanitizeNarrativeReceiptText(raw));
   }
 
-  return sanitizeNarrativeReceiptText(raw);
+  return withPopup(sanitizeNarrativeReceiptText(raw));
 }

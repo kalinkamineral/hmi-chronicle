@@ -52,7 +52,8 @@ function orderCosts(tables, campaign, units, order, meta = null) {
   );
 }
 function budget(snapshot, fees, tables, meta) {
-  const taxHome = strategy.residence(snapshot).home;
+  const resHome = strategy.residence(snapshot);
+  const taxHome = resHome.home;
   const bonus = strategy.computeFacilityTaxBonus(snapshot.byKey.facilities, snapshot);
   const management = strategy.getHeroSixStats(snapshot).管理;
   const domainLimit = vassals.computeDomainLimit(tables, meta, snapshot);
@@ -95,8 +96,9 @@ function budget(snapshot, fees, tables, meta) {
   const overLimitLoss = taxes.reduce((sum, t) => sum + (t.overLimitLoss || 0), 0);
   const vassalOverview = vassals.buildVassalOverview(tables, meta, snapshot.trade);
   const vassalTax = vassalOverview.vassalSummary.tributeTax;
+  const manorTax = resHome.manor && !taxHome && bonus > 0 ? bonus : 0;
   const specialTax = decisions.computeMonthlyBonus(meta) + (nfMods.monthlyDividend || 0);
-  const tax = directTax + vassalTax + specialTax;
+  const tax = directTax + vassalTax + manorTax + specialTax;
   return {
     taxes,
     bonus,
@@ -106,6 +108,7 @@ function budget(snapshot, fees, tables, meta) {
       tax,
       directTax,
       vassalTax,
+      ...(manorTax > 0 ? { manorTax } : {}),
       ...(specialTax > 0 ? { specialTax } : {}),
       overLimitLoss,
       ...fees,
