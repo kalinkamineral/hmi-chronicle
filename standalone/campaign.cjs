@@ -439,10 +439,13 @@ function automate(tables,meta,a,work) {
   const receipt = {...last,order:a.order,target:code,steps};
   for (const key of ['days','income','expenses','net']) receipt[key] = steps.reduce((n,r)=>n+r[key],0);
   for (const key of ['settlements','control','aid']) receipt[key] = steps.flatMap(r=>r[key]);
+  const completedProjects = steps.flatMap(r => r.completedProjects || []);
+  if (completedProjects.length) receipt.completedProjects = completedProjects;
   const conquestEvent = steps.map(r => r.conquestEvent).find(Boolean);
   if (conquestEvent) receipt.conquestEvent = conquestEvent;
   if (!receipt.returned && steps.some(r=>r.site)) receipt.site = code;
-  messages.push(`${steps.length} 个月 · 军费 ${receipt.expenses} 金 · 净额 ${receipt.net} 金`,...receipt.aid,last.outcome);
+  const doneNote = completedProjects.length ? `自动完工：${completedProjects.map(p => p.label).join('、')}` : '';
+  messages.push(`${steps.length} 个月 · 军费 ${receipt.expenses} 金 · 净额 ${receipt.net} 金`,...receipt.aid,...(doneNote ? [doneNote] : []),last.outcome);
   receipt.message = messages.join('；');
   return receipt;
 }

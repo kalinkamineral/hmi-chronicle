@@ -1,9 +1,9 @@
 // 网页版通用：浏览器本地模型与 API Key 配置弹窗（仅存于本浏览器 localStorage）
 // 支持一键拉取 /models 下拉选择、基址自动补全、直接测通与分阶段模型覆写
 
-import { openPresets, readPresetSummary, selectActivePreset, importPresetFiles } from './presets.mjs?v=2febc390';
-import { escapeHtml } from './format.mjs?v=2febc390';
-import { probeModelList, requestModel } from './browser-model-request.mjs?v=2febc390';
+import { openPresets, readPresetSummary, selectActivePreset, importPresetFiles } from './presets.mjs?v=cc48c517';
+import { escapeHtml } from './format.mjs?v=cc48c517';
+import { probeModelList, requestModel } from './browser-model-request.mjs?v=cc48c517';
 import {
   MODEL_STAGES,
   readBrowserModelConfig,
@@ -12,13 +12,13 @@ import {
   maskKey, clearBrowserModelConfig, profileKey,
   normalizeChatEndpoint,
   deriveModelsUrl,
-} from './api.mjs?v=2febc390';
+} from './api.mjs?v=cc48c517';
 
 const STAGE_DEFS = [
   { id: 'lore', label: '世界书选书', hint: '开局和每回合成文前，从目录选取相关人物与背景，留空沿用默认模型' },
   { id: 'plan', label: '剧情推进', hint: '开场与回合前梳理人物见闻与场景方向' },
-  { id: 'write', label: '正文执笔', hint: '流式生成主小说正文，最影响成文质感' },
-  { id: 'extract', label: '事实提取', hint: '从正文提取好感、任务、易主等变动提案，可选用更快更省的模型' },
+  { id: 'write', label: '正文生成', hint: '流式生成主小说正文，最影响成文质感' },
+  { id: 'extract', label: '填表', hint: '正文生成后自动整理好感、任务、据点易主等数据并填表，可选用更快更省的模型' },
   { id: 'world', label: '场外推演', hint: '主动触发四方政局推演时使用' },
   { id: 'mail', label: '星海书信', hint: '舰娘实时通信与主动来信，留空沿用默认模型' },
 ];
@@ -174,7 +174,7 @@ function renderSettingsSheet(sheet, snapshot, { closeModal, toast, onSaved }) {
       <div class="settings-preset-grid">
         <div class="settings-preset-slot is-primary-slot">
           <div class="settings-preset-slot-head">
-            <label for="cfg-active-write-preset">正文执笔预设（决定主文风）</label>
+            <label for="cfg-active-write-preset">正文预设（决定主文风）</label>
             <div class="settings-preset-slot-links">
               <button type="button" class="settings-link-btn" data-preset-stage="write">打开控制台</button>
             </div>
@@ -270,7 +270,7 @@ function renderSettingsSheet(sheet, snapshot, { closeModal, toast, onSaved }) {
     <details class="settings-stages-details" ${configuredStageCount > 0 ? 'open' : ''}>
       <summary>
         <span>分阶段独立模型（按需选填 · 已单独指定 ${configuredStageCount} / ${STAGE_DEFS.length} 项）</span>
-        <span style="font-size:11px;color:var(--text-muted);font-weight:400">展开可为选书、剧情推进、正文执笔等环节单独换模型 ▾</span>
+        <span style="font-size:11px;color:var(--text-muted);font-weight:400">展开可为选书、剧情推进、正文、填表等环节单独换模型 ▾</span>
       </summary>
       <div class="settings-stages-body">
         <div class="settings-hint" style="margin:0 0 2px">

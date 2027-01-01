@@ -97,7 +97,7 @@ class Game extends Storage {
         }
       }
     }
-    if (transfer || result.control?.length || ['reform', 'relocate', 'grant', 'revoke', 'upgrade', 'govern', 'facility', 'court', 'decision', 'rhodes', 'law', 'story_action', 'defense', 'deepsea', 'activity', 'neoforce', 'city_building'].includes(request.type)) updateIncome(tables, meta);
+    if (transfer || result.control?.length || result.completedProjects?.length || ['reform', 'relocate', 'grant', 'revoke', 'upgrade', 'govern', 'facility', 'court', 'decision', 'rhodes', 'law', 'story_action', 'defense', 'deepsea', 'activity', 'neoforce', 'city_building'].includes(request.type)) updateIncome(tables, meta);
     return this.withSave(id, (db) =>
       transaction(db, () => {
         const cached = previous(db, request);

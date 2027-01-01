@@ -31,7 +31,7 @@ function parse(raw, kind) {
   try {
     value = JSON.parse(cleaned);
   } catch (e) {
-    throw Object.assign(Error('提取结果不是有效 JSON：' + e.message), { status: 422 });
+    throw Object.assign(Error('填表结果不是有效 JSON：' + e.message), { status: 422 });
   }
   shape(
     value,
@@ -95,11 +95,17 @@ function propose(b, p, kind) {
       need(
         c &&
           ['进行中', '待验收'].includes(c.进度) &&
-          (p.phase === { 进行中: '待验收', 待验收: '待结算' }[c.进度] || p.phase === '已失败'),
+          (['待验收', '待结算', '已失败'].includes(p.phase) && !(c.进度 === '待验收' && p.phase === '待验收')),
         '委托不得越级验收或重复交割'
       );
       c.进度 = p.phase;
       c.履约记录 += '；' + evidence;
+      if (p.phase === '待结算') {
+        const settled = strategy.autoSettleContractRow(b, c);
+        if (settled.settled) {
+          return { ...p, phase: '已结清', settled: true, gold: settled.gold, nextMoney: settled.nextMoney };
+        }
+      }
       break;
     }
     case 'quest': {
@@ -188,12 +194,12 @@ function preview(b, d) {
 function apply(b, kind, facts, approved) {
   const ids = new Set(list(approved, 30)),
     selected = [];
-  need(ids.size === approved.length, '审核编号重复');
+  need(ids.size === approved.length, '填表项编号重复');
   for (const i of [...ids].sort((a, b) => a - b)) {
-    need(Number.isInteger(i) && i >= 0 && i < facts.proposals.length, '审核编号无效');
+    need(Number.isInteger(i) && i >= 0 && i < facts.proposals.length, '填表项编号无效');
     const p = facts.proposals[i];
-    propose(b, p, kind);
-    selected.push(p);
+    const applied = propose(b, p, kind);
+    selected.push(applied || p);
   }
   if (kind === 'world') return selected;
   if (facts.memo)

@@ -1,3 +1,5 @@
+import { panelContent } from './wave-panels.mjs?v=cc48c517';
+
 // 此处只取 AI 输出显示规则；独立助手脚本由插件管理器单独处理。
 export function displayRules(data) {
   const rows = Array.isArray(data) ? data : data.findRegex ? [data] :
@@ -28,14 +30,15 @@ export function readerHelper(body, id, last) {
   };
 }
 
-export function applyDisplayRules({body,id,last,user,location,rules,contentOnly}) {
+export function applyDisplayRules({body,id,last,user,location,rules,contentOnly}, panels) {
   const helper = readerHelper(body,id,last);
   const vars = {user,char:'叙事者',location,messageid:helper.getCurrentMessageId(),lastmessageid:helper.getLastMessageId()};
   const macros = (text,escape=false) => text.replace(/\{\{(user|char|location|messageId|lastMessageId)\}\}/gi,(_,key)=>{
     const value = String(vars[key.toLowerCase()]);
     return escape ? value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') : value;
   });
-  let value = body;
+  const wave = rules.some(rule => rule.panel && !rule.disabled);
+  let value = body, panelSize = 0;
   for (const rule of rules) {
     const depth=last-id;
     if (rule.disabled || (rule.minDepth>0 && depth<rule.minDepth) ||
@@ -47,9 +50,19 @@ export function applyDisplayRules({body,id,last,user,location,rules,contentOnly}
       const pattern = new RegExp(rule.substituteRegex ? macros(source,rule.substituteRegex===2) : source, end>0 ? spec.slice(end+1) : '');
       let size=0;
       // 正文提取已剥去标签。仅在匹配该外壳的规则中临时补回，未命中不改变原文。
-      const wrap=contentOnly && source.includes('<content>') && !value.includes('<content>');
+      const wrap=contentOnly && !rule.panel && source.includes('<content>') && !value.includes('<content>');
       const input=wrap ? `<content>${value}</content>` : value;
       const output=input.replace(pattern,(...args)=>{
+        if (rule.panel) {
+          // Keep the content out of later regexes. Only a token generated
+          // for this message can select an interactive card in the reader.
+          const panel = panelContent(rule.panel, args[0], input);
+          const key = `<!--hmi-wave:${crypto.randomUUID()}-->`;
+          panelSize += panel.html.length;
+          if (panelSize > 350000) throw Error('替换结果过长');
+          panels.set(key, panel);
+          return `\n\n\`\`\`html\n${key}\n\`\`\`\n\n`;
+        }
         const named=typeof args.at(-1)==='object' ? args.pop() : {};
         args.splice(-2);
         const result = rule.replaceString.replace(/\{\{match\}\}|\$(&|\$|\d{1,2}|<[^>]+>)/gi,(token,key)=>{
@@ -59,13 +72,15 @@ export function applyDisplayRules({body,id,last,user,location,rules,contentOnly}
           for(const trim of rule.trimStrings)if(trim)part=part.replaceAll(trim,'');
           return part;
         });
-        const expanded=macros(result);
+        // A content wrapper can still contain unread panels. Expand prose
+        // macros at the final pass, after separating their literal payloads.
+        const expanded=wave && source.includes('<content>') ? result : macros(result);
         size+=expanded.length;
         if(size>350000)throw Error('替换结果过长');
         return expanded;
       });
       if(input!==output)value=output;
-      if(value.length>350000)throw Error('替换结果过长');
+      if(value.length + panelSize > 350000)throw Error('替换结果过长');
     } catch (e) { throw Error(`${rule.scriptName}：${e.message}`); }
   }
   // 只接受白名单读取表达式，不对 EJS 或脚本求值。

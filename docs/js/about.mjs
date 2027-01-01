@@ -1,7 +1,7 @@
 // 主菜单关于页与 GitHub 版本更新检查模块
-import { escapeHtml, formatRealTime, ICONS } from './format.mjs?v=2febc390';
+import { escapeHtml, formatRealTime, ICONS } from './format.mjs?v=cc48c517';
 
-export const APP_VERSION = '0.4';
+export const APP_VERSION = '0.4.1';
 export const APP_CODENAME = '沧海筑轨';
 export const RELEASE_NOTES_SEEN_KEY = 'hmi_seen_release_notes_v1';
 export const GITHUB_REPO = 'kalinkamineral/hmi-chronicle';
@@ -21,12 +21,23 @@ export const GITHUB_ICON_SVG = '<svg class="about-github-svg" viewBox="0 0 24 24
 export const RELEASE_NOTES = {
   version: APP_VERSION,
   codename: APP_CODENAME,
-  date: '2026-12-31',
-  lead: 'v0.4「沧海筑轨」更新现已发布。本次更新重绘了双倍分辨率旧大陆舆图并推出移动端专属界面，同时实装决议与明日方舟起源、内政法案、持久攻守城、深海入侵、城邑奇观与萌铁轻载铁路网。',
+  date: '2027-01-01',
+  lead: 'v0.4.1「沧海筑轨」小版本更新现已发布。本次更新聚焦沙盘视野减负与界面重构，优化了桌面悬浮顶栏、居中镜头条、左下轻浮编年长卷、单轨右侧司署、领地二级分页与开局页窄屏据点卡显示。',
   sections: [
     {
+      id: 'v041-ui-polish',
+      title: 'v0.4.1 新增 · 沙盘减负重构与据点卡修复',
+      items: [
+        '桌面端顶栏拆分为左右两枚悬浮胶囊，并将全境至西欧共 6 项舆图镜头按钮嵌入顶栏正中空档，四套主题（暗夜玄金、羊皮史志、海盐青瓷、羊脂奶茶）同步适配。',
+        '编年长卷在桌面端默认以左下轻浮态展示，标题栏新增一键切换全高模式按钮，并支持 ?chronicleFull=1 启动参数。',
+        '右侧司署导航与正文助手「笺」印章合为单轨悬浮胶囊，左下小地图自动右移避开轻浮长卷，底部空间拥挤时自动隐藏小地图以避免与右下角图例重叠。',
+        '领地与税账页新增三列核心摘要（月度净结余、直辖规模、封臣纳贡）、四项二级分页（概览城邑、建筑奇观、内政法案、封臣自治）、折叠式月度收支明细与直辖城邑手风琴，手机端三列摘要保持紧凑横排。',
+        '修复开局页在窄屏桌面与手机竖屏下据点详情卡头图被压扁、详情栏挤到右上角的问题，38px 紧凑回退态仅在高度不足 500px 的极矮窗口触发。',
+      ],
+    },
+    {
       id: 'highlights',
-      title: '重点新增 · 决议、法案与宫廷活动',
+      title: 'v0.4 核心内容 · 决议、法案与宫廷活动',
       items: [
         '新增决议系统，位于「任务与委托」栏下方，包含「开启明日方舟起源」、「建立强大的海军」（120 金，月税 +6 金）、22 处海军要港／潜在圣地／四叶草剧场专项决议，以及舰娘好感度满 100 时可执行的「誓约仪式」。',
         '开启「明日方舟起源」决议后，将依次播送《黑暗时代》《生于黑夜》两幕事件弹窗，并在庄园／行营下方开辟独立的「罗德岛」栏位（不占用庄园既有建筑空位），内置罗德岛陆行舰、人事办公室、控制中枢、发电站、制造站、贸易站、宿舍、会客室、材料加工站与训练室共 10 项设施。',
@@ -545,7 +556,7 @@ export function openReleaseNotesModal({ openModal, closeModal, toast, isFirstLau
 
       <div id="changelog-update-box" role="status" aria-live="polite"></div>
 
-      <div class="changelog-body" tabindex="0" aria-label="v0.4 更新条目">
+      <div class="changelog-body" tabindex="0" aria-label="v${escapeHtml(notes.version)} 更新条目">
         ${sectionsHtml}
       </div>
 

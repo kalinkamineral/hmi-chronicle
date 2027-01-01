@@ -38,13 +38,13 @@ test('115 据点连通，含补接支线、山地、跨海和长途；不能指�
   assert.equal(read().tables.camp[0].营地名,'长安商旅营');
 });
 for (const [facilityId,mode,days] of [['hm_helicopte','air',15],['baggage','baggage',37]]) {
-  test(`${facilityId} 在建不加速，验收后随营出发`, async t=>{
+  test(`${facilityId} 在建不加速，到期自动完工后随营出发`, async t=>{
     const {read,act,cash} = fixture(t,adv);
     await act('facility',{...job,facilityId});
-    await act('advance',{days:1});
     const to = 's_changan';
     assert(!travelQuote(read(),to).modes.some(m=>m.id===mode));
-    await act('facility',accept);
+    await act('advance',{days:1});
+    assert.equal(read().tables.facilities[0].设施状态,'可用');
     const q = travelQuote(read(),to).modes.find(m=>m.id===mode), before = cash();
     assert.equal(q.days,days); // 44.312 日按速度折算后再向上取整，不先取 45。
     const result = await act('travel',{siteCode:to,mode});
@@ -131,7 +131,8 @@ test('正常冒险者募兵入侵，含在建升级实付；回滚与重发不�
   const {g,id,read,act,turn,cash} = fixture(t,{...adv,age:32});
   await assert.rejects(turn('muster'),/招募/);
   const build = await act('facility',{...job,facilityId:'supply'});
-  await act('advance',{days:1}); await act('facility',accept);
+  await act('advance',{days:1});
+  assert.equal(read().tables.facilities[0].设施状态,'可用');
   const upgrade = await act('facility',{...job,slotNo:1,days:365});
   await act('recruit',{name:'轻步兵'});
   const remaining = cash();

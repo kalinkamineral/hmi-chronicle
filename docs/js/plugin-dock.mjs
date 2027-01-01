@@ -1,5 +1,5 @@
-import { runPlugin } from './plugin-runtime.mjs?v=2febc390';
-import { card } from './message-display.mjs?v=2febc390';
+import { runPlugin } from './plugin-runtime.mjs?v=cc48c517';
+import { card } from './message-display.mjs?v=cc48c517';
 
 // The built-in reading companion uses the same event and rendering bridge as an imported script.
 function readingCompanion() {
@@ -48,6 +48,7 @@ function drag(node,handle) {
 
 export function createPluginDock(stream, manage) {
   const screen=document.getElementById('screen-main');
+  const appRoot=document.getElementById('app-root');
   const dock=document.createElement('aside');
   dock.className='helper-dock';
   dock.setAttribute('aria-label','正文助手');
@@ -55,7 +56,22 @@ export function createPluginDock(stream, manage) {
   const seals=dock.lastElementChild;
   drag(dock,dock.firstElementChild);
   dock.hidden=true;
-  screen.append(dock);
+  function syncDockPlacement(){
+    const isMobile=appRoot?.getAttribute('data-ui-mode')==='mobile';
+    const slot=!isMobile ? document.getElementById('ck-right-dock-helpers') : null;
+    if(slot){
+      dock.style.left=dock.style.right=dock.style.top=dock.style.bottom='';
+      dock.classList.add('is-docked');
+      if(dock.parentElement!==slot)slot.append(dock);
+    }else{
+      dock.classList.remove('is-docked');
+      if(dock.parentElement!==screen)screen.append(dock);
+    }
+  }
+  syncDockPlacement();
+  if(appRoot){
+    new MutationObserver(syncDockPlacement).observe(appRoot,{attributes:true,attributeFilter:['data-ui-mode']});
+  }
   // 笔砚会随回执、推进选项和生成进度变高，助手停在在场人物栏上方。
   const desk = document.getElementById('quill-desk');
   const cast = document.getElementById('scene-cast-bar');
@@ -67,7 +83,7 @@ export function createPluginDock(stream, manage) {
   let current, active, config, chat, snapshot;
   const scripts=[];
   function resetPosition(node){node.style.left=node.style.right=node.style.top=node.style.bottom='';}
-  window.addEventListener('resize',()=>{resetPosition(dock);for(const s of scripts)resetPosition(s.panel);});
+  window.addEventListener('resize',()=>{resetPosition(dock);syncDockPlacement();for(const s of scripts)resetPosition(s.panel);});
   function close(){
     if (!active)return;
     active.panel.hidden=true;
@@ -178,7 +194,8 @@ export function createPluginDock(stream, manage) {
       if(presetName){const orb=orbFor(presetName+' · 预设控制台','调');orb.onclick=()=>{close();manage(false);};}
       if(enabled){if(reader)mount(companion);plugins.forEach(mount);}
       dock.hidden=!seals.childElementCount;
-      if(dock.style.top) dock.style.top=Math.max(0,Math.min(innerHeight-dock.offsetHeight,dock.offsetTop))+'px';
+      syncDockPlacement();
+      if(!dock.classList.contains('is-docked') && dock.style.top) dock.style.top=Math.max(0,Math.min(innerHeight-dock.offsetHeight,dock.offsetTop))+'px';
       return;
     }
     const dirty=next.user!==snapshot.user || next.location!==snapshot.location || next.bodies.length!==snapshot.bodies.length ||

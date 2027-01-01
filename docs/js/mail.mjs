@@ -9,7 +9,7 @@ import {
   resolveCharacterPortraitUri,
   renderPortraitImage,
   getProtagonistInfo,
-} from './format.mjs?v=2febc390';
+} from './format.mjs?v=cc48c517';
 
 /**
  * 免后端预览模式：基于样例存档构造本地只读星海信箱

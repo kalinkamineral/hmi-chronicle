@@ -1,6 +1,6 @@
 // 独立游戏前端主控：单点持有当前存档 ID 与 revision；协调原画轮播主菜单、开局舆图、编年长卷与原卡状态栏五司
 
-import { bootstrapDataSources, loadHistory } from './api.mjs?v=2febc390';
+import { bootstrapDataSources, loadHistory } from './api.mjs?v=cc48c517';
 import {
   escapeHtml,
   formatGameDate,
@@ -15,15 +15,15 @@ import {
   ICONS,
   THEME_ORDER,
   THEME_META,
-} from './format.mjs?v=2febc390';
-import { MenuController } from './menu.mjs?v=2febc390';
-import { createUiModeController } from './ui-mode.mjs?v=2febc390';
+} from './format.mjs?v=cc48c517';
+import { MenuController } from './menu.mjs?v=cc48c517';
+import { createUiModeController } from './ui-mode.mjs?v=cc48c517';
 
 // 跨界面共用的入口。保留字面量路径，Pages 构建时会为每个模块加上同一指纹。
-const showStrategy = (...args) => import('./expedition.mjs?v=2febc390').then(m => m.showStrategy(...args), reportLoadFailure);
-const showDiplomacy = (...args) => import('./expedition.mjs?v=2febc390').then(m => m.showDiplomacy(...args), reportLoadFailure);
-const openWorldbook = (...args) => import('./worldbook.mjs?v=2febc390').then(m => m.openWorldbook(...args), reportLoadFailure);
-const openCharacterGalleryModal = options => import('./gallery.mjs?v=2febc390').then(m => m.openCharacterGalleryModal(options), reportLoadFailure);
+const showStrategy = (...args) => import('./expedition.mjs?v=cc48c517').then(m => m.showStrategy(...args), reportLoadFailure);
+const showDiplomacy = (...args) => import('./expedition.mjs?v=cc48c517').then(m => m.showDiplomacy(...args), reportLoadFailure);
+const openWorldbook = (...args) => import('./worldbook.mjs?v=cc48c517').then(m => m.openWorldbook(...args), reportLoadFailure);
+const openCharacterGalleryModal = options => import('./gallery.mjs?v=cc48c517').then(m => m.openCharacterGalleryModal(options), reportLoadFailure);
 
 const THEME_STORAGE_KEY = 'hmi_standalone_theme_v1';
 
@@ -52,6 +52,7 @@ const store = {
   windows: {
     chronicleOpen: true,
     chronicleWide: false,
+    chronicleCompact: true,
     ledgerOpen: false,
     ledgerWide: false,
     mailOpen: false,
@@ -137,7 +138,7 @@ function dismissBattlePlayback() {
 }
 
 async function runPreviewBattleRound(stance) {
-  const { simulatePreviewRound } = await import('./battle-stage.mjs?v=2febc390');
+  const { simulatePreviewRound } = await import('./battle-stage.mjs?v=cc48c517');
   if (!store.save?.battle || store.busy) return;
   const sim = simulatePreviewRound(store.save.battle, stance);
   const ev = buildBattleRoundEvent(sim.beforeBattle, sim, sim.afterBattle, stance);
@@ -175,6 +176,7 @@ const screenMain = document.getElementById('screen-main');
 const ribbonEl = document.getElementById('imperial-ribbon');
 const workspaceEl = document.getElementById('main-workspace');
 const rightDockEl = document.getElementById('ck-right-dock');
+const rightDockNavEl = document.getElementById('ck-right-dock-nav') || rightDockEl;
 const winChronicleEl = document.getElementById('win-chronicle');
 const winLedgerEl = document.getElementById('win-ledger');
 const ledgerExpandBtn = document.getElementById('btn-toggle-ledger-full');
@@ -416,10 +418,32 @@ function focusWindow(winKey) {
 function syncMapInsets() {
   const vw = window.innerWidth || 1440;
   let hudBottom = 66;
+  let topSlot = null;
   if (ribbonEl && store.screen === 'main') {
-    const rect = ribbonEl.getBoundingClientRect();
-    if (rect.height > 24) {
-      hudBottom = Math.ceil(rect.bottom + (ui.isMobile() ? 0 : 10));
+    const leftCap = !ui.isMobile() ? ribbonEl.querySelector('.situationStrip') : null;
+    const rightCap = !ui.isMobile() ? ribbonEl.querySelector('.hud-right-capsule') : null;
+    if (leftCap && rightCap) {
+      const lr = leftCap.getBoundingClientRect();
+      const rr = rightCap.getBoundingClientRect();
+      const maxBottom = Math.max(lr.bottom, rr.bottom);
+      if (maxBottom > 24) hudBottom = Math.ceil(maxBottom + 10);
+      if (vw >= 1080 && Math.abs(lr.top - rr.top) < 18) {
+        const gapLeft = Math.ceil(lr.right + 8);
+        const gapRight = Math.floor(rr.left - 8);
+        const gapW = gapRight - gapLeft;
+        if (gapW >= 280) {
+          topSlot = {
+            top: Math.max(10, Math.round(lr.top + Math.max(0, (lr.height - 32) / 2))),
+            centerX: Math.round((gapLeft + gapRight) / 2),
+            maxWidth: gapW,
+          };
+        }
+      }
+    } else {
+      const rect = ribbonEl.getBoundingClientRect();
+      if (rect.height > 24) {
+        hudBottom = Math.ceil(rect.bottom + (ui.isMobile() ? 0 : 10));
+      }
     }
   }
   workspaceEl?.style.setProperty('--ck-hud-bottom', `${hudBottom}px`);
@@ -432,9 +456,14 @@ function syncMapInsets() {
   }
   const w = store.windows;
   const isManorCenter = w.ledgerOpen && ledgerView?.activeTab === 'manor' && !winLedgerEl?.classList.contains('is-custom-pos');
-  const leftW = w.chronicleOpen && !winChronicleEl?.classList.contains('is-custom-pos')
+  const isChronicleDocked = w.chronicleOpen && !winChronicleEl?.classList.contains('is-custom-pos');
+  const isChronicleCompact = isChronicleDocked && w.chronicleCompact && !w.chronicleWide;
+  const leftW = isChronicleDocked && !isChronicleCompact
     ? (w.chronicleWide ? Math.min(820, vw - 104) : Math.min(492, vw - 104)) + 24
     : 14;
+  const bottomLeft = isChronicleCompact
+    ? Math.min(436, vw - 116) + 24
+    : leftW;
   let rightW = 84;
   if (w.ledgerOpen && !isManorCenter && !winLedgerEl?.classList.contains('is-custom-pos')) {
     rightW = Math.max(rightW, (w.ledgerWide ? Math.min(860, vw - 108) : Math.min(560, vw - 108)) + 96);
@@ -444,10 +473,12 @@ function syncMapInsets() {
   }
   mainMap.setViewportInsets({
     left: leftW,
+    bottomLeft,
     right: rightW,
     top: hudBottom,
     bottom: 14,
     tight: isManorCenter,
+    topSlot: isManorCenter ? null : topSlot,
   });
 }
 
@@ -464,6 +495,7 @@ function syncWindowClasses() {
   if (winChronicleEl) {
     winChronicleEl.classList.toggle('is-closed', !w.chronicleOpen);
     winChronicleEl.classList.toggle('is-wide', w.chronicleWide);
+    winChronicleEl.classList.toggle('is-compact', !ui.isMobile() && w.chronicleCompact && !w.chronicleWide);
     winChronicleEl.setAttribute('aria-hidden', String(!w.chronicleOpen));
   }
   if (winLedgerEl) {
@@ -507,6 +539,15 @@ function setChronicleOpen(open) {
 function toggleChronicleWide() {
   resetWindowDragPosition(winChronicleEl);
   store.windows.chronicleWide = !store.windows.chronicleWide;
+  if (store.windows.chronicleWide) store.windows.chronicleCompact = false;
+  syncWindowClasses();
+  renderMainScreen();
+}
+
+function toggleChronicleCompact() {
+  resetWindowDragPosition(winChronicleEl);
+  store.windows.chronicleCompact = !store.windows.chronicleCompact;
+  if (store.windows.chronicleCompact) store.windows.chronicleWide = false;
   syncWindowClasses();
   renderMainScreen();
 }
@@ -775,7 +816,7 @@ async function refreshBackendConnection() {
 }
 
 function openSettingsDialog() {
-  return import('./settings.mjs?v=2febc390').then(({ openApiSettingsModal }) => openApiSettingsModal({
+  return import('./settings.mjs?v=cc48c517').then(({ openApiSettingsModal }) => openApiSettingsModal({
     openModal,
     closeModal,
     toast,
@@ -809,7 +850,7 @@ function renderRightDock() {
 
   const unreadMail = store.mailbox?.unreadTotal || 0;
   const anyOpen = w.chronicleOpen || w.ledgerOpen || w.mailOpen;
-  rightDockEl.innerHTML = `
+  rightDockNavEl.innerHTML = `
     <button type="button" class="ck-dock-btn ${w.chronicleOpen ? 'is-active' : ''}" data-dock-action="chronicle" title="展开或收起编年长卷">
       ${ICONS.navChronicle}
       <span>长卷</span>
@@ -841,7 +882,7 @@ function renderRightDock() {
     </button>
   `;
 
-  rightDockEl.onclick = (e) => {
+  rightDockNavEl.onclick = (e) => {
     const tabBtn = e.target.closest('[data-dock-tab]');
     if (tabBtn) {
       openLedgerWindow(tabBtn.dataset.dockTab, { toggle: true });
@@ -884,6 +925,49 @@ function renderRibbon() {
   const nfState = store.options?.neoforce || null;
   const showNfChip = Boolean(nfState && (nfState.crystals > 0 || nfState.activeBuffs?.length > 0 || nfState.policy?.id === 'marcus_unrest'));
   const locked = store.busy || inBattle ? 'disabled' : '';
+  const isMobileMode = ui.isMobile();
+  const dateBlockHtml = `
+    <div class="strip-item hud-date">
+      <span class="strip-label">历日</span>
+      <span class="strip-value is-gold num">${escapeHtml(dateStr)}</span>
+      ${clockStr ? `<span class="strip-badge num">${escapeHtml(clockStr)}</span>` : ''}
+    </div>
+  `;
+  const mailBadgeHtml = unread
+    ? `<button type="button" class="strip-badge is-action-btn is-mail-unread" id="btn-ribbon-mail" aria-label="${unread} 封未读书信">信 ${unread > 99 ? '99+' : unread}</button>`
+    : '';
+  const topToolsHtml = `
+    <div class="hmi-top-tools">
+      ${store.mode === 'live' && store.activeSaveId ? `
+        <button type="button" class="strat-btn is-primary" id="btn-strategy" ${locked}>军事${status}</button>
+        <button type="button" class="strat-btn" id="btn-diplomacy" ${locked}>外交${wars ? ` · ${wars}战` : ''}</button>
+        ${!campaign ? `<button type="button" class="strat-btn" id="btn-advance-day" ${locked}>推进</button>` : ''}` : ''}
+      <details class="hud-more">
+        <summary class="action-pill-btn" id="btn-more-menu">更多</summary>
+        <div class="hud-menu">
+      ${
+        store.mode === 'preview' || !store.activeSaveId
+          ? `<select id="sample-switcher" class="field-input" style="width:auto;min-height:29px;padding:3px 8px;font-size:12px" aria-label="切换交接包样例">
+              <option value="lord" ${store.sampleKey === 'lord' ? 'selected' : ''}>样例 · 瓜州张长春</option>
+              <option value="admiral" ${store.sampleKey === 'admiral' ? 'selected' : ''}>样例 · 女提督沈砚</option>
+              <option value="adventurer" ${store.sampleKey === 'adventurer' ? 'selected' : ''}>样例 · 长安行商陆衡</option>
+              <option value="battle" ${store.sampleKey === 'battle' ? 'selected' : ''}>样例 · 瓜州校场演武</option>
+            </select>`
+          : `<button type="button" class="action-pill-btn" id="btn-open-saves">存档/分支</button>`
+      }
+      <button type="button" class="action-pill-btn" id="btn-art">图鉴</button>
+      <button type="button" class="action-pill-btn" id="btn-worldbook">世界书</button>
+      <button type="button" class="action-pill-btn" id="btn-prompt-presets">预设</button>
+      <button type="button" class="action-pill-btn" id="btn-settings-main" title="配置 AI 模型与 API Key">API设置</button>
+      <button type="button" class="action-pill-btn" id="btn-theme-main" aria-label="切换主题"></button>
+      <button type="button" class="action-pill-btn" id="btn-ui-main" title="${ui.describe().title}">${ui.describe().shortLabel}</button>
+      <button type="button" class="action-pill-btn" id="btn-clear-windows">全图</button>
+      <button type="button" class="action-pill-btn" id="btn-back-opening">开局</button>
+      <button type="button" class="action-pill-btn" id="btn-back-menu-main">主菜单</button>
+        </div>
+      </details>
+    </div>
+  `;
   ribbonEl.innerHTML = `
     <div class="situationStrip">
       <div class="strip-main">
@@ -895,11 +979,7 @@ function renderRibbon() {
           </div>
         </button>
 
-        <div class="strip-item hud-date">
-          <span class="strip-label">历日</span>
-          <span class="strip-value is-gold num">${escapeHtml(dateStr)}</span>
-          ${clockStr ? `<span class="strip-badge num">${escapeHtml(clockStr)}</span>` : ''}
-        </div>
+        ${isMobileMode ? dateBlockHtml : ''}
 
         <button type="button" class="strip-item strip-item-btn" id="btn-ribbon-loc" title="定位到${escapeHtml(hero.location)}">
           <span class="strip-label">身处</span>
@@ -937,38 +1017,9 @@ function renderRibbon() {
         }
       </div>
 
-      ${unread ? `<button type="button" class="strip-badge is-action-btn is-mail-unread" id="btn-ribbon-mail" aria-label="${unread} 封未读书信">信 ${unread > 99 ? '99+' : unread}</button>` : ''}
+      ${isMobileMode ? mailBadgeHtml : ''}
     </div>
-    <div class="hmi-top-tools">
-      ${store.mode === 'live' && store.activeSaveId ? `
-        <button type="button" class="strat-btn is-primary" id="btn-strategy" ${locked}>军事${status}</button>
-        <button type="button" class="strat-btn" id="btn-diplomacy" ${locked}>外交${wars ? ` · ${wars}战` : ''}</button>
-        ${!campaign ? `<button type="button" class="strat-btn" id="btn-advance-day" ${locked}>推进</button>` : ''}` : ''}
-      <details class="hud-more">
-        <summary class="action-pill-btn" id="btn-more-menu">更多</summary>
-        <div class="hud-menu">
-      ${
-        store.mode === 'preview' || !store.activeSaveId
-          ? `<select id="sample-switcher" class="field-input" style="width:auto;min-height:29px;padding:3px 8px;font-size:12px" aria-label="切换交接包样例">
-              <option value="lord" ${store.sampleKey === 'lord' ? 'selected' : ''}>样例 · 瓜州张长春</option>
-              <option value="admiral" ${store.sampleKey === 'admiral' ? 'selected' : ''}>样例 · 女提督沈砚</option>
-              <option value="adventurer" ${store.sampleKey === 'adventurer' ? 'selected' : ''}>样例 · 长安行商陆衡</option>
-              <option value="battle" ${store.sampleKey === 'battle' ? 'selected' : ''}>样例 · 瓜州校场演武</option>
-            </select>`
-          : `<button type="button" class="action-pill-btn" id="btn-open-saves">存档/分支</button>`
-      }
-      <button type="button" class="action-pill-btn" id="btn-art">图鉴</button>
-      <button type="button" class="action-pill-btn" id="btn-worldbook">世界书</button>
-      <button type="button" class="action-pill-btn" id="btn-prompt-presets">预设</button>
-      <button type="button" class="action-pill-btn" id="btn-settings-main" title="配置 AI 模型与 API Key">API设置</button>
-      <button type="button" class="action-pill-btn" id="btn-theme-main" aria-label="切换主题"></button>
-      <button type="button" class="action-pill-btn" id="btn-ui-main" title="${ui.describe().title}">${ui.describe().shortLabel}</button>
-      <button type="button" class="action-pill-btn" id="btn-clear-windows">全图</button>
-      <button type="button" class="action-pill-btn" id="btn-back-opening">开局</button>
-      <button type="button" class="action-pill-btn" id="btn-back-menu-main">主菜单</button>
-        </div>
-      </details>
-    </div>
+    ${isMobileMode ? topToolsHtml : `<div class="hud-right-capsule">${dateBlockHtml}${mailBadgeHtml}${topToolsHtml}</div>`}
   `;
 
   updateThemeButtons();
@@ -1009,7 +1060,7 @@ function renderRibbon() {
   if (savesBtn) savesBtn.onclick = () => openSavesModal();
   ribbonEl.querySelector('#btn-art').onclick = showGallery;
   ribbonEl.querySelector('#btn-worldbook').onclick = () => openWorldbook(store.activeDraft);
-  ribbonEl.querySelector('#btn-prompt-presets').onclick = () => import('./presets.mjs?v=2febc390').then(m => m.openPresets('write', false, chronicleView.displayContext), reportLoadFailure);
+  ribbonEl.querySelector('#btn-prompt-presets').onclick = () => import('./presets.mjs?v=cc48c517').then(m => m.openPresets('write', false, chronicleView.displayContext), reportLoadFailure);
   const settingsBtn = ribbonEl.querySelector('#btn-settings-main');
   if (settingsBtn) settingsBtn.onclick = () => openSettingsDialog();
   const themeBtn = ribbonEl.querySelector('#btn-theme-main');
@@ -1077,6 +1128,7 @@ function renderMainScreen() {
     modelsConfigured,
     busy: store.busy,
     isWide: store.windows.chronicleWide,
+    isCompact: !ui.isMobile() && store.windows.chronicleCompact && !store.windows.chronicleWide,
   });
   if (store.windows.ledgerOpen) ledgerView.render({
     mode: effectiveMode,
@@ -1326,7 +1378,7 @@ async function executeAction(type, fields = {}) {
     const msg = res?.result?.message || '敕令已执行';
     toast(msg);
     await refreshLiveSave(store.save.id, { focusMap: type === 'travel' || Boolean(res.result.site) });
-    if ((type === 'strategy' || type === 'defense') && store.save.battle) openLedgerWindow('army');
+    if ((type === 'strategy' || type === 'defense' || type === 'battle') && store.save.battle) openLedgerWindow('army');
     if (type === 'round' && beforeBattle) {
       const r = res?.result || {};
       const status = r.status || (store.save?.battle ? 'fighting' : (fields.stance === 'retreat' ? 'retreat' : 'win'));
@@ -1357,10 +1409,10 @@ async function executeAction(type, fields = {}) {
       ...(res?.result?.conquestEvent ? [res.result.conquestEvent] : []),
     ];
     if (type === 'draw') {
-      const { showArrival } = await import('./recruitment.mjs?v=2febc390');
+      const { showArrival } = await import('./recruitment.mjs?v=cc48c517');
       showArrival(res.result, store, openModal, closeModal);
     } else if (queuedEvents.length) {
-      const { showStoryEventQueue } = await import('./story-events.mjs?v=2febc390');
+      const { showStoryEventQueue } = await import('./story-events.mjs?v=cc48c517');
       showStoryEventQueue(queuedEvents, { art: store.art, openModal, closeModal });
     }
     chronicleView.scrollToBottom();
@@ -1401,8 +1453,49 @@ function finishTurnProgress() {
   renderMainScreen();
 }
 
+function allProposalIndices(draft) {
+  return Array.from({ length: draft?.facts?.proposals?.length || 0 }, (_, idx) => idx);
+}
+
+function formatAutoFillMessage(draft, baseLabel) {
+  const count = draft?.facts?.proposals?.length || 0;
+  if (draft?.kind === 'world') {
+    return count > 0
+      ? `场外推演已完成并自动填表（更新 ${count} 处据点归属）。`
+      : '场外推演已完成并自动填表（本轮无据点易主）。';
+  }
+  const label = baseLabel || '正文已生成并自动填表';
+  return count > 0 ? `${label}（写入 ${count} 项变动）。` : `${label}。`;
+}
+
+async function commitDraftAutomatically(saveId, draft, progress, { baseLabel } = {}) {
+  if (store.activeSaveId !== saveId) return null;
+  if (progress) {
+    progress.stage = 'accept';
+    if (draft.kind === 'turn' && draft.body) progress.text = draft.body;
+    chronicleView.showTurnProgress(progress);
+  }
+  const D = `/saves/${saveId}/drafts/${draft.id}`;
+  const committed = await store.api.post(`${D}/accept`, {
+    version: draft.version,
+    approve: allProposalIndices(draft),
+  });
+  if (store.activeSaveId !== saveId) return null;
+  store.activeDraft = null;
+  if (progress) {
+    progress.active = false;
+    progress.text = '';
+  }
+  toast(formatAutoFillMessage(draft, baseLabel));
+  await refreshLiveSave(saveId);
+  if (store.activeSaveId !== saveId) return null;
+  chronicleView.scrollToBottom();
+  pullProactiveMail({ reason: 'turn', silent: true });
+  return committed;
+}
+
 /**
- * 叙事草稿完整生命周期：create draft -> lore -> plan -> stream write -> extract -> review -> accept
+ * 叙事回合完整生命周期：create draft -> lore -> plan -> stream write -> extract(填表) -> auto accept(保存)
  */
 async function startNarrativeTurn({ input, receiptRevisions, plan = true, lore = true, draft = null, isOpening = false }) {
   if (store.mode !== 'live' || !store.activeSaveId || !store.save || store.busy) return;
@@ -1411,7 +1504,7 @@ async function startNarrativeTurn({ input, receiptRevisions, plan = true, lore =
   const { saveId } = stream;
   chronicleView.scrollToBottom();
   try {
-    const { selectedPresets } = await import('./presets.mjs?v=2febc390');
+    const { selectedPresets } = await import('./presets.mjs?v=cc48c517');
     const presets = selectedPresets();
     if ((presets.write || (plan && presets.plan)) && !(await store.api.get('/health')).promptPresets)
       throw Error('当前后端尚未加载预设功能，请先重启独立后端。');
@@ -1478,11 +1571,24 @@ async function startNarrativeTurn({ input, receiptRevisions, plan = true, lore =
     });
     if (store.activeSaveId !== saveId) return;
     store.activeDraft = draft;
-    toast('草稿与事实提案已就绪，请核对后落档。');
+    await commitDraftAutomatically(saveId, draft, stream, {
+      baseLabel: isOpening ? '开场正文已生成并自动填表' : '正文已生成并自动填表',
+    });
   } catch (err) {
     if (store.activeSaveId !== saveId) return;
     if (stream.controller?.signal.aborted || err.name === 'AbortError') {
       toast('已中止流式生成，未提交残缺片段。');
+    } else if (err.status === 409) {
+      toast('世界版本已变化，草稿未覆盖当前存档；正在刷新状态。', { error: true });
+      await refreshLiveSave(saveId);
+      return;
+    } else if (stream.stage === 'extract' || stream.stage === 'accept') {
+      toast(
+        err.message
+          ? `正文已保留，自动填表未完成：${err.message}`
+          : '正文已保留，自动填表未完成，请在上方点击重新填表。',
+        { error: true }
+      );
     } else {
       toast(err.message || '叙事生成中断，请重读草稿后继续', { error: true });
     }
@@ -1509,7 +1615,7 @@ async function runWorldTurnModal() {
     `
     <h3 style="margin:0 0 8px;color:var(--text-main);letter-spacing:0.06em">发起场外政局推演</h3>
     <p class="fangsong" style="margin:0 0 10px;font-size:13px;color:var(--text-sub)">
-      由你主动发起四方政局动向推演，仅对非直辖地提议易主，且必须经你逐项审核才会改图。
+      由你主动发起四方政局动向推演，仅对非直辖地判断易主，推演完成后会自动填表并更新舆图。
     </p>
     <textarea id="world-prompt-input" class="field-input" rows="3" placeholder="例如：推演近期巴里、安条克与河西周边的军政动向…"></textarea>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
@@ -1523,7 +1629,8 @@ async function runWorldTurnModal() {
         const input = sheet.querySelector('#world-prompt-input').value.trim();
         if (!input) return toast('请填写推演关注方向', { error: true });
         closeModal();
-        const { saveId } = beginTurnProgress(['world']);
+        const progress = beginTurnProgress(['world', 'accept']);
+        const { saveId } = progress;
         try {
           const d = await store.api.post(`/saves/${saveId}/drafts`, {
             base: store.save.revision,
@@ -1531,12 +1638,19 @@ async function runWorldTurnModal() {
             kind: 'world',
           });
           if (store.activeSaveId !== saveId) return;
+          store.activeDraft = d;
           const done = await store.api.post(`/saves/${saveId}/drafts/${d.id}/run`, { version: d.version });
           if (store.activeSaveId !== saveId) return;
           store.activeDraft = done;
-          toast('场外推演完成，请审核易主提案。');
+          await commitDraftAutomatically(saveId, done, progress);
         } catch (err) {
-          toast(err.message || '场外推演失败', { error: true });
+          if (store.activeSaveId !== saveId) return;
+          if (err.status === 409) {
+            toast('世界版本已变化，推演结果未覆盖当前存档；正在刷新状态。', { error: true });
+            await refreshLiveSave(saveId);
+          } else {
+            toast(err.message || '场外推演或自动填表失败', { error: true });
+          }
         } finally {
           finishTurnProgress();
           if (store.activeSaveId === saveId) chronicleView.scrollToBottom();
@@ -1547,7 +1661,7 @@ async function runWorldTurnModal() {
 }
 
 function openDrawModal(pool) {
-  return import('./recruitment.mjs?v=2febc390').then(({ openRecruitment }) =>
+  return import('./recruitment.mjs?v=cc48c517').then(({ openRecruitment }) =>
     openRecruitment({ pool, store, openModal, closeModal, executeAction }), reportLoadFailure);
 }
 
@@ -1835,13 +1949,13 @@ function onSkinChanged() {
 }
 
 function showGallery() {
-  return Promise.all([import('./gallery.mjs?v=2febc390'), galleryReady, ensureGameData()]).then(([gallery]) => {
+  return Promise.all([import('./gallery.mjs?v=cc48c517'), galleryReady, ensureGameData()]).then(([gallery]) => {
     gallery.openModGalleryModal({ art: store.art, openModal, closeModal, toast, onSkinChanged, initialCategory: 'portraits_wsg' });
   }, reportLoadFailure);
 }
 
 function inspectPeople(view, group, selected) {
-  return import('./audience.mjs?v=2febc390').then(({ showAudience }) => showAudience(view, group, {
+  return import('./audience.mjs?v=cc48c517').then(({ showAudience }) => showAudience(view, group, {
     store, openModal, closeModal, toast, galleryReady, clearWindows:closeAllFloatingWindows,
     profile: () => openLedgerWindow('overview'),
     mail: contactId => openMailWindow({contactId}),
@@ -1857,7 +1971,7 @@ function inspectPeople(view, group, selected) {
 
 async function openOpening() {
   const [{ WorldMapView }, { OpeningController }, { installShipgirlMarkers }] = await Promise.all([
-    import('./map.mjs?v=2febc390'), import('./opening.mjs?v=2febc390'), import('./shipgirl-markers.mjs?v=2febc390'), ensureGameData(),
+    import('./map.mjs?v=cc48c517'), import('./opening.mjs?v=cc48c517'), import('./shipgirl-markers.mjs?v=cc48c517'), ensureGameData(),
   ]);
   if (openingCtrl) return;
 
@@ -1875,7 +1989,7 @@ async function openOpening() {
   openingMap.mount();
   openingMap.setUiMode(ui.mode);
   const controller = new OpeningController({
-    onOpenCg: options => import('./gallery.mjs?v=2febc390').then(m => m.openCgLightbox(options), reportLoadFailure),
+    onOpenCg: options => import('./gallery.mjs?v=cc48c517').then(m => m.openCgLightbox(options), reportLoadFailure),
     onInspectCharacter: ({ id, name }) => openCharacterGalleryModal({
       id, name, art: store.art, openModal, closeModal, toast,
       onSkinChanged,
@@ -1959,7 +2073,7 @@ function initMainMap(WorldMapView, installShipgirlMarkers) {
           `<button type="button" class="hmi-ext-btn" data-travel-to="${escapeHtml(site.code)}" ${disabled}>启程前往</button>` : ''}
         ${target ? `<button type="button" class="hmi-ext-btn" data-diplomacy ${disabled}>${target.active?'交战中 · 议和':'外交 / 宣战'}</button>` : ''}
         ${c || target ? `<button type="button" class="hmi-ext-btn is-primary" data-campaign ${disabled}>${!canChoose ? '当前军令' : target && store.save.role !== 'admiral' ? '出征攻打' : '行军部署'}</button>` : ''}`;
-      container.querySelector('[data-travel-to]')?.addEventListener('click',() => import('./expedition.mjs?v=2febc390').then(m => m.showTravel(expeditionUI, site.code), reportLoadFailure));
+      container.querySelector('[data-travel-to]')?.addEventListener('click',() => import('./expedition.mjs?v=cc48c517').then(m => m.showTravel(expeditionUI, site.code), reportLoadFailure));
       container.querySelector('[data-diplomacy]')?.addEventListener('click',()=>showDiplomacy(expeditionUI,site.code));
       container.querySelector('[data-campaign]')?.addEventListener('click',()=>showStrategy(expeditionUI,canChoose ? site.code : ''));
       addOwner();
@@ -1980,8 +2094,8 @@ function ensureMainViews() {
 
 async function initMainViews() {
   const [map, markers, chronicleModule, { LedgerView }, mailModule] = await Promise.all([
-    import('./map.mjs?v=2febc390'), import('./shipgirl-markers.mjs?v=2febc390'), import('./chronicle.mjs?v=2febc390'),
-    import('./ledger.mjs?v=2febc390'), import('./mail.mjs?v=2febc390'), ensureGameData(),
+    import('./map.mjs?v=cc48c517'), import('./shipgirl-markers.mjs?v=cc48c517'), import('./chronicle.mjs?v=cc48c517'),
+    import('./ledger.mjs?v=cc48c517'), import('./mail.mjs?v=cc48c517'), ensureGameData(),
   ]);
   chronicle = chronicleModule;
   mail = mailModule;
@@ -2000,77 +2114,98 @@ async function initMainViews() {
         return;
       }
       if (!store.activeDraft || !store.save) return;
-      const progress = beginTurnProgress(reExtract ? ['edit', 'extract'] : ['edit']);
+      const progress = beginTurnProgress(reExtract ? ['edit', 'extract', 'accept'] : ['edit']);
+      const { saveId } = progress;
       try {
-        const saveId = store.save.id;
         const D = `/saves/${saveId}/drafts/${store.activeDraft.id}`;
         const d = await store.api.post(`${D}/edit`, { version: store.activeDraft.version, body });
         if (store.activeSaveId !== saveId) return;
         useNarrativeDraft(d);
         if (reExtract) {
           progress.stage = 'extract';
-          renderMainScreen();
+          chronicleView.showTurnProgress(progress);
           const extracted = await store.api.post(`${D}/run`, { version: d.version, plan: false });
           if (store.activeSaveId !== saveId) return;
           store.activeDraft = extracted;
+          await commitDraftAutomatically(saveId, extracted, progress, {
+            baseLabel: '已保存修改后的正文并自动填表',
+          });
+        } else {
+          toast('已保存修改后的正文。');
         }
-        toast('已采纳新正文并更新事实提取。');
       } catch (err) {
-        toast(err.message || '编辑草稿失败', { error: true });
+        if (store.activeSaveId !== saveId) return;
+        if (err.status === 409) {
+          toast('世界版本已变化，草稿未覆盖当前存档；正在刷新状态。', { error: true });
+          await refreshLiveSave(saveId);
+        } else {
+          toast(err.message || '保存正文或自动填表失败', { error: true });
+        }
       } finally {
         finishTurnProgress();
+        if (store.activeSaveId === saveId) chronicleView.scrollToBottom();
       }
     },
     onResume: startNarrativeTurn,
     onDraftExtract: async () => {
       if (!store.activeDraft) return;
       if (!store.save) return;
-      const { saveId } = beginTurnProgress(['extract']);
+      const stage = store.activeDraft.kind === 'world' ? 'world' : 'extract';
+      const progress = beginTurnProgress([stage, 'accept']);
+      const { saveId } = progress;
       try {
         const D = `/saves/${saveId}/drafts/${store.activeDraft.id}`;
-        const extracted = await store.api.post(`${D}/run`, {
+        const extracted = await store.api.post(`${D}/stage`, {
           version: store.activeDraft.version,
-          plan: false,
+          stage,
         });
         if (store.activeSaveId !== saveId) return;
         store.activeDraft = extracted;
-        toast('事实提案提取完成。');
+        await commitDraftAutomatically(saveId, extracted, progress, {
+          baseLabel: '已重新填表并保存',
+        });
       } catch (err) {
-        toast(err.message ? err.message : '提取事实失败', { error: true });
-      } finally {
-        finishTurnProgress();
-      }
-    },
-    onDraftAccept: async (approve) => {
-      if (!store.activeDraft) return;
-      if (!store.save) return;
-      const { saveId } = beginTurnProgress(['accept']);
-      try {
-        const D = `/saves/${saveId}/drafts/${store.activeDraft.id}`;
-        await store.api.post(`${D}/accept`, { version: store.activeDraft.version, approve });
         if (store.activeSaveId !== saveId) return;
-        store.activeDraft = null;
-        toast('本回正文与已核准变动已落档。');
-        await refreshLiveSave(store.save.id);
-        chronicleView.scrollToBottom();
-        pullProactiveMail({ reason: 'turn', silent: true });
-      } catch (err) {
         if (err.status === 409) {
-          toast('世界版本已变化，草稿未覆盖新世界；请重读状态。', { error: true });
-          await refreshLiveSave(store.save.id);
+          toast('世界版本已变化，草稿未覆盖当前存档；正在刷新状态。', { error: true });
+          await refreshLiveSave(saveId);
         } else {
-          toast(err.message || '提交落档失败', { error: true });
+          toast(err.message ? `填表失败：${err.message}` : '填表失败', { error: true });
         }
       } finally {
         finishTurnProgress();
+        if (store.activeSaveId === saveId) chronicleView.scrollToBottom();
+      }
+    },
+    onDraftAccept: async () => {
+      if (!store.activeDraft) return;
+      if (!store.save) return;
+      const progress = beginTurnProgress(['accept']);
+      const { saveId } = progress;
+      try {
+        await commitDraftAutomatically(saveId, store.activeDraft, progress, {
+          baseLabel: '已完成填表并保存',
+        });
+      } catch (err) {
+        if (store.activeSaveId !== saveId) return;
+        if (err.status === 409) {
+          toast('世界版本已变化，草稿未覆盖当前存档；正在刷新状态。', { error: true });
+          await refreshLiveSave(saveId);
+        } else {
+          toast(err.message || '保存填表结果失败', { error: true });
+        }
+      } finally {
+        finishTurnProgress();
+        if (store.activeSaveId === saveId) chronicleView.scrollToBottom();
       }
     },
     onDraftDiscard: () => {
       store.activeDraft = null;
       renderMainScreen();
-      toast('已暂收草稿（后端仍保留记录，随时可续审）');
+      toast('已收起草稿（存档中仍保留记录，刷新后可继续处理）');
     },
     onToggleWide: () => toggleChronicleWide(),
+    onToggleCompact: () => toggleChronicleCompact(),
     onCloseWindow: () => setChronicleOpen(false),
   });
 
@@ -2167,7 +2302,7 @@ async function initApp() {
       onOpenSaves: () => openSavesModal(),
       onOpenSettings: () => openSettingsDialog(),
       onCycleTheme: () => cycleTheme(),
-      onOpenAbout: () => import('./about.mjs?v=2febc390').then(m => m.openAboutModal({ openModal, closeModal, toast }), reportLoadFailure),
+      onOpenAbout: () => import('./about.mjs?v=cc48c517').then(m => m.openAboutModal({ openModal, closeModal, toast }), reportLoadFailure),
       onCycleUiMode: () => ui.cyclePref(),
     });
 
@@ -2219,7 +2354,11 @@ async function initApp() {
     } else if (params.get('layout') === 'chronicle') {
       store.windows.chronicleOpen = true;
       store.windows.chronicleWide = true;
+      store.windows.chronicleCompact = false;
       store.windows.ledgerOpen = false;
+    } else if (params.get('chronicleFull') === '1') {
+      store.windows.chronicleOpen = true;
+      store.windows.chronicleCompact = false;
     }
     if (params.get('ledgerFull') === '1') {
       store.windows.ledgerOpen = true;
@@ -2263,12 +2402,12 @@ async function initApp() {
     if (params.get('modal') === 'settings') {
       openSettingsDialog();
     } else if (params.get('modal') === 'changelog') {
-      import('./about.mjs?v=2febc390').then(
+      import('./about.mjs?v=cc48c517').then(
         (m) => m.openReleaseNotesModal({ openModal, closeModal, toast, isFirstLaunch: false, autoCheckUpdate: false }),
         reportLoadFailure
       );
     } else if (viewParam !== 'main' && viewParam !== 'opening' && !params.get('modal')) {
-      import('./about.mjs?v=2febc390').then(
+      import('./about.mjs?v=cc48c517').then(
         (m) => m.maybeOpenReleaseNotesModal({ openModal, closeModal, toast }),
         (err) => console.error('载入更新公告失败', err)
       );

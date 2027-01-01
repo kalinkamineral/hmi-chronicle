@@ -98,9 +98,18 @@ function round(tables, meta, { stance }) {
     syncVassalLevies(tables, meta);
     if (b.contract && status === 'win') {
       const c = tables.contracts.find((c) => c.委托号 === b.contract);
-      c.进度 = '待验收';
-      c.履约记录 += `；${tables.global[0].当前时间} 击退${b.enemyName}，待交验凭据。`;
-      b.settleNote = b.contract + ' 待验收，尚未收款';
+      if (c) {
+        const now = tables.global[0].当前时间;
+        const settled = strategy.autoSettleContractRow(tables, c, now);
+        if (settled.settled) {
+          c.履约记录 += `；${now} 击退${b.enemyName}，已自动结清（+${settled.gold} 金）。`;
+          b.settleNote = `${b.contract} 已自动结清（+${settled.gold} 金，余额 ${settled.nextMoney} 金）`;
+        } else {
+          c.进度 = '待结算';
+          c.履约记录 += `；${now} 击退${b.enemyName}，待按条款核结报酬。`;
+          b.settleNote = `${b.contract} 已胜出，待按条款核结（${settled.reason}）`;
+        }
+      }
     }
   }
   const finalBattle = {

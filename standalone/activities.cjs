@@ -311,6 +311,14 @@ function advanceDaysChunked(tables, meta, totalDays, read, advanceFn) {
   return receipts;
 }
 
+function collectCompletedProjects(receipts) {
+  return (receipts || []).flatMap((r) => (Array.isArray(r?.completedProjects) ? r.completedProjects : []));
+}
+
+function formatCompletedProjectsNote(list) {
+  return list.length ? `；自动完工：${list.map((p) => p.label).join('、')}` : '';
+}
+
 function executeActivity(tables, meta, a, { read, advanceFn }) {
   need(!meta.battle, '战斗期间不可举办或推进活动');
   need(!meta.campaign, '出征期间请先收兵再举办活动');
@@ -389,13 +397,14 @@ function executeActivity(tables, meta, a, { read, advanceFn }) {
     const act = meta.activity;
     need(act && act.kind === 'feast' && act.phase === 'waiting', '当前不在宴会候客期');
     const daysToWait = Math.max(1, ...act.guests.filter((g) => !g.arrived).map((g) => g.daysLeft || 1));
-    advanceDaysChunked(tables, meta, daysToWait, read, advanceFn);
+    const completedProjects = collectCompletedProjects(advanceDaysChunked(tables, meta, daysToWait, read, advanceFn));
     syncAfterAdvance(tables, meta);
     tables.global[0].全局状态 = `${act.hostSiteName} · ${act.tierLabel}开席`;
     return {
       days: daysToWait,
       activity: meta.activity,
-      message: `静候 ${daysToWait} 日，远道受邀的舰娘宾客悉数抵达${act.hostSiteName}，${act.title}正式开席！`,
+      ...(completedProjects.length ? { completedProjects } : {}),
+      message: `静候 ${daysToWait} 日，远道受邀的舰娘宾客悉数抵达${act.hostSiteName}，${act.title}正式开席！${formatCompletedProjectsNote(completedProjects)}`,
     };
   }
 
@@ -440,9 +449,10 @@ function executeActivity(tables, meta, a, { read, advanceFn }) {
           : `${curDate}：入驻${academy.name}开展为期 ${academy.days} 日的「${focusStat}」研学（-${academy.cost} 金）。`,
       ],
     };
+    let completedProjects = [];
     if (r.days > 0) {
       // 直接快进至抵达学府，避免卡在旅途等待
-      advanceDaysChunked(tables, meta, r.days, read, advanceFn);
+      completedProjects = collectCompletedProjects(advanceDaysChunked(tables, meta, r.days, read, advanceFn));
       syncAfterAdvance(tables, meta);
     }
     tables.global[0].全局状态 = `${academy.siteName} · ${academy.name}研学中`;
@@ -452,7 +462,8 @@ function executeActivity(tables, meta, a, { read, advanceFn }) {
       cost: academy.cost,
       nextMoney: statRow.金钱,
       days: r.days,
-      message: meta.activity.log.at(-1),
+      ...(completedProjects.length ? { completedProjects } : {}),
+      message: `${meta.activity.log.at(-1)}${formatCompletedProjectsNote(completedProjects)}`,
     };
   }
 
@@ -462,7 +473,7 @@ function executeActivity(tables, meta, a, { read, advanceFn }) {
     const action = String(a.action || '').trim();
 
     if (act.kind === 'feast') {
-      advanceDaysChunked(tables, meta, 1, read, advanceFn);
+      const completedProjects = collectCompletedProjects(advanceDaysChunked(tables, meta, 1, read, advanceFn));
       syncAfterAdvance(tables, meta);
       const nowDate = String(tables.global?.[0]?.当前时间 || curDate).slice(0, 10);
       act.interactions = (act.interactions || 0) + 1;
@@ -489,14 +500,24 @@ function executeActivity(tables, meta, a, { read, advanceFn }) {
       act.log.push(note);
       if (act.daysElapsed >= act.durationDays) {
         const done = finishActivity(tables, meta, nowDate);
-        return { ...done, note, message: `${note} ${done.message}` };
+        return {
+          ...done,
+          note,
+          ...(completedProjects.length ? { completedProjects } : {}),
+          message: `${note} ${done.message}${formatCompletedProjectsNote(completedProjects)}`,
+        };
       }
-      return { activity: act, days: 1, message: note };
+      return {
+        activity: act,
+        days: 1,
+        ...(completedProjects.length ? { completedProjects } : {}),
+        message: `${note}${formatCompletedProjectsNote(completedProjects)}`,
+      };
     }
 
     if (act.kind === 'study') {
       const stepDays = action === 'seminar' ? 1 : 2;
-      advanceDaysChunked(tables, meta, stepDays, read, advanceFn);
+      const completedProjects = collectCompletedProjects(advanceDaysChunked(tables, meta, stepDays, read, advanceFn));
       syncAfterAdvance(tables, meta);
       const nowDate = String(tables.global?.[0]?.当前时间 || curDate).slice(0, 10);
       act.interactions = (act.interactions || 0) + 1;
@@ -519,9 +540,19 @@ function executeActivity(tables, meta, a, { read, advanceFn }) {
       act.log.push(note);
       if (act.progress >= 100 || act.daysElapsed >= act.durationDays) {
         const done = finishActivity(tables, meta, nowDate);
-        return { ...done, note, message: `${note} ${done.message}` };
+        return {
+          ...done,
+          note,
+          ...(completedProjects.length ? { completedProjects } : {}),
+          message: `${note} ${done.message}${formatCompletedProjectsNote(completedProjects)}`,
+        };
       }
-      return { activity: act, days: stepDays, message: note };
+      return {
+        activity: act,
+        days: stepDays,
+        ...(completedProjects.length ? { completedProjects } : {}),
+        message: `${note}${formatCompletedProjectsNote(completedProjects)}`,
+      };
     }
   }
 

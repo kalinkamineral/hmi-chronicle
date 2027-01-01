@@ -1,4 +1,4 @@
-// 左侧宣纸编年长卷控制器：正文阅读、行动回执、在场人物交互、草稿流式生成/世界书选取/提案逐项审核
+// 左侧宣纸编年长卷控制器：正文阅读、行动回执、在场人物交互、流式正文生成、世界书选书与自动填表
 // 严格遵守：opening 不是对白；玩家输入与模型正文视觉分离；不把模型输出当 HTML 执行
 
 import { openPresets, selectedDisplay } from './presets.mjs';
@@ -31,19 +31,19 @@ const TURN_STAGES = {
   prepare: ['准备', '正在整理本轮行动与叙事预设', ICONS.scroll],
   lore: ['选书', '正在从世界书中挑选相关人物与地点', ICONS.study],
   plan: ['推演', '正在结合本轮行动推演剧情', ICONS.council],
-  write: ['正文', '正在撰写正文', ICONS.scroll],
-  extract: ['提取', '正在整理纪要与待审核的变动', ICONS.lecture],
+  write: ['正文', '正在生成正文', ICONS.scroll],
+  extract: ['填表', '正在自动整理本回数据并填表', ICONS.lecture],
   recover: ['重读', '正在重读已保存的草稿', ICONS.scroll],
-  world: ['场外推演', '正在推演各地政局与归属变化', ICONS.council],
+  world: ['场外推演', '正在推演各地政局并整理填表数据', ICONS.council],
   edit: ['修改', '正在保存修改后的正文', ICONS.scroll],
-  accept: ['落档', '正在保存本回记录与核准的变动', ICONS.check],
+  accept: ['保存', '正在自动写入表格与存档', ICONS.check],
 };
 
 export function narrativeSteps({ lore, plan, draft }) {
   const steps = ['prepare'];
   if (lore && !draft?.loreIds && !draft?.plan) steps.push('lore');
   if (plan && !draft?.plan) steps.push('plan');
-  return [...steps, 'write', 'extract'];
+  return [...steps, 'write', 'extract', 'accept'];
 }
 
 function writtenCount(text) {
@@ -272,6 +272,7 @@ export class ChronicleView {
     onDraftDiscard,
     onAbortStream,
     onToggleWide,
+    onToggleCompact,
     onCloseWindow,
   }) {
     this.catalog = catalog;
@@ -287,6 +288,7 @@ export class ChronicleView {
     this.onDraftDiscard = onDraftDiscard;
     this.onAbortStream = onAbortStream;
     this.onToggleWide = onToggleWide;
+    this.onToggleCompact = onToggleCompact;
     this.onCloseWindow = onCloseWindow;
 
     this.headEl = document.getElementById('folio-head');
@@ -297,7 +299,6 @@ export class ChronicleView {
     this.inputText = '';
     this.usePlan = true;
     this.useLore = true;
-    this.selectedApprovals = new Set();
     this.editingBody = false;
     this.editBuffer = '';
     this.lastDraftId = null;
@@ -317,13 +318,22 @@ export class ChronicleView {
     this.stopDisplay?.();
     if(!this.bodies)return;
     const display=selectedDisplay();
-    this.stopDisplay=bindMessages(this.streamEl,this.bodies,this.displayContext,display);
+    this.stopDisplay=bindMessages(this.streamEl,this.bodies,this.displayContext,display,{
+      pages:this.wavePages,
+      fillChoice:text=>{
+        const input=this.deskEl.querySelector('#quill-input');
+        if(!input || input.disabled)return '当前不能填写行止，请在本回完成后再试。';
+        if(input.value.trim() && !confirm('用选中的行动替换已填写的行止？'))return '已保留原来的行止。';
+        this.fillPrompt(text);
+        return '已填入行止，确认后再落笔推进。';
+      },
+    });
     this.syncPlugins({saveKey:this.pluginSaveKey,bodies:this.pluginBodies,display,...this.displayContext});
   }
 
-  render({ mode, save, history, submittedReceiptRevs, activeDraft, streamState, modelsConfigured, busy, isWide = false }) {
+  render({ mode, save, history, submittedReceiptRevs, activeDraft, streamState, modelsConfigured, busy, isWide = false, isCompact = false }) {
     if (!save) return;
-    this._lastRenderArgs = { mode, save, history, submittedReceiptRevs, activeDraft, streamState, modelsConfigured, busy, isWide };
+    this._lastRenderArgs = { mode, save, history, submittedReceiptRevs, activeDraft, streamState, modelsConfigured, busy, isWide, isCompact };
     const hero = getProtagonistInfo(save, this.catalog);
     this.displayContext={user:hero.name, location:hero.location};
     this.pluginSaveKey=mode+':'+save.id;
@@ -344,7 +354,6 @@ export class ChronicleView {
 
     if (activeDraft?.id !== this.lastDraftId) {
       this.lastDraftId = activeDraft?.id || null;
-      this.selectedApprovals = new Set();
       this.editingBody = false;
       this.editBuffer = activeDraft?.body || '';
     }
@@ -381,6 +390,13 @@ export class ChronicleView {
         }
         <button type="button" class="action-pill-btn" id="btn-display" title="正文助手、预设美化与试渲染">美化</button>
         <div class="ck-win-controls">
+          <button type="button" class="ck-win-btn ${isCompact ? 'is-active' : ''}" id="btn-chronicle-compact" title="${isCompact ? '展开为全高长卷' : '收束为左下角轻浮卡片'}" aria-label="${isCompact ? '展开为全高长卷' : '收束为左下角轻浮卡片'}">
+            ${
+              isCompact
+                ? '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3"/><path d="M4.5 6.5 8 3l3.5 3.5"/><path d="M3 13.5h10"/></svg>'
+                : '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7.5" width="7" height="6" rx="1.2"/><path d="M12.5 3.5 9.5 6.5"/><path d="M9.5 3.8v2.7h2.7"/></svg>'
+            }
+          </button>
           <button type="button" class="ck-win-btn ${isWide ? 'is-active' : ''}" id="btn-chronicle-wide" title="${isWide ? '恢复侧栏宽度' : '展宽编年长卷'}">⤢</button>
           <button type="button" class="ck-win-btn is-close" id="btn-chronicle-close" title="收起编年长卷，欣赏大地图" aria-label="收起编年长卷">✕</button>
         </div>
@@ -389,6 +405,8 @@ export class ChronicleView {
     this.headEl.querySelector('#btn-display').onclick=()=>openPresets('write',true,this.displayContext);
     const worldBtn = this.headEl.querySelector('#btn-world-turn');
     if (worldBtn) worldBtn.onclick = () => this.onRunWorldTurn?.();
+    const compactBtn = this.headEl.querySelector('#btn-chronicle-compact');
+    if (compactBtn) compactBtn.onclick = () => this.onToggleCompact?.();
     const wideBtn = this.headEl.querySelector('#btn-chronicle-wide');
     if (wideBtn) wideBtn.onclick = () => this.onToggleWide?.();
     const closeBtn = this.headEl.querySelector('#btn-chronicle-close');
@@ -397,6 +415,7 @@ export class ChronicleView {
     // 2. 长卷内容流
     const itemsHtml = [];
     this.bodies=[];
+    this.wavePages=[];
 
     // 卷首风物志引言（取自当前据点完整地志，避免被截断的场景描述）
     const gazetteerText = site?.note || sceneRow.场景描述 || '';
@@ -428,6 +447,7 @@ export class ChronicleView {
       if (entry.type === 'turn') {
         const bodyIdx = this.bodies.length;
         this.bodies.push(entry.body);
+        this.wavePages[bodyIdx]=entry.wavePages;
         const directiveHtml = this._renderPlayerDirective(entry, hero, save.opening);
         if (directiveHtml) itemsHtml.push(directiveHtml);
         itemsHtml.push(`
@@ -443,7 +463,7 @@ ${
                     ${entry.events
                       .map(
                         (ev) =>
-                          `<span class="hmi-badge gold">${escapeHtml(PROPOSAL_LABELS[ev.type] || ev.type)} · ${escapeHtml(ev.name || ev.code || ev.id || '')}</span>`
+                          `<span class="hmi-badge gold">${escapeHtml(PROPOSAL_LABELS[ev.type] || ev.type)} · ${escapeHtml(ev.name || ev.code || ev.id || '')}${ev.type === 'contract' && ev.settled && ev.gold ? ` 已自动结清 +${ev.gold}金` : ''}</span>`
                       )
                       .join('')}
                   </div>`
@@ -459,7 +479,7 @@ ${
               <div>${escapeHtml(entry.summary || entry.message || '四方局势平稳，未有大变。')}</div>
               ${
                 entry.events?.length
-                  ? `<div style="margin-top:4px;font-size:12px;color:var(--accent-seal);font-weight:700">已核准易主：${entry.events.map((e) => `${escapeHtml(e.code)} →${escapeHtml(e.to)}`).join('；')}</div>`
+                  ? `<div style="margin-top:4px;font-size:12px;color:var(--accent-seal);font-weight:700">已填表易主：${entry.events.map((e) => `${escapeHtml(e.code)} →${escapeHtml(e.to)}`).join('；')}</div>`
                   : ''
               }
             </div>
@@ -491,7 +511,7 @@ ${
                       ? `已记录 ${pendingReceipts.length} 项后台整备回执（默认不附入正文，可在下方按需勾选），现可直接依当前局势启笔。`
                     : '可即刻依当前局势生成开场正文，或直接在下方落笔写下你的首步行动。'
                   : '可以先行军、治理领地或进行抽卡。在「更多 → API设置」配置模型后，即可生成正文。'
-                : '当前展示交接包真实存档快照。启动本地后端（端口 18670）并配置模型后，即可在此流式生成小说正文、逐项审核世界变动。'
+                : '当前展示交接包真实存档快照。启动本地后端（端口 18670）并配置模型后，即可在此流式生成小说正文并自动填表。'
           }</p>
           ${
             mode === 'live' && !inBattle
@@ -504,22 +524,28 @@ ${
       `);
     }
 
-    // 正文预览独立于笔砚区的进度。长文滚动时仍可看到阶段和中止按钮。
-    if (streamState?.active && ['write', 'extract'].includes(streamState.stage)) {
+    // 正文预览独立于底部进度条。长文滚动时仍可看到当前阶段和中止按钮。
+    if (streamState?.active && ['write', 'extract', 'accept'].includes(streamState.stage)) {
+      const previewMeta = streamState.stage === 'write'
+        ? '流式预览'
+        : streamState.stage === 'extract'
+          ? '正在自动填表'
+          : '正在保存存档';
       itemsHtml.push(`
         <article class="prose-chapter turn-preview" aria-live="off" ${streamState.text ? '' : 'hidden'}>
-          <div class="prose-chapter-meta">本回正文 · ${streamState.stage === 'write' ? '流式预览' : '草稿'} · 尚未落档</div>
+          <div class="prose-chapter-meta">本回正文 · ${previewMeta}</div>
           <div class="prose-body" data-stream-preview>${renderSafeParagraphs(streamState.text)}</div>
         </article>
       `);
     }
 
-    // 活跃草稿：提案审核托盘
+    // 未完成自动填表的草稿恢复托盘（仅异常中断或旧档遗留时展示）
     if (activeDraft && !streamState?.active) {
       let draftBodyIdx = null;
       if (activeDraft.body && !this.editingBody) {
         draftBodyIdx = this.bodies.length;
         this.bodies.push(activeDraft.body);
+        this.wavePages[draftBodyIdx]=activeDraft.wavePages;
       }
       itemsHtml.push(this._renderActiveDraft(activeDraft, busy, save.opening, draftBodyIdx));
     }
@@ -652,7 +678,7 @@ ${
     return `
       <div class="review-tray">
         <div class="review-tray-head">
-          <strong>${draft.kind === 'world' ? '场外推演草稿 · 待审核' : `正文草稿 v${draft.version} · 待核对落档`}</strong>
+          <strong>${draft.kind === 'world' ? '场外推演草稿 · 待完成填表' : `正文草稿 v${draft.version} · 待完成填表`}</strong>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             ${
               draft.kind === 'turn' && !this.editingBody
@@ -661,7 +687,7 @@ ${
             }
             ${draft.kind === 'turn' && !draft.body && !busy && !this.editingBody
               ? '<button type="button" class="strat-btn is-primary" data-draft-op="resume">继续生成</button>' : ''}
-            <button type="button" class="action-pill-btn" data-draft-op="discard" ${busy ? 'disabled' : ''}>暂收草稿</button>
+            <button type="button" class="action-pill-btn" data-draft-op="discard" ${busy ? 'disabled' : ''}>收起草稿</button>
           </div>
         </div>
 
@@ -683,7 +709,7 @@ ${
                 <textarea id="draft-edit-textarea" class="quill-textarea" style="min-height:160px">${escapeHtml(this.editBuffer)}</textarea>
                 <div style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end">
                   <button type="button" class="action-pill-btn" data-draft-op="cancel-edit">取消</button>
-                  <button type="button" class="strat-btn is-seal" data-draft-op="save-edit" ${busy ? 'disabled' : ''}>保存修改并重新提取</button>
+                  <button type="button" class="strat-btn is-seal" data-draft-op="save-edit" ${busy ? 'disabled' : ''}>保存修改并自动填表</button>
                 </div>
               </div>`
               : draft.body
@@ -695,43 +721,45 @@ ${
           hasFacts
             ? `<div>
                 <div style="font-size:12.5px;color:var(--text-sub);margin-bottom:8px">
-                  <strong style="color:var(--text-main)">本回纪要：</strong>${escapeHtml(draft.facts.summary || '无')}
+                  <strong style="color:var(--text-main)">本回概览：</strong>${escapeHtml(draft.facts.summary || '无')}
                   ${draft.facts.characters?.length ? ` · 涉及人物：${escapeHtml(draft.facts.characters.join('、'))}` : ''}
                 </div>
                 ${
                   proposals.length
                     ? `<div class="proposal-list">
                         ${proposals
-                          .map((p, idx) => {
-                            const checked = this.selectedApprovals.has(idx);
+                          .map((p) => {
                             const desc = this._describeProposal(p);
                             const change = p.type === 'transfer' && draft.facts.transfers?.find(t => t.code === p.code);
                             return `
-                              <label class="proposal-item" style="cursor:pointer">
-                                <input type="checkbox" data-approve-idx="${idx}" ${checked ? 'checked' : ''} style="margin-top:3px">
+                              <div class="proposal-item">
                                 <div style="flex:1;min-width:0">
                                   <div>
                                     <strong style="color:var(--accent-seal)">${escapeHtml(PROPOSAL_LABELS[p.type] || p.type)}</strong>
                                     <span style="margin-left:6px;color:var(--text-main)">${escapeHtml(desc)}</span>
                                   </div>
-                                  ${change ? `<div class="proposal-evidence">全选预计：${escapeHtml(change.name)} · ${escapeHtml(change.system || change.government)}${change.taxed ? " · 纳入税账" : ""} · ${change.links.length ? "直达 " + escapeHtml(change.links.join("、")) : "未通商"}</div>` : ""}
-                                  ${p.evidence ? `<div class="proposal-evidence">原文摘证：「${escapeHtml(p.evidence)}」</div>` : ''}
+                                  ${change ? `<div class="proposal-evidence">预计影响：${escapeHtml(change.name)} · ${escapeHtml(change.system || change.government)}${change.taxed ? " · 纳入税账" : ""} · ${change.links.length ? "直达 " + escapeHtml(change.links.join("、")) : "未通商"}</div>` : ""}
+                                  ${p.evidence ? `<div class="proposal-evidence">原文依据：「${escapeHtml(p.evidence)}」</div>` : ''}
                                 </div>
-                              </label>
+                              </div>
                             `;
                           })
                           .join('')}
                       </div>`
-                    : '<div style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px">本回无实质数值或疆域变更提案，确认后仅保存正文与纪要。</div>'
+                    : '<div style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px">本回没有额外的数值或据点变动，保存后会直接写入正文与纪要表。</div>'
                 }
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-                  <span style="font-size:11.5px;color:var(--text-muted)">勾选即核准写入正式存档；未勾选的提案不会生效</span>
-                  <button type="button" class="strat-btn is-seal" data-draft-op="accept" ${busy ? 'disabled' : ''}>核准落档（已选 ${this.selectedApprovals.size} 项）</button>
+                  <span style="font-size:11.5px;color:var(--text-muted)">以上填表数据已整理完成，点击即可直接写入存档</span>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <button type="button" class="action-pill-btn" data-draft-op="extract" ${busy ? 'disabled' : ''}>重新填表</button>
+                    <button type="button" class="strat-btn is-seal" data-draft-op="accept" ${busy ? 'disabled' : ''}>完成填表并保存${proposals.length ? `（${proposals.length} 项）` : ''}</button>
+                  </div>
                 </div>
               </div>`
-            : draft.body
-              ? `<div style="display:flex;justify-content:flex-end">
-                  <button type="button" class="strat-btn is-seal" data-draft-op="extract" ${busy ? 'disabled' : ''}>提取事实提案</button>
+            : draft.body || draft.kind === 'world'
+              ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                  <span style="font-size:11.5px;color:var(--text-muted)">${draft.kind === 'world' ? '场外推演尚未完成自动填表，点击右侧按钮重试。' : '正文已保留，但自动填表尚未完成；可直接重试，或手改正文后重新自动填表。'}</span>
+                  <button type="button" class="strat-btn is-seal" data-draft-op="extract" ${busy ? 'disabled' : ''}>重新填表</button>
                 </div>`
               : ''
         }
@@ -743,7 +771,7 @@ ${
     if (p.type === 'meet') return `${p.name}（${p.gender || '性别未详'}）— ${p.intro || ''}`;
     if (p.type === 'favor') return `${p.name} 好感 ${Number(p.delta) >= 0 ? '+' : ''}${p.delta}`;
     if (p.type === 'quest') return `${p.id} → ${p.phase || ''} 阶段${p.stage ?? ''} ${p.next || ''}`;
-    if (p.type === 'contract') return `委托 ${p.code} → ${p.phase}`;
+    if (p.type === 'contract') return p.settled && p.gold ? `委托 ${p.code} → 已自动结清（+${p.gold} 金）` : `委托 ${p.code} → ${p.phase}`;
     if (p.type === 'transfer') return `${p.code}：${p.from} → ${p.to}`;
     return JSON.stringify(p);
   }
@@ -781,15 +809,6 @@ ${
     if (!draft) return;
     const editor = this.streamEl.querySelector('#draft-edit-textarea');
     if (editor) editor.oninput = () => { this.editBuffer = editor.value; };
-    this.streamEl.querySelectorAll('[data-approve-idx]').forEach((chk) => {
-      chk.onchange = () => {
-        const idx = Number(chk.dataset.approveIdx);
-        if (chk.checked) this.selectedApprovals.add(idx);
-        else this.selectedApprovals.delete(idx);
-        const acceptBtn = this.streamEl.querySelector('[data-draft-op="accept"]');
-        if (acceptBtn) acceptBtn.textContent = `核准落档（已选 ${this.selectedApprovals.size} 项）`;
-      };
-    });
 
     this.streamEl.querySelectorAll('[data-draft-op]').forEach((btn) => {
       btn.onclick = () => {
@@ -810,8 +829,7 @@ ${
         } else if (op === 'extract') {
           this.onDraftExtract?.();
         } else if (op === 'accept') {
-          const approve = [...this.selectedApprovals].sort((a, b) => a - b);
-          this.onDraftAccept?.(approve);
+          this.onDraftAccept?.();
         } else if (op === 'discard') {
           this.onDraftDiscard?.();
         }
@@ -852,7 +870,7 @@ ${
 
   _getQuillPlaceholder({ inBattle, activeDraft, mode, modelsConfigured, selectedCount }) {
     if (inBattle) return '当前正处战阵之中，请先在司署完成战斗回合……';
-    if (activeDraft) return '当前尚有一份未落档的草稿，请先完成上方审阅或暂收草稿……';
+    if (activeDraft) return '当前有一份未完成填表的草稿，请先在上方重新填表、保存或收起草稿……';
     if (mode !== 'live') return '交接包预览模式：启动本地后端并配置模型后，可在此写下你的言行、商议或角色扮演指令……';
     if (!modelsConfigured) return '尚未配置模型，可先执行抽卡、治理、行军、演武等战略行动……';
     if (selectedCount > 0) {
@@ -877,6 +895,17 @@ ${
     clearInterval(this.progressClock);
     this.deskEl.innerHTML = renderTurnProgress(streamState);
     this.deskEl.scrollTop = 0;
+    const previewBody = this.streamEl.querySelector('[data-stream-preview]');
+    if (previewBody?.previousElementSibling) {
+      previewBody.previousElementSibling.textContent =
+        streamState.stage === 'write'
+          ? '本回正文 · 流式预览'
+          : streamState.stage === 'extract'
+            ? '本回正文 · 正在自动填表'
+            : streamState.stage === 'accept'
+              ? '本回正文 · 正在保存存档'
+              : '本回正文';
+    }
     const time = this.deskEl.querySelector('[data-turn-time]');
     const tick = () => {
       const seconds = Math.floor((performance.now() - streamState.startedAt) / 1000);
@@ -1079,11 +1108,15 @@ ${
 
   updateStreamPreview(text, complete = false) {
     const body = this.streamEl.querySelector('[data-stream-preview]');
+    if (!body) return;
     const follow = this.streamEl.scrollHeight - this.streamEl.clientHeight - this.streamEl.scrollTop < 48;
     body.parentElement.hidden = !text;
     body.innerHTML = renderSafeParagraphs(text);
-    if (complete) body.previousElementSibling.textContent = '本回正文 · 草稿 · 尚未落档';
-    else this.deskEl.querySelector('[data-turn-count]').textContent = writtenCount(text);
+    if (complete) body.previousElementSibling.textContent = '本回正文 · 正在自动填表';
+    else {
+      const countEl = this.deskEl.querySelector('[data-turn-count]');
+      if (countEl) countEl.textContent = writtenCount(text);
+    }
     if (follow) this.scrollToBottom();
   }
 

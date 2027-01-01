@@ -123,7 +123,7 @@ test('跨月收支、封臣、改制商路、幂等请求、分支及备份',asy
   assert.equal((await dispatch('GET','/saves')).length,2);
 });
 
-test('庄园与行营分别开工、行旅与验收',async()=>{
+test('庄园与行营分别开工、行旅与自动完工',async()=>{
   for(const manor of [true,false]) {
     const {get,action}=await game(manor?undefined:{role:'adventurer',siteCode:'s_changan'});
     const home=(await get('/options')).residence;
@@ -135,7 +135,6 @@ test('庄园与行营分别开工、行旅与验收',async()=>{
     const siteCode=manor?'s_changle':'s_jinchang';
     await get('/journey?to='+siteCode);
     await action('travel',{siteCode});
-    await action('facility',{confirmed:true,accept:true,slotNo:2});
     assert.equal((await get()).tables.facilities[0].设施状态,'可用');
     if(manor) await action('relocate');
     assert.equal((await get()).tables.camp[0].营地位置,manor?'常乐':'瓜州');

@@ -1,7 +1,8 @@
-import { escapeHtml as esc } from './format.mjs?v=2febc390';
-import { displaySettings } from './display-settings.mjs?v=2febc390';
-import { pluginSettings } from './plugin-settings.mjs?v=2febc390';
-import { parsePresets } from './preset-import.mjs?v=2febc390';
+import { escapeHtml as esc } from './format.mjs?v=cc48c517';
+import { displaySettings } from './display-settings.mjs?v=cc48c517';
+import { pluginSettings } from './plugin-settings.mjs?v=cc48c517';
+import { parsePresets } from './preset-import.mjs?v=cc48c517';
+import { waveKind } from './wave-panels.mjs?v=cc48c517';
 const KEY = 'hmi.prompt-library';
 const labels = { write: '正文预设', plan: '剧情推进' };
 const roleLabels = { system: '系统', user: '用户', assistant: '助手' };
@@ -105,7 +106,8 @@ export function openPresets(kind = 'write', showDisplay=false, context={user:'�
       localStorage.setItem(KEY, JSON.stringify(lib));
       status.textContent = msg;
       if(displayChanged)window.dispatchEvent(new Event('hmi:display'));
-      window.dispatchEvent(new Event('hmi:presets'));
+      // Saving a local toggle must not replace its own preview and textarea.
+      window.dispatchEvent(new CustomEvent('hmi:presets',{detail:box}));
       return true;
     } catch (e) {
       lib = library();
@@ -129,8 +131,8 @@ export function openPresets(kind = 'write', showDisplay=false, context={user:'�
     box.style.left = box.style.top = '';
   };
   let syncingInternal = false;
-  const syncExternal = () => {
-    if (syncingInternal || !box.isConnected) return;
+  const syncExternal = (event) => {
+    if (syncingInternal || event.detail===box || !box.isConnected) return;
     lib = library();
     draw();
   };
@@ -172,7 +174,8 @@ export function openPresets(kind = 'write', showDisplay=false, context={user:'�
       if (!res) return;
       lib = library();
       kind = res.incoming[0].kind;
-      if (res.pluginCount) showDisplay = 'plugins';
+      if (res.incoming[0].displayRules?.some(r=>waveKind(r.replaceString))) showDisplay=true;
+      else if (res.pluginCount) showDisplay = 'plugins';
       status.textContent = res.message;
       draw();
     } catch (e) {

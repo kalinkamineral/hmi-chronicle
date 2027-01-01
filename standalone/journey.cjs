@@ -28,6 +28,7 @@ function advance(tables, meta, days, read, fees = fiscal.orderCosts(tables, meta
   const ports = new Set(tables.strongholds.filter(s => system(s) === '港区制').map(s => s.据点编号));
   const control = [];
   const settlements = [];
+  const completedProjects = [];
   const deepseaNotes = [];
   const storyEvents = [];
   const lawMods = laws.lawModifiers(meta);
@@ -37,6 +38,8 @@ function advance(tables, meta, days, read, fees = fiscal.orderCosts(tables, meta
   g.经过的时间 = days + '日';
   for (let day = 1; day <= days; day++) {
     g.当前时间 = formatted(start + day * DAY);
+    const doneToday = strategy.autoAcceptDueProjects(tables, g.当前时间);
+    if (doneToday.length) completedProjects.push(...doneToday);
     if (g.当前时间.slice(8,10) === '01') {
       for (const d of tables.domains) {
         if (lawMods.opinionMonthlyDelta) {
@@ -64,11 +67,13 @@ function advance(tables, meta, days, read, fees = fiscal.orderCosts(tables, meta
   const expenses = settlements.reduce((n,r) => n + r.expenses, 0);
   const net = income - expenses;
   const summary = settlements.length ? `，月结 ${settlements.length} 次：税入 ${income} 金，军费 ${expenses} 金，净额 ${net >= 0 ? '+' : ''}${net} 金` : '';
+  const projectSummary = completedProjects.length ? `；自动完工：${completedProjects.map((p) => p.label).join('、')}` : '';
   return {
     days, date:g.当前时间, income, expenses, net, settlements, control, aid,
+    ...(completedProjects.length ? { completedProjects } : {}),
     ...(deepseaNotes.length ? { deepseaNotes } : {}),
     ...(storyEvents.length ? { storyEvents } : {}),
-    message: `${g.当前时间.slice(0,10)} · ${days} 日${summary}${gain ? `，港区控制合计 +${gain}` : ''}${aid.length ? '；'+aid.join('；') : ''}${deepseaNotes.length ? '；'+deepseaNotes.join('；') : ''}`,
+    message: `${g.当前时间.slice(0,10)} · ${days} 日${summary}${gain ? `，港区控制合计 +${gain}` : ''}${projectSummary}${aid.length ? '；'+aid.join('；') : ''}${deepseaNotes.length ? '；'+deepseaNotes.join('；') : ''}`,
   };
 }
 function route(from, to, blocked = []) {

@@ -118,7 +118,7 @@ test('导演、正文、手改、填表分步保存；只收录选中的正文�
   assert.equal(b.characters.length, 3);
   assert.equal(g.read(id).revision, 2);
 });
-test('参战军团能中途读档、委托胜利待验、明确交割方能领赏', async (t) => {
+test('参战军团能中途读档、战斗委托胜利自动结清、剧情填表自动结清纯金币委托', async (t) => {
   const dir = folder(t),
     g = new Game(dir),
     { id } = g.create();
@@ -138,22 +138,31 @@ test('参战军团能中途读档、委托胜利待验、明确交割方能领�
     round = await act('round', { stance: 'assault' });
   } while (round.status === 'fighting');
   assert.equal(round.status, 'win');
-  assert.equal(g.read(id).tables.contracts[0].进度, '待验收');
-  await assert.rejects(act('collect', { rowId: 1 }), /验收/);
+  assert.equal(g.read(id).tables.contracts[0].进度, '已结清');
+  assert.equal(+g.read(id).tables.stats[0].金钱, 215);
+  assert.match(round.finalBattle.settleNote, /已自动结清/);
+  await assert.rejects(act('collect', { rowId: 1 }), /终态/);
+
+  await act('accept', { jobId: 'merc_scout' });
+  assert.equal(g.read(id).tables.contracts[1].委托号, 'WT0002');
   const { Narrator } = require('../narrative.cjs');
   const n = new Narrator(g);
-  const d = n.begin(id, { base, input: '交验商栈回执' });
-  const draft = n.edit(id, d.id, { version: 0, body: '商会认可这次护送，约定结算。' });
+  const d = n.begin(id, { base, input: '交回驿路勘察急信' });
+  const draft = n.edit(id, d.id, { version: 0, body: '驿丞查验急信后当场签收结清。' });
   const reviewed = await n.stage(id, d.id, { version: draft.version, stage: 'extract' }, async () =>
     JSON.stringify({
-      summary: '商会认可',
-      proposals: [{ type: 'contract', code: 'WT0001', phase: '待结算', evidence: '商会认可这次护送' }],
+      summary: '急信交割',
+      proposals: [{ type: 'contract', code: 'WT0002', phase: '待结算', evidence: '驿丞查验急信后当场签收结清' }],
     })
   );
-  base = n.accept(id, d.id, { version: reviewed.version, approve: [0] }).revision;
-  await act('collect', { rowId: 1 });
-  assert.equal(+g.read(id).tables.stats[0].金钱, 215);
-  await assert.rejects(act('collect', { rowId: 1 }), /终态/);
+  assert.equal(reviewed.facts.proposals[0].phase, '待结算');
+  const committed = n.accept(id, d.id, { version: reviewed.version, approve: [0] });
+  base = committed.revision;
+  assert.equal(g.read(id).tables.contracts[1].进度, '已结清');
+  assert.equal(+g.read(id).tables.stats[0].金钱, 260);
+  assert.equal(committed.result.events[0].settled, true);
+  assert.equal(committed.result.events[0].gold, 45);
+  await assert.rejects(act('collect', { rowId: 2 }), /终态/);
 });
 test('原版开局矩阵：12 位领主、各自男女提督、四种出身三档财富', (t) => {
   const g = new Game(folder(t));
@@ -203,7 +212,7 @@ function orders(g, id) {
     return r.result;
   };
 }
-test('建设验收、治理、扩建、征募、寻访与地域驻地限制', async (t) => {
+test('建设自动完工、治理、扩建、征募、寻访与地域驻地限制', async (t) => {
   const g = new Game(folder(t)),
     { id } = g.create(),
     act = orders(g, id);
@@ -213,14 +222,16 @@ test('建设验收、治理、扩建、征募、寻访与地域驻地限制', as
   await act('facility', { ...job, facilityId: 'port_bathhouse' });
   const receipt = { accept: true, confirmed: true, slotNo: 1 };
   await assert.rejects(act('facility', receipt), /验收日/);
-  await act('advance', { days: 24 });
   const gold = g.read(id).tables.stats[0].金钱;
-  await act('facility', receipt);
+  const advRes = await act('advance', { days: 24 });
   assert.equal(g.read(id).tables.stats[0].金钱, gold);
   assert.equal(g.read(id).tables.facilities[0].设施状态, '可用');
+  assert.equal(g.read(id).tables.domains[0].建筑日税加成, 3);
+  assert.equal(advRes.completedProjects?.length, 1);
+  assert.equal(advRes.completedProjects[0].id, 'port_bathhouse');
   const feb = await act('advance',{days:7});
   assert.equal(feb.income,require('../actions.cjs').options(g.read(id)).finance.tax);
-  assert.equal(feb.settlements[0].directTax,42); // 已验收的庄园建筑使二月直辖月税从 39 增到 42
+  assert.equal(feb.settlements[0].directTax,42); // 自动完工的庄园建筑使二月直辖月税从 39 增到 42
   for(let i=0;i<24;i++) await act('strategy',{order:'wait'});
   await act('upgrade', { rowId: 1 });
   assert.equal(g.read(id).tables.domains[0].领地规模, 4);
@@ -396,7 +407,7 @@ test('庄园与行营的目录、外位和迁移', async t => {
   const {options} = require('../actions.cjs');
   const manor = g.create(), camp = g.create({role:'adventurer',siteCode:'s_changan'});
   assert.equal(options(g.create({siteCode:'s_kyo'})).residence.manor,false);
-  const job = {days:1,materials:'木石',foreman:'张三',confirmed:true,targetSlot:2};
+  const job = {days:5,materials:'木石',foreman:'张三',confirmed:true,targetSlot:2};
   for(const s of [manor,camp]) {
     const lord = s === manor, act = orders(g,s.id);
     const ids = options(s).residence.facilities.map(f=>f.id);
@@ -407,11 +418,16 @@ test('庄园与行营的目录、外位和迁移', async t => {
     assert.equal(g.read(s.id).tables.facilities[0].外位,2);
     await act('travel',{siteCode:lord?'s_changle':'s_jinchang'});
     assert.equal(g.read(s.id).tables.camp[0].营地位置,'瓜州');
-    assert.equal(g.read(s.id).tables.facilities[0].设施状态,'在建');
-    await assert.rejects(act('relocate'),lord?/工程/:/已驻/);
-    await act('facility',{accept:true,confirmed:true,slotNo:2});
-    if (lord) await act('relocate');
-    else await assert.rejects(act('relocate'),/已驻/);
+    if (lord) {
+      assert.equal(g.read(s.id).tables.facilities[0].设施状态,'在建');
+      await assert.rejects(act('relocate'),/工程/);
+      await act('advance',{days:3});
+      assert.equal(g.read(s.id).tables.facilities[0].设施状态,'可用');
+      await act('relocate');
+    } else {
+      assert.equal(g.read(s.id).tables.facilities[0].设施状态,'可用');
+      await assert.rejects(act('relocate'),/已驻/);
+    }
     const b = g.read(s.id).tables;
     assert.equal(b.camp[0].营地位置,lord?'常乐':'瓜州');
     if(lord) {
@@ -419,4 +435,73 @@ test('庄园与行营的目录、外位和迁移', async t => {
       assert.equal(b.domains[1].建筑日税加成,options(g.read(s.id)).residence.facilityTax);
     }
   }
+});
+
+test('跨月自动完工先于月税结算、分支内装自动写入、非纯金币委托不误发钱且旧档逾期自动补验', async (t) => {
+  const dir = folder(t);
+  const g = new Game(dir);
+  const { id } = g.create();
+  const act = orders(g, id);
+  const job = { days: 1, materials: '木石', foreman: '张三', confirmed: true };
+
+  // 1) 跨月推进时外设在 2 月 1 日到期，须先自动完工再计入当月月税
+  await act('advance', { days: 30 }); // -> 0867-01-31
+  await act('facility', { ...job, facilityId: 'port_bathhouse' }); // 验收日 0867-02-01
+  const cross = await act('advance', { days: 1 }); // -> 0867-02-01
+  assert.equal(cross.completedProjects?.length, 1);
+  assert.equal(g.read(id).tables.facilities[0].设施状态, '可用');
+  assert.equal(cross.settlements[0].directTax, 42);
+
+  // 2) 分支外设（仓库 Lv.1 -> Lv.2 -> Lv.3 选大仓库）到期自动完工并写入分支内装
+  for (let i = 0; i < 6; i++) await act('advance', { days: 31 });
+  await act('facility', { ...job, facilityId: 'hm_storage', targetSlot: 2 });
+  await act('advance', { days: 1 });
+  await act('facility', { ...job, slotNo: 2 });
+  await act('advance', { days: 1 });
+  await act('facility', { ...job, slotNo: 2, branch: '大仓库' });
+  await act('advance', { days: 1 });
+  const storage = g.read(id).tables.facilities.find((f) => f.外位 === 2);
+  assert.equal(storage.等级, 3);
+  assert.equal(storage.设施状态, '可用');
+  assert.match(storage.内装, /大仓库/);
+
+  // 3) 混合/非纯金币委托经填表推至待结算时不误发钱，保留待结算状态
+  const { Narrator } = require('../narrative.cjs');
+  const n = new Narrator(g);
+  const curRev = g.read(id).revision;
+  g.withSave(id, (db) => {
+    db.prepare(
+      'INSERT INTO wei_tuo_biao (row_id, deal_code, deal_name, patron, origin, terms, deadline, payment, phase, progress_note, paid_note) VALUES (?,?,?,?,?,?,?,?,?,?,?)'
+    ).run(1, 'WT0009', '混合赏赐差事', '河西都护', '瓜州', '护送商队', '近期', '50 金及战马一匹', '进行中', '已接单', '未收款');
+  });
+  const beforeMixedMoney = +g.read(id).tables.stats[0].金钱;
+  const d = n.begin(id, { base: curRev, input: '交付商队回执' });
+  const draft = n.edit(id, d.id, { version: 0, body: '都护府验讫商队文书，待按条款核结报酬。' });
+  const reviewed = await n.stage(id, d.id, { version: draft.version, stage: 'extract' }, async () =>
+    JSON.stringify({
+      summary: '核验混合委托',
+      proposals: [{ type: 'contract', code: 'WT0009', phase: '待结算', evidence: '都护府验讫商队文书' }],
+    })
+  );
+  const accepted = n.accept(id, d.id, { version: reviewed.version, approve: [0] });
+  assert.equal(g.read(id).tables.contracts.find((c) => c.委托号 === 'WT0009').进度, '待结算');
+  assert.equal(+g.read(id).tables.stats[0].金钱, beforeMixedMoney);
+  assert.equal(accepted.result.events[0].settled, undefined);
+
+  // 4) 旧档遗留的逾期在建设施与逾期宫廷改造在下次推进日期时自动补验
+  const curDate = g.read(id).tables.global[0].当前时间.slice(0, 10);
+  g.withSave(id, (db) => {
+    db.prepare(
+      'INSERT INTO ying_di_she_shi_biao (row_id, outer_no, building, grade, status, location, manager, upgrades, progress) VALUES (?,?,?,?,?,?,?,?,?)'
+    ).run(3, 3, '假日俱乐部食堂', 1, '在建', '随营', '', '无', '目标Lv.1｜验收日0867-01-02｜新建｜旧档遗留');
+    db.prepare('UPDATE ying_di_biao SET main_work=? WHERE row_id=1').run(
+      '宫廷改造·s_jinchang｜阶段1｜验收日0867-01-03｜旧档遗留'
+    );
+  });
+  const catchup = await g.action(id, { type: 'advance', days: 1, key: 'legacy-catchup', base: accepted.revision });
+  assert.equal(catchup.result.completedProjects?.length, 2);
+  assert.equal(g.read(id).tables.facilities.find((f) => f.外位 === 3).设施状态, '可用');
+  assert.equal(g.read(id).tables.camp[0].主工程, '无');
+  assert.match(g.read(id).tables.camp[0].主位内装, /花洒淋浴/);
+  assert.ok(curDate);
 });

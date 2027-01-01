@@ -1,4 +1,4 @@
-import { isShipRow } from './map-people.mjs?v=2febc390';
+import { isShipRow } from './map-people.mjs?v=cc48c517';
 // 原卡状态栏 UI 基底司署卷册：
 // 1) 人物与抽卡（10 格六维刻度卡 + 三池抽卡 + 结识人物）
 // 2) 领地与税账（城市风评条 + 控制/民心双进度条 + 治理/升阶）
@@ -6,9 +6,9 @@ import { isShipRow } from './map-people.mjs?v=2febc390';
 // 4) 行营与庄园（CK3 像素全景画布 + 10 菱形槽位 + 右侧深漆建筑详情与开工抽屉 + 罗德岛独立栏位）
 // 5) 任务与委托（特殊舰娘任务树 + 国家与特殊决议 + 已知人物任务 + 佣兵布告栏）
 
-import { capitalPlots } from './capital-estate.mjs?v=2febc390';
-import { courtText } from './court-text.mjs?v=2febc390';
-import { scenery } from './residence.mjs?v=2febc390';
+import { capitalPlots } from './capital-estate.mjs?v=cc48c517';
+import { courtText } from './court-text.mjs?v=cc48c517';
+import { scenery } from './residence.mjs?v=cc48c517';
 import {
   escapeHtml,
   formatGameDate,
@@ -29,7 +29,7 @@ import {
   signedGold,
   ICONS,
   SIX_STAT_ICONS,
-} from './format.mjs?v=2febc390';
+} from './format.mjs?v=cc48c517';
 
 const TABS = [
   { id: 'overview', label: '人物与抽卡', short: '人物', icon: ICONS.navHero },
@@ -428,6 +428,8 @@ export class LedgerView {
     this.nfTab = 'gifts'; // 'gifts' | 'boons'
     this.nfArtifactRowId = '';
     this.nfSaveId = '';
+    this.domainSubtab = 'overview'; // 'overview' | 'buildings' | 'laws' | 'vassals'
+    this.domainCardOpen = new Map();
     this.domainBldgOpen = new Map();
 
     this._lastState = null;
@@ -441,7 +443,7 @@ export class LedgerView {
   async _ensureBattleStage() {
     if (this.battleStage) return this.battleStage;
     if (!this._battleStagePromise) {
-      this._battleStagePromise = import('./battle-stage.mjs?v=2febc390').then(({ BattleStageController }) => {
+      this._battleStagePromise = import('./battle-stage.mjs?v=cc48c517').then(({ BattleStageController }) => {
         this.battleStage = new BattleStageController();
         return this.battleStage;
       });
@@ -630,7 +632,7 @@ export class LedgerView {
       if (scene) {
         const landscape = scene.dataset.landscape;
         const isPort = options.residence.isPortSettlement;
-        import('./inland-estate.mjs?v=2febc390').then(({ drawEstate }) => {
+        import('./inland-estate.mjs?v=cc48c517').then(({ drawEstate }) => {
           if (this._renderGen !== renderGen || !scene.isConnected) return;
           drawEstate(scene, landscape, isPort);
         }, onSceneError);
@@ -639,7 +641,7 @@ export class LedgerView {
       this.contentEl.innerHTML = this._renderQuests({ mode, save, options, busy, inBattle });
       const treeHost = this.contentEl.querySelector('.hexi-tree');
       if (treeHost) {
-        import('./story-tree.mjs?v=2febc390').then(({ mountStoryTree }) => {
+        import('./story-tree.mjs?v=cc48c517').then(({ mountStoryTree }) => {
           if (this._renderGen !== renderGen || this.activeTab !== 'quests' || !treeHost.isConnected) return;
           mountStoryTree(treeHost, save.tables.strongholds, this.hexiView, {
             save,
@@ -1096,14 +1098,79 @@ export class LedgerView {
 
     const item = (label, value, danger = false) =>
       `<div class="kv-row"><span class="kv-k">${label}</span><b class="kv-v num${danger ? ' is-danger' : ''}">${signedGold(value)}</b></div>`;
-    const statement = `<div class="data-card accent-left" data-finance data-ledger-anchor="dom-finance" style="margin-bottom:10px">
-      <div class="card-head">
-        <div class="card-title">月度收支</div>
-        <div class="badge-row">
-          ${dl ? `<span class="hmi-badge ${dl.overLimit > 0 ? 'dang' : 'norm'} num" title="基础 ${dl.base} + 管理加成 ${dl.stewardshipBonus}${dl.manorBonus ? ` + 庄园/宫廷 ${dl.manorBonus}` : ''}${dl.lawBonus ? ` + 法案 ${dl.lawBonus > 0 ? '+' : ''}${dl.lawBonus}` : ''}${dl.nfBonus ? ` + 舰娘官僚 +${dl.nfBonus}` : ''}">直辖 ${dl.current}/${dl.limit}</span>` : ''}
-          <span class="hmi-badge ${f.net < 0 ? 'dang' : 'good'}">结余 ${signedGold(f.net)}/月</span>
+    const validSubtabs = ['overview', 'buildings', 'laws', 'vassals'];
+    const activeSubtab = validSubtabs.includes(this.domainSubtab) ? this.domainSubtab : 'overview';
+    const cardOpenMap = this.domainCardOpen instanceof Map ? this.domainCardOpen : new Map();
+    const bldgOpenMap = this.domainBldgOpen instanceof Map ? this.domainBldgOpen : new Map();
+
+    const avgProsperity = domains.length
+      ? Math.round(domains.reduce((sum, d) => sum + (Number(d.繁荣度) || 0), 0) / domains.length)
+      : 0;
+    const avgControl = domains.length
+      ? Math.round(domains.reduce((sum, d) => sum + (Number(d.控制力) || 0), 0) / domains.length)
+      : 0;
+    const bldgDomains = domains
+      .map((d, idx) => ({ d, idx, opt: optDomains.find((x) => x.rowId === d.row_id) }))
+      .filter((x) => x.opt?.buildings);
+    const totalSpecials = bldgDomains.reduce((sum, x) => sum + (x.opt.buildings.specials?.length || 0), 0);
+    const builtSpecialsTotal = bldgDomains.reduce(
+      (sum, x) => sum + (x.opt.buildings.specials || []).filter((s) => s.built).length,
+      0
+    );
+    const lawsGroups = options?.laws?.groups || [];
+    const milExpense = (f.maintenance || 0) + (f.expedition || 0) + (f.march || 0) + (f.siege || 0);
+
+    const kpiStrip = `
+      <div class="domain-kpi-grid" data-domain-kpi>
+        <div class="domain-kpi-card ${f.net < 0 ? 'is-danger' : 'is-gold'}">
+          <span class="domain-kpi-label">月度净结余</span>
+          <strong class="domain-kpi-val num">${signedGold(f.net)}/月</strong>
+          <span class="domain-kpi-sub num">${hero.gold < 0 ? `欠款 ${-hero.gold} 金` : `库银 ${hero.gold} 金`}</span>
+        </div>
+        <div class="domain-kpi-card ${dl?.overLimit > 0 ? 'is-danger' : 'is-port'}">
+          <span class="domain-kpi-label">直辖规模</span>
+          <strong class="domain-kpi-val num">${dl ? `${dl.current}/${dl.limit}` : `${domains.length} 处`}</strong>
+          <span class="domain-kpi-sub num">${domains.length ? `均繁 ${avgProsperity} · 均控 ${avgControl}` : '暂无直辖城邑'}</span>
+        </div>
+        <div class="domain-kpi-card">
+          <span class="domain-kpi-label">封臣纳贡</span>
+          <strong class="domain-kpi-val num">${vs && vs.count > 0 ? `+${vs.tributeTax} 金/月` : '0 金/月'}</strong>
+          <span class="domain-kpi-sub num">${vs && vs.count > 0 ? `${vs.count} 处 · 动员 ${vs.totalLevySquads} 队` : '暂无封臣'}</span>
         </div>
       </div>
+    `;
+
+    const subtabs = [
+      { id: 'overview', label: '概览城邑', count: domains.length ? String(domains.length) : '' },
+      { id: 'buildings', label: '建筑奇观', count: totalSpecials ? `${builtSpecialsTotal}/${totalSpecials}` : (bldgDomains.length ? String(bldgDomains.length) : '') },
+      { id: 'laws', label: '内政法案', count: lawsGroups.length ? String(lawsGroups.length) : '' },
+      { id: 'vassals', label: '封臣自治', count: vassals.length ? String(vassals.length) : '' },
+    ];
+    const domainSubtabBar = `
+      <nav class="ledger-subnav domain-subtabs" role="tablist" aria-label="领地二级分页">
+        ${subtabs
+          .map(
+            (st) => `
+          <button type="button" role="tab" aria-selected="${activeSubtab === st.id ? 'true' : 'false'}" class="ledger-subnav-btn domain-subtab-btn ${activeSubtab === st.id ? 'is-active' : ''}" data-domain-subtab="${st.id}">
+            <span>${escapeHtml(st.label)}</span>
+            ${st.count ? `<span class="domain-subtab-count num">${escapeHtml(st.count)}</span>` : ''}
+          </button>`
+          )
+          .join('')}
+      </nav>
+    `;
+
+    const statement = `<details class="domain-statement-fold" data-finance data-ledger-anchor="dom-finance">
+      <summary class="domain-statement-summary">
+        <span class="domain-statement-title">月度收支明细</span>
+        <span class="badge-row">
+          <span class="hmi-badge norm num">直辖税 +${f.directTax ?? f.tax}</span>
+          <span class="hmi-badge norm num">军费 -${milExpense}</span>
+          <span class="hmi-badge ${f.net < 0 ? 'dang' : 'good'} num">结余 ${signedGold(f.net)}/月</span>
+          <span class="domain-acc-chevron" aria-hidden="true">▾</span>
+        </span>
+      </summary>
+      <div class="domain-statement-body">
       <div class="card-sub">${hero.gold < 0 ? `欠款 ${-hero.gold} 金 · 后续收入先抵扣欠款` : `库银 ${hero.gold} 金`} · 每月 1 日自动结算${vs && vs.count > 0 ? ` · 封臣 ${vs.count} 处（可动员 ${vs.totalLevySquads} 队）` : ''}</div>
       ${f.overLimitLoss > 0
         ? item('直辖月税（原额）', (f.directTax ?? f.tax) + f.overLimitLoss) + item(`超直辖上限折损（-${dl?.penaltyPct || 0}%）`, -f.overLimitLoss, true)
@@ -1122,7 +1189,8 @@ export class LedgerView {
       ${last.vassalTax ? item('封臣纳贡', last.vassalTax) : ''}
       ${last.specialTax ? item('圣地/罗德岛/星海红利', last.specialTax) : ''}
       ${item('常备军维护', -last.maintenance)}${item('出征加饷', -last.expedition)}${item('行军补给', -last.march)}${item('围城开支', -last.siege)}${item('月结时余额', last.balance)}</details>` : ''}
-    </div>`;
+      </div>
+    </details>`;
 
     const overLimitBanner = dl && dl.overLimit > 0
       ? `<div class="domain-limit-alert" data-over-limit-alert>
@@ -1139,34 +1207,78 @@ export class LedgerView {
 
     const vassalsSection = this._renderVassalsSection({ mode, save, vassals, vs, dl, canFeudal, canFeudalLive });
     const lawsSection = this._renderLawsPanel({ mode, save, options, canAct });
-    const domainJumpItems = [
-      { id: 'dom-finance', label: '月度收支' },
-      ...(domains.length ? [{ id: 'dom-direct', label: `直辖领地 (${domains.length})` }] : []),
-      ...(options?.laws?.groups?.length ? [{ id: 'dom-laws', label: '内政法案' }] : []),
-      ...(vassals.length ? [{ id: 'dom-vassals', label: `封臣自治 (${vassals.length})` }] : []),
-      ...(routes.length ? [{ id: 'dom-trade', label: '商路簿' }] : []),
-    ];
-    const domainSubnav = domainJumpItems.length > 1
-      ? `<nav class="ledger-subnav" aria-label="领地分区导航">${domainJumpItems
-          .map((it) => `<button type="button" class="ledger-subnav-btn" data-ledger-jump="${it.id}">${escapeHtml(it.label)}</button>`)
-          .join('')}</nav>`
-      : '';
+
+    if (activeSubtab === 'laws') {
+      return `${domainSubtabBar}${kpiStrip}${overLimitBanner}${lawsSection || '<div class="empty-state">当前局势暂无可颁行的内政法案。</div>'}`;
+    }
+
+    if (activeSubtab === 'vassals') {
+      const emptyVassal = `
+        <div class="data-card accent-left">
+          <div class="card-title">暂无封臣与自治领</div>
+          <p class="card-muted-text fangsong" style="margin:6px 0 0">
+            当前名下暂无分封出去的封臣或当地自治领。${domains.length > 1 ? '可在「概览城邑」中将多余直辖地产分封给麾下人物或交由当地自治。' : '待疆土拓展后再按需分封即可。'}
+          </p>
+          ${domains.length ? '<div class="badge-row" style="margin-top:8px"><button type="button" class="strat-btn" data-domain-subtab="overview">返回概览城邑</button></div>' : ''}
+        </div>
+      `;
+      return `${domainSubtabBar}${kpiStrip}${overLimitBanner}${vassalsSection || emptyVassal}`;
+    }
+
+    if (activeSubtab === 'buildings') {
+      if (!bldgDomains.length) {
+        return `${domainSubtabBar}${kpiStrip}${overLimitBanner}
+          <div class="data-card accent-left">
+            <div class="card-title">暂无可营造的直辖城邑</div>
+            <p class="card-muted-text fangsong" style="margin:6px 0 0">
+              当前尚无直辖城邑建筑数据。受封或夺取城池后，可在此集中兴建特殊奇观与通用城邑建筑。
+            </p>
+          </div>`;
+      }
+      const bldgCardsHtml = bldgDomains
+        .map(({ d, opt }, idx) => {
+          const scaleInfo = this.catalog.scales?.[String(d.领地规模)] || { name: `规模${d.领地规模}` };
+          const bldgs = opt.buildings;
+          const bldgOpen = bldgOpenMap.has(d.row_id) ? bldgOpenMap.get(d.row_id) : idx === 0;
+          return `
+            <div class="data-card port-left domain-bldg-city-card" data-domain-bldg-city="${d.row_id}">
+              <div class="card-head" style="margin-bottom:6px">
+                <div>
+                  <div class="card-title">${escapeHtml(d.领地名)} · ${escapeHtml(scaleInfo.name)}</div>
+                  <div class="card-sub">规模 Lv.${escapeHtml(d.领地规模)} · 繁荣 ${escapeHtml(d.繁荣度)}${bldgs.coastal ? ' · 沿海港埠' : ''}</div>
+                </div>
+                <div class="badge-row">
+                  <button type="button" class="action-pill-btn" style="min-height:24px;padding:2px 7px;font-size:11px" data-focus-site="${escapeHtml(d.据点编号)}">定位</button>
+                </div>
+              </div>
+              ${this._renderDomainBuildings({ d, bldgs, canAct, mode, open: bldgOpen })}
+            </div>
+          `;
+        })
+        .join('');
+      return `${domainSubtabBar}${kpiStrip}${overLimitBanner}
+        <div class="panel-section-title">
+          <div>
+            <div class="card-title">城邑建筑与奇观 · ${bldgDomains.length} 处直辖</div>
+            <div class="card-sub">集中查看各直辖城邑的特殊奇观与通用设施营造进度</div>
+          </div>
+        </div>
+        <div class="stack-list">${bldgCardsHtml}</div>`;
+    }
 
     if (!domains.length) {
-      return `${domainSubnav}${statement}${overLimitBanner}
+      return `${domainSubtabBar}${kpiStrip}${overLimitBanner}${statement}
         <div class="data-card accent-left">
           <div class="card-title">无地行旅 · 暂无直辖封邑</div>
           <p class="card-muted-text fangsong" style="margin:6px 0 0">
             当前身份尚无直辖领地税账。${save.role === 'adventurer' ? '可从军籍募兵，再到「军事」选择目标，出征夺取首邑。' : '受封城池后，可在此查看每月税收并理顺民心与控制力。'}
           </p>
         </div>
-        ${lawsSection}
-        ${vassalsSection}
         ${network}
       `;
     }
 
-    return `${domainSubnav}${statement}${overLimitBanner}
+    return `${domainSubtabBar}${kpiStrip}${overLimitBanner}${statement}
       <div class="panel-section-title" data-ledger-anchor="dom-direct">
           <div>
             <div class="card-title">直辖领地 · ${domains.length} 处</div>
@@ -1178,7 +1290,7 @@ export class LedgerView {
             </div>
           </div>
       </div>
-      <div class="stack-list">
+      <div class="stack-list domain-acc-list">
         ${domains
           .map((d, domainIdx) => {
             const opt = optDomains.find((x) => x.rowId === d.row_id);
@@ -1191,26 +1303,31 @@ export class LedgerView {
             const rawUpgradeCost = opt?.rawUpgradeCost;
             const hasUpgradeDisc = Boolean(upgradeCost && rawUpgradeCost && upgradeCost < rawUpgradeCost);
             const bldgs = opt?.buildings || null;
-            const bldgOpen = this.domainBldgOpen.has(d.row_id) ? this.domainBldgOpen.get(d.row_id) : domainIdx === 0;
+            const cardOpen = cardOpenMap.has(d.row_id) ? cardOpenMap.get(d.row_id) : domainIdx === 0;
             const opPct = Math.round(((opinion + 100) / 200) * 100);
             const opCls = opinion >= 20 ? 'good' : opinion >= 0 ? 'port' : opinion >= -25 ? 'warn' : 'danger';
             const ctrlCls = control >= 75 ? 'good' : control >= 45 ? 'warn' : 'danger';
             const hasPenalty = (opt?.tax?.overLimitLoss || 0) > 0;
             const canOpenGrant = canFeudal && Boolean(opt?.canGrant);
             const grantTip = opt?.grantIssue || (save.campaign ? '出征期间不可分封地产' : '将此直辖地产分封予麾下人物或交由当地自治');
+            const bldgSpecialCount = bldgs?.specials?.length || 0;
+            const bldgBuiltCount = (bldgs?.specials || []).filter((s) => s.built).length;
+            const bldgTotalLv = (bldgs?.generic || []).reduce((acc, g) => acc + (Number(g.level) || 0), 0);
 
             return `
-              <div class="data-card port-left" data-domain-row="${d.row_id}">
-                <div class="card-head">
-                  <div>
+              <details class="data-card port-left domain-acc-card" data-domain-row="${d.row_id}" data-domain-acc="${d.row_id}" ${cardOpen ? 'open' : ''}>
+                <summary class="domain-acc-summary">
+                  <div class="domain-acc-lead">
                     <div class="card-title">${escapeHtml(d.领地名)} · ${escapeHtml(scaleInfo.name)}</div>
-                    <div class="card-sub">规模 Lv.${escapeHtml(d.领地规模)} · 繁荣 ${escapeHtml(d.繁荣度)}${sentiment?.prosperityLabel ? `（${escapeHtml(sentiment.prosperityLabel)}）` : ''}</div>
+                    <div class="card-sub num">Lv.${escapeHtml(d.领地规模)} · 繁荣 ${escapeHtml(d.繁荣度)} · 控制 ${control} · 民心 ${opinion >= 0 ? '+' : ''}${opinion}</div>
                   </div>
-                  <div class="badge-row">
-                    <span class="hmi-badge ${hasPenalty ? 'dang' : 'gold'}" ${hasPenalty ? `title="原月税 +${opt.tax.rawTotal} 金，超直辖上限折减 -${opt.tax.overLimitPenaltyPct}%"` : ''}>月税 +${opt.tax.total} 金${hasPenalty ? `（原 ${opt.tax.rawTotal}）` : ''}</span>
+                  <div class="badge-row domain-acc-tail">
+                    <span class="hmi-badge ${hasPenalty ? 'dang' : 'gold'} num" ${hasPenalty ? `title="原月税 +${opt.tax.rawTotal} 金，超直辖上限折减 -${opt.tax.overLimitPenaltyPct}%"` : ''}>+${opt.tax.total} 金/月</span>
                     <button type="button" class="action-pill-btn" style="min-height:24px;padding:2px 7px;font-size:11px" data-focus-site="${escapeHtml(d.据点编号)}">定位</button>
+                    <span class="domain-acc-chevron" aria-hidden="true">▾</span>
                   </div>
-                </div>
+                </summary>
+                <div class="domain-acc-body">
 
                 ${sentiment?.text ? `<div class="city-sentiment is-${escapeHtml(sentiment.tone || 'norm')}" style="margin-bottom:8px">“${escapeHtml(sentiment.text)}”</div>` : ''}
 
@@ -1243,15 +1360,14 @@ export class LedgerView {
                   <button type="button" class="strat-btn" data-act="govern" data-row-id="${d.row_id}" data-mode="appease" ${canAct ? '' : 'disabled'}>巡城安民</button>
                   ${upgradeCost ? `<button type="button" class="strat-btn is-primary" data-act="upgrade" data-row-id="${d.row_id}" ${hasUpgradeDisc ? `title="原价 ${rawUpgradeCost} 金，NEOFORCE 基建许可减免"` : ''} ${canAct ? '' : 'disabled'}>扩建（${upgradeCost}金${hasUpgradeDisc ? ' · 折' : ''}）</button>` : ''}
                   <button type="button" class="strat-btn is-gold" data-open-grant="domain" data-row-id="${d.row_id}" title="${escapeHtml(grantTip)}" ${canOpenGrant ? '' : 'disabled'}>分封地产</button>
+                  ${bldgs ? `<button type="button" class="action-pill-btn" data-domain-subtab="buildings" data-open-bldg-domain="${d.row_id}">建筑奇观（${bldgSpecialCount ? `${bldgBuiltCount}/${bldgSpecialCount} 奇观 · ` : ''}总 Lv.${bldgTotalLv}）</button>` : ''}
                 </div>
                 ${opt && !opt.canGrant && opt.grantIssue ? `<div class="domain-grant-hint">${escapeHtml(opt.grantIssue)}</div>` : ''}
-                ${bldgs ? this._renderDomainBuildings({ d, bldgs, canAct, mode, open: bldgOpen }) : ''}
-              </div>`;
+                </div>
+              </details>`;
           })
           .join('')}
       </div>
-      ${lawsSection}
-      ${vassalsSection}
       ${network}
     `;
   }
@@ -2284,7 +2400,7 @@ export class LedgerView {
           ? ticket
             ? ticket.daysLeft > 0
               ? `余${ticket.daysLeft}日`
-              : '可完工'
+              : '已到期'
             : '施工'
           : `${lv}级`;
         return `
@@ -2457,7 +2573,7 @@ export class LedgerView {
     const chips = list.map((item, i) => {
       const icon = getFacilityArtUri(this.art, item.id);
       const status = i < stage ? '已完成' : i > stage ? `第 ${i + 1} 阶` : issue ? '未开放' :
-        !due ? (mode === 'live' ? '可开工' : '可预览') : curIsoDate < due ? '营造中' : '待验收';
+        !due ? (mode === 'live' ? '可开工' : '可预览') : curIsoDate < due ? '营造中' : '已到期';
       return `<button type="button" class="manor-court-chip ${i < stage ? 'is-done' : ''}" data-court-preview="${i}" aria-pressed="${i === index}" aria-describedby="tip-${item.id}">
         ${icon ? `<img src="${icon}" alt="">` : ''}<span>${escapeHtml(item.name)}</span><small>${status}</small>
       </button>
@@ -2470,7 +2586,7 @@ export class LedgerView {
       const current = i === stage;
       let action;
       if (i < stage) {
-        action = '<div class="manor-eta-row">已验收 · 无需再次营造</div>';
+        action = '<div class="manor-eta-row">已完工启用 · 无需再次营造</div>';
       } else if (issue) {
         action = `<div class="manor-status-banner">${escapeHtml(issue)}</div>`;
       } else if (i > stage) {
@@ -2479,8 +2595,21 @@ export class LedgerView {
         action = '<div class="manor-status-banner">样例仅供预览，载入存档后可营造。</div>';
       } else if (due) {
         const left = diffGameDays(curIsoDate, due);
-        action = `<button type="button" class="manor-primary-btn is-accept" data-manor-submit="court-accept" ${!canAct || left > 0 ? 'disabled' : ''}>
-          ${left > 0 ? `${escapeHtml(formatGameDate(due))} 验收 · 还需 ${left} 天` : `验收${escapeHtml(def.name)} · 不再扣费`}</button>`;
+        action = left > 0
+          ? `<div class="manor-work-box is-progress">
+              <div class="manor-progress-head">
+                <span class="manor-progress-title">营造中 · 还有 <b class="num">${left}</b> 天完工</span>
+                <span class="manor-progress-due num">预计 ${escapeHtml(formatGameDate(due))} 完工</span>
+              </div>
+              <div class="manor-progress-note">推进日期至 ${escapeHtml(formatGameDate(due))} 时将自动完工启用，无需手动验收。</div>
+            </div>`
+          : `<div class="manor-work-box is-ready">
+              <div class="manor-progress-head">
+                <span class="manor-progress-title">旧档工程已到期 · 推进日期将自动完工</span>
+                <span class="manor-progress-due num">${escapeHtml(formatGameDate(due))}</span>
+              </div>
+              <button type="button" class="manor-primary-btn is-accept" data-manor-submit="court-accept" ${canAct ? '' : 'disabled'}>立即补验${escapeHtml(def.name)}</button>
+            </div>`;
       } else {
         const { days, baseDays } = estimateBuildDuration(def, 1, built, this.catalog);
         action = `<button type="button" class="manor-primary-btn" data-manor-submit="court" data-days="${baseDays}" ${canAct ? '' : 'disabled'}>开工营造${escapeHtml(def.name)} · 预计 ${days} 天</button>`;
@@ -2621,14 +2750,14 @@ export class LedgerView {
                         <span class="manor-progress-title">施工中 · 还有 <b class="num">${ticket.daysLeft}</b> 天建立完成</span>
                         <span class="manor-progress-due num">预计 ${escapeHtml(formatGameDate(ticket.dueDate))} 完工</span>
                       </div>
-                      <div class="manor-progress-note">推进日期至 ${escapeHtml(formatGameDate(ticket.dueDate))} 后即可点击完工启用 Lv.${targetLv}。</div>
+                      <div class="manor-progress-note">推进日期至 ${escapeHtml(formatGameDate(ticket.dueDate))} 时将自动完工启用 Lv.${targetLv}，无需手动验收。</div>
                     </div>`
                   : `<div class="manor-work-box is-ready">
                       <div class="manor-progress-head">
-                        <span class="manor-progress-title">工程已到期 · 可立即完工启用</span>
+                        <span class="manor-progress-title">旧档工程已到期 · 推进日期将自动完工</span>
                         ${ticket ? `<span class="manor-progress-due num">${escapeHtml(formatGameDate(ticket.dueDate))}</span>` : ''}
                       </div>
-                      <button type="button" class="manor-primary-btn is-accept" data-manor-submit="accept" data-slot="${slotNo}" ${canAct ? '' : 'disabled'}>完工启用 Lv.${targetLv}</button>
+                      <button type="button" class="manor-primary-btn is-accept" data-manor-submit="accept" data-slot="${slotNo}" ${canAct ? '' : 'disabled'}>立即补验 Lv.${targetLv}</button>
                     </div>`
                 : curLv < maxLv && def
                   ? `<div class="manor-work-box">
@@ -2846,20 +2975,40 @@ export class LedgerView {
         ${
           contracts.length
             ? contracts
-                .map(
-                  (c) => `
+                .map((c) => {
+                  const phase = String(c.进度 || c.状态 || '').trim();
+                  const paid = String(c.收讫记录 || '').trim();
+                  const isPureGold = /^(?:(?:赏金|报酬|酬金)\s*[:：]?\s*)?(\d+)\s*(?:枚)?金(?:币)?$/.test(
+                    String(c.报酬 || '').trim()
+                  );
+                  const unpaid = !paid || ['未收款', '未收讫', '未收', '无'].includes(paid);
+                  const battleJob = (this.catalog.jobs || []).find((j) => j.name === c.委托名 && j.canBattle);
+                  const badgeHtml =
+                    phase === '待结算'
+                      ? isPureGold && unpaid
+                        ? `<button type="button" class="strat-btn is-gold" data-act="collect" data-row-id="${c.row_id}" ${canAct ? '' : 'disabled'}>补领结款</button>`
+                        : '<span class="hmi-badge norm">按条款核结</span>'
+                      : phase === '已结清'
+                        ? '<span class="hmi-badge good">已自动结清</span>'
+                        : ['进行中', '待验收'].includes(phase) && isPureGold && unpaid
+                          ? '<span class="hmi-badge gold">完成后自动结清</span>'
+                          : `<span class="hmi-badge norm">${escapeHtml(phase || '处理中')}</span>`;
+                  const battleBtnHtml =
+                    battleJob && phase === '进行中'
+                      ? `<button type="button" class="strat-btn is-seal" data-act="contract_battle" data-contract="${escapeHtml(c.委托号)}" ${canAct && !save.campaign ? '' : 'disabled'}>出战履约</button>`
+                      : '';
+                  const rightHtml = battleBtnHtml
+                    ? `<div class="badge-row" style="flex-shrink:0">${badgeHtml}${battleBtnHtml}</div>`
+                    : badgeHtml;
+                  return `
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px dashed var(--border-light)">
                     <div>
                       <strong>${escapeHtml(c.委托号)} · ${escapeHtml(c.委托名)}</strong>
-                      <div class="card-sub">主顾：${escapeHtml(c.主顾 || c.委托人 || '—')} · 报酬 ${escapeHtml(c.报酬)} · 进度：${escapeHtml(c.进度 || c.状态 || '')}</div>
+                      <div class="card-sub">主顾：${escapeHtml(c.主顾 || c.委托人 || '—')} · 报酬 ${escapeHtml(c.报酬)} · 进度：${escapeHtml(phase)}${phase === '已结清' && paid && !unpaid ? ` · ${escapeHtml(paid)}` : ''}</div>
                     </div>
-                    ${
-                      (c.进度 || c.状态) === '待结算'
-                        ? `<button type="button" class="strat-btn is-gold" data-act="collect" data-row-id="${c.row_id}" ${canAct ? '' : 'disabled'}>结算收款</button>`
-                        : ''
-                    }
-                  </div>`
-                )
+                    ${rightHtml}
+                  </div>`;
+                })
                 .join('')
             : '<div class="empty-state">尚未承接地方契约，可在下方布告栏揭榜。</div>'
         }
@@ -3323,7 +3472,20 @@ export class LedgerView {
       }
       const focusBtn = e.target.closest('[data-focus-site]');
       if (focusBtn) {
+        e.preventDefault();
+        e.stopPropagation();
         this.onFocusSite?.(focusBtn.dataset.focusSite);
+        return;
+      }
+      const domainSubtabBtn = e.target.closest('[data-domain-subtab]');
+      if (domainSubtabBtn) {
+        this.domainSubtab = domainSubtabBtn.dataset.domainSubtab || 'overview';
+        if (domainSubtabBtn.dataset.openBldgDomain) {
+          const targetRowId = Number(domainSubtabBtn.dataset.openBldgDomain);
+          if (Number.isFinite(targetRowId)) this.domainBldgOpen.set(targetRowId, true);
+        }
+        this.render(this._lastState);
+        this.contentEl.scrollTop = 0;
         return;
       }
       const drawBtn = e.target.closest('[data-open-draw]');
@@ -3495,7 +3657,7 @@ export class LedgerView {
       if (replayDec) {
         const d = (this._lastState?.options?.decisions || []).find((x) => x.id === replayDec.dataset.replayDecision);
         if (d?.replayEvents?.length) {
-          import('./story-events.mjs?v=2febc390').then(({ showStoryEventQueue }) => {
+          import('./story-events.mjs?v=cc48c517').then(({ showStoryEventQueue }) => {
             showStoryEventQueue(d.replayEvents, { art: this.art, openModal: this.openModal, closeModal: this.closeModal });
           }, this.onLoadError);
         }
@@ -3505,7 +3667,7 @@ export class LedgerView {
       if (replayOath) {
         const c = (this._lastState?.options?.oathCandidates || []).find((x) => x.name === replayOath.dataset.replayOath);
         if (c?.event) {
-          import('./story-events.mjs?v=2febc390').then(({ showStoryEventQueue }) => {
+          import('./story-events.mjs?v=cc48c517').then(({ showStoryEventQueue }) => {
             showStoryEventQueue([c.event], { art: this.art, openModal: this.openModal, closeModal: this.closeModal });
           }, this.onLoadError);
         }
@@ -3546,6 +3708,8 @@ export class LedgerView {
         this.onAction?.('accept', { jobId: actBtn.dataset.jobId });
       } else if (type === 'collect') {
         this.onAction?.('collect', { rowId: Number(actBtn.dataset.rowId) });
+      } else if (type === 'contract_battle') {
+        this.onAction?.('battle', { contract: actBtn.dataset.contract });
       } else if (type === 'decision') {
         this.onAction?.('decision', { id: actBtn.dataset.decisionId });
       } else if (type === 'rhodes') {
@@ -3606,6 +3770,11 @@ export class LedgerView {
     this.contentEl.querySelectorAll('details[data-bldg-domain]').forEach((det) => {
       det.addEventListener('toggle', () => {
         this.domainBldgOpen.set(Number(det.dataset.bldgDomain), det.open);
+      });
+    });
+    this.contentEl.querySelectorAll('details[data-domain-acc]').forEach((det) => {
+      det.addEventListener('toggle', () => {
+        this.domainCardOpen.set(Number(det.dataset.domainAcc), det.open);
       });
     });
     if (this.subdrawerEl) this.subdrawerEl.onclick = handleClick;

@@ -84,9 +84,9 @@ body:has(.app-root[data-ui-mode="mobile"]) .hx-fallback-dialog::backdrop {
 .app-root[data-ui-mode="mobile"] .role-tab { font-size:13px; padding:4px; }
 
 /* 顶部资源条与底部五栏 */
-.app-root[data-ui-mode="mobile"] :is(.ck-right-dock, .hmi-top-tools, #btn-ribbon-mail, .strip-label, .strip-badge:not(.is-deficit), .hud-name span, .ck-win-controls) { display:none; }
-.app-root[data-ui-mode="mobile"] .ck-top-hud { inset:0 0 auto; padding:var(--safe-t) var(--safe-r) 0 var(--safe-l); border:0; border-bottom:1px solid var(--border-container); border-radius:0; background:var(--bg-elevated); }
-.app-root[data-ui-mode="mobile"] .ck-top-hud .situationStrip { border:0; padding:2px 8px; background:none; }
+.app-root[data-ui-mode="mobile"] :is(.ck-right-dock, .hud-right-capsule, .hmi-top-tools, #btn-ribbon-mail, .strip-label, .strip-badge:not(.is-deficit), .hud-name span, .ck-win-controls) { display:none; }
+.app-root[data-ui-mode="mobile"] .ck-top-hud { inset:0 0 auto; padding:var(--safe-t) var(--safe-r) 0 var(--safe-l); border:0; border-bottom:1px solid var(--border-container); border-radius:0; background:var(--bg-elevated); pointer-events:auto; }
+.app-root[data-ui-mode="mobile"] .ck-top-hud .situationStrip { flex:1 1 auto; border:0; border-radius:0; padding:2px 8px; background:none; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
 .app-root[data-ui-mode="mobile"] .ck-top-hud .strip-main { display:flex; flex-wrap:nowrap; justify-content:space-between; gap:8px; overflow-x:auto; scrollbar-width:none; }
 .app-root[data-ui-mode="mobile"] .strip-main > * { flex:none; white-space:nowrap; }
 .app-root[data-ui-mode="mobile"] .strip-main button { min-height:44px; min-width:44px; }

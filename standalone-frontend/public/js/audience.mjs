@@ -24,7 +24,7 @@ export function showAudience(view, group, ui, selected = group.members[0]) {
   const realms = [...new Set(p.lands.filter(s=>s.realm).map(s=>resolveLiveSiteStatus(s,save,view.catalog)).filter(s=>!s.isUnknownFaction).map(s=>s.realm))];
   const details = [p.row?.外貌特征 || contact?.profile?.appearance || p.lore?.appearance,p.row?.穿着打扮,p.row?.过往经历?.replace(/【原型：[^】]+】/g,''),!p.row && p.lore?.bio].filter(Boolean);
   const lead = p.lands.includes(place) && p.location !== place ? `${place.name} · 领主` : `${place.name} · ${members.length>1?'同地人物':'人物档案'}`;
-  const status = !save ? '开局图仅供查阅，进入行旅后可交涉。' : p.self ? '' : locked ? '战斗、生成或待审核草稿结束后，可拟写行动。' : !live ? '样例预览可试拟行动和查看书信，不会发送或修改存档。' : '交谈、派使与邀请将填入长卷，待你确认后再推进剧情。';
+  const status = !save ? '开局图仅供查阅，进入行旅后可交涉。' : p.self ? '' : locked ? '战斗、生成或未完成填表的草稿处理完后，可拟写行动。' : !live ? '样例预览可试拟行动和查看书信，不会发送或修改存档。' : '交谈、派使与邀请将填入长卷，待你确认后再推进剧情。';
   openModal(`<section class="audience">
     <header><strong>${esc(lead)}</strong><button class="action-pill-btn" data-dismiss>关闭</button></header>
     ${members.length>1?`<nav aria-label="同地人物">${members.map(tab).join('')}</nav>`:''}

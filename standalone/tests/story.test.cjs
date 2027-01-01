@@ -129,13 +129,14 @@ test('取消凭据门控：自有港区可直接宫廷改造，当地可直接�
   );
   await lord.game.action(lord.id, { type: 'court', confirmed: true, foreman: '张三', materials: '木石', days: 1, key: 'c0', base: 0 });
   const money = lord.read().tables.stats[0].金钱;
-  await lord.game.action(lord.id, { type: 'advance', days: 1, key: 'c1', base: 1 });
-  await lord.game.action(lord.id, { type: 'court', accept: true, confirmed: true, key: 'c2', base: 2 });
+  const courtDone = await lord.game.action(lord.id, { type: 'advance', days: 1, key: 'c1', base: 1 });
+  assert.equal(courtDone.result.completedProjects?.[0]?.kind, 'court');
+  assert.equal(lord.read().tables.camp[0].主工程, '无');
   assert.match(lord.read().tables.camp[0].主位内装, /花洒淋浴/);
   assert.equal(lord.read().tables.stats[0].金钱, money);
-  await lord.game.action(lord.id, { type: 'strategy', order:'wait', key: 't1', base: 3 });
-  await lord.game.action(lord.id, { type: 'strategy', order:'wait', key:'t2', base:4 });
-  await lord.game.action(lord.id, { type: 'recruit', name: '铁鹞子', key: 'r0', base: 5 });
+  await lord.game.action(lord.id, { type: 'strategy', order:'wait', key: 't1', base: 2 });
+  await lord.game.action(lord.id, { type: 'strategy', order:'wait', key:'t2', base:3 });
+  await lord.game.action(lord.id, { type: 'recruit', name: '铁鹞子', key: 'r0', base: 4 });
   assert.equal(lord.read().tables.regiments.find((r) => r.兵团名 === '铁鹞子').队数, 3);
 
   const adv = fixture(t, { role: 'adventurer', siteCode: 's_changan', wealthId: 'wealthy' });

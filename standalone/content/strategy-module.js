@@ -51,7 +51,7 @@
     {"id":"hm_dormitory","sprite":"hm_dormitory","name":"港区宿舍","camp":false,"baseCost":75,"taxPerLevel":0,"maxLevel":6,"desc":"为港区成员提供住所。大同人馆是宿舍的内装，不另占外位。","effect":"安置人手：整饬治安时另加 1 / 2 / 3 控制力。大同人馆可降低新兵种组建费用。","levels":["小型宿舍","集中住宅","舰娘集住","酒店化改造","七天连锁","大和宾馆"],"interiors":["猫咖","音乐酒店","武装力量大同人馆"],"levelDescs":["","陈设朴素的小型营舍，为初来乍到的人员提供基础落脚处。","扩建的海军水兵宿舍，整齐划一，能够容纳更多人员栖宿。","整修一新的舒适宿舍，居住环境大为改善，带有临海客驿风貌。","NEOFORCE新式宿舍，以现代规制营造出洁净便利的起居环境。","气派的大型居住群落，宛如城中之城，常年住客云集。","住里面的人会变得很精神。"]},
     {"id":"hm_cinema","sprite":"hm_cinema","name":"放映室","camp":false,"baseCost":60,"taxPerLevel":0,"maxLevel":6,"desc":"从简单放映室到多媒体娱乐中心。","effect":"巡回放映：巡城安民时若民众好感小于零，额外恢复 3 / 5 / 7 点。","levels":["简单放映室","小型家庭影院","挖掘型VCD机","挖掘型DVD机","挖掘型蓝光播放机","挖掘型PS5附带黑神话豪华版"]},
     {"id":"hm_market","sprite":"hm_market","name":"集市广场","camp":false,"baseCost":65,"taxPerLevel":0,"maxLevel":6,"desc":"经营本地零售，不替代港口的大宗商贸。","effect":"赶集日：控制力达到 80 的自有驻地，巡城安民费用减 3 / 5 / 7 金。","levels":["集市","集市广场","交易场所","商人办公室","商人公会","商业广场"]},
-    {"id":"hm_workshop","sprite":"hm_workshop","name":"工坊","camp":false,"baseCost":95,"taxPerLevel":0,"maxLevel":6,"desc":"改良工坊之后选择一种生产方向，仍占原外位。","effect":"工匠协作：其他设施的约定工期缩短 10% / 15% / 20%，至少一天，仍要验收。","levels":["工坊","改良工坊"],"branches":["木工","石工","纺织"]},
+    {"id":"hm_workshop","sprite":"hm_workshop","name":"工坊","camp":false,"baseCost":95,"taxPerLevel":0,"maxLevel":6,"desc":"改良工坊之后选择一种生产方向，仍占原外位。","effect":"工匠协作：其他设施的约定工期缩短 10% / 15% / 20%，至少一天，到期自动完工启用。","levels":["工坊","改良工坊"],"branches":["木工","石工","纺织"]},
     {"id":"hm_storage","sprite":"hm_storage","name":"仓库","camp":false,"baseCost":70,"taxPerLevel":0,"maxLevel":6,"desc":"仓库之后分为大仓库与谷仓两条路线。","effect":"大仓库：领地扩建减 5/10/15%。谷仓：负好感时安民减 3/5/7 金。","levels":["储藏室","仓库"],"branches":["大仓库","谷仓"]},
     {"id":"hm_stable","sprite":"hm_stable","name":"马厩","camp":false,"baseCost":80,"taxPerLevel":0,"maxLevel":6,"desc":"马厩工人之后可向马匹、犬舍或竞速方向发展。","effect":"备马：新编骑兵队伍节省 5% / 10% / 15%。","levels":["马厩","干草棚","马厩工人"],"branches":["巨型马厩","犬舍","战车竞速"]},
     {"id":"navy_club_maa_manor","sprite":"navy_club_maa_manor","name":"兰开斯特庄园","camp":false,"baseCost":100,"taxPerLevel":0,"maxLevel":6,"desc":"拥有独立建筑线的常备军庄园，并非提督府主楼。","effect":"庄园募兵：新编步兵队伍减免 5% / 10% / 15%，与其他首募优惠取最高。"},
@@ -681,7 +681,108 @@
     const receipt=date+' '+camp.营地位置+' '+def.name+' 开工 -'+cost+' 金';
     const job='宫廷改造·'+id+'｜阶段'+stage+'｜验收日'+due+'｜'+receipt+'；领工：'+foreman+'；材料：'+materials;
     return commit(api,snapshot,host,[moneyChange(finance,finance.money-cost),['营地表',1,{主工程:job,收支凭据:receipt}]])
-      .then(()=>({ok:true,cost,message:receipt+'，'+due+' 起可验收。'}));
+      .then(()=>({ok:true,cost,message:receipt+'，预计 '+formatGameDate(due)+' 到期自动验收。'}));
+  }
+  function autoAcceptDueProjects(tables, dateOrTime) {
+    const b = tables;
+    if (!b || !Array.isArray(b.camp) || !b.camp[0]) return [];
+    const date = extractGameDate(dateOrTime || (b.global && b.global[0] && b.global[0].当前时间));
+    if (!date) return [];
+    const camp = b.camp[0];
+    const snapshot = { byKey: b };
+    const h = residence(snapshot);
+    const completed = [];
+    if (camp.行程状态 === '驻营' && Array.isArray(b.facilities)) {
+      const cap = outerSlotCapacity(camp.主建筑, camp.主建筑等级);
+      for (const f of b.facilities) {
+        if (!f || f.设施状态 !== '在建') continue;
+        const def = findFacilityDef(f.设施名);
+        if (!def) continue;
+        if (f.设施位置 !== '随营' || Number(f.外位) < 1 || Number(f.外位) > cap || h.reason(def, f)) continue;
+        const ticket = /^目标Lv\.(\d)｜验收日(\d{4}-\d{2}-\d{2})｜(新建|升级)｜/.exec(f.工程记录);
+        if (!ticket) continue;
+        const level = Number(ticket[1]);
+        const due = parseGameDateStrict(ticket[2]);
+        if (!due || date < due) continue;
+        if (level > def.maxLevel || level !== (ticket[3] === '新建' ? 1 : Number(f.等级) + 1)) continue;
+        let nextInterior = f.内装;
+        if (def.branches && level === def.levels.length + 1) {
+          const part = /^目标Lv\.\d｜验收日[\d-]+｜升级｜分支：([^｜]+)｜/.exec(f.工程记录)?.[1];
+          if (!def.branches.includes(part)) continue;
+          nextInterior = (f.内装 && f.内装 !== '无' ? f.内装 + '；' : '') + part;
+        }
+        f.等级 = level;
+        f.设施状态 = '可用';
+        f.工程记录 = f.工程记录 + '｜' + date + ' 验收通过';
+        if (nextInterior !== f.内装) f.内装 = nextInterior;
+        completed.push({
+          kind: 'facility',
+          slotNo: Number(f.外位),
+          id: def.id,
+          name: def.name,
+          level: level,
+          due: due,
+          date: date,
+          label: def.name + '（Lv.' + level + '）'
+        });
+      }
+    }
+    if (!h.courtIssue && h.job) {
+      const stage = h.stage + 1;
+      const def = COURT[h.stage];
+      const due = parseGameDateStrict(h.job[3]);
+      if (def && due && date >= due && h.home) {
+        const id = h.home.据点编号;
+        const mark = '【宫廷改造·' + id + '·' + stage + '·' + def.name + '】';
+        const prev = cleanStr(camp.主位内装);
+        const interior = h.stage ? prev.replace(h.stageRE, mark) : ((prev && prev !== '无' ? prev + '；' : '') + mark);
+        const oldJob = camp.主工程;
+        camp.主工程 = '无';
+        camp.主位内装 = interior;
+        camp.收支凭据 = oldJob + '｜' + date + ' 验收通过';
+        completed.push({
+          kind: 'court',
+          stage: stage,
+          id: def.id,
+          name: def.name,
+          due: due,
+          date: date,
+          label: '宫廷改造·' + def.name
+        });
+      }
+    }
+    return completed;
+  }
+  function autoSettleContractRow(tables, contractRow, dateOrTime) {
+    if (!tables || !contractRow) return { settled: false, reason: '未找到目标委托' };
+    const phase = cleanStr(contractRow['进度']);
+    if (phase === '已结清' || phase === '已取消' || phase === '已失败') {
+      return { settled: false, reason: '委托已为终态' };
+    }
+    if (!['未收款', '未收讫', '未收', '无'].includes(cleanStr(contractRow['收讫记录']))) {
+      return { settled: false, reason: '委托已有收款记录' };
+    }
+    const gold = parseGoldFromText(contractRow['报酬']);
+    if (!gold) return { settled: false, reason: '非纯金币报酬' };
+    const heroName = cleanStr(tables.protagonist && tables.protagonist[0] && tables.protagonist[0]['姓名']);
+    const stats = Array.isArray(tables.stats) ? tables.stats : [];
+    const statRow = stats.find((r) => cleanStr(r['角色姓名']) === heroName) || stats[0];
+    if (!statRow) return { settled: false, reason: '缺少主角资金记录' };
+    const money = Number(statRow['金钱']) || 0;
+    const nextMoney = money + gold;
+    if (!Number.isSafeInteger(nextMoney)) return { settled: false, reason: '收款后余额超出可核算范围' };
+    const curDateLabel = formatGameDate(extractGameDate(dateOrTime || (tables.global && tables.global[0] && tables.global[0]['当前时间'])));
+    statRow['金钱'] = nextMoney;
+    contractRow['进度'] = '已结清';
+    contractRow['收讫记录'] = curDateLabel + ' 已验讫入账 +' + gold + ' 金（金币余额 ' + nextMoney + '）';
+    return {
+      settled: true,
+      dealCode: cleanStr(contractRow['委托号']),
+      dealName: cleanStr(contractRow['委托名']),
+      gold: gold,
+      nextMoney: nextMoney,
+      message: '委托 ' + cleanStr(contractRow['委托号']) + '【' + cleanStr(contractRow['委托名']) + '】已自动结清（+' + gold + ' 金，余额 ' + nextMoney + ' 金）。'
+    };
   }
   function computeFacilityTaxBonus(facilitiesRows, snapshot) {
     const h=snapshot && residence(snapshot);
@@ -914,7 +1015,7 @@
       next={设施状态:'在建',工程记录:'目标Lv.'+level+'｜验收日'+due+'｜'+(old?'升级':'新建')+'｜'+(branch?'分支：'+opts.branch+'｜':'')+receipt+'；领工：'+foreman+'；材料：'+materials};
       if(!old) Object.assign(next,{外位:slot,设施名:def.name,等级:1,设施位置:'随营',负责人:'',内装:'无'});
       changes.push(moneyChange(finance,finance.money-cost),['营地表',1,{收支凭据:receipt}]);
-      message=def.name+' 已占外位 '+slot+'，支付 '+cost+' 金，'+formatGameDate(due)+' 起可验收。';
+      message=def.name+' 已占外位 '+slot+'，支付 '+cost+' 金，预计 '+formatGameDate(due)+' 到期自动完工启用。';
     }
     changes.push(['营地设施表',index+1,next]);
     const updated=old?facilities.map(f=>f===old?{...old,...next}:f):facilities.concat(next);
@@ -1149,7 +1250,7 @@
         ok: true,
         dealCode: code,
         job: job,
-        message: '已承接雇佣差事 ' + code + '【' + job.name + '】（报酬 ' + job.reward + ' 金），交验后凭实收结清。'
+        message: '已承接雇佣差事 ' + code + '【' + job.name + '】（报酬 ' + job.reward + ' 金），完成后自动结清入账。'
       };
     });
   }
@@ -1737,6 +1838,7 @@
     SIX_STAT_ICONS: SIX_STAT_ICONS,
     SCALE_TIERS: SCALE_TIERS,
     FACILITY_CATALOG, COURT, residence, courtOrder, orderQuote, regimentCost, domainBenefits, checkBonus,
+    autoAcceptDueProjects, autoSettleContractRow,
     REGIMENT_CATALOG: REGIMENT_CATALOG,
     MERCENARY_BOUNTIES: MERCENARY_BOUNTIES,
     HOLY_BUILD_COST: HOLY_BUILD_COST,

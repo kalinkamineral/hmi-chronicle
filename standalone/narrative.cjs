@@ -14,8 +14,8 @@ const instructions = {
   write:
     '写可自然接续的小说正文，不要讲解幕后规划、规则或输出选项。已结算行动只演绎后果，不能重抽、重掷、二次收费。不要替玩家说话。严禁人物在对话或心理活动中说出系统决议名、抽卡/寻访、数值加减、等级或跨作品彩蛋等游戏术语；与当下场景无关的后台机制记录不必硬塞进正文，须化为公元867年时代语境下的自然见闻。',
   lore: '你负责世界书检索。根据当前地点、在场人物、上回末尾和本轮意图，从 candidates 中按重要性选择相关资料，优先当前主角、交谈对象及眼下事务。hit 仅为关键词提示，可跨词选择，不预演异地任务。常驻规则已另行保留。只返回 JSON 对象，格式 {"ids":[66,23]}，只填目录内整数编号，不重复，至多 12 项，无关时允许空数组。',
-  extract: `只提取最终正文中已发生的事，计划、传闻不是事实。返回单个 JSON 对象。必填 summary（概览，最多66字），其余字段可省略：characters（在场相关人名数组），memo（一条未竟约定），situation（主角近况），scene（当前场景描述），chronicle（重要长场景才写，300–620字），proposals（待审核事件数组）。不得写金币或军籍。每项事件必须有 evidence（逐字摘录已选正文的连续原文，不要改写），同一对象同类事件每轮最多一项，除 evidence 外只允许以下结构：
-  {"type":"favor","name":"在场人名","delta":1}（整数±5），{"type":"meet","name":"新人物","gender":"性别","intro":"介绍"}，{"type":"contract","code":"WT0001","phase":"待验收或待结算或已失败"}，{"type":"quest","id":"hm-hexi","phase":"已知","stage":0,"branch":"未定","next":"下一步"}（0已知、1到3进行中、4完成；阶段3才确定分支，此后不变），${transfer}。不确定时不要提议。`,
+  extract: `只根据最终正文中已发生的事填表，计划、传闻不算已发生。返回单个 JSON 对象。必填 summary（概览，最多66字），其余字段可省略：characters（在场相关人名数组），memo（一条未竟约定），situation（主角近况），scene（当前场景描述），chronicle（重要长场景才写，300–620字），proposals（填表变动数组）。不得写金币或军籍。每项变动必须有 evidence（逐字摘录已选正文的连续原文，不要改写），同一对象同类事件每轮最多一项，除 evidence 外只允许以下结构：
+  {"type":"favor","name":"在场人名","delta":1}（整数±5），{"type":"meet","name":"新人物","gender":"性别","intro":"介绍"}，{"type":"contract","code":"WT0001","phase":"待验收或待结算或已失败"}（委托在正文中已履行完成并可结清时直接写待结算，纯金币报酬由系统自动入账结清），{"type":"quest","id":"hm-hexi","phase":"已知","stage":0,"branch":"未定","next":"下一步"}（0已知、1到3进行中、4完成；阶段3才确定分支，此后不变），${transfer}。不确定时不要填表。`,
   world: `根据日期、现有政局和推演要求，推演一次场外事件。返回 JSON {"summary":"66字以内","proposals":[]}。只对有明确政权交接的非玩家直辖地提议易主，每项格式 ${transfer}。据点列依次为编号、地名、直属领主、类型、政体、地产。已有领主须照抄全称含编号。舰娘接管城镇后自动推行港区制，商路由系统重算，不单独提议。不要强制重演历史，允许无事发生。`,
 };
 function messages(stage, ctx, d) {
@@ -120,7 +120,9 @@ class Narrator {
     const d = this.get(id, draftId);
     ready(this.game.read(id), d, version);
     need(d.kind === 'turn', '只能编辑正文');
-    d.body = text(body, '正文', 40000);
+    const edited = text(body, '正文', 40000);
+    if (edited !== d.body) delete d.wavePages;
+    d.body = edited;
     delete d.facts;
     delete d.polished;
     return this.save(id, d);
@@ -159,7 +161,7 @@ class Narrator {
       delete d.plotPreset;
     }
     if (stage === 'write') {
-      if (!custom) { d.original = d.body = raw; delete d.writePreset; }
+      if (!custom) { d.original = d.body = raw; delete d.writePreset; delete d.wavePages; }
       delete d.polished;
       delete d.facts;
     }
@@ -191,12 +193,13 @@ class Narrator {
     }
     const { tables, id: saveId, revision, ...meta } = this.game.read(id);
     ready({ revision }, d, version);
-    need(d.facts, '必须先完成提取再提交');
+    need(d.facts, '必须先完成填表再保存');
     const selected = facts.apply(tables, d.kind, d.facts, approve);
     const result = {
       type: d.kind,
       input: d.input,
       body: d.body,
+      ...(d.wavePages && { wavePages: d.wavePages }),
       summary: d.facts.summary,
       characters: d.facts.characters,
       site: meta.siteCode,
