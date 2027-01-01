@@ -1,6 +1,6 @@
-import { cities, hexi, routes, suye, nodes, cityState } from './hexi-story.mjs?v=b1e91f93';
+import { cities, hexi, routes, suye, nodes, cityState } from './hexi-story.mjs?v=2febc390';
 
-import { buildModImgUrl } from './format.mjs?v=b1e91f93';
+import { buildModImgUrl } from './format.mjs?v=2febc390';
 
 const STORAGE_PREFIX = 'hmi_hexi_confirmed_v1:';
 

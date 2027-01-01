@@ -6,7 +6,7 @@ import {
   setCharSkinPref,
   buildModImgUrl,
   resolveEventCg,
-} from './format.mjs?v=b1e91f93';
+} from './format.mjs?v=2febc390';
 
 const POOL_LABELS = {
   wsg: '战舰少女',

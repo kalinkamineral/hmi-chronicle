@@ -2,8 +2,8 @@
 // 通过 hmi:atlas 协议同步 115 据点实时领地、势力与易主光环，
 // 并通过同源 DOM 桥接实现选点回传、当前驻地高亮与详卡快捷行动条。
 
-import { installTravelMap } from './travel-map.mjs?v=b1e91f93';
-import { resolveLiveSiteStatus } from './format.mjs?v=b1e91f93';
+import { installTravelMap } from './travel-map.mjs?v=2febc390';
+import { resolveLiveSiteStatus } from './format.mjs?v=2febc390';
 
 // Keep the iframe and its host on the same Pages build.
 const ATLAS_URL = new URL('/hmi-chronicle/map-only/showcase.html?travel=1', import.meta.url);

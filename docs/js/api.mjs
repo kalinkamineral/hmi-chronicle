@@ -1,4 +1,4 @@
-import { openBrowserSaves, listBrowserSaves } from './browser-save-index.mjs?v=b1e91f93';
+import { openBrowserSaves, listBrowserSaves } from './browser-save-index.mjs?v=2febc390';
 // 浏览器独立运行引擎客户端适配器：零 HTTP 后端依赖，直接调度 browser-engine.mjs 与浏览器 localStorage 模型配置
 
 const CONFIG_STORAGE_KEY = 'hmi.web.model-config.v1';
@@ -104,15 +104,15 @@ let savesPromise, enginePromise;
 const getSaves = () => savesPromise ??= openBrowserSaves();
 
 export function getBrowserEngine() {
-  return enginePromise ??= Promise.all([import('./browser-engine.mjs?v=b1e91f93'), getSaves()]).then(
+  return enginePromise ??= Promise.all([import('./browser-engine.mjs?v=2febc390'), getSaves()]).then(
     ([{ createBrowserEngine }, browserSaves]) => createBrowserEngine({ getModels: resolveModelsForEngine, browserSaves })
   );
 }
 
-export { loadHistory } from './history.mjs?v=b1e91f93';
+export { loadHistory } from './history.mjs?v=2febc390';
 
 async function showSaveBook(options) {
-  const { showSaveBook: openBook } = await import('./save-book.mjs?v=b1e91f93');
+  const { showSaveBook: openBook } = await import('./save-book.mjs?v=2febc390');
   return openBook(options);
 }
 

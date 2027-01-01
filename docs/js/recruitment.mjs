@@ -1,4 +1,4 @@
-import { escapeHtml as esc, getProtagonistInfo, resolveCharacterPortraitUri, renderPortraitImage, ICONS } from './format.mjs?v=b1e91f93';
+import { escapeHtml as esc, getProtagonistInfo, resolveCharacterPortraitUri, renderPortraitImage, ICONS } from './format.mjs?v=2febc390';
 
 const pools = { ship: '舰娘抽卡', griffin: '格里芬支援', arknights: '罗德岛寻访' };
 const poolIcons = { ship: ICONS.anchor, griffin: ICONS.griffin, arknights: ICONS.arknights };

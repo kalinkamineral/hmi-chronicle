@@ -167,6 +167,7 @@
   animation: marchFlow 1.55s linear infinite;
 }
 #travelRoads .march.core.reverse { animation-direction: reverse; }
+#travelRoads .march.core[d=""] { animation: none; }
 @keyframes marchFlow {
   from { stroke-dashoffset: 30; }
   to { stroke-dashoffset: 0; }

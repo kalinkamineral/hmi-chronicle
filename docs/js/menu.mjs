@@ -1,6 +1,6 @@
 // 全屏原画轮播主菜单控制器：展示《幻萌入侵》模组精选原画，联动存档续玩、主题与模型状态
 
-import { escapeHtml, ICONS, THEME_META } from './format.mjs?v=b1e91f93';
+import { escapeHtml, ICONS, THEME_META } from './format.mjs?v=2febc390';
 
 export const ESTATE_SLIDES = [
   {landscape:'market',title:'长安 · 月下提督府'},
@@ -271,7 +271,7 @@ export class MenuController {
           const canvas = document.createElement('canvas');
           canvas.width = 560; canvas.height = 350;
           img.className = 'estate-cover';
-          img.estateReady = import('./inland-estate.mjs?v=b1e91f93')
+          img.estateReady = import('./inland-estate.mjs?v=2febc390')
             .then(({ drawEstate }) => drawEstate(canvas, slide.landscape, true))
             .then(() => { img.src = canvas.toDataURL(); }, this.onLoadError);
         } else if (slide.src && !img.hasAttribute('src')) img.src = slide.src;

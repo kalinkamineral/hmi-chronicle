@@ -1,4 +1,4 @@
-import { roadGraph } from './route.mjs?v=b1e91f93';
+import { roadGraph } from './route.mjs?v=2febc390';
 
 // 后端 roads.json 保留旧档兼容节点；前端新版路网将两处干线节点替换为沿线大邑，
 // 其余被拆分或裁剪的陆路段按前端路网多段子路或相邻已知端点平滑桥接。
@@ -107,10 +107,35 @@ export function resolveRailwayEdges(
   return out;
 }
 
+// The projected survey uses absolute M/L/Q commands. A quadratic lies inside
+// the bounds of its control points, even when both stops are off screen.
+export function roadSegment(d) {
+  let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+  for (const [, x, y] of d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)) {
+    left = Math.min(left, x);
+    right = Math.max(right, x);
+    top = Math.min(top, y);
+    bottom = Math.max(bottom, y);
+  }
+  return { d, left, right, top, bottom };
+}
+
+export function visibleRoadPath(segments, view) {
+  let d = '';
+  for (const part of segments) {
+    if (part.left > view.right || part.right < view.left ||
+        part.top > view.bottom || part.bottom < view.top) continue;
+    d += part.d;
+  }
+  return d;
+}
+
 // Reuse the atlas camera transform and the existing road visibility switch.
 export function installRoads(win, roads, details, trails) {
   const doc = win.document;
   const group = doc.getElementById('roadG');
+  const vp = doc.getElementById('vp');
+  const toggle = doc.getElementById('chkRoads');
   const svg = (tag) => doc.createElementNS('http://www.w3.org/2000/svg', tag);
   const ink = svg('g');
   ink.id = 'travelRoads';
@@ -122,14 +147,14 @@ export function installRoads(win, roads, details, trails) {
   const cityById = new Map(survey);
   for (const [id, xy] of Object.entries(chartPositions)) cityById.set(id, { ...survey.get(id), xy });
   // Keep the original edge IDs, costs and allowed stops for trade and travel.
-  const approaches = { trail: [], sea: [] };
+  const segments = [];
   for (const [i, road] of roads.entries()) {
-    const [a, b, type, path] = road;
+    const [a, b, , path] = road;
     if (details.biomes[i] === 'wild') {
       road[3] = trails[a + '/' + b];
       if (!road[3]) throw Error(`接近线缺失　${a} / ${b}`);
-      approaches[type].push(road[3]);
     } else road[3] = chartPath(a, b, path);
+    segments.push(roadSegment(road[3]));
   }
   const edgeIndexByKey = new Map();
   for (let i = 0; i < roads.length; i++) {
@@ -147,47 +172,68 @@ export function installRoads(win, roads, details, trails) {
     if (!markers.has(id)) markers.set(id, []);
     markers.get(id).push(el);
   }
-  function pass(style, d = '', parent = ink) {
+  // Gecko expands the dashes of a whole compound non-scaling path. Submit
+  // complete visible edges only, retaining the dash origin of each edge.
+  const passes = new Map();
+  let view = win.__atlas.roadView;
+  function drawPass(path, parts) {
+    if (!view) return;
+    const d = visibleRoadPath(parts, view);
+    if (path.getAttribute('d') !== d) path.setAttribute('d', d);
+  }
+  function setParts(path, parts) {
+    passes.set(path, parts);
+    drawPass(path, parts);
+  }
+  function clearLayer(layer) {
+    for (const path of layer.children) passes.delete(path);
+    layer.replaceChildren();
+  }
+  vp.addEventListener('atlas-view', () => {
+    const next = win.__atlas.roadView;
+    if (!toggle.checked || next === view) return;
+    view = next;
+    for (const [path, parts] of passes) drawPass(path, parts);
+  });
+  function pass(style, parts = [], parent = ink) {
     const path = svg('path');
     path.setAttribute('class', style);
-    path.setAttribute('d', d);
+    setParts(path, parts);
     path.setAttribute('vector-effect', 'non-scaling-stroke');
     parent.append(path);
     return path;
   }
 
-  // Keep approaches separate so the browser can cull offscreen tracks.
-  for (const [type, paths] of Object.entries(approaches)) {
-    for (const ink of ['rim', 'line']) {
-      for (const d of paths) pass(`track approach ${type} ${ink}`, d);
-    }
-  }
   const { biomes } = details;
   const plotted = (r) => markers.has(r[0]) && markers.has(r[1]);
-  const sea = roads.filter((r,i) => r[2] === 'sea' && biomes[i] !== 'wild' && plotted(r));
-  const seaD = sea.map(r => r[3]).join('');
-  for (const style of ['edge', 'core', 'beads']) pass(`track sea ${style}`, seaD);
+  for (const type of ['trail', 'sea']) {
+    const parts = segments.filter((_, i) => biomes[i] === 'wild' && roads[i][2] === type);
+    for (const style of ['rim', 'line']) pass(`track approach ${type} ${style}`, parts);
+  }
+  const sea = segments.filter((_, i) => roads[i][2] === 'sea' && biomes[i] !== 'wild' && plotted(roads[i]));
+  for (const style of ['edge', 'core', 'beads']) pass(`track sea ${style}`, sea);
   for (const tier of ['branch', 'main']) {
     for (const biome of ['normal', 'desert', 'mountain']) {
-      const d = roads.filter((r, i) => r[2] === tier && biomes[i] === biome && plotted(r)).map(r => r[3]).join('');
-      if (!d) continue;
-      for (const style of (tier === 'main' ? ['edge', 'core', 'grain'] : ['edge', 'core'])) pass(`track ${tier} biome-${biome} ${style}`, d);
+      const parts = segments.filter((_, i) => roads[i][2] === tier && biomes[i] === biome && plotted(roads[i]));
+      if (!parts.length) continue;
+      for (const style of (tier === 'main' ? ['edge', 'core', 'grain'] : ['edge', 'core'])) pass(`track ${tier} biome-${biome} ${style}`, parts);
     }
   }
 
   // The cut-glass waymarks are on the curves themselves, never on a chord
   // spanning a bay. Keep them out of the landing approaches at either end.
   const probe = svg('path');
-  let beacons = '';
-  for (const [,,,d] of sea) {
-    probe.setAttribute('d', d);
+  const beacons = sea.map(part => {
+    probe.setAttribute('d', part.d);
     const length = probe.getTotalLength();
     const count = Math.floor(length/46);
+    let d = '';
     for (let i=1; i<=count; i++) {
       const pt = probe.getPointAtLength(length*i/(count+1));
-      beacons += `M${pt.x.toFixed(2)},${pt.y.toFixed(2)}m0,-1.1l.85,1.1 -.85,1.1 -.85,-1.1Z`;
+      d += `M${pt.x.toFixed(2)},${pt.y.toFixed(2)}m0,-1.1l.85,1.1 -.85,1.1 -.85,-1.1Z`;
     }
-  }
+    return { ...part, d };
+  });
   pass('track beacon', beacons);
 
   // Subtle stone/timber bridges at verified inland river crossings.
@@ -239,7 +285,7 @@ export function installRoads(win, roads, details, trails) {
     const enabled = tradeSwitch.checked && toggle.checked;
     ink.classList.toggle('has-trade', enabled);
     doc.getElementById('legendBox').classList.toggle('show-trade', enabled);
-    tradeLayer.replaceChildren();
+    clearLayer(tradeLayer);
     for (const el of tradingPosts) delete el.dataset.trade;
     tradingPosts.length = 0;
     if (!enabled) return;
@@ -261,11 +307,11 @@ export function installRoads(win, roads, details, trails) {
           for (const i of computeRoute(node.code, to).edges) edges.add(i);
         }
       }
-      if (edges.size) lines.push([style, [...edges].map(i => roads[i][3]).join('')]);
+      if (edges.size) lines.push([style, [...edges].map(i => segments[i])]);
     }
     // Both inks remain legible on a shared stretch of road.
     for (const paint of ['edge', 'core']) {
-      for (const [style, d] of lines) pass(`trade ${style} ${paint}`, d, tradeLayer);
+      for (const [style, parts] of lines) pass(`trade ${style} ${paint}`, parts, tradeLayer);
     }
   }
   function setTrade(rows) {
@@ -303,24 +349,20 @@ export function installRoads(win, roads, details, trails) {
     const enabled = hasRail && (!railSwitch || railSwitch.checked) && toggle.checked;
     ink.classList.toggle('has-rail', enabled);
     doc.getElementById('legendBox')?.classList.toggle('show-rail', enabled);
-    railLayer.replaceChildren();
+    clearLayer(railLayer);
     if (!enabled) return;
     const builtIndices = resolveRailEdges(railways.edgeKeys || []);
-    const builtD = builtIndices
-      .filter((idx) => roads[idx]?.[3])
-      .map((idx) => roads[idx][3])
-      .join('');
-    if (builtD) {
-      for (const style of ['bed', 'ties', 'track']) pass(`rail ${style}`, builtD, railLayer);
+    const built = builtIndices.map(idx => segments[idx]);
+    if (built.length) {
+      for (const style of ['bed', 'ties', 'track']) pass(`rail ${style}`, built, railLayer);
     }
     const nextKey = railways.nextEdge?.key;
     if (nextKey) {
       const builtSet = new Set(builtIndices);
-      const nextD = resolveRailEdges([nextKey], railways.edgeKeys || [])
-        .filter((idx) => !builtSet.has(idx) && roads[idx]?.[3])
-        .map((idx) => roads[idx][3])
-        .join('');
-      if (nextD) pass('rail building', nextD, railLayer);
+      const next = resolveRailEdges([nextKey], railways.edgeKeys || [])
+        .filter(idx => !builtSet.has(idx))
+        .map(idx => segments[idx]);
+      if (next.length) pass('rail building', next, railLayer);
     }
   }
   function setRailways(rw) {
@@ -366,11 +408,10 @@ export function installRoads(win, roads, details, trails) {
   function applyMarch(marchEdges = [], stops = []) {
     ink.classList.toggle('has-march', marchEdges.length > 0);
     for (const { water, strokes, reverse } of march) {
-      const d = marchEdges
+      const parts = marchEdges
         .filter((idx, i) => (roads[idx][2] === 'sea') === water && (roads[idx][0] !== stops[i]) === reverse)
-        .map((idx) => roads[idx][3])
-        .join('');
-      for (const stroke of strokes) stroke.setAttribute('d', d);
+        .map(idx => segments[idx]);
+      for (const stroke of strokes) setParts(stroke, parts);
     }
   }
 
@@ -381,8 +422,8 @@ export function installRoads(win, roads, details, trails) {
     const links = (network.get(selected) || []).filter((r) => markers.has(r.other));
     ink.classList.toggle('has-route', links.length > 0);
     for (const { water, strokes } of active) {
-      const d = links.filter((r) => (r.type === 'sea') === water).map((r) => roads[r.index][3]).join('');
-      for (const stroke of strokes) stroke.setAttribute('d', d);
+      const parts = links.filter(r => (r.type === 'sea') === water).map(r => segments[r.index]);
+      for (const stroke of strokes) setParts(stroke, parts);
     }
     for (const el of previous) el.classList.remove('road-neighbor');
     previous = links.flatMap((r) => markers.get(r.other) || []);
@@ -401,8 +442,7 @@ export function installRoads(win, roads, details, trails) {
     highway.after(branch);
     branch.insertAdjacentHTML('afterend', '<li class="lg-approach"><span class="lg"></span>小道与短渡</li>');
   }
-  const toggle = doc.getElementById('chkRoads');
-  const update = () => doc.getElementById('vp').classList.toggle('show-routes', toggle.checked);
+  const update = () => vp.classList.toggle('show-routes', toggle.checked);
   toggle.addEventListener('change', update);
   update();
 

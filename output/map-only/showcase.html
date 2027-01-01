@@ -972,6 +972,7 @@ function updateScale(){
 
 // Translate a padded SVG while panning. A fresh anchor keeps the non-scaling
 // strokes precise at every zoom and the viewport inside the painted rectangle.
+const ROAD_PAD = 160; // matches .roads-svg
 let roadAnchor;
 function positionRoads(x, y, s){
   const q = roadAnchor ? s / roadAnchor.s : 1;
@@ -979,10 +980,14 @@ function positionRoads(x, y, s){
   const moving = flight || zoomGoal || pinch;
   // Scaling a parent instead of the SVG avoids recomputing every dashed stroke.
   // Refresh at rest, at large zoom steps and before a padded edge enters view.
+  const margin = ROAD_PAD - 16;
   if (!roadAnchor || (!moving && q !== 1) || q > 1.28 || q < .78 ||
-      dx > 144*q || dy > 144*q || dx+(vpW+144)*q < vpW || dy+(vpH+144)*q < vpH) {
-    roadAnchor = { x, y, s };
-    const xf = `translate(${x+160} ${y+160}) scale(${s})`;
+      dx > margin*q || dy > margin*q || dx+(vpW+margin)*q < vpW || dy+(vpH+margin)*q < vpH) {
+    // Include the entire movable plane and the tips of the sea waymarks.
+    const pad = ROAD_PAD / s + 2;
+    const view = { left:-x/s-pad, right:(vpW-x)/s+pad, top:-y/s-pad, bottom:(vpH-y)/s+pad };
+    roadAnchor = { x, y, s, view };
+    const xf = `translate(${x+ROAD_PAD} ${y+ROAD_PAD}) scale(${s})`;
     roadG.setAttribute('transform', xf);
     realmHaloG.setAttribute('transform', xf);
     roadPlane.style.transform = 'translate3d(0,0,0)';
@@ -1663,7 +1668,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else init();
 
 /* expose for debugging */
-window.__atlas = { surveyCities: layers.cities, chartPositions, chartPath, get cam(){ return cam; }, get minScale(){ return minScale; }, get selected(){ return selectedId; }, flyTo, select: focusCity, clear: clearSelection };
+window.__atlas = { surveyCities: layers.cities, chartPositions, chartPath, get cam(){ return cam; }, get roadView(){ return roadAnchor?.view; }, get minScale(){ return minScale; }, get selected(){ return selectedId; }, flyTo, select: focusCity, clear: clearSelection };
 })();
 </script>
 </body>

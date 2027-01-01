@@ -1,15 +1,15 @@
 // 左侧宣纸编年长卷控制器：正文阅读、行动回执、在场人物交互、草稿流式生成/世界书选取/提案逐项审核
 // 严格遵守：opening 不是对白；玩家输入与模型正文视觉分离；不把模型输出当 HTML 执行
 
-import { openPresets, selectedDisplay } from './presets.mjs?v=b1e91f93';
-import { createPluginDock } from './plugin-dock.mjs?v=b1e91f93';
-import { bindMessages } from './message-display.mjs?v=b1e91f93';
+import { openPresets, selectedDisplay } from './presets.mjs?v=2febc390';
+import { createPluginDock } from './plugin-dock.mjs?v=2febc390';
+import { bindMessages } from './message-display.mjs?v=2febc390';
 import {
   isSilentNarrativeReceipt,
   isDefaultExcludedReceipt,
   getNarrativeActionStamp,
   formatNarrativeReceiptText,
-} from './receipt-policy.mjs?v=b1e91f93';
+} from './receipt-policy.mjs?v=2febc390';
 import {
   escapeHtml,
   formatGameDate,
@@ -18,7 +18,7 @@ import {
   renderPortraitImage,
   getProtagonistInfo,
   ICONS,
-} from './format.mjs?v=b1e91f93';
+} from './format.mjs?v=2febc390';
 
 export {
   isSilentNarrativeReceipt,

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { roadGraph } from '../public/js/route.mjs';
-import { resolveRailwayEdges } from '../public/js/roads.mjs';
+import { resolveRailwayEdges, roadSegment, visibleRoadPath } from '../public/js/roads.mjs';
 import { travelAtlas } from '../travel-atlas.mjs';
 
 function loadFrontGraph() {
@@ -35,6 +35,33 @@ function loadFrontGraph() {
   }
   return { roads, details, edgeIndexByKey, cityById, computeRoute, plottedIds };
 }
+
+test('路网按整段裁剪，保留穿过视口的曲线、贴边路段和复合航道的虚线起点', () => {
+  const view = { left: 40, right: 60, top: 40, bottom: 60 };
+  const curve = 'M0,0Q50,100 100,0';
+  const sea = 'M5,5L10,10M55,35L55,80';
+  const edge = 'M60,40L80,20';
+  const far = 'M10,70Q50,65 90,70';
+  const parts = [curve, far, sea, edge].map(roadSegment);
+  assert.equal(visibleRoadPath(parts, view), curve + sea + edge);
+  assert.equal(visibleRoadPath(parts, { ...view, left: 110, right: 125 }), '');
+  assert.equal(visibleRoadPath(parts, view), curve + sea + edge);
+});
+
+test('全图路网及接近线使用绝对坐标，河西近景只提交附近路段且不改动寻路', () => {
+  const { roads, details, computeRoute } = loadFrontGraph();
+  const trails = JSON.parse(readFileSync(new URL('../public/assets/duchies/trails.json', import.meta.url), 'utf8'));
+  const paths = roads.map(([a, b, , d], i) => details.biomes[i] === 'wild' ? trails[`${a}/${b}`] : d);
+  const route = computeRoute('s_jinchang', 's_changan');
+  for (const d of paths) assert.match(d, /^M[\d.]+,[\d.]+(?:(?:M|L|Q[\d.]+,[\d.]+ )[\d.]+,[\d.]+)*$/);
+  const parts = paths.map(roadSegment);
+  const world = { left: 0, right: 2210, top: 0, bottom: 1020 };
+  assert.equal(visibleRoadPath(parts, world), paths.join(''));
+  const hexi = visibleRoadPath(parts, { left: 1450, right: 1560, top: 350, bottom: 430 });
+  assert.ok(hexi.length < paths.join('').length / 4);
+  assert.ok(hexi.includes(paths[route.edges[0]]));
+  assert.deepEqual(computeRoute('s_jinchang', 's_changan'), route);
+});
 
 test('萌铁边键解析兼容新版地图拆分路段、替换干线节点、裁剪节点桥接与隐藏河西支线', () => {
   const ctx = loadFrontGraph();
